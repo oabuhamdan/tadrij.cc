@@ -30,7 +30,7 @@ Then confirm the `mattpocock-skills` files the agents read exist: `ls ~/.claude/
 git init            # the loop needs a git repo (one commit per feature side)
 claude              # then type /orchestrate
 ```
-`/orchestrate` plans the next unticked roadmap item, builds its backend, then its frontend, judging and reviewing each side, and commits. It pauses after item 2 (design system and shell). Hand-written project rules are in `CLAUDE.md`; the domain glossary is `CONTEXT.md`; decisions are in `docs/adr/`.
+`/orchestrate` runs up to four independent roadmap items at once, each in its own git worktree (`../masar-wt/<slug>`, branch `item/<slug>`) and slot, so agents never share files, databases or ports. Per item it plans, then builds the backend and the frontend, judging (including a security review) and reviewing each side, and merges the finished branch into `main`. It pauses after items 2, 7, 17 and 21. Hand-written project rules are in `CLAUDE.md`; the domain glossary is `CONTEXT.md`; decisions are in `docs/adr/`.
 
 ## Run it (after roadmap item 1)
 ```
@@ -38,6 +38,9 @@ make setup   # copies .env.example to .env if missing, starts the database, inst
 make dev     # API on http://127.0.0.1:8100, web app on http://127.0.0.1:5273 (Ctrl-C stops both)
 ```
 Checks: `make check-backend`, `make check-frontend`, `make e2e`, `make check`, `make gen-api` (see `CLAUDE.md`).
+
+## Rules agents follow
+In `CLAUDE.md`: parallel work, production and security, media (third-party URLs only, never stored here), readable code. Decisions: `docs/adr/`.
 
 ## Layout (target)
 - `backend/`: FastAPI service, migrations and seed

@@ -76,6 +76,12 @@ A scheduled live training on a topic and level, with a trainer, a date and later
 **Countdown**:
 Over 24 h: date and "in N days"; under 24 h: hours and minutes; under 10 minutes: "Starting soon" and Join is primary; live: "Live now"; ended: recording.
 
+### Media
+
+**Media**:
+Any image or video shown in the product. Never stored by Masar: a media key or `https` URL pointing at a third-party host (CDN or video provider).
+_Avoid_: upload, asset (in code)
+
 ### Time
 
 **App clock**:
