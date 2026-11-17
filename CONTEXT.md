@@ -1,0 +1,83 @@
+# Masar
+
+A learning platform built around illustrated roadmaps: visitors browse, learners follow a path at a chosen depth, trainers curate paths, staff oversee the platform. Used in Arabic and English.
+
+**Masar** ("مسار"):
+The product's name as users see it. The design calls the name and colours proposals, so treat the brand string as one configurable value.
+_Avoid_: Roadmap (the product), Path (as the product name)
+
+## Language
+
+### Learning content
+
+**Path** (roadmap):
+One subject's map of topics, curated by an owner, with a status (live, coming soon) and a review date. Shown as a card on the Roadmaps screen and as a map.
+_Avoid_: course (a different thing), track
+
+**Topic** (node):
+One stop on a path's map. Has a position, "comes after" links to earlier topics, and up to three levels.
+_Avoid_: lesson, module
+
+**Level** and **Depth**:
+A topic's levels are Essentials, Practitioner, Mastery, each with a summary, a time estimate, a checklist and resources. A **depth** names the level a learner aims at. A level can be unavailable yet.
+_Avoid_: difficulty, tier
+
+**Target depth**:
+The depth a learner chose for a path. It changes the progress percentage, the "Continue" suggestion and time estimates, never the levels already completed.
+_Avoid_: goal, plan
+
+**Progress**:
+The share of levels up to the target depth that a learner has completed, computed by the server. Rings on nodes show completed levels and do not change with the target.
+_Avoid_: score
+
+**Unlocking**:
+Completing a level (button, or a video at 90% watched plus its checklist done) fills the node, lights the way to the next topic and unlocks it. Undo is available for 8 seconds.
+_Avoid_: passing, grading
+
+**Resource**:
+A link, video or article attached to a topic level by the owner or by an accepted contribution.
+
+**Course**:
+A trainer-made set of lessons. A course feeds topics of one or more paths ("part of"). Needs admin approval before it is public.
+_Avoid_: path
+
+### People and panels
+
+**Visitor**:
+Someone without an account. May open every public page, watch videos and read resources.
+
+**Student** (learner):
+A signed-in person. Saves progress, sets a target depth, joins live sessions, contributes.
+
+**Path owner**:
+A trainer who owns a path (and may have a backup owner). Edits only their path, reviews its contributions, schedules its live sessions. Keeps the student panel.
+_Avoid_: admin, author
+
+**Admin**:
+Platform staff. Sees everything: users and roles, paths and owners, courses to approve, reported contributions.
+
+**Panel**:
+The side-menu area a role works in: student (S), path owner (O), admin (A).
+
+### Community
+
+**Contribution**:
+A resource a signed-in learner suggests for a topic level. States: in review, accepted, changes requested, duplicate, snoozed, declined (with a reason). Accepted contributions show under "From the community" with the author's name. An admin may hide a reported one.
+_Avoid_: submission, suggestion (in code)
+
+**Community link**:
+A link the path owner adds to the path (Discord, Telegram, WhatsApp, GitHub, YouTube or any URL); the only place follow-up with students happens. Shown at the top of that path's map.
+
+### Live
+
+**Live session**:
+A scheduled live training on a topic and level, with a trainer, a date and later a recording. Appears on Live Training, Our Calendar and the student's live sessions.
+
+**Countdown**:
+Over 24 h: date and "in N days"; under 24 h: hours and minutes; under 10 minutes: "Starting soon" and Join is primary; live: "Live now"; ended: recording.
+
+### Time
+
+**App clock**:
+The single source of "now", owned by the backend and served to the frontend; it can be frozen (`MASAR_NOW`) for tests. Times display in the viewer's time zone, Amman by default.
+_Avoid_: system clock, Date.now

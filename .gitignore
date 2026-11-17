@@ -1,0 +1,31 @@
+# secrets and local config
+.env
+.claude/settings.local.json
+
+# python
+backend/.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# node
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+
+# editor and logs
+.idea/
+*.log
+
+# build output
+*.egg-info/
+
+# production deployment (real values and backups)
+deploy/.env
+deploy/env/*.env
+deploy/backups/
+
+# local copies of the design (the link is the source of truth, never commit them)
+.design-cache/
