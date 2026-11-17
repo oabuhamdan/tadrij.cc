@@ -4,11 +4,13 @@ from collections.abc import Sequence
 
 from fastapi import APIRouter, FastAPI
 
-from app.core import clock
+from app.core import clock, csrf, media
 from app.core.access import ensure_every_route_has_policy
 from app.core.db import make_engine, make_session_factory
 from app.core.discovery import discover_models, discover_routers
 from app.core.errors import ApiErrorBody, install_error_handlers
+from app.core.logs import configure_logging
+from app.core.middleware import install_middleware
 from app.core.settings import Settings, ensure_safe_for_production
 
 API_PREFIX = "/api"
@@ -16,13 +18,15 @@ HEALTH_TIMEOUT_SECONDS = 2
 
 
 def create_app(settings: Settings, extra_routers: Sequence[APIRouter] = ()) -> FastAPI:
-    """The API with every discovered feature router mounted under `/api`.
+    """The API: request pipeline, error envelope, and every feature router under `/api`.
 
     Refuses to build (raises) when a production setting is unsafe or an `/api` route has no
     access policy. `extra_routers` is for tests only (probe routes).
     """
     ensure_safe_for_production(settings)
     clock.configure(settings)
+    media.configure(settings)
+    configure_logging(settings)
     docs = not settings.is_production
     app = FastAPI(
         title="Masar API",
@@ -33,8 +37,9 @@ def create_app(settings: Settings, extra_routers: Sequence[APIRouter] = ()) -> F
     )
     _attach_database(app, settings)
     install_error_handlers(app)
+    install_middleware(app, settings, API_PREFIX)
     discover_models()
-    for router in [*discover_routers(), *extra_routers]:
+    for router in [csrf.router, *discover_routers(), *extra_routers]:
         ensure_every_route_has_policy(router, API_PREFIX)
         app.include_router(
             router,

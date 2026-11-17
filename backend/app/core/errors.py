@@ -14,8 +14,11 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.exc import DBAPIError, OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 logger = logging.getLogger("masar.errors")
+
+INTERNAL_ERROR_MESSAGE = "Something went wrong."
 
 
 class ApiErrorBody(BaseModel):
@@ -114,7 +117,9 @@ async def _on_validation_error(_: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, RequestValidationError)
     fields: dict[str, str] = {}
     for error in exc.errors():
-        fields.setdefault(_field_name(error["loc"]), _reason(str(error["type"])))
+        # Malformed JSON is located at ("body", <character offset>): name the body, not the offset.
+        location = error["loc"][:1] if error["type"] == "json_invalid" else error["loc"]
+        fields.setdefault(_field_name(location), _reason(str(error["type"])))
     return error_response(422, "validation_error", "Some fields are invalid.", fields)
 
 
@@ -159,7 +164,40 @@ async def _on_database_unavailable(_: Request, exc: Exception) -> JSONResponse:
 
 async def _on_unhandled(_: Request, exc: Exception) -> JSONResponse:
     logger.error("unhandled error: %s", describe_failure(exc))
-    return error_response(500, "internal_error", "Something went wrong.")
+    return error_response(500, "internal_error", INTERNAL_ERROR_MESSAGE)
+
+
+class UnhandledErrorMiddleware:
+    """Turn an unhandled exception from the layers inside it into the 500 envelope.
+
+    Starlette would hand it to its outermost error middleware, which skips the other
+    middleware (no security headers, no request id) and re-raises to the server, whose log
+    line carries the exception message. Here it is logged once, without the message, and
+    the response passes back through every middleware.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        response_started = False
+
+        async def tracking_send(message: Message) -> None:
+            nonlocal response_started
+            response_started = response_started or message["type"] == "http.response.start"
+            await send(message)
+
+        try:
+            await self.app(scope, receive, tracking_send)
+        except Exception as exc:
+            logger.error("unhandled error: %s", describe_failure(exc))
+            if not response_started:
+                await error_response(500, "internal_error", INTERNAL_ERROR_MESSAGE)(
+                    scope, receive, send
+                )
 
 
 def install_error_handlers(app: FastAPI) -> None:

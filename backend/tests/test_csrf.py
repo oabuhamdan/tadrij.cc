@@ -1,0 +1,124 @@
+"""CSRF: signed double submit on every state-changing request."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+from tests.conftest import TEST_ORIGIN, AppFactory, client_for, with_csrf
+from tests.probes import probe_router
+
+STATE_CHANGING = ["POST", "PUT", "PATCH", "DELETE"]
+ALLOWED_ORIGIN = "http://127.0.0.1:5301"  # make_settings' CORS_ORIGINS
+
+
+@pytest.fixture
+def probe(app_factory: AppFactory) -> TestClient:
+    return client_for(app_factory(extra_routers=[probe_router]))
+
+
+def _set_cookie_header(probe: TestClient) -> str:
+    response = probe.get("/api/csrf")
+    assert response.status_code == 200
+    return response.headers["set-cookie"]
+
+
+def test_the_token_endpoint_sets_a_readable_lax_cookie(probe: TestClient) -> None:
+    response = probe.get("/api/csrf")
+    token = response.json()["token"]
+    cookie = response.headers["set-cookie"]
+    assert cookie.startswith(f"masar_csrf={token};")
+    assert "Path=/" in cookie
+    assert "SameSite=lax" in cookie
+    assert "Secure" in cookie
+    assert "HttpOnly" not in cookie
+    assert "expires" not in cookie.lower()
+    assert "max-age" not in cookie.lower()
+
+
+def test_the_cookie_is_not_secure_in_development(app_factory: AppFactory) -> None:
+    development = client_for(app_factory(masar_env="development"))
+    assert "Secure" not in _set_cookie_header(development)
+
+
+def test_a_valid_token_is_kept_and_a_garbled_one_replaced(probe: TestClient) -> None:
+    first = probe.get("/api/csrf").json()["token"]
+    assert probe.get("/api/csrf").json()["token"] == first
+    probe.cookies.clear()
+    probe.cookies.set("masar_csrf", "x" * 500)
+    assert probe.get("/api/csrf").json()["token"] != first
+
+
+@pytest.mark.parametrize("method", STATE_CHANGING)
+def test_a_matching_signed_token_passes(probe: TestClient, method: str) -> None:
+    response = with_csrf(probe).request(method, "/api/probe/write")
+    assert response.status_code == 200
+    assert response.json() == {"written": "yes"}
+
+
+@pytest.mark.parametrize("method", STATE_CHANGING)
+def test_no_header_is_refused(probe: TestClient, method: str) -> None:
+    probe.get("/api/csrf")
+    response = probe.request(method, "/api/probe/write")
+    assert response.status_code == 403
+    assert response.json()["code"] == "csrf_failed"
+    assert response.json()["fields"] == {}
+
+
+@pytest.mark.parametrize("method", STATE_CHANGING)
+def test_a_header_that_differs_from_the_cookie_is_refused(
+    probe: TestClient, app_factory: AppFactory, method: str
+) -> None:
+    other = client_for(app_factory()).get("/api/csrf").json()["token"]  # signed, not ours
+    probe.get("/api/csrf")
+    response = probe.request(method, "/api/probe/write", headers={"X-CSRF-Token": other})
+    assert response.status_code == 403
+    assert response.json()["code"] == "csrf_failed"
+
+
+@pytest.mark.parametrize("method", STATE_CHANGING)
+def test_a_badly_signed_token_is_refused_even_when_cookie_and_header_match(
+    probe: TestClient, method: str
+) -> None:
+    forged = "nonce-chosen-by-the-attacker." + "0" * 64
+    probe.cookies.set("masar_csrf", forged)
+    response = probe.request(method, "/api/probe/write", headers={"X-CSRF-Token": forged})
+    assert response.status_code == 403
+    assert response.json()["code"] == "csrf_failed"
+
+
+def test_a_token_signed_with_another_secret_is_refused(app_factory: AppFactory) -> None:
+    other_app = app_factory(secret_key="another-secret-key-that-is-long-enough-987654")
+    foreign = client_for(other_app).get("/api/csrf").json()["token"]
+    probe = client_for(app_factory(extra_routers=[probe_router]))
+    probe.cookies.set("masar_csrf", foreign)
+    response = probe.post("/api/probe/write", headers={"X-CSRF-Token": foreign})
+    assert response.status_code == 403
+
+
+@pytest.mark.parametrize("method", STATE_CHANGING)
+def test_an_origin_outside_the_configured_ones_is_refused(probe: TestClient, method: str) -> None:
+    response = with_csrf(probe).request(
+        method, "/api/probe/write", headers={"Origin": "https://evil.example"}
+    )
+    assert response.status_code == 403
+    assert response.json()["code"] == "csrf_failed"
+
+
+@pytest.mark.parametrize("origin", [ALLOWED_ORIGIN, TEST_ORIGIN])
+def test_a_configured_or_own_origin_passes(probe: TestClient, origin: str) -> None:
+    response = with_csrf(probe).post("/api/probe/write", headers={"Origin": origin})
+    assert response.status_code == 200
+
+
+@pytest.mark.parametrize("method", ["GET", "HEAD", "OPTIONS"])
+def test_safe_methods_are_never_checked(probe: TestClient, method: str) -> None:
+    response = probe.request(method, "/api/health", headers={"Origin": "https://evil.example"})
+    assert response.status_code != 403
+
+
+def test_a_non_ascii_token_is_refused_not_an_error(probe: TestClient) -> None:
+    token = ("nonce." + "\u00e9" * 32).encode("latin-1")  # the test client re-encodes as UTF-8
+    response = probe.post(
+        "/api/probe/write", headers={b"X-CSRF-Token": token, b"Cookie": b"masar_csrf=" + token}
+    )
+    assert response.status_code == 403
+    assert response.json()["code"] == "csrf_failed"

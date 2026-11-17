@@ -5,13 +5,13 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from tests.conftest import AppFactory, client_for
+from tests.conftest import AppFactory, client_for, with_csrf
 from tests.probes import probe_router
 
 
 @pytest.fixture
 def probe(app_factory: AppFactory) -> TestClient:
-    return client_for(app_factory(extra_routers=[probe_router]))
+    return with_csrf(client_for(app_factory(extra_routers=[probe_router])))
 
 
 def test_unknown_api_path_is_a_404_envelope(client: TestClient) -> None:
@@ -21,7 +21,7 @@ def test_unknown_api_path_is_a_404_envelope(client: TestClient) -> None:
 
 
 def test_wrong_method_is_a_405_envelope(client: TestClient) -> None:
-    response = client.delete("/api/health")
+    response = with_csrf(client).delete("/api/health")
     assert response.status_code == 405
     assert response.json()["code"] == "method_not_allowed"
     assert response.json()["fields"] == {}
@@ -66,6 +66,14 @@ def test_body_validation_names_each_field_and_reason(
 
 def test_a_valid_body_passes(probe: TestClient) -> None:
     assert probe.post("/api/probe/validate", json=VALID).json() == {"name": "Lina"}
+
+
+def test_malformed_json_names_the_body_not_a_character_offset(probe: TestClient) -> None:
+    response = probe.post(
+        "/api/probe/validate", content=b"{bad", headers={"Content-Type": "application/json"}
+    )
+    assert response.status_code == 422
+    assert response.json()["fields"] == {"body": "invalid_format"}
 
 
 def test_query_validation_uses_the_parameter_name(probe: TestClient) -> None:

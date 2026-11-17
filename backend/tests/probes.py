@@ -3,17 +3,20 @@
 Passed to the app factory through `extra_routers` (tests only).
 """
 
+import logging
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select, text
 
 from app.core.access import public
 from app.core.clock import now
 from app.core.db import SessionDep
+from app.core.media import AllowedHostUrl, HttpsUrl, embed_url_allowed, media_url
 from app.core.models import RateLimitCounter
 from app.core.pagination import Page, PageParams
+from app.core.rate_limit import rate_limit
 
 probe_router = APIRouter(prefix="/probe", dependencies=[Depends(public)])
 
@@ -103,6 +106,65 @@ def bad_cast(session: SessionDep, email: EmailQuery) -> None:
 
 def _real_session_row() -> RateLimitCounter:
     return RateLimitCounter(bucket=REAL_SESSION_BUCKET, client_key="k", window_start=now(), hits=1)
+
+
+@probe_router.post("/write")
+@probe_router.put("/write")
+@probe_router.patch("/write")
+@probe_router.delete("/write")
+def write() -> dict[str, str]:
+    """A state-changing route with no body, for the CSRF checks."""
+    return {"written": "yes"}
+
+
+@probe_router.post("/body-size")
+async def body_size(request: Request) -> dict[str, int]:
+    """Reads the whole body and reports its length (request size limit)."""
+    return {"bytes": len(await request.body())}
+
+
+RATE_LIMIT_BUCKET = "probe-rate"
+RATE_LIMIT_PER_MINUTE = 3
+
+
+@probe_router.get(
+    "/limited", dependencies=[Depends(rate_limit(RATE_LIMIT_BUCKET, RATE_LIMIT_PER_MINUTE))]
+)
+def limited() -> dict[str, str]:
+    return {"ok": "yes"}
+
+
+@probe_router.get("/limited-default", dependencies=[Depends(rate_limit("probe-rate-default"))])
+def limited_default() -> dict[str, str]:
+    return {"ok": "yes"}
+
+
+class LinkBody(BaseModel):
+    link: HttpsUrl
+    video: Annotated[HttpsUrl, AllowedHostUrl("www.YouTube-nocookie.com")] | None = None
+
+
+@probe_router.post("/links")
+def links(body: LinkBody) -> dict[str, str | None]:
+    return {"link": body.link, "video": body.video}
+
+
+@probe_router.get("/media")
+def media(stored: Annotated[str, Query(max_length=2048)]) -> dict[str, str]:
+    """`media_url` of a stored value (a bad stored value is a 500, as a data bug)."""
+    return {"url": media_url(stored)}
+
+
+@probe_router.get("/embed")
+def embed(url: Annotated[str, Query(max_length=2048)]) -> dict[str, bool]:
+    return {"allowed": embed_url_allowed(url)}
+
+
+@probe_router.get("/log")
+def log_line() -> dict[str, str]:
+    """Writes one application log record during the request."""
+    logging.getLogger("masar.probe").info("probe says hello")
+    return {"logged": "yes"}
 
 
 unguarded_router = APIRouter(prefix="/unguarded")

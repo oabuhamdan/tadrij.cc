@@ -141,10 +141,22 @@ def app_factory(db_session: Session) -> AppFactory:
 @pytest.fixture
 def client(app_factory: AppFactory) -> Iterator[TestClient]:
     """A client of the app with default test settings and no extra routes."""
-    with TestClient(app_factory(), raise_server_exceptions=False) as test_client:
+    with client_for(app_factory()) as test_client:
         yield test_client
 
 
-def client_for(app: FastAPI) -> TestClient:
-    """A client that turns unhandled errors into responses, as a real server would."""
-    return TestClient(app, raise_server_exceptions=False)
+TEST_ORIGIN = "https://testserver"
+
+
+def client_for(app: FastAPI, client: tuple[str, int] = ("testclient", 50000)) -> TestClient:
+    """A client that turns unhandled errors into responses, as a real server would.
+
+    It talks https, so the `Secure` CSRF cookie is sent back, from the given client address.
+    """
+    return TestClient(app, base_url=TEST_ORIGIN, raise_server_exceptions=False, client=client)
+
+
+def with_csrf(client: TestClient) -> TestClient:
+    """`client` holding a CSRF cookie and sending its token on every request."""
+    client.headers["X-CSRF-Token"] = client.get("/api/csrf").json()["token"]
+    return client

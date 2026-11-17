@@ -18,7 +18,8 @@ DEV_SECRET_KEY = "dev-only-insecure-secret-key-do-not-use-in-production"  # noqa
 DEV_DATABASE_PASSWORD = "masar-dev"  # noqa: S105 - dev default, refused in production
 MIN_SECRET_KEY_LENGTH = 32
 
-_HOST_NAME = re.compile(
+# A lower-case DNS host name (labels of 1 to 63 letters, digits, inner dashes); shared with media.
+HOST_NAME = re.compile(
     r"^(?=.{1,253}$)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$"
 )
 _LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "[::1]", "::1", "0.0.0.0"})  # noqa: S104
@@ -100,7 +101,7 @@ class Settings(BaseSettings):
     @classmethod
     def _require_bare_hosts(cls, value: tuple[str, ...]) -> tuple[str, ...]:
         hosts = tuple(host.lower() for host in value)
-        if not all(_HOST_NAME.match(host) for host in hosts):
+        if not all(HOST_NAME.match(host) for host in hosts):
             raise ValueError("MEDIA_ALLOWED_HOSTS must be bare host names")
         return hosts
 
@@ -133,7 +134,7 @@ def _is_unsafe_origin(origin: str) -> bool:
     host = parts.hostname or ""
     return (
         parts.scheme != "https"
-        or not _HOST_NAME.match(host)
+        or not HOST_NAME.match(host)
         or host in _LOCAL_HOSTS
         or "@" in parts.netloc
         or bool(parts.path)
