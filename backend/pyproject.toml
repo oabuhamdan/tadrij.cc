@@ -1,0 +1,66 @@
+[project]
+name = "masar-backend"
+version = "0.1.0"
+description = "Masar API (FastAPI, SQLAlchemy 2, Alembic, PostgreSQL)"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.121",
+  "uvicorn[standard]>=0.32",
+  "sqlalchemy>=2.0.36",
+  "psycopg[binary]>=3.2",
+  "alembic>=1.14",
+  "pydantic>=2.10",
+  "pydantic-settings>=2.7",
+  "tzdata>=2024.2",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3",
+  "httpx2>=2.16",  # the test client Starlette 1.x expects (successor of httpx)
+  "ruff>=0.8",
+  "mypy>=1.13",
+  "pip-audit>=2.7",
+]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "DTZ", "TID", "S", "SIM", "RUF"]
+ignore = ["S101"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"datetime.datetime.now".msg = "Use app.core.clock.now(): the app clock is the only source of now."
+"datetime.datetime.utcnow".msg = "Use app.core.clock.now(): the app clock is the only source of now."
+"datetime.datetime.today".msg = "Use app.core.clock.today(): the app clock is the only source of now."
+"datetime.date.today".msg = "Use app.core.clock.today(): the app clock is the only source of now."
+"time.time".msg = "Use app.core.clock.now(); time.monotonic() is fine for durations."
+
+[tool.ruff.lint.per-file-ignores]
+# The app clock is the one module allowed to read the system clock (roadmap Decision).
+"app/core/clock.py" = ["TID251", "DTZ"]
+"migrations/versions/*.py" = ["E501"]
+# Tests build throw-away databases with known names and run ruff/pytest as subprocesses.
+"tests/**" = ["S105", "S106", "S603", "S607", "S608"]
+
+[tool.mypy]
+strict = true
+files = ["app", "tests", "migrations"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["alembic.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"

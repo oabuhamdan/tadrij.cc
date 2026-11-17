@@ -1,0 +1,166 @@
+"""Typed configuration: the only module that reads the environment (CLAUDE.md "Config")."""
+
+import re
+from datetime import datetime
+from functools import lru_cache
+from pathlib import Path
+from typing import Annotated, Literal
+from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+from sqlalchemy.engine import make_url
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+DEV_SECRET_KEY = "dev-only-insecure-secret-key-do-not-use-in-production"  # noqa: S105 - dev default, refused in production
+DEV_DATABASE_PASSWORD = "masar-dev"  # noqa: S105 - dev default, refused in production
+MIN_SECRET_KEY_LENGTH = 32
+
+_HOST_NAME = re.compile(
+    r"^(?=.{1,253}$)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$"
+)
+_LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "[::1]", "::1", "0.0.0.0"})  # noqa: S104
+
+CommaList = Annotated[tuple[str, ...], NoDecode]
+
+
+def _split_commas(value: object) -> object:
+    """Accept `a,b,c` from the environment as a tuple of trimmed, non-empty items."""
+    if isinstance(value, str):
+        return tuple(item.strip() for item in value.split(",") if item.strip())
+    return value
+
+
+class Settings(BaseSettings):
+    """Every setting of the API, from environment variables and the repo-root `.env`.
+
+    Field checks here apply in every environment; production-only rules live in
+    `ensure_safe_for_production`, which the app factory calls.
+    """
+
+    model_config = SettingsConfigDict(
+        env_file=REPO_ROOT / ".env",
+        extra="ignore",
+        hide_input_in_errors=True,  # a refused value (maybe a secret) never reaches a log
+        frozen=True,
+    )
+
+    masar_env: Literal["development", "test", "production"] = "development"
+    database_url: str = f"postgresql+psycopg://masar:{DEV_DATABASE_PASSWORD}@127.0.0.1:5434/masar"
+    secret_key: str = DEV_SECRET_KEY
+    masar_now: datetime | None = None
+    masar_tz: str = "Asia/Amman"
+    cors_origins: CommaList = ("http://127.0.0.1:5273", "http://localhost:5273")
+    media_base_url: str = "https://picsum.photos"
+    media_allowed_hosts: CommaList = ("www.youtube-nocookie.com", "player.vimeo.com")
+    max_request_bytes: int = Field(default=1_048_576, ge=1024, le=10 * 1024 * 1024)
+    rate_limit_writes_per_minute: int = Field(default=10, ge=1, le=1000)
+    trust_proxy_headers: bool = False
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
+    api_port: int = Field(default=8100, ge=1, le=65535)  # used by `make dev`
+    web_port: int = Field(default=5273, ge=1, le=65535)  # used by `make dev`
+
+    @field_validator("masar_now")
+    @classmethod
+    def _require_offset(cls, value: datetime | None) -> datetime | None:
+        if value is not None and value.utcoffset() is None:
+            raise ValueError("MASAR_NOW must be ISO 8601 with a UTC offset")
+        return value
+
+    @field_validator("masar_now", mode="before")
+    @classmethod
+    def _empty_means_real_clock(cls, value: object) -> object:
+        return None if value == "" else value
+
+    @field_validator("masar_tz")
+    @classmethod
+    def _require_known_zone(cls, value: str) -> str:
+        try:
+            ZoneInfo(value)
+        except (ZoneInfoNotFoundError, ValueError):
+            raise ValueError("MASAR_TZ must be an IANA time zone") from None
+        return value
+
+    @field_validator("cors_origins", "media_allowed_hosts", mode="before")
+    @classmethod
+    def _parse_comma_list(cls, value: object) -> object:
+        return _split_commas(value)
+
+    @field_validator("media_base_url")
+    @classmethod
+    def _require_https_media(cls, value: str) -> str:
+        parts = urlsplit(value)
+        if parts.scheme != "https" or not parts.hostname or parts.query or parts.fragment:
+            raise ValueError("MEDIA_BASE_URL must be an https URL without query or fragment")
+        return value.rstrip("/")
+
+    @field_validator("media_allowed_hosts")
+    @classmethod
+    def _require_bare_hosts(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        hosts = tuple(host.lower() for host in value)
+        if not all(_HOST_NAME.match(host) for host in hosts):
+            raise ValueError("MEDIA_ALLOWED_HOSTS must be bare host names")
+        return hosts
+
+    @property
+    def zone(self) -> ZoneInfo:
+        """The platform time zone (`MASAR_TZ`)."""
+        return ZoneInfo(self.masar_tz)
+
+    @property
+    def is_production(self) -> bool:
+        """True when `MASAR_ENV=production`."""
+        return self.masar_env == "production"
+
+
+class UnsafeConfigurationError(RuntimeError):
+    """A setting is refused in production. The message names the key, never its value."""
+
+    def __init__(self, key: str, reason: str) -> None:
+        super().__init__(f"Refusing to start in production: {key} {reason}")
+        self.key = key
+
+
+def _is_unsafe_origin(origin: str) -> bool:
+    """True unless `origin` is exactly `https://<public host>[:port]` (what browsers send)."""
+    parts = urlsplit(origin)
+    try:
+        parts.port  # noqa: B018 - raises on a malformed port
+    except ValueError:
+        return True
+    host = parts.hostname or ""
+    return (
+        parts.scheme != "https"
+        or not _HOST_NAME.match(host)
+        or host in _LOCAL_HOSTS
+        or "@" in parts.netloc
+        or bool(parts.path)
+        or "?" in origin
+        or "#" in origin
+    )
+
+
+def ensure_safe_for_production(settings: Settings) -> None:
+    """Refuse dev defaults and test-only settings when `MASAR_ENV=production`."""
+    if not settings.is_production:
+        return
+    if settings.secret_key == DEV_SECRET_KEY or len(settings.secret_key) < MIN_SECRET_KEY_LENGTH:
+        raise UnsafeConfigurationError(
+            "SECRET_KEY", f"must be a random value of at least {MIN_SECRET_KEY_LENGTH} characters"
+        )
+    if settings.masar_now is not None:
+        raise UnsafeConfigurationError("MASAR_NOW", "must be empty (the clock is never frozen)")
+    if any(_is_unsafe_origin(origin) for origin in settings.cors_origins):
+        raise UnsafeConfigurationError(
+            "CORS_ORIGINS", "must list https origins on public hosts only"
+        )
+    if make_url(settings.database_url).password == DEV_DATABASE_PASSWORD:
+        raise UnsafeConfigurationError("DATABASE_URL", "must not use the dev database password")
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """The process-wide settings, read once from the environment."""
+    return Settings()
