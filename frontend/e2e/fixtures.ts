@@ -1,0 +1,78 @@
+/**
+ * Shared e2e fixtures: every journey imports `test`, `expect` and `expectNoSeriousA11yViolations`
+ * from here. An automatic fixture fails the test on any `console.error`, uncaught page error, or
+ * request to a host other than the web origin and the media hosts; media-host requests are
+ * answered locally (a 1x1 image or an empty document), so journeys never need the network.
+ */
+import AxeBuilder from "@axe-core/playwright";
+import { test as base, expect, type Page, type Request } from "@playwright/test";
+import { mediaHostNames, type MediaHosts } from "../csp.config.ts";
+
+export { expect };
+
+export type Language = "ar" | "en";
+
+export interface E2eOptions {
+  /** The project's language; its context starts with this language stored. */
+  lang: Language;
+}
+
+/** The media settings the web server's CSP was built from (exported by `make e2e`). */
+export function mediaHosts(): MediaHosts {
+  return {
+    mediaBaseUrl: process.env.MEDIA_BASE_URL ?? "",
+    mediaAllowedHosts: process.env.MEDIA_ALLOWED_HOSTS ?? "",
+  };
+}
+
+const PIXEL_PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+  "base64",
+);
+
+/** A local stand-in for a third-party response. */
+function stubFor(request: Request) {
+  if (request.resourceType() === "image") {
+    return { status: 200, contentType: "image/png", body: PIXEL_PNG };
+  }
+  return { status: 200, contentType: "text/html", body: "<!doctype html><title>stub</title>" };
+}
+
+interface Fixtures {
+  baselineGuard: undefined;
+}
+
+export const test = base.extend<E2eOptions & Fixtures>({
+  lang: ["ar", { option: true }],
+  baselineGuard: [
+    async ({ context, page, baseURL }, use) => {
+      const problems: string[] = [];
+      const webOrigin = new URL(baseURL ?? "").origin;
+      const media = new Set(mediaHostNames(mediaHosts()));
+      await context.route("**/*", async (route) => {
+        const url = new URL(route.request().url());
+        if (url.origin === webOrigin) return route.continue();
+        if (!media.has(url.hostname)) problems.push(`request to a foreign host: ${url.host}`);
+        return route.fulfill(stubFor(route.request()));
+      });
+      page.on("console", (message) => {
+        if (message.type() === "error") problems.push(`console.error: ${message.text()}`);
+      });
+      page.on("pageerror", (error) => {
+        problems.push(`page error: ${error.message}`);
+      });
+      await use(undefined);
+      expect(problems, "no console errors, page errors or foreign hosts").toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+/** Fails on any axe violation of serious or critical impact on the current page. */
+export async function expectNoSeriousA11yViolations(page: Page): Promise<void> {
+  const results = await new AxeBuilder({ page }).analyze();
+  const serious = results.violations
+    .filter((violation) => violation.impact === "serious" || violation.impact === "critical")
+    .map((violation) => `${violation.id}: ${violation.help} (${violation.nodes.map((node) => node.target.join(" ")).join(", ")})`);
+  expect(serious, "serious or critical accessibility violations").toEqual([]);
+}

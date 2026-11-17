@@ -1,0 +1,63 @@
+/*
+ * Design tokens: the only file with raw colour values (Stylelint `color-no-hex` elsewhere).
+ * Source: design system board `project/Main.dc.html`, canvas version 1794946293-bec5.
+ * Item 2 completes this set (radii, shadows, spacing, fonts); names stay stable.
+ */
+:root {
+  /* palette: brand teal */
+  --color-ink: #0F3B3A; /* "night pine": dark backgrounds and headings */
+  --color-brand: #0E6B6B; /* buttons and progress */
+  --color-brand-deep: #0A4F50;
+  --color-mist: #E3F1EF; /* soft backgrounds */
+  --color-mist-strong: #CFE3DE;
+
+  /* palette: amber, progress and "you are here" */
+  --color-amber: #F4A340;
+  --color-amber-strong: #E08A1E;
+  --color-amber-deep: #C77414;
+  --color-amber-text: #7A4208; /* text on light amber */
+  --color-amber-soft: #FDF0DC; /* warning background */
+
+  /* palette: text and neutrals */
+  --color-text: #14262B;
+  --color-text-muted: #5B6B6E;
+  --color-text-soft: #2C3E42;
+  --color-surface: #FFFFFF;
+  --color-ground: #F5F7F6; /* page background */
+  --color-neutral-100: #EEF2F1;
+  --color-neutral-200: #E7ECEA;
+  --color-neutral-300: #DCE3E1; /* borders */
+  --color-neutral-500: #AEBBB8;
+  --color-disabled-text: #5E6C69;
+
+  /* palette: error */
+  --color-error: #B3261E;
+  --color-error-text: #8C1D18;
+  --color-error-soft: #FDECEA;
+
+  /* type: IBM Plex Sans Arabic for Arabic and the UI, IBM Plex Sans for Latin and numbers.
+     Bundled by item 2; until then the system stack (no font request at runtime). */
+  --font-ui: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif;
+  --font-latin: "IBM Plex Sans", system-ui, sans-serif;
+  --font-size-display: 52px;
+  --line-height-display: 1.25;
+  --font-size-h2: 36px;
+  --line-height-h2: 1.35;
+  --font-size-h3: 22px;
+  --font-size-body: 17px;
+  --line-height-body: 1.85;
+  --font-size-small: 14px;
+  --font-weight-bold: 700;
+  --font-weight-semibold: 600;
+
+  /* motion: cards lift 4px on hover, buttons press 1px; all off under reduced motion */
+  --motion-lift: -4px;
+  --motion-press: 1px;
+  --motion-duration-fast: 0.12s;
+  --motion-duration: 0.2s;
+  --motion-easing: ease;
+
+  /* focus ring */
+  --focus-ring: 3px solid var(--color-amber-strong);
+  --focus-offset: 2px;
+}

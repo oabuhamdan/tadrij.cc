@@ -1,0 +1,46 @@
+{
+  "brand": "Masar",
+  "loading": "Loading…",
+  "home": {
+    "building": "The platform is being built. Paths, courses and live sessions arrive soon.",
+    "now": "Now: {{time}} ({{zone}})"
+  },
+  "language": {
+    "switchTo": "العربية",
+    "switchLabel": "Switch language"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you asked for does not exist.",
+    "home": "Back to home"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "body": "Please reload the page.",
+    "reload": "Reload"
+  },
+  "errors": {
+    "not_found": "We could not find what you asked for.",
+    "method_not_allowed": "This action is not available.",
+    "validation_error": "Some fields need your attention.",
+    "unauthenticated": "Please sign in to continue.",
+    "forbidden": "You do not have access to this.",
+    "csrf_failed": "Your session could not be verified. Reload the page and try again.",
+    "payload_too_large": "What you sent is too large.",
+    "rate_limited": "Too many attempts. Please wait a minute and try again.",
+    "service_unavailable": "The service is temporarily unavailable. Please try again shortly.",
+    "internal_error": "Something went wrong on our side. Please try again.",
+    "network_error": "We could not reach the server. Check your connection and try again.",
+    "timeout": "The server took too long to answer. Please try again."
+  },
+  "fieldErrors": {
+    "missing": "This field is required.",
+    "too_short": "This is too short.",
+    "too_long": "This is too long.",
+    "out_of_range": "This value is out of range.",
+    "invalid_choice": "Choose one of the options.",
+    "invalid_format": "This format is not valid.",
+    "invalid_url": "Enter a valid https link.",
+    "invalid": "This value is not valid."
+  }
+}

@@ -16,6 +16,14 @@ FROZEN_TZ := Asia/Amman
 TEST_DB := masar_test_$(SLOT)
 TEST_DB_PREFIX := masar_test_
 E2E_DB_PREFIX := masar_e2e_
+FE_BIN := $(CURDIR)/frontend/node_modules/.bin
+API_SCHEMA := src/api/schema.ts
+# e2e runs on slot-local ports and database, independent of `make dev` (CLAUDE.md "Parallel work").
+E2E_DB := masar_e2e_$(SLOT)
+E2E_API_PORT := 820$(SLOT)
+E2E_WEB_PORT := 530$(SLOT)
+# Extra Playwright arguments, e.g. `make e2e SLOT=1 E2E_ARGS="e2e/home.spec.ts"`.
+E2E_ARGS ?=
 
 # Export .env into a recipe without overriding variables already set in the environment.
 load_env = [ -f .env ] || cp .env.example .env; \
@@ -24,10 +32,10 @@ load_env = [ -f .env ] || cp .env.example .env; \
     [ -n "$${!key+x}" ] || export "$$line"; \
   done < .env;
 
-.PHONY: help env db-up setup migrate seed db-reset check-backend
+.PHONY: help env db-up setup migrate seed db-reset check-backend gen-api check-frontend e2e dev
 
 help:
-	@echo "Targets: env db-up setup migrate seed db-reset check-backend (SLOT=$(SLOT)); see CLAUDE.md"
+	@echo "Targets: env db-up setup dev migrate seed db-reset check-backend gen-api check-frontend e2e (SLOT=$(SLOT)); see CLAUDE.md"
 
 # Append keys that .env.example gained since .env was copied (never edits a value).
 env:
@@ -48,6 +56,8 @@ setup: env db-up
 	@$(PY)/pip install -q -e "backend[dev]"
 	@$(load_env) cd backend && $(PY)/python -m app.core.db_admin ensure \
 	  --refuse-prefix $(TEST_DB_PREFIX) --refuse-prefix $(E2E_DB_PREFIX)
+	@[ frontend/node_modules/.package-lock.json -nt frontend/package-lock.json ] \
+	  || (cd frontend && npm ci --no-audit --no-fund)
 	@$(MAKE) --no-print-directory migrate seed
 
 migrate: env
@@ -67,3 +77,38 @@ check-backend: env db-up
 	@$(load_env) export MASAR_ENV=test MASAR_NOW=$(FROZEN_NOW) MASAR_TZ=$(FROZEN_TZ) \
 	  MASAR_TEST_DATABASE_URL="$${DATABASE_URL%/*}/$(TEST_DB)"; \
 	cd backend && $(PY)/ruff check . && $(PY)/ruff format --check . && $(PY)/mypy && $(PY)/pytest
+
+# Migrate and seed the dev database, then the API on API_PORT (reload) and Vite on WEB_PORT
+# proxying /api; Ctrl-C stops both. Real clock.
+dev: migrate seed
+	@$(load_env) trap 'kill 0' EXIT; \
+	(cd backend && $(PY)/uvicorn app.main:app --reload --host 127.0.0.1 --port "$$API_PORT") & \
+	(cd frontend && $(FE_BIN)/vite) & \
+	wait
+
+# Regenerate the frontend API types from the backend's OpenAPI document (no server needed).
+gen-api: env
+	@$(load_env) tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
+	(cd backend && $(PY)/python -m app.core.openapi "$$tmp/openapi.json"); \
+	cd frontend && $(FE_BIN)/openapi-typescript "$$tmp/openapi.json" -o $(API_SCHEMA) --alphabetize >/dev/null; \
+	echo "wrote frontend/$(API_SCHEMA)"
+
+# ESLint, Stylelint, tsc, Vitest, vite build, then the API-types drift check.
+check-frontend: env
+	@cd frontend && $(FE_BIN)/eslint . --max-warnings 0 && $(FE_BIN)/stylelint "src/**/*.css" \
+	  && $(FE_BIN)/tsc --noEmit -p tsconfig.json && $(FE_BIN)/vitest run && $(FE_BIN)/vite build
+	@$(load_env) tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
+	(cd backend && $(PY)/python -m app.core.openapi "$$tmp/openapi.json"); \
+	cd frontend && $(FE_BIN)/openapi-typescript "$$tmp/openapi.json" -o "$$tmp/schema.ts" --alphabetize >/dev/null; \
+	cmp -s "$$tmp/schema.ts" $(API_SCHEMA) \
+	  || { echo "frontend/$(API_SCHEMA) is out of date with the backend API: run make gen-api"; exit 1; }
+
+# Playwright on the installed Chrome against a fresh masar_e2e_$(SLOT), a frozen clock, the API on
+# $(E2E_API_PORT) and the production build (vite preview, real CSP) on $(E2E_WEB_PORT).
+e2e: env db-up
+	@$(load_env) export DATABASE_URL="$${DATABASE_URL%/*}/$(E2E_DB)" MASAR_ENV=test \
+	  MASAR_NOW=$(FROZEN_NOW) MASAR_TZ=$(FROZEN_TZ) API_PORT=$(E2E_API_PORT) WEB_PORT=$(E2E_WEB_PORT) \
+	  CORS_ORIGINS=http://127.0.0.1:$(E2E_WEB_PORT); \
+	cd backend && $(PY)/python -m app.core.db_admin recreate --require-prefix $(E2E_DB_PREFIX) \
+	  && $(PY)/alembic upgrade head && $(PY)/python -m app.seed \
+	  && cd ../frontend && $(FE_BIN)/vite build --logLevel warn && $(FE_BIN)/playwright test $(E2E_ARGS)
