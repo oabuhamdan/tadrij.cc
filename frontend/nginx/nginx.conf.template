@@ -1,0 +1,110 @@
+# The web server (spec feature 4 "Web image"), rendered by entrypoint.sh into /tmp/nginx.
+# Serves the built SPA with history fallback and proxies /api/ to the API service.
+worker_processes auto;
+pid /tmp/nginx/nginx.pid;
+# nginx's error lines name the client address and the request line (query string included),
+# so only critical errors are logged; failed requests show in the JSON access log.
+error_log /dev/stderr crit;
+
+events {
+  worker_connections 1024;
+}
+
+http {
+  include /etc/nginx/mime.types;
+  default_type application/octet-stream;
+  client_body_temp_path /tmp/nginx/client_temp;
+  proxy_temp_path /tmp/nginx/proxy_temp;
+  fastcgi_temp_path /tmp/nginx/fastcgi_temp;
+  uwsgi_temp_path /tmp/nginx/uwsgi_temp;
+  scgi_temp_path /tmp/nginx/scgi_temp;
+
+  server_tokens off;
+  sendfile on;
+  tcp_nopush on;
+  keepalive_timeout 65;
+  client_header_timeout 15s;
+  client_body_timeout 15s;
+  send_timeout 15s;
+  # Same body limit as the API (MAX_REQUEST_BYTES).
+  client_max_body_size ${MASAR_MAX_BODY};
+
+  # One JSON line per request: no client address, no query string, no referrer or agent.
+  log_format masar escape=json
+    '{"ts":"$time_iso8601","logger":"masar.web","request_id":"$request_id",'
+    '"method":"$request_method","path":"$uri","status":$status,'
+    '"bytes":$body_bytes_sent,"duration_s":$request_time}';
+  access_log /dev/stdout masar;
+
+  gzip on;
+  gzip_min_length 1024;
+  gzip_types text/css application/javascript application/json image/svg+xml text/plain;
+
+  # Hashed assets are immutable only when found; a 404 under /assets/ must not be cached.
+  map $status $asset_cache_control {
+    200 "public, max-age=31536000, immutable";
+    304 "public, max-age=31536000, immutable";
+    default "no-store";
+  }
+
+  include /tmp/nginx/real-ip.conf;
+  # Docker's DNS, re-read every 10 s so a restarted API container is found again.
+  resolver ${MASAR_RESOLVER} valid=10s ipv6=off;
+
+  server {
+    listen 8080;
+    server_name _;
+    root /usr/share/nginx/html;
+
+    # The API sends its own security headers; nginx only adds its errors' envelope.
+    location /api/ {
+      set $api_upstream http://${MASAR_API_UPSTREAM};
+      proxy_pass $api_upstream;
+      proxy_http_version 1.1;
+      proxy_set_header Connection "";
+      proxy_set_header Host $host;
+      proxy_set_header X-Forwarded-For $remote_addr;
+      proxy_set_header X-Forwarded-Proto $scheme;
+      proxy_set_header X-Request-ID $request_id;
+      proxy_connect_timeout 5s;
+      proxy_send_timeout 15s;
+      proxy_read_timeout 15s;
+      error_page 413 = @payload_too_large;
+      error_page 502 503 504 = @api_unavailable;
+    }
+
+    # Errors nginx itself produces, in the API's {code, message, fields} envelope.
+    location @payload_too_large {
+      include /tmp/nginx/security-headers.conf;
+      add_header Cache-Control "no-store" always;
+      default_type application/json;
+      return 413 '{"code":"payload_too_large","message":"The request is too large.","fields":{}}';
+    }
+
+    location @api_unavailable {
+      include /tmp/nginx/security-headers.conf;
+      add_header Cache-Control "no-store" always;
+      default_type application/json;
+      return 503 '{"code":"service_unavailable","message":"The service is temporarily unavailable.","fields":{}}';
+    }
+
+    # Hashed build output never changes under the same name.
+    location /assets/ {
+      include /tmp/nginx/security-headers.conf;
+      add_header Cache-Control $asset_cache_control always;
+      try_files $uri =404;
+    }
+
+    location = /index.html {
+      include /tmp/nginx/security-headers.conf;
+      add_header Cache-Control "no-cache" always;
+    }
+
+    # Every other path is a client-side route: serve the app shell.
+    location / {
+      include /tmp/nginx/security-headers.conf;
+      add_header Cache-Control "no-cache" always;
+      try_files $uri /index.html;
+    }
+  }
+}

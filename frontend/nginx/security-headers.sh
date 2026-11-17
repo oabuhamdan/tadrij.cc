@@ -1,0 +1,70 @@
+#!/bin/sh
+# Prints the web server's security headers as nginx `add_header` lines, built from
+# MEDIA_BASE_URL and MEDIA_ALLOWED_HOSTS. It mirrors csp.config.ts (buildCsp, securityHeaders)
+# plus HSTS; csp.nginx.test.ts runs it and compares the two (spec feature 4 "Web image").
+# Refuses values that are not an https URL and bare host names, so nothing can break out of
+# the quoted nginx value.
+set -eu
+
+fail() {
+  echo "masar-web: $*" >&2
+  exit 1
+}
+
+HOST_RE='^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$'
+
+lower() {
+  printf '%s' "$1" | tr 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' 'abcdefghijklmnopqrstuvwxyz'
+}
+
+is_host() {
+  printf '%s' "$1" | grep -Eq "$HOST_RE"
+}
+
+# The origin of MEDIA_BASE_URL as the browser's URL.origin gives it (default port dropped).
+media_origin() {
+  base=$(lower "${MEDIA_BASE_URL:-}")
+  case "$base" in
+    https://*) ;;
+    *) fail "MEDIA_BASE_URL must be an https URL" ;;
+  esac
+  authority=${base#https://}
+  authority=${authority%%/*}
+  authority=${authority%%\?*}
+  authority=${authority%%#*}
+  host=${authority%%:*}
+  port=
+  case "$authority" in
+    *:*) port=${authority#*:} ;;
+  esac
+  is_host "$host" || fail "MEDIA_BASE_URL must name a plain host"
+  if [ -n "$port" ]; then
+    printf '%s' "$port" | grep -Eq '^[0-9]{1,5}$' || fail "MEDIA_BASE_URL has a bad port"
+    [ "$port" -le 65535 ] || fail "MEDIA_BASE_URL has a bad port"
+    [ "$port" -ne 443 ] || port=
+  fi
+  printf 'https://%s%s' "$host" "${port:+:$port}"
+}
+
+origin=$(media_origin)
+media=$origin
+embeds=
+old_ifs=$IFS
+IFS=,
+for raw in ${MEDIA_ALLOWED_HOSTS:-}; do
+  host=$(lower "$(printf '%s' "$raw" | tr -d ' \t')")
+  [ -n "$host" ] || continue
+  is_host "$host" || fail "MEDIA_ALLOWED_HOSTS must be bare host names"
+  [ "https://$host" != "$origin" ] || continue
+  media="$media https://$host"
+  embeds="${embeds:+$embeds }https://$host"
+done
+IFS=$old_ifs
+
+csp="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: $media; media-src $media; frame-src ${embeds:-'none'}; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+
+printf 'add_header Content-Security-Policy "%s" always;\n' "$csp"
+printf 'add_header X-Content-Type-Options "nosniff" always;\n'
+printf 'add_header Referrer-Policy "strict-origin-when-cross-origin" always;\n'
+printf 'add_header X-Frame-Options "DENY" always;\n'
+printf 'add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;\n'

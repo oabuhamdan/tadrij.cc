@@ -1,0 +1,9 @@
+# Only pyproject.toml, app/, migrations/ and alembic.ini go into the API image.
+.venv/
+tests/
+**/__pycache__/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.env

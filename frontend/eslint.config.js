@@ -66,8 +66,9 @@ export default tseslint.config(
     rules: { "no-restricted-globals": "off" },
   },
   {
-    // Node-side files: configs, e2e (Playwright runs in Node; browser code there is test code).
-    files: ["*.config.{js,ts}", "e2e/**", "**/*.test.ts"],
+    // Node-side files: configs, e2e (Playwright runs in Node; browser code there is test code),
+    // and the tooling scripts (`make audit`).
+    files: ["*.config.{js,ts}", "e2e/**", "scripts/**", "**/*.test.ts"],
     languageOptions: { globals: { ...globals.node } },
     rules: { "no-restricted-globals": "off", "no-restricted-properties": "off" },
   },

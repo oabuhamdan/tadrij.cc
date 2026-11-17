@@ -1,0 +1,7 @@
+# The web image needs the sources, configs and nginx/; never local installs or outputs.
+node_modules/
+dist/
+test-results/
+playwright-report/
+e2e/
+.env

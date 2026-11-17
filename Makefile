@@ -32,10 +32,11 @@ load_env = [ -f .env ] || cp .env.example .env; \
     [ -n "$${!key+x}" ] || export "$$line"; \
   done < .env;
 
-.PHONY: help env db-up setup migrate seed db-reset check-backend gen-api check-frontend e2e dev
+.PHONY: help env db-up setup migrate seed db-reset check-backend gen-api check-frontend e2e dev \
+  check audit deploy-check
 
 help:
-	@echo "Targets: env db-up setup dev migrate seed db-reset check-backend gen-api check-frontend e2e (SLOT=$(SLOT)); see CLAUDE.md"
+	@echo "Targets: env db-up setup dev migrate seed db-reset check-backend gen-api check-frontend e2e check audit deploy-check (SLOT=$(SLOT)); see CLAUDE.md"
 
 # Append keys that .env.example gained since .env was copied (never edits a value).
 env:
@@ -112,3 +113,27 @@ e2e: env db-up
 	cd backend && $(PY)/python -m app.core.db_admin recreate --require-prefix $(E2E_DB_PREFIX) \
 	  && $(PY)/alembic upgrade head && $(PY)/python -m app.seed \
 	  && cd ../frontend && $(FE_BIN)/vite build --logLevel warn && $(FE_BIN)/playwright test $(E2E_ARGS)
+
+# check-backend, check-frontend and e2e in order on slot $(SLOT), stopping at the first failure.
+check:
+	@$(MAKE) --no-print-directory check-backend SLOT=$(SLOT)
+	@$(MAKE) --no-print-directory check-frontend SLOT=$(SLOT)
+	@$(MAKE) --no-print-directory e2e SLOT=$(SLOT)
+
+# Dependency audit: pip-audit on the backend environment (any known vulnerability fails), then
+# npm audit (high or critical fails; a dev-only advisory passes only while it is a reviewed,
+# unexpired entry of frontend/audit-exceptions.json, see frontend/scripts/audit-gate.ts).
+audit:
+	@$(PY)/pip-audit --skip-editable --progress-spinner off
+	@cd frontend && node scripts/npm-audit.ts
+
+DEPLOY_COMPOSE := docker compose -f deploy/docker-compose.yml --env-file deploy/.env.example
+# Validate the production compose file, build both images, and test the web image's rendered
+# nginx config (on the image compose resolved, so MASAR_WEB_IMAGE is honoured). Run by CI; pipelines skip it (slow, needs Docker builds).
+deploy-check:
+	@$(DEPLOY_COMPOSE) config --quiet
+	@$(DEPLOY_COMPOSE) build --quiet
+	@docker run --rm --read-only --tmpfs /tmp --env-file deploy/.env.example \
+	  "$$($(DEPLOY_COMPOSE) config --format json | python3 -c 'import json,sys; print(json.load(sys.stdin)["services"]["web"]["image"])')" \
+	  nginx -t -q -c /tmp/nginx/nginx.conf
+	@echo "deploy-check: compose file valid, images built, nginx config valid"
