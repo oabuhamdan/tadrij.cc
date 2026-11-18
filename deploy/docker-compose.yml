@@ -13,6 +13,7 @@ x-api-env: &api-env
   CORS_ORIGINS: ${CORS_ORIGINS:?set CORS_ORIGINS in deploy/.env}
   MEDIA_BASE_URL: ${MEDIA_BASE_URL:?set MEDIA_BASE_URL in deploy/.env}
   MEDIA_ALLOWED_HOSTS: ${MEDIA_ALLOWED_HOSTS:-}
+  CONTACT_EMAIL: ${CONTACT_EMAIL:?set CONTACT_EMAIL in deploy/.env}
   MAX_REQUEST_BYTES: ${MAX_REQUEST_BYTES:-1048576}
   RATE_LIMIT_WRITES_PER_MINUTE: ${RATE_LIMIT_WRITES_PER_MINUTE:-10}
   # The web proxy overwrites X-Forwarded-For with the client address it saw.

@@ -17,6 +17,9 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 DEV_SECRET_KEY = "dev-only-insecure-secret-key-do-not-use-in-production"  # noqa: S105 - dev default, refused in production
 DEV_DATABASE_PASSWORD = "masar-dev"  # noqa: S105 - dev default, refused in production
 MIN_SECRET_KEY_LENGTH = 32
+DEV_CONTACT_EMAIL = "contact@masar.example"  # dev default, refused in production
+# Reserved for documentation (RFC 2606): never a real inbox, so refused in production.
+_PLACEHOLDER_MAIL_DOMAINS = ("example.com", "example.net", "example.org")
 
 # A lower-case DNS host name (labels of 1 to 63 letters, digits, inner dashes); shared with media.
 HOST_NAME = re.compile(
@@ -32,6 +35,23 @@ def _split_commas(value: object) -> object:
     if isinstance(value, str):
         return tuple(item.strip() for item in value.split(",") if item.strip())
     return value
+
+
+def _is_mail_address(value: str) -> bool:
+    """One `@`, a non-empty local part, a domain of two or more non-empty labels, no spaces."""
+    if value.count("@") != 1 or any(char.isspace() for char in value):
+        return False
+    local, domain = value.split("@")
+    labels = domain.split(".")
+    return bool(local) and len(labels) >= 2 and all(labels)
+
+
+def _is_placeholder_mail(address: str) -> bool:
+    """True for the dev default and addresses on documentation domains (`*.example`, ...)."""
+    domain = address.rsplit("@", 1)[-1].lower()
+    if address == DEV_CONTACT_EMAIL or domain.endswith(".example"):
+        return True
+    return any(domain == d or domain.endswith("." + d) for d in _PLACEHOLDER_MAIL_DOMAINS)
 
 
 class Settings(BaseSettings):
@@ -55,13 +75,18 @@ class Settings(BaseSettings):
     masar_tz: str = "Asia/Amman"
     cors_origins: CommaList = ("http://127.0.0.1:5273", "http://localhost:5273")
     media_base_url: str = "https://picsum.photos"
-    media_allowed_hosts: CommaList = ("www.youtube-nocookie.com", "player.vimeo.com")
+    media_allowed_hosts: CommaList = (
+        "www.youtube-nocookie.com",
+        "player.vimeo.com",
+        "fastly.picsum.photos",  # where the sample host picsum.photos redirects each image
+    )
     max_request_bytes: int = Field(default=1_048_576, ge=1024, le=10 * 1024 * 1024)
     rate_limit_writes_per_minute: int = Field(default=10, ge=1, le=1000)
     trust_proxy_headers: bool = False
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     api_port: int = Field(default=8100, ge=1, le=65535)  # used by `make dev`
     web_port: int = Field(default=5273, ge=1, le=65535)  # used by `make dev`
+    contact_email: str = Field(default=DEV_CONTACT_EMAIL, min_length=3, max_length=254)
 
     @field_validator("masar_now")
     @classmethod
@@ -104,6 +129,13 @@ class Settings(BaseSettings):
         if not all(HOST_NAME.match(host) for host in hosts):
             raise ValueError("MEDIA_ALLOWED_HOSTS must be bare host names")
         return hosts
+
+    @field_validator("contact_email")
+    @classmethod
+    def _require_mail_address(cls, value: str) -> str:
+        if not _is_mail_address(value):
+            raise ValueError("CONTACT_EMAIL must be one address: local part @ dotted domain")
+        return value
 
     @property
     def zone(self) -> ZoneInfo:
@@ -159,6 +191,8 @@ def ensure_safe_for_production(settings: Settings) -> None:
         )
     if make_url(settings.database_url).password == DEV_DATABASE_PASSWORD:
         raise UnsafeConfigurationError("DATABASE_URL", "must not use the dev database password")
+    if _is_placeholder_mail(settings.contact_email):
+        raise UnsafeConfigurationError("CONTACT_EMAIL", "must be a real inbox of the site")
 
 
 @lru_cache

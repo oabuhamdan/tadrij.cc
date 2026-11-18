@@ -57,6 +57,7 @@ def test_hsts_is_sent_in_production_only(app_factory: AppFactory) -> None:
         masar_now=None,
         database_url="postgresql+psycopg://masar:prod-password@127.0.0.1:1/masar_test_x",
         cors_origins="https://masar.example",
+        contact_email="hello@masar.org",
     )
     response = client_for(production).get("/api/nowhere")
     _assert_baseline(response)

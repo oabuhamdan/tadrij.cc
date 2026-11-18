@@ -17,6 +17,7 @@ PRODUCTION: dict[str, Any] = {
     "masar_now": None,
     "cors_origins": "https://masar.example.org",
     "database_url": "postgresql+psycopg://masar:prod-db-password-123@db:5432/masar",
+    "contact_email": "hello@masar.org",
 }
 
 

@@ -46,6 +46,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/site": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Site
+         * @description What the footer shows about the deployment; cacheable for five minutes.
+         */
+        get: operations["site_api_site_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/time": {
         parameters: {
             query?: never;
@@ -58,6 +78,26 @@ export interface paths {
          * @description The app clock, so the frontend and operators share one "now".
          */
         get: operations["time_api_time_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/viewer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Viewer
+         * @description Who is looking, for the navbar mode and the avatar menu; never cached (API default).
+         */
+        get: operations["viewer_api_viewer_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -104,6 +144,20 @@ export interface components {
             status: "ok";
         };
         /**
+         * Panel
+         * @description A panel a person may open (design note `s_panels`), in the order menus list them.
+         * @enum {string}
+         */
+        Panel: "student" | "owner" | "admin";
+        /**
+         * SiteInfo
+         * @description What the public may know about the deployment (the footer's "Write to us").
+         */
+        SiteInfo: {
+            /** Contact Email */
+            contact_email: string;
+        };
+        /**
          * TimeOut
          * @description The app clock: now (UTC, second precision), the platform zone, and whether it is frozen.
          */
@@ -114,6 +168,23 @@ export interface components {
             now: string;
             /** Timezone */
             timezone: string;
+        };
+        /**
+         * Viewer
+         * @description The signed-in person as the shell shows them: never an email, id or role internals.
+         */
+        Viewer: {
+            /** Display Name */
+            display_name: string;
+            /** Panels */
+            panels: components["schemas"]["Panel"][];
+        };
+        /**
+         * ViewerOut
+         * @description `viewer` is null for anyone not signed in.
+         */
+        ViewerOut: {
+            viewer: components["schemas"]["Viewer"] | null;
         };
     };
     responses: never;
@@ -193,6 +264,35 @@ export interface operations {
             };
         };
     };
+    site_api_site_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteInfo"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     time_api_time_get: {
         parameters: {
             query?: never;
@@ -209,6 +309,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimeOut"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    viewer_api_viewer_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ViewerOut"];
                 };
             };
             /** @description Error envelope */

@@ -13,6 +13,9 @@ API_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
 HSTS = "max-age=31536000; includeSubDomains"
 # The interactive API docs (development and test only) load their own scripts and styles.
 _DOCS_PATHS = frozenset({"/docs", "/docs/oauth2-redirect", "/redoc"})
+# A route may set its own `Cache-Control` (public, non-personal data such as `GET /api/site`);
+# every other response gets `no-store`.
+_ROUTE_MAY_SET = frozenset({"Cache-Control"})
 
 
 def security_headers(settings: Settings) -> dict[str, str]:
@@ -32,7 +35,10 @@ def security_headers(settings: Settings) -> dict[str, str]:
 
 
 class SecurityHeadersMiddleware:
-    """Set the security headers on every response, errors included."""
+    """Set the security headers on every response, errors included.
+
+    `Cache-Control` defaults to `no-store` and is kept only when the route set it itself.
+    """
 
     def __init__(self, app: ASGIApp, settings: Settings) -> None:
         self.app = app
@@ -49,8 +55,11 @@ class SecurityHeadersMiddleware:
             if message["type"] == "http.response.start":
                 headers = MutableHeaders(scope=message)
                 for name, value in self.headers.items():
-                    if not (skip_csp and name == "Content-Security-Policy"):
-                        headers[name] = value
+                    if skip_csp and name == "Content-Security-Policy":
+                        continue
+                    if name in _ROUTE_MAY_SET and name in headers:
+                        continue
+                    headers[name] = value
             await send(message)
 
         await self.app(scope, receive, send_with_headers)
