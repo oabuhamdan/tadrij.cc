@@ -71,7 +71,7 @@ test("the document is served with the CSP built from the media settings", async 
   }
 });
 
-test("the loading state is announced politely until the clock answers", async ({ page, lang }) => {
+test("the loading skeleton shows at once and its text after two seconds, until the clock answers", async ({ page, lang }) => {
   let release: () => void = () => undefined;
   const answered = new Promise<void>((resolve) => {
     release = resolve;
@@ -81,9 +81,10 @@ test("the loading state is announced politely until the clock answers", async ({
     await route.continue();
   });
   await page.goto("/");
+  await expect(page.locator("[aria-busy='true']")).toBeVisible();
   const status = page.getByRole("status");
-  await expect(status).toHaveText(lang === "ar" ? "جارٍ التحميل…" : "Loading…");
-  await expect(status).toHaveAttribute("aria-live", "polite");
+  await expect(status).toHaveText("");
+  await expect(status).toHaveText(lang === "ar" ? "جارٍ التحميل…" : "Loading…", { timeout: 4000 });
   release();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(BRAND[lang]);
 });

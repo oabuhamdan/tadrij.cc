@@ -1,0 +1,88 @@
+{
+  "title": "Design system",
+  "intro": "Every shared component, in both languages. This page exists only in development and test builds.",
+  "palette": {
+    "title": "Colours"
+  },
+  "type": {
+    "title": "Type",
+    "display": "Learn tech with a clear map",
+    "h2": "One depth does not fit everyone",
+    "h3": "JavaScript essentials",
+    "body": "Learn React step by step, then push your project to GitHub. Latin terms and numbers take IBM Plex Sans.",
+    "small": "Small text: 14px"
+  },
+  "buttons": {
+    "title": "Buttons",
+    "primary": "Start your path for free",
+    "secondary": "See the map",
+    "accent": "Go deeper",
+    "contribute": "+ Contribute to this topic",
+    "danger": "Sign out",
+    "medium": "Continue",
+    "small": "Useful",
+    "next": "Next"
+  },
+  "tags": {
+    "title": "Tags",
+    "level": "Beginner",
+    "owner": "Path owner",
+    "live": "Live now",
+    "soon": "More depth soon",
+    "accepted": "Accepted by the path owner"
+  },
+  "cards": {
+    "title": "Cards",
+    "linkTitle": "Web development",
+    "linkBody": "From your first line of HTML to your first job.",
+    "plainTitle": "A card that lifts",
+    "plainBody": "Hover it: it rises 4px, unless you asked for reduced motion."
+  },
+  "field": {
+    "title": "Field",
+    "label": "Resource title",
+    "placeholder": "Example: Closures explained",
+    "hint": "Up to 120 characters.",
+    "levelLabel": "Level",
+    "levelBeginner": "Beginner",
+    "levelAdvanced": "Advanced",
+    "submit": "Check the form",
+    "valid": "The form is valid."
+  },
+  "alerts": {
+    "title": "Alerts",
+    "info": "Your progress is saved on this device until you sign in.",
+    "success": "Your contribution was sent for review.",
+    "warning": "This resource opens on another site.",
+    "error": "We could not save your change."
+  },
+  "toasts": {
+    "title": "Toasts",
+    "show": "Show toast",
+    "showUndo": "Show toast with Undo",
+    "saved": "Saved.",
+    "target": "Your target is now Mastery. You can change it anytime.",
+    "undone": "Undo presses: {{presses}}"
+  },
+  "modal": {
+    "title": "Dialog",
+    "open": "Open dialog",
+    "heading": "Change your target",
+    "body": "Progress re-counts against the new depth. Rings on finished topics do not change.",
+    "confirm": "Done"
+  },
+  "states": {
+    "title": "Loading, empty and error",
+    "emptyTitle": "No contributions yet",
+    "emptyBody": "Be the first to suggest a resource.",
+    "emptyPrimary": "Suggest a resource",
+    "emptySecondary": "Browse the map",
+    "errorTitle": "The road broke for a moment",
+    "errorBody": "We could not load the map. Your progress is saved and nothing was lost.",
+    "errorSecondary": "Show as a list",
+    "retries": "Try again presses: {{presses}}"
+  },
+  "crash": {
+    "message": "Design preview crash route"
+  }
+}

@@ -1,0 +1,39 @@
+/* Cards (Main.dc.html): white, neutral-300 border, radius 22 or 26, lift on hover. */
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.large {
+  border-radius: var(--radius-card-lg);
+}
+
+.link {
+  text-decoration: none;
+}
+
+.lift {
+  transition:
+    transform var(--motion-duration) var(--motion-easing),
+    box-shadow var(--motion-duration) var(--motion-easing);
+}
+
+.lift:hover {
+  transform: translateY(var(--motion-lift));
+  box-shadow: var(--shadow-card-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift {
+    transition: none;
+  }
+
+  .lift:hover {
+    transform: none;
+  }
+}

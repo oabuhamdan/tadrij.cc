@@ -1,7 +1,10 @@
 /*
  * Design tokens: the only file with raw colour values (Stylelint `color-no-hex` elsewhere).
- * Source: design system board `project/Main.dc.html`, canvas version 1794946293-bec5.
- * Item 2 completes this set (radii, shadows, spacing, fonts); names stay stable.
+ * Source: design system board `project/Main.dc.html`, states board `project/StatesAR.dc.html`,
+ * `Avatar`, `Thumb`, `SiteHeader`, `PanelSide`; canvas version 1794946293-bec5.
+ * Names stay stable; later items consume these, they do not add raw values.
+ * Breakpoints cannot be custom properties (media queries do not read them); they are fixed:
+ * phone menu at `max-width: 900px`, panel side menu stacked at `max-width: 1023px`.
  */
 :root {
   /* palette: brand teal */
@@ -23,6 +26,7 @@
   --color-text-muted: #5B6B6E;
   --color-text-soft: #2C3E42;
   --color-surface: #FFFFFF;
+  --color-surface-subtle: #FAFBFA; /* back bar, map ground */
   --color-ground: #F5F7F6; /* page background */
   --color-neutral-100: #EEF2F1;
   --color-neutral-200: #E7ECEA;
@@ -35,9 +39,144 @@
   --color-error-text: #8C1D18;
   --color-error-soft: #FDECEA;
 
-  /* type: IBM Plex Sans Arabic for Arabic and the UI, IBM Plex Sans for Latin and numbers.
-     Bundled by item 2; until then the system stack (no font request at runtime). */
-  --font-ui: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif;
+  /* depth stripes, trail and depth rings (depth switch, the map of item 5) */
+  --color-depth-off: #C9D3D0;
+  --color-trail: #B9C7C4;
+  --color-ring-track: #D5DEDB;
+  --color-ring-track-off: #E9EEEC;
+
+  /* panel identity (initial square in the side menu, PanelSide) */
+  --color-panel-student-bg: #CDE6E2;
+  --color-panel-student-fg: #0A4F50;
+  --color-panel-owner-bg: #E9B27A;
+  --color-panel-owner-fg: #0F3B3A;
+  --color-panel-admin-bg: #A99BD6;
+  --color-panel-admin-fg: #0F3B3A;
+
+  /* overlays */
+  --color-on-ink-muted: rgb(207 227 222 / 50%); /* mist-strong on ink: dashed lines */
+  --color-on-ink-faint: rgb(207 227 222 / 35%);
+  --color-scrim: rgb(15 59 58 / 45%); /* behind a modal */
+  --color-swatch-edge: rgb(20 38 43 / 8%);
+
+  /* illustration palette: portraits (Avatar, keys p01..p12 in the board's order) and topic
+     covers (Thumb); shades precomputed from the board's shade() so nothing is computed at
+     runtime. Line colours shared by every portrait follow. */
+
+  /* p01 (layla) */
+  --illus-p01-bg: #F6D9B5;
+  --illus-p01-skin: #E8B896;
+  --illus-p01-neck: #D1A687; /* skin x 0.9 */
+  --illus-p01-hair: #3B2418;
+  --illus-p01-shirt: #0E6B6B;
+  --illus-p01-collar: #0A4B4B; /* shirt x 0.7 */
+
+  /* p02 (sara) */
+  --illus-p02-bg: #F3D3DD;
+  --illus-p02-skin: #D9A27E;
+  --illus-p02-hijab: #B5476A;
+  --illus-p02-hijab-rim: #913955; /* hijab x 0.8 */
+  --illus-p02-shirt: #2F4F6F;
+  --illus-p02-collar: #21374E; /* shirt x 0.7 */
+
+  /* p03 (omar) */
+  --illus-p03-bg: #CDE6E2;
+  --illus-p03-skin: #C68E64;
+  --illus-p03-neck: #B2805A; /* skin x 0.9 */
+  --illus-p03-hair: #1F1612;
+  --illus-p03-shirt: #0F3B3A;
+  --illus-p03-collar: #0B2929; /* shirt x 0.7 */
+
+  /* p04 (yousef) */
+  --illus-p04-bg: #E2DDF2;
+  --illus-p04-skin: #E2B08A;
+  --illus-p04-neck: #CB9E7C; /* skin x 0.9 */
+  --illus-p04-hair: #5A3A22;
+  --illus-p04-shirt: #3D2F78;
+  --illus-p04-collar: #2B2154; /* shirt x 0.7 */
+
+  /* p05 (reem) */
+  --illus-p05-bg: #D8E8C8;
+  --illus-p05-skin: #EAC2A0;
+  --illus-p05-hijab: #0E6B6B;
+  --illus-p05-hijab-rim: #0B5656; /* hijab x 0.8 */
+  --illus-p05-shirt: #5B4B8A;
+  --illus-p05-collar: #403561; /* shirt x 0.7 */
+
+  /* p06 (khaled) */
+  --illus-p06-bg: #FBE3C8;
+  --illus-p06-skin: #B97A54;
+  --illus-p06-neck: #A76E4C; /* skin x 0.9 */
+  --illus-p06-hair: #2B211B;
+  --illus-p06-shirt: #7A4208;
+  --illus-p06-collar: #552E06; /* shirt x 0.7 */
+
+  /* p07 (nour) */
+  --illus-p07-bg: #CDE6E2;
+  --illus-p07-skin: #E5B48F;
+  --illus-p07-hijab: #E08A1E;
+  --illus-p07-hijab-rim: #B36E18; /* hijab x 0.8 */
+  --illus-p07-shirt: #0F3B3A;
+  --illus-p07-collar: #0B2929; /* shirt x 0.7 */
+
+  /* p08 (muna) */
+  --illus-p08-bg: #E9E6F2;
+  --illus-p08-skin: #DDA882;
+  --illus-p08-neck: #C79775; /* skin x 0.9 */
+  --illus-p08-hair: #16100D;
+  --illus-p08-shirt: #3D2F78;
+  --illus-p08-collar: #2B2154; /* shirt x 0.7 */
+
+  /* p09 (ahmad) */
+  --illus-p09-bg: #E7EDF6;
+  --illus-p09-skin: #C99067;
+  --illus-p09-neck: #B5825D; /* skin x 0.9 */
+  --illus-p09-hair: #2A1E18;
+  --illus-p09-shirt: #2F4F6F;
+  --illus-p09-collar: #21374E; /* shirt x 0.7 */
+
+  /* p10 (hiba) */
+  --illus-p10-bg: #FDF0DC;
+  --illus-p10-skin: #E9BC98;
+  --illus-p10-hijab: #3D5A80;
+  --illus-p10-hijab-rim: #314866; /* hijab x 0.8 */
+  --illus-p10-shirt: #B5476A;
+  --illus-p10-collar: #7F324A; /* shirt x 0.7 */
+
+  /* p11 (sameer) */
+  --illus-p11-bg: #FDF0DC;
+  --illus-p11-skin: #D49B72;
+  --illus-p11-neck: #BF8C67; /* skin x 0.9 */
+  --illus-p11-hair: #4A3426;
+  --illus-p11-shirt: #0E6B6B;
+  --illus-p11-collar: #0A4B4B; /* shirt x 0.7 */
+
+  /* p12 (rana) */
+  --illus-p12-bg: #E3F1EF;
+  --illus-p12-skin: #F0C9A8;
+  --illus-p12-neck: #D8B597; /* skin x 0.9 */
+  --illus-p12-hair: #6B3B07;
+  --illus-p12-shirt: #E08A1E;
+  --illus-p12-collar: #9D6115; /* shirt x 0.7 */
+  --illus-eye: #1D2A2E;
+  --illus-brow: #3B2A20;
+  --illus-smile: #7A3B2E;
+  --illus-cheek: #E07A6A;
+  --illus-shadow: #000000;
+  --illus-cover-web: #0E6B6B;
+  --illus-cover-js: #0F3B3A;
+  --illus-cover-git: #2E5E73;
+  --illus-cover-react: #0A4F50;
+  --illus-cover-node: #3E5257;
+  --illus-cover-sql: #3D5A80;
+  --illus-cover-python: #5B4B8A;
+  --illus-cover-bi: #2F4F6F;
+  --illus-cover-mobile: #8FA19D;
+  --illus-cover-deploy: #7A4208;
+
+  /* type: Latin glyphs and digits from IBM Plex Sans, Arabic falls through to IBM Plex Sans
+     Arabic (Main.dc.html: "Latin terms and numbers take IBM Plex Sans"); both bundled. */
+  --font-ui: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
   --font-latin: "IBM Plex Sans", system-ui, sans-serif;
   --font-size-display: 52px;
   --line-height-display: 1.25;
@@ -46,9 +185,45 @@
   --font-size-h3: 22px;
   --font-size-body: 17px;
   --line-height-body: 1.85;
+  --font-size-lead: 15px;
   --font-size-small: 14px;
+  --font-size-caption: 13px;
+  --font-size-micro: 12px;
+  --font-size-stat: 34px;
   --font-weight-bold: 700;
   --font-weight-semibold: 600;
+  --font-weight-medium: 500;
+  --font-weight-regular: 400;
+
+  /* radii */
+  --radius-xs: 8px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-2xl: 18px;
+  --radius-card: 22px;
+  --radius-panel: 24px;
+  --radius-card-lg: 26px;
+  --radius-pill: 999px;
+
+  /* shadows */
+  --shadow-menu: 0 18px 40px rgb(15 59 58 / 18%);
+  --shadow-card-hover: 0 18px 36px rgb(15 59 58 / 14%);
+  --shadow-button-hover: 0 10px 24px rgb(14 107 107 / 25%);
+  --shadow-segment: 0 1px 3px rgb(20 38 43 / 16%);
+  --shadow-available: 0 0 0 6px rgb(244 163 64 / 20%);
+
+  /* layout */
+  --layout-max: 1240px;
+  --gutter: 24px;
+  --control-height-lg: 56px;
+  --control-height-md: 42px;
+  --control-height-sm: 34px;
+  --touch-min: 44px;
+  --z-header: 20;
+  --z-overlay: 50;
+  --z-toast: 60;
 
   /* motion: cards lift 4px on hover, buttons press 1px; all off under reduced motion */
   --motion-lift: -4px;
@@ -60,4 +235,10 @@
   /* focus ring */
   --focus-ring: 3px solid var(--color-amber-strong);
   --focus-offset: 2px;
+}
+
+@media (width <= 900px) {
+  :root {
+    --gutter: 16px;
+  }
 }

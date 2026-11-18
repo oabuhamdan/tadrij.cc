@@ -1,6 +1,6 @@
 /**
  * String resources: one namespace per folder, discovered from `strings.{en,ar}.json` files
- * (`src/app/` and each `src/features/<feature>/`), so a feature never edits a central list.
+ * (`src/app/`, `src/design-system/` and each `src/features/<feature>/`), so a feature never edits a central list.
  * `stringsProblems` is the rule the parity test enforces: both languages carry the same keys,
  * no value is empty, and plural keys are complete for each language.
  */
@@ -94,7 +94,11 @@ export function stringsProblems(resources: Resources): string[] {
 /** The app's own string files, found at build time (no central list). */
 export function discoveredStringFiles(): Record<string, StringTree> {
   return import.meta.glob<StringTree>(
-    ["../app/strings.{en,ar}.json", "../features/*/strings.{en,ar}.json"],
+    [
+      "../app/strings.{en,ar}.json",
+      "../design-system/strings.{en,ar}.json",
+      "../features/*/strings.{en,ar}.json",
+    ],
     { eager: true, import: "default" },
   );
 }

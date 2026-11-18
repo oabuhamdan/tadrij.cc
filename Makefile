@@ -80,11 +80,11 @@ check-backend: env db-up
 	cd backend && $(PY)/ruff check . && $(PY)/ruff format --check . && $(PY)/mypy && $(PY)/pytest
 
 # Migrate and seed the dev database, then the API on API_PORT (reload) and Vite on WEB_PORT
-# proxying /api; Ctrl-C stops both. Real clock.
+# proxying /api, with the design preview (/design-system) on; Ctrl-C stops both. Real clock.
 dev: migrate seed
 	@$(load_env) trap 'kill 0' EXIT; \
 	(cd backend && $(PY)/uvicorn app.main:app --reload --host 127.0.0.1 --port "$$API_PORT") & \
-	(cd frontend && $(FE_BIN)/vite) & \
+	(cd frontend && VITE_DESIGN_PREVIEW=1 $(FE_BIN)/vite) & \
 	wait
 
 # Regenerate the frontend API types from the backend's OpenAPI document (no server needed).
@@ -105,14 +105,16 @@ check-frontend: env
 	  || { echo "frontend/$(API_SCHEMA) is out of date with the backend API: run make gen-api"; exit 1; }
 
 # Playwright on the installed Chrome against a fresh masar_e2e_$(SLOT), a frozen clock, the API on
-# $(E2E_API_PORT) and the production build (vite preview, real CSP) on $(E2E_WEB_PORT).
+# $(E2E_API_PORT) and the production build (vite preview, real CSP) on $(E2E_WEB_PORT), built with
+# the design preview (/design-system) on so journeys can drive the shared components.
 e2e: env db-up
 	@$(load_env) export DATABASE_URL="$${DATABASE_URL%/*}/$(E2E_DB)" MASAR_ENV=test \
 	  MASAR_NOW=$(FROZEN_NOW) MASAR_TZ=$(FROZEN_TZ) API_PORT=$(E2E_API_PORT) WEB_PORT=$(E2E_WEB_PORT) \
 	  CORS_ORIGINS=http://127.0.0.1:$(E2E_WEB_PORT); \
 	cd backend && $(PY)/python -m app.core.db_admin recreate --require-prefix $(E2E_DB_PREFIX) \
 	  && $(PY)/alembic upgrade head && $(PY)/python -m app.seed \
-	  && cd ../frontend && $(FE_BIN)/vite build --logLevel warn && $(FE_BIN)/playwright test $(E2E_ARGS)
+	  && cd ../frontend && VITE_DESIGN_PREVIEW=1 $(FE_BIN)/vite build --logLevel warn \
+	  && $(FE_BIN)/playwright test $(E2E_ARGS)
 
 # check-backend, check-frontend and e2e in order on slot $(SLOT), stopping at the first failure.
 check:

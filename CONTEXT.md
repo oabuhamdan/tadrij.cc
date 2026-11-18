@@ -59,6 +59,10 @@ Platform staff. Sees everything: users and roles, paths and owners, courses to a
 **Panel**:
 The side-menu area a role works in: student (S), path owner (O), admin (A).
 
+**Viewer**:
+Whoever is looking at a page right now: a visitor, or a signed-in person with a display name and the panels they have. The shell (navbar, avatar menu, phone menu, side menu) is drawn from the viewer.
+_Avoid_: current user, me (in code)
+
 ### Community
 
 **Contribution**:

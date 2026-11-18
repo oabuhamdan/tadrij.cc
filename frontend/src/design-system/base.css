@@ -1,5 +1,6 @@
 /* Base styles: page colours from tokens, logical properties only, reduced motion honoured. */
 @import url("./tokens.css");
+@import url("./fonts.css");
 
 *,
 *::before,

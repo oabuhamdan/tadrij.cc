@@ -1,0 +1,108 @@
+/* Loading, error and empty states (StatesAR.dc.html, Main.dc.html). */
+.loading,
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.loading {
+  padding: 16px;
+}
+
+.bone {
+  display: block;
+  background: var(--color-neutral-200);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.boneTitle {
+  inline-size: 60%;
+  block-size: 22px;
+  border-radius: var(--radius-xs);
+}
+
+.boneLine {
+  inline-size: 85%;
+  block-size: 12px;
+  border-radius: 6px;
+  background: var(--color-neutral-100);
+}
+
+.boneBlock {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  block-size: 140px;
+  padding-inline: 20px;
+  border-radius: var(--radius-lg);
+  background: var(--color-ground);
+}
+
+.boneDot {
+  inline-size: 48px;
+  block-size: 48px;
+  border-radius: 50%;
+}
+
+.boneLink {
+  inline-size: 40px;
+  block-size: 4px;
+}
+
+.loadingText {
+  min-block-size: 1.6em;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+@keyframes shimmer {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.centered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+}
+
+.empty {
+  border: 1.5px dashed var(--color-neutral-500);
+  border-radius: var(--radius-card);
+}
+
+.title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.5;
+}
+
+.body {
+  max-inline-size: 48ch;
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-small);
+  line-height: 1.7;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-block-start: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bone {
+    animation: none;
+  }
+}

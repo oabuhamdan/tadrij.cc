@@ -4,11 +4,11 @@ import { I18nextProvider } from "react-i18next";
 import { RouterProvider } from "react-router/dom";
 import { createQueryClient } from "../api/queryClient";
 import { ClockProvider } from "../clock";
+import { LoadingState, ToastProvider } from "../design-system";
 import { i18n } from "../i18n/i18n";
-import { LoadingState } from "./LoadingState";
 import { createAppRouter } from "./router";
 
-/** The root: query client, strings, the app clock, then the routes. */
+/** The root: query client, strings, the app clock, the toast region, then the routes. */
 export function App() {
   const [queryClient] = useState(createQueryClient);
   const [router] = useState(createAppRouter);
@@ -16,7 +16,9 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
         <ClockProvider fallback={<LoadingState />}>
-          <RouterProvider router={router} />
+          <ToastProvider>
+            <RouterProvider router={router} />
+          </ToastProvider>
         </ClockProvider>
       </I18nextProvider>
     </QueryClientProvider>

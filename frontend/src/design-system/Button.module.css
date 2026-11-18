@@ -1,0 +1,113 @@
+/* Buttons (Main.dc.html): hover shadow and a 1px press, both off under reduced motion. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 2px solid transparent;
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform var(--motion-duration-fast) var(--motion-easing),
+    box-shadow var(--motion-duration) var(--motion-easing);
+}
+
+.button:hover {
+  box-shadow: var(--shadow-button-hover);
+}
+
+.button:active {
+  transform: translateY(var(--motion-press));
+}
+
+.lg {
+  min-block-size: var(--control-height-lg);
+  padding-inline: 24px;
+  border-radius: var(--radius-xl);
+  font-size: var(--font-size-body);
+}
+
+.md {
+  min-block-size: var(--control-height-md);
+  padding-inline: 16px;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-lead);
+}
+
+.sm {
+  min-block-size: var(--control-height-sm);
+  padding-inline: 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-caption);
+}
+
+.primary {
+  background: var(--color-brand);
+  color: var(--color-surface);
+}
+
+.secondary {
+  border-color: var(--color-neutral-300);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-semibold);
+}
+
+.accent {
+  background: var(--color-amber);
+  color: var(--color-ink);
+}
+
+.contribute {
+  border-color: var(--color-amber-strong);
+  background: var(--color-surface);
+  color: var(--color-amber-text);
+}
+
+.dangerText {
+  padding-inline: 4px;
+  background: transparent;
+  color: var(--color-error);
+  font-weight: var(--font-weight-semibold);
+}
+
+.dangerText:hover {
+  box-shadow: none;
+  text-decoration: underline;
+}
+
+/* Locked: neutral, no hover, no press (Main.dc.html "مقفل"). */
+.button:disabled,
+.button[aria-disabled="true"] {
+  border-color: transparent;
+  background: var(--color-neutral-200);
+  color: var(--color-disabled-text);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+
+.icon {
+  inline-size: 48px;
+  min-block-size: 48px;
+  block-size: 48px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+
+  .button:hover,
+  .button:active {
+    box-shadow: none;
+    transform: none;
+  }
+}

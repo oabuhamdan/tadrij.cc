@@ -1,0 +1,46 @@
+/* Alerts: soft tone background, coloured border at the inline start. */
+.alert {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-block: 14px;
+  padding-inline: 16px;
+  border-inline-start: 4px solid currentcolor;
+  border-radius: var(--radius-lg);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-bold);
+}
+
+.body {
+  color: var(--color-text-soft);
+  font-size: var(--font-size-small);
+  line-height: 1.7;
+}
+
+.action {
+  margin-block-start: 8px;
+}
+
+.info {
+  background: var(--color-mist);
+  color: var(--color-brand-deep);
+}
+
+.success {
+  background: var(--color-mist);
+  color: var(--color-brand);
+}
+
+.warning {
+  background: var(--color-amber-soft);
+  color: var(--color-amber-text);
+}
+
+.error {
+  background: var(--color-error-soft);
+  color: var(--color-error-text);
+}

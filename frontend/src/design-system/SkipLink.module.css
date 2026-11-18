@@ -1,0 +1,19 @@
+/* Off-screen until focused, then pinned at the inline start of the top edge. */
+.skip {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  z-index: var(--z-toast);
+  padding-block: 10px;
+  padding-inline: 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}

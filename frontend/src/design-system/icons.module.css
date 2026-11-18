@@ -1,0 +1,35 @@
+/* Icon and illustration colours, from tokens. */
+.forward {
+  flex: none;
+}
+
+/* Drawn pointing to the inline start of Arabic; a left-to-right page mirrors it. */
+.forward:dir(ltr) {
+  transform: scaleX(-1);
+}
+
+.brandStroke {
+  flex: none;
+  stroke: var(--color-brand);
+}
+
+.trail {
+  stroke: var(--color-trail);
+}
+
+.walked {
+  stroke: var(--color-brand);
+}
+
+.start {
+  fill: var(--color-brand);
+}
+
+.goal {
+  fill: var(--color-amber-soft);
+  stroke: var(--color-amber-strong);
+}
+
+.cross {
+  stroke: var(--color-error);
+}

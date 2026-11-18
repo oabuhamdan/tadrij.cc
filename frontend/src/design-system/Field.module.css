@@ -1,0 +1,58 @@
+/* Field (Main.dc.html): 14px semibold label, 50px control, radius 12, 1.5px neutral-500 border. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+}
+
+.marker {
+  margin-inline-start: 4px;
+  color: var(--color-error);
+}
+
+.control {
+  min-block-size: 50px;
+  padding-inline: 14px;
+  border: 1.5px solid var(--color-neutral-500);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-regular);
+}
+
+textarea.control {
+  min-block-size: 120px;
+  padding-block: 12px;
+  resize: block;
+}
+
+.control::placeholder {
+  color: var(--color-text-muted);
+}
+
+.invalid {
+  border-color: var(--color-error);
+}
+
+.hint,
+.error {
+  margin: 0;
+  font-size: var(--font-size-caption);
+  line-height: 1.6;
+}
+
+.hint {
+  color: var(--color-text-muted);
+}
+
+.error {
+  color: var(--color-error-text);
+  font-weight: var(--font-weight-semibold);
+}

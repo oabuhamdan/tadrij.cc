@@ -1,0 +1,108 @@
+/**
+ * A modal dialog on the native `<dialog>` with `showModal()`, so the rest of the page is inert.
+ * It is labelled by its title, keeps Tab inside, closes on Escape, locks page scroll and gives
+ * focus back to whatever opened it. The phone menu (M01) is a full-screen `Modal`.
+ */
+import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
+import { useTranslation } from "react-i18next";
+import { CloseIcon } from "./icons";
+import styles from "./Modal.module.css";
+
+interface ModalProps {
+  open: boolean;
+  /** Called on Escape and the close button; the parent sets `open` to false. */
+  onClose: () => void;
+  title: string;
+  /** "md" a centred dialog; "full" covers the screen (phone menu). */
+  size?: "md" | "full";
+  /** Replaces the default close button label ("Close"). */
+  closeLabel?: string;
+  children: ReactNode;
+}
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function focusables(root: HTMLElement): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)];
+}
+
+/** Keeps Tab on the dialog's own controls, wrapping at both ends. */
+function trapTab(event: KeyboardEvent, dialog: HTMLDialogElement): void {
+  if (event.key !== "Tab") return;
+  const items = focusables(dialog);
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (!first || !last) return;
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+/** A controlled modal: render it with `open` and close it from `onClose`. */
+export function Modal({ open, onClose, title, size = "md", closeLabel, children }: ModalProps) {
+  const { t } = useTranslation();
+  const ref = useRef<HTMLDialogElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const titleId = useId();
+  useOpenEffect(open, ref, titleRef);
+
+  return (
+    <dialog
+      ref={ref}
+      className={`${styles.dialog} ${size === "full" ? styles.full : styles.md}`}
+      aria-labelledby={titleId}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+    >
+      {open ? (
+        <>
+          <header className={styles.header}>
+            <h2 id={titleId} ref={titleRef} tabIndex={-1} className={styles.title}>
+              {title}
+            </h2>
+            <button type="button" className={styles.close} onClick={onClose}>
+              <CloseIcon size={18} />
+              <span>{closeLabel ?? t("design-system:close")}</span>
+            </button>
+          </header>
+          <div className={styles.body}>{children}</div>
+        </>
+      ) : null}
+    </dialog>
+  );
+}
+
+/** Opens the dialog, focuses its first control, traps Tab, locks scroll; undoes it all on close. */
+function useOpenEffect(
+  open: boolean,
+  ref: RefObject<HTMLDialogElement | null>,
+  titleRef: RefObject<HTMLHeadingElement | null>,
+): void {
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!open || !dialog) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    if (!dialog.open) dialog.showModal();
+    root.style.overflow = "hidden";
+    const first = focusables(dialog)[0];
+    (first ?? titleRef.current)?.focus();
+    const trap = (event: KeyboardEvent) => {
+      trapTab(event, dialog);
+    };
+    dialog.addEventListener("keydown", trap);
+    return () => {
+      dialog.removeEventListener("keydown", trap);
+      if (dialog.open) dialog.close();
+      root.style.overflow = previousOverflow;
+      if (opener?.isConnected) opener.focus();
+    };
+  }, [open, ref, titleRef]);
+}
