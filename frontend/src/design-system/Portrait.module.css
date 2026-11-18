@@ -1,0 +1,90 @@
+/* Portrait fills and strokes (Avatar.dc.html); the palette comes from the svg's custom properties. */
+.portrait {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.bg {
+  fill: var(--portrait-bg);
+}
+
+.dot {
+  fill: var(--color-surface);
+  opacity: 0.45;
+}
+
+.hair {
+  fill: var(--portrait-hair);
+}
+
+.hijab {
+  fill: var(--portrait-hijab);
+}
+
+.hijabRim {
+  fill: none;
+  stroke: var(--portrait-hijab-rim);
+  stroke-width: 3;
+}
+
+.shirt {
+  fill: var(--portrait-shirt);
+}
+
+.collar {
+  fill: none;
+  stroke: var(--portrait-collar);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.neck {
+  fill: var(--portrait-neck);
+}
+
+.face {
+  fill: var(--portrait-skin);
+}
+
+.beard {
+  fill: var(--portrait-hair);
+  opacity: 0.92;
+}
+
+.eye {
+  fill: var(--illus-eye);
+}
+
+.brow,
+.browHijab {
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.brow {
+  stroke: var(--portrait-hair);
+}
+
+.browHijab {
+  stroke: var(--illus-brow);
+}
+
+.smile {
+  fill: none;
+  stroke: var(--illus-smile);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.cheek {
+  fill: var(--illus-cheek);
+  opacity: 0.25;
+}
+
+.glass {
+  fill: none;
+  stroke: var(--illus-eye);
+  stroke-width: 1.6;
+}

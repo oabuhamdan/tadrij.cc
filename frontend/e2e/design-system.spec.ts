@@ -20,6 +20,8 @@ const COPY = {
     dialog: "غيّر هدفك",
     close: "إغلاق",
     done: "تم",
+    saveDraft: "احفظ مسودة",
+    draftSaved: "حُفظت المسودة.",
     fieldLabel: "عنوان المصدر",
     submit: "افحص النموذج",
     missing: "هذا الحقل مطلوب.",
@@ -44,6 +46,8 @@ const COPY = {
     dialog: "Change your target",
     close: "Close",
     done: "Done",
+    saveDraft: "Save a draft",
+    draftSaved: "Draft saved.",
     fieldLabel: "Resource title",
     submit: "Check the form",
     missing: "This field is required.",
@@ -144,6 +148,42 @@ test("a plain toast waits while hovered and disappears after its time", async ({
   await expect(toast).toHaveCount(0, { timeout: 7000 });
 });
 
+test("a toast with Undo stays 8 seconds and waits while focus is inside it", async ({ page, lang }) => {
+  test.setTimeout(45_000);
+  await page.goto(PREVIEW);
+  const showUndo = page.getByRole("button", { name: COPY[lang].showUndo });
+  const toast = page.getByText(COPY[lang].target);
+  await showUndo.click();
+  await page.waitForTimeout(6500);
+  await expect(toast).toBeVisible();
+  await expect(toast).toHaveCount(0, { timeout: 3000 });
+
+  await showUndo.click();
+  await page.getByRole("button", { name: COPY[lang].undo, exact: true }).focus();
+  await page.waitForTimeout(9000);
+  await expect(toast).toBeVisible();
+  await showUndo.focus();
+  await expect(toast).toHaveCount(0, { timeout: 10_000 });
+});
+
+test("a toast raised inside an open dialog can be used, and Escape closes only the toast", async ({ page, lang }) => {
+  await page.goto(PREVIEW);
+  await page.getByRole("button", { name: COPY[lang].openDialog }).click();
+  const dialog = page.getByRole("dialog", { name: COPY[lang].dialog });
+  const save = dialog.getByRole("button", { name: COPY[lang].saveDraft });
+  await save.click();
+  await expect(dialog.getByRole("status").filter({ hasText: COPY[lang].draftSaved })).toBeVisible();
+  await dialog.getByRole("button", { name: COPY[lang].undo }).click();
+  await expect(page.getByTestId("modal-undo-count")).toHaveText(COPY[lang].undone);
+  await expect(page.getByText(COPY[lang].draftSaved)).toHaveCount(0);
+
+  await save.click();
+  await dialog.getByRole("button", { name: COPY[lang].dismiss }).focus();
+  await page.keyboard.press("Escape");
+  await expect(page.getByText(COPY[lang].draftSaved)).toHaveCount(0);
+  await expect(dialog).toBeVisible();
+});
+
 test("the dialog takes focus, keeps Tab inside, closes on Escape and returns focus", async ({ page, lang }) => {
   await page.goto(PREVIEW);
   const opener = page.getByRole("button", { name: COPY[lang].openDialog });
@@ -152,9 +192,12 @@ test("the dialog takes focus, keeps Tab inside, closes on Escape and returns foc
   const dialog = page.getByRole("dialog", { name: COPY[lang].dialog });
   await expect(dialog).toBeVisible();
   const close = dialog.getByRole("button", { name: COPY[lang].close });
+  const save = dialog.getByRole("button", { name: COPY[lang].saveDraft });
   const done = dialog.getByRole("button", { name: COPY[lang].done });
   await expect(close).toBeFocused();
   await expect(page.locator("html")).toHaveCSS("overflow", "hidden");
+  await page.keyboard.press("Tab");
+  await expect(save).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(done).toBeFocused();
   await page.keyboard.press("Tab");

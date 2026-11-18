@@ -6,5 +6,26 @@
   "dismiss": "Dismiss",
   "skipToContent": "Skip to content",
   "required": "required",
-  "locked": "Locked"
+  "locked": "Locked",
+  "depth": {
+    "label": "Depth",
+    "essentials": "Essentials",
+    "practitioner": "Practitioner",
+    "mastery": "Mastery"
+  },
+  "avatar": {
+    "illustrated": "Illustrated portrait: {{name}}"
+  },
+  "thumb": {
+    "web": "Illustration: browser window",
+    "js": "Illustration: JavaScript logo",
+    "git": "Illustration: Git branches",
+    "react": "Illustration: React atom",
+    "node": "Illustration: servers",
+    "sql": "Illustration: data table",
+    "python": "Illustration: a chart in Python",
+    "bi": "Illustration: dashboard",
+    "mobile": "Illustration: phone",
+    "deploy": "Illustration: launch rocket"
+  }
 }

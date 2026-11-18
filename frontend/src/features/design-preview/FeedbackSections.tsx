@@ -44,10 +44,12 @@ export function ToastsSection() {
   );
 }
 
-/** A button opening a dialog with a field and a confirm button. */
+/** A dialog with a button that raises a toast with Undo while the dialog stays open. */
 export function ModalSection() {
   const { t } = useTranslation();
+  const toast = useToast();
   const [open, setOpen] = useState(false);
+  const [undone, setUndone] = useState(0);
   const close = () => {
     setOpen(false);
   };
@@ -67,6 +69,23 @@ export function ModalSection() {
       <Modal open={open} onClose={close} title={t("design-preview:modal.heading")}>
         <div className={styles.stack}>
           <p className={styles.bodyText}>{t("design-preview:modal.body")}</p>
+          <Button
+            size="md"
+            variant="secondary"
+            onClick={() => {
+              toast.show({
+                message: t("design-preview:modal.saved"),
+                action: {
+                  onAction: () => {
+                    setUndone((count) => count + 1);
+                  },
+                },
+              });
+            }}
+          >
+            {t("design-preview:modal.save")}
+          </Button>
+          <span data-testid="modal-undo-count">{t("design-preview:toasts.undone", { presses: undone })}</span>
           <Button size="md" onClick={close}>
             {t("design-preview:modal.confirm")}
           </Button>

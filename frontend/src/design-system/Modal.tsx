@@ -1,12 +1,14 @@
 /**
  * A modal dialog on the native `<dialog>` with `showModal()`, so the rest of the page is inert.
  * It is labelled by its title, keeps Tab inside, closes on Escape, locks page scroll and gives
- * focus back to whatever opened it. The phone menu (M01) is a full-screen `Modal`.
+ * focus back to whatever opened it. A toast raised while it is open renders inside it (the rest
+ * of the page is inert). The phone menu (M01) is a full-screen `Modal`.
  */
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { CloseIcon } from "./icons";
 import styles from "./Modal.module.css";
+import { ToastOutlet } from "./ToastProvider";
 
 interface ModalProps {
   open: boolean;
@@ -72,6 +74,7 @@ export function Modal({ open, onClose, title, size = "md", closeLabel, children 
             </button>
           </header>
           <div className={styles.body}>{children}</div>
+          <ToastOutlet />
         </>
       ) : null}
     </dialog>

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildResources, discoveredStringFiles, stringsProblems } from "./resources";
 
 const ERROR_CODES = [
@@ -28,8 +28,20 @@ const FIELD_REASONS = [
 describe("strings files", () => {
   const resources = buildResources(discoveredStringFiles());
 
-  it("are in step in Arabic and English for every namespace", () => {
-    expect(stringsProblems(resources)).toEqual([]);
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("are in step in Arabic and English for every namespace, the design preview's included", () => {
+    vi.stubEnv("VITE_DESIGN_PREVIEW", "1");
+    const withPreview = buildResources(discoveredStringFiles());
+    expect(Object.keys(withPreview.en)).toContain("design-preview");
+    expect(stringsProblems(withPreview)).toEqual([]);
+  });
+
+  it("leave the design preview's strings out when its build flag is off (production)", () => {
+    vi.stubEnv("VITE_DESIGN_PREVIEW", "");
+    expect(Object.keys(buildResources(discoveredStringFiles()).en)).not.toContain("design-preview");
   });
 
   it("carry every shell key the spec lists, error codes and field reasons included", () => {

@@ -1,0 +1,18 @@
+/* Avatars: a circle (Avatar.dc.html); the initial uses the student panel colours. */
+.avatar {
+  display: block;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.initial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-panel-student-bg);
+  color: var(--color-panel-student-fg);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+}

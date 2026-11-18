@@ -1,0 +1,72 @@
+/* Depth switch (Main.dc.html): segmented control, 4px gap and padding, radius 14; radios 46px. */
+.group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  inline-size: 100%;
+  max-inline-size: 420px;
+  padding: 4px;
+  border-radius: var(--radius-lg);
+  background: var(--color-neutral-100);
+  container-type: inline-size;
+}
+
+.radio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 46px;
+  padding-inline: 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.radio[aria-disabled="true"] {
+  color: var(--color-disabled-text);
+  cursor: not-allowed;
+}
+
+.checked {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-segment);
+  color: var(--color-brand-deep);
+  font-weight: var(--font-weight-bold);
+}
+
+.stripes {
+  display: flex;
+  flex: none;
+  gap: 3px;
+}
+
+.stripe {
+  display: block;
+  inline-size: 10px;
+  block-size: 4px;
+  border-radius: 2px;
+  background: var(--color-depth-off);
+}
+
+.stripeOn {
+  background: var(--color-amber);
+}
+
+/* Narrow screens (the design has only the 420px desktop switch): stripes above the label so
+   "Practitioner" and each depth's stripes stay inside their radio at 390px. */
+@container (inline-size < 400px) {
+  .radio {
+    flex-direction: column;
+    gap: 6px;
+    padding-block: 6px;
+    padding-inline: 4px;
+    text-align: center;
+  }
+}

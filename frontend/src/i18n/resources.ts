@@ -91,14 +91,25 @@ export function stringsProblems(resources: Resources): string[] {
   return problems;
 }
 
-/** The app's own string files, found at build time (no central list). */
+/**
+ * The app's own string files, found at build time (no central list). The design preview's
+ * strings join only when its build flag is on, so production bundles leave them out, as they
+ * leave out its routes (`src/features/design-preview/routes.tsx`).
+ */
 export function discoveredStringFiles(): Record<string, StringTree> {
-  return import.meta.glob<StringTree>(
+  const files = import.meta.glob<StringTree>(
     [
       "../app/strings.{en,ar}.json",
       "../design-system/strings.{en,ar}.json",
       "../features/*/strings.{en,ar}.json",
+      "!../features/design-preview/strings.{en,ar}.json",
     ],
     { eager: true, import: "default" },
   );
+  if (import.meta.env.VITE_DESIGN_PREVIEW !== "1") return files;
+  const preview = import.meta.glob<StringTree>("../features/design-preview/strings.{en,ar}.json", {
+    eager: true,
+    import: "default",
+  });
+  return { ...files, ...preview };
 }

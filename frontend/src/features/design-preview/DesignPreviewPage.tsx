@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { SkipLink } from "../../design-system";
 import { AlertsSection, ButtonsSection, CardsSection, FieldSection, TagsSection } from "./ControlSections";
 import styles from "./DesignPreview.module.css";
+import { CoversSection, DepthSection, PhotosSection, PortraitsSection, StatsSection } from "./DisplaySections";
 import { ModalSection, StatesSection, ToastsSection } from "./FeedbackSections";
 import { PaletteSection, TypeSection } from "./FoundationSections";
 
@@ -25,6 +26,11 @@ export function DesignPreviewPage() {
         <ToastsSection />
         <ModalSection />
         <StatesSection />
+        <PortraitsSection />
+        <PhotosSection />
+        <CoversSection />
+        <DepthSection />
+        <StatsSection />
       </main>
     </>
   );

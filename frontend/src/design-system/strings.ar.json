@@ -6,5 +6,26 @@
   "dismiss": "إخفاء",
   "skipToContent": "انتقل إلى المحتوى",
   "required": "مطلوب",
-  "locked": "مقفل"
+  "locked": "مقفل",
+  "depth": {
+    "label": "العمق",
+    "essentials": "الأساسيات",
+    "practitioner": "التمكّن",
+    "mastery": "الإتقان"
+  },
+  "avatar": {
+    "illustrated": "صورة توضيحية: {{name}}"
+  },
+  "thumb": {
+    "web": "رسم: نافذة متصفّح",
+    "js": "رسم: شعار JavaScript",
+    "git": "رسم: فروع Git",
+    "react": "رسم: ذرّة React",
+    "node": "رسم: خوادم",
+    "sql": "رسم: جدول بيانات",
+    "python": "رسم: رسم بياني في Python",
+    "bi": "رسم: لوحة مؤشرات",
+    "mobile": "رسم: هاتف",
+    "deploy": "رسم: صاروخ إطلاق"
+  }
 }

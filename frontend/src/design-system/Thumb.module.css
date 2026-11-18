@@ -1,0 +1,7 @@
+/* Cover box (Thumb.dc.html): full width, fixed height, cropped to fill. */
+.thumb {
+  display: block;
+  inline-size: 100%;
+  object-fit: cover;
+  overflow: hidden;
+}

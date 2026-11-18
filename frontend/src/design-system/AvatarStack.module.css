@@ -1,0 +1,26 @@
+/* Avatar stack (Main.dc.html): 3px white ring, -14px inline-start overlap, label 14px. */
+.stack {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.faces {
+  display: flex;
+  align-items: center;
+}
+
+.ring {
+  display: block;
+  border: 3px solid var(--color-surface);
+  border-radius: 50%;
+}
+
+.ring + .ring {
+  margin-inline-start: -14px;
+}
+
+.label {
+  color: var(--color-text-soft);
+  font-size: var(--font-size-small);
+}

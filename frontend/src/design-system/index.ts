@@ -1,15 +1,23 @@
 /** The design system's public components; screens import from here (see README.md). */
 export { Alert, type AlertTone } from "./Alert";
+export { Avatar, type AvatarPerson } from "./Avatar";
+export { AvatarStack } from "./AvatarStack";
 export { Button, ButtonLink, IconButton, type ButtonSize, type ButtonVariant } from "./Button";
 export { Card } from "./Card";
+export { DEPTHS, type Depth } from "./depth";
+export { DepthSwitch } from "./DepthSwitch";
 export { EmptyState } from "./EmptyState";
 export { ErrorState } from "./ErrorState";
 export { Field } from "./Field";
 export { CheckIcon, ChevronForward, CloseIcon, MapIcon } from "./icons";
 export { LoadingState } from "./LoadingState";
 export { Modal } from "./Modal";
+export { PORTRAIT_KEYS, type PortraitKey } from "./portraits";
 export { SkipLink } from "./SkipLink";
+export { StatTile } from "./StatTile";
 export { Tag, type TagTone } from "./Tag";
+export { Thumb } from "./Thumb";
 export type { ToastAction, ToastOptions } from "./toastContext";
 export { ToastProvider } from "./ToastProvider";
+export { TOPIC_KINDS, type TopicKind } from "./topicIllustrations";
 export { useToast } from "./useToast";

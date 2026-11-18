@@ -27,3 +27,12 @@ export const ToastContext = createContext<ToastApi | null>(null);
 /** design note: a toast confirms for 5 s; with Undo it stays 8 s so there is time to revert. */
 export const TOAST_DEFAULT_MS = 5000;
 export const TOAST_WITH_ACTION_MS = 8000;
+
+/**
+ * Registers an element that toasts render into instead of the page's own region, and returns
+ * the unregister function. An open modal dialog makes the rest of the page inert (even the top
+ * layer), so a toast raised while it is open must live inside it to be usable.
+ */
+export type AttachToastOutlet = (element: HTMLElement) => () => void;
+
+export const ToastOutletContext = createContext<AttachToastOutlet | null>(null);

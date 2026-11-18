@@ -1,12 +1,21 @@
 /**
  * Toasts (`Main.dc.html` and `StatesAR.dc.html` status toast): one at a time, in a polite live
- * region that exists from the first render so screen readers announce each new toast.
+ * region that exists from the first render so screen readers announce each new toast. While a
+ * modal dialog is open the toast renders into the dialog's `ToastOutlet` instead.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { CheckIcon, CloseIcon } from "./icons";
 import styles from "./Toast.module.css";
-import { TOAST_DEFAULT_MS, TOAST_WITH_ACTION_MS, ToastContext, type ToastOptions } from "./toastContext";
+import {
+  TOAST_DEFAULT_MS,
+  TOAST_WITH_ACTION_MS,
+  ToastContext,
+  ToastOutletContext,
+  type AttachToastOutlet,
+  type ToastOptions,
+} from "./toastContext";
 
 interface ShownToast extends ToastOptions {
   id: number;
@@ -26,14 +35,35 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToast({ ...options, id: nextId.current, durationMs });
   }, []);
   const api = useMemo(() => ({ show, dismiss }), [show, dismiss]);
+  const [outlets, setOutlets] = useState<HTMLElement[]>([]);
+  const attach = useCallback<AttachToastOutlet>((element) => {
+    setOutlets((list) => [...list, element]);
+    return () => {
+      setOutlets((list) => list.filter((other) => other !== element));
+    };
+  }, []);
+  const outlet = outlets.at(-1);
+  const shown = toast ? <Toast key={toast.id} toast={toast} onDismiss={dismiss} /> : null;
   return (
     <ToastContext.Provider value={api}>
-      {children}
+      <ToastOutletContext.Provider value={attach}>{children}</ToastOutletContext.Provider>
       <div className={styles.region} role="status" aria-live="polite">
-        {toast ? <Toast key={toast.id} toast={toast} onDismiss={dismiss} /> : null}
+        {outlet ? null : shown}
       </div>
+      {outlet && shown ? createPortal(shown, outlet) : null}
     </ToastContext.Provider>
   );
+}
+
+/** A toast region inside a modal dialog; the newest mounted outlet receives the toast. */
+export function ToastOutlet() {
+  const attach = useContext(ToastOutletContext);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!attach || !ref.current) return;
+    return attach(ref.current);
+  }, [attach]);
+  return <div ref={ref} className={styles.region} role="status" aria-live="polite" />;
 }
 
 /** One toast: closes after its time, which pauses while it is hovered or focused. */
@@ -88,7 +118,11 @@ function usePausedWhileEngaged(ref: RefObject<HTMLDivElement | null>, onDismiss:
       if (!element.contains(event.relatedTarget as Node | null)) setFocused(false);
     };
     const key = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onDismiss();
+      if (event.key !== "Escape") return;
+      // Escape closes the toast only, not a dialog it sits in.
+      event.preventDefault();
+      event.stopPropagation();
+      onDismiss();
     };
     element.addEventListener("mouseenter", enter);
     element.addEventListener("mouseleave", leave);
