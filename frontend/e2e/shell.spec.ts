@@ -8,6 +8,15 @@ const NOT_FOUND: Record<Language, string> = { ar: "الصفحة غير موجو�
 const HOME_LINK: Record<Language, string> = { ar: "العودة إلى الرئيسية", en: "Back to home" };
 const OTHER: Record<Language, Language> = { ar: "en", en: "ar" };
 
+/** Presses Tab until `target` has focus (at most 20 times), as a keyboard user would. */
+async function tabTo(page: import("@playwright/test").Page, target: import("@playwright/test").Locator) {
+  for (let step = 0; step < 20; step += 1) {
+    await page.keyboard.press("Tab");
+    if (await target.evaluate((element) => element === document.activeElement)) return;
+  }
+  throw new Error("Tab never reached the element");
+}
+
 async function expectLanguage(page: import("@playwright/test").Page, lang: Language) {
   await expect(page.locator("html")).toHaveAttribute("lang", lang);
   await expect(page.locator("html")).toHaveAttribute("dir", DIR[lang]);
@@ -37,9 +46,8 @@ test("the language switch works from the keyboard and survives a reload", async 
   await page.goto("/");
   const other = OTHER[lang];
   await expectLanguage(page, lang);
-  const button = page.getByRole("button", { name: lang === "ar" ? "English" : "العربية" });
-  await page.keyboard.press("Tab");
-  await expect(button).toBeFocused();
+  const button = page.getByRole("banner").getByRole("button", { name: lang === "ar" ? "English" : "العربية" });
+  await tabTo(page, button);
   await expect(button).toHaveCSS("outline-style", "solid");
   await page.keyboard.press("Enter");
   await expectLanguage(page, other);
@@ -52,9 +60,8 @@ test("an unknown URL shows the localized not-found page with a working link home
   await page.goto("/no-such-page");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(NOT_FOUND[lang]);
   await expectNoSeriousA11yViolations(page);
-  const link = page.getByRole("link", { name: HOME_LINK[lang] });
-  await page.keyboard.press("Tab");
-  await expect(link).toBeFocused();
+  const link = page.getByRole("main").getByRole("link", { name: HOME_LINK[lang] });
+  await tabTo(page, link);
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL("/");
   await expectLanguage(page, lang);
@@ -94,7 +101,7 @@ test.describe("reduced motion", () => {
 
   test("turns transitions off", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("button")).toHaveCSS("transition-duration", "1e-05s");
+    await expect(page.getByRole("banner").getByRole("button")).toHaveCSS("transition-duration", "1e-05s");
   });
 });
 

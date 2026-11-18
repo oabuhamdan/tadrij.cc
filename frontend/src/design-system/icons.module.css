@@ -8,6 +8,15 @@
   transform: scaleX(-1);
 }
 
+/* Drawn pointing to the inline end of Arabic (back); a left-to-right page mirrors it. */
+.back {
+  flex: none;
+}
+
+.back:dir(ltr) {
+  transform: scaleX(-1);
+}
+
 .brandStroke {
   flex: none;
   stroke: var(--color-brand);

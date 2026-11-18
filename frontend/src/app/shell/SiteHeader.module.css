@@ -1,0 +1,93 @@
+/*
+ * Navbar row (SiteHeader.dc.html): 1240px wide, 10px block padding, 14px gaps; nav items with a
+ * 3px amber underline on the current one. Phone (max-width 900px, tokens.css): logo and Menu only.
+ */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-inline-size: var(--layout-max);
+  margin-inline: auto;
+  padding-block: 10px;
+  padding-inline: var(--gutter);
+}
+
+.nav {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-inline-size: 0;
+  overflow: auto hidden;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.navLink {
+  flex: none;
+  padding-block: 10px 8px;
+  padding-inline: 12px;
+  border-block-end: 3px solid transparent;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.current {
+  border-block-end-color: var(--color-amber);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-bold);
+}
+
+.wide {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+}
+
+.phone {
+  display: none;
+}
+
+/* Keeps the account area's width while the viewer is unknown (no sign-in flash). */
+.placeholder {
+  display: block;
+  inline-size: 200px;
+  block-size: 42px;
+}
+
+.signIn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-block-size: 40px;
+  padding-inline: 8px;
+  color: var(--color-brand);
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.signUp {
+  flex: none;
+  font-weight: var(--font-weight-semibold);
+}
+
+.myPanel {
+  flex: none;
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+}
+
+@media (width <= 900px) {
+  .nav,
+  .wide {
+    display: none;
+  }
+
+  .phone {
+    display: flex;
+    margin-inline-start: auto;
+  }
+}

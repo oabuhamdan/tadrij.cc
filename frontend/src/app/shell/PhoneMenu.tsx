@@ -1,0 +1,105 @@
+/**
+ * The phone menu (M01; design note `n_M01`), shown under 900px: a "Menu" button opening a
+ * full-screen `Modal` (focus trap, Escape, focus return) with the account block, the six
+ * sections and the language button. Choosing a link closes it.
+ */
+import { useId, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
+import { Avatar, ButtonLink, ChevronForward, MenuIcon, Modal } from "../../design-system";
+import { LanguageButton } from "./LanguageButton";
+import { Logo } from "./Logo";
+import { PANEL_LABEL_KEY } from "./panelLabels";
+import styles from "./PhoneMenu.module.css";
+import { ACCOUNT_PATHS, panelHomePath, PUBLIC_PATHS, PUBLIC_SECTIONS } from "./sitePaths";
+import type { Viewer, ViewerState } from "./viewer";
+
+interface PhoneMenuProps {
+  viewerState: ViewerState;
+}
+
+/** The "Menu" button and the menu it opens. */
+export function PhoneMenu({ viewerState }: PhoneMenuProps) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const dialogId = useId();
+  const close = () => {
+    setOpen(false);
+  };
+  return (
+    <>
+      <button
+        type="button"
+        className={styles.open}
+        aria-expanded={open}
+        aria-controls={dialogId}
+        onClick={() => {
+          setOpen(true);
+        }}
+      >
+        <MenuIcon />
+        {t("app:menu.open")}
+      </button>
+      <Modal id={dialogId} open={open} onClose={close} title={t("app:menu.open")} closeLabel={t("app:menu.close")} size="full">
+        <div className={styles.body}>
+          <Logo onNavigate={close} />
+          <AccountBlock viewerState={viewerState} onNavigate={close} />
+          <nav aria-label={t("app:nav.main")} className={styles.nav}>
+            {PUBLIC_SECTIONS.map((section) => (
+              <Link key={section} to={PUBLIC_PATHS[section]} className={styles.navLink} onClick={close}>
+                <span>{t(`app:nav.${section}`)}</span>
+                <ChevronForward className={styles.chevron} />
+              </Link>
+            ))}
+          </nav>
+          <LanguageButton look="menu" />
+        </div>
+      </Modal>
+    </>
+  );
+}
+
+interface AccountBlockProps extends PhoneMenuProps {
+  onNavigate: () => void;
+}
+
+/** Sign up and Sign in for a visitor, the viewer's card for a signed-in person, nothing while unknown. */
+function AccountBlock({ viewerState, onNavigate }: AccountBlockProps) {
+  const { t } = useTranslation();
+  if (viewerState.status === "loading") return null;
+  if (viewerState.viewer === null) {
+    return (
+      <div className={styles.visitor}>
+        <ButtonLink to={ACCOUNT_PATHS.signUp} className={styles.grow} onClick={onNavigate}>
+          {t("app:account.signUp")}
+        </ButtonLink>
+        <ButtonLink to={ACCOUNT_PATHS.signIn} variant="secondary" className={`${styles.grow} ${styles.outlined}`} onClick={onNavigate}>
+          {t("app:account.signIn")}
+        </ButtonLink>
+      </div>
+    );
+  }
+  return <ViewerCard viewer={viewerState.viewer} onNavigate={onNavigate} />;
+}
+
+/** The signed-in card: initial, name, how many panels, one link per panel. */
+function ViewerCard({ viewer, onNavigate }: { viewer: Viewer; onNavigate: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <section className={styles.card} aria-label={viewer.display_name}>
+      <div className={styles.who}>
+        <Avatar name={viewer.display_name} size={48} decorative />
+        <span className={styles.whoText}>
+          <strong className={styles.name}>{viewer.display_name}</strong>
+          <span className={styles.count}>{t("app:menu.panelCount", { count: viewer.panels.length })}</span>
+        </span>
+      </div>
+      {viewer.panels.map((panel) => (
+        <Link key={panel} to={panelHomePath(panel)} className={styles.panelLink} onClick={onNavigate}>
+          <span>{t(PANEL_LABEL_KEY[panel])}</span>
+          {panel === "student" ? <span className={styles.hint}>{t("app:menu.studentHint")}</span> : null}
+        </Link>
+      ))}
+    </section>
+  );
+}

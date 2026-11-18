@@ -5,14 +5,37 @@
     "building": "المنصّة قيد البناء. المسارات والدورات والجلسات المباشرة قادمة قريباً.",
     "now": "الآن: {{time}} ({{zone}})"
   },
+  "nav": {
+    "home": "مسار، الصفحة الرئيسية",
+    "main": "التنقّل الرئيسي",
+    "roadmaps": "المسارات",
+    "courses": "الدورات",
+    "live": "التدريب المباشر",
+    "calendar": "تقويمنا",
+    "trainers": "المدرّبون",
+    "contact": "تواصل معنا"
+  },
+  "account": {
+    "signIn": "تسجيل الدخول",
+    "signUp": "أنشئ حساباً",
+    "myPanel": "لوحتي",
+    "menu": "قائمة الحساب",
+    "yourPanels": "لوحاتك"
+  },
+  "panels": {
+    "student": "لوحة الطالب",
+    "owner": "لوحة مالك المسار",
+    "admin": "الإدارة العامة"
+  },
   "language": {
-    "switchTo": "English",
-    "switchLabel": "تغيير اللغة"
+    "otherName": "English",
+    "switchAria": "Switch language to English"
   },
   "notFound": {
     "title": "الصفحة غير موجودة",
     "body": "الصفحة التي طلبتها غير موجودة.",
-    "home": "العودة إلى الرئيسية"
+    "home": "العودة إلى الرئيسية",
+    "crumb": "الصفحة غير موجودة"
   },
   "error": {
     "title": "حدث خطأ ما",
@@ -42,5 +65,29 @@
     "invalid_format": "الصيغة غير صحيحة.",
     "invalid_url": "أدخل رابطاً صحيحاً يبدأ بـ https.",
     "invalid": "القيمة غير صحيحة."
-  }
+  },
+  "back": {
+    "back": "رجوع",
+    "crumbs": "مسار التنقّل",
+    "home": "الرئيسية"
+  },
+  "footer": {
+    "tagline": "خرائط تعلّم بالعربية، يرسمها مدرّبون حقيقيون ويمشونها معك.",
+    "learn": "تعلّم",
+    "about": "مسار",
+    "writeToUs": "راسلنا",
+    "copyright": "© {{year}} مسار"
+  },
+  "menu": {
+    "open": "القائمة",
+    "close": "إغلاق",
+    "panelCount_zero": "ليست لديك لوحات",
+    "panelCount_one": "لديك لوحة واحدة",
+    "panelCount_two": "لديك لوحتان",
+    "panelCount_few": "لديك {{count}} لوحات",
+    "panelCount_many": "لديك {{count}} لوحة",
+    "panelCount_other": "لديك {{count}} لوحة",
+    "studentHint": "تقدّمي ودوراتي"
+  },
+  "pageTitle": "{{title}} · مسار"
 }

@@ -19,6 +19,8 @@ interface ModalProps {
   size?: "md" | "full";
   /** Replaces the default close button label ("Close"). */
   closeLabel?: string;
+  /** The dialog's id, for an opener's `aria-controls`. */
+  id?: string;
   children: ReactNode;
 }
 
@@ -45,7 +47,7 @@ function trapTab(event: KeyboardEvent, dialog: HTMLDialogElement): void {
 }
 
 /** A controlled modal: render it with `open` and close it from `onClose`. */
-export function Modal({ open, onClose, title, size = "md", closeLabel, children }: ModalProps) {
+export function Modal({ open, onClose, title, size = "md", closeLabel, id, children }: ModalProps) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -55,6 +57,7 @@ export function Modal({ open, onClose, title, size = "md", closeLabel, children 
   return (
     <dialog
       ref={ref}
+      id={id}
       className={`${styles.dialog} ${size === "full" ? styles.full : styles.md}`}
       aria-labelledby={titleId}
       onCancel={(event) => {

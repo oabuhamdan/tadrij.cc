@@ -7,3 +7,4 @@ One folder per feature (CLAUDE.md "Parallel work"). The shell discovers these fi
 - `README.md`: what the feature does, its routes and endpoints, the rules it enforces.
 
 Data hooks call `api` from `src/api/client.ts`; time comes from `src/clock/`.
+- Public pages render inside `SiteLayout` and link only to addresses in `src/app/shell/sitePaths.ts` (see `src/app/shell/README.md`).

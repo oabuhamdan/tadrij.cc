@@ -1,0 +1,86 @@
+/* Footer (SiteFooter.dc.html): ink ground, mist text, amber headings, white links. */
+.footer {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-ink);
+  color: var(--color-mist-strong);
+}
+
+.trail {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.contours {
+  stroke: var(--color-mist-strong);
+  stroke-opacity: 0.08;
+}
+
+.amberTrail {
+  stroke: var(--color-amber);
+  stroke-opacity: 0.35;
+}
+
+.inner {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+  max-inline-size: var(--layout-max);
+  margin-inline: auto;
+  padding-block: 44px;
+  padding-inline: var(--gutter);
+  font-size: var(--font-size-lead);
+}
+
+.brandBlock {
+  display: flex;
+  flex: 2 1 280px;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.brand {
+  color: var(--color-surface);
+  font-size: 26px;
+  font-weight: var(--font-weight-bold);
+}
+
+.tagline {
+  max-inline-size: 360px;
+  margin: 0;
+  line-height: 1.8;
+}
+
+.group {
+  display: flex;
+  flex: 1 1 150px;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.contact {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.heading {
+  color: var(--color-amber);
+}
+
+.link,
+.email {
+  color: var(--color-surface);
+}
+
+.email {
+  overflow-wrap: anywhere;
+}
+
+.copyright {
+  font-size: var(--font-size-caption);
+}

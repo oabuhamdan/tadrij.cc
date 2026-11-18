@@ -9,10 +9,6 @@
   padding-inline: var(--gutter);
 }
 
-.page:focus {
-  outline: none;
-}
-
 .title {
   margin: 0;
   color: var(--color-ink);

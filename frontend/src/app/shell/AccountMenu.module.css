@@ -1,0 +1,66 @@
+/* Avatar button (42px, amber ring) and its menu: 250px, radius 16, menu shadow (SiteHeader). */
+.root {
+  position: relative;
+  flex: none;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 42px;
+  block-size: 42px;
+  padding: 0;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-panel-student-bg);
+  box-shadow: 0 0 0 2px var(--color-amber);
+  cursor: pointer;
+}
+
+.popover {
+  position: absolute;
+  inset-block-start: 52px;
+  inset-inline-end: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  inline-size: 250px;
+  max-inline-size: calc(100vi - 2 * var(--gutter));
+  padding: 8px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-menu);
+}
+
+.heading {
+  padding-block: 8px 6px;
+  padding-inline: 10px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.menu:focus {
+  outline: none;
+}
+
+.item {
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.item:hover,
+.item:focus {
+  background: var(--color-neutral-100);
+}

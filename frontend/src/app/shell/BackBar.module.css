@@ -1,0 +1,52 @@
+/* Back bar (SiteHeader.dc.html second row): subtle surface, 38px back button, 14px breadcrumb. */
+.bar {
+  border-block-start: 1px solid var(--color-neutral-100);
+  background: var(--color-surface-subtle);
+}
+
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  max-inline-size: var(--layout-max);
+  margin-inline: auto;
+  padding-block: 7px;
+  padding-inline: var(--gutter);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 38px;
+  padding-inline: 12px 14px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.crumbLink {
+  color: var(--color-text-muted);
+}
+
+.current {
+  overflow: hidden;
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

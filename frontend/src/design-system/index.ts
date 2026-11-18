@@ -9,7 +9,7 @@ export { DepthSwitch } from "./DepthSwitch";
 export { EmptyState } from "./EmptyState";
 export { ErrorState } from "./ErrorState";
 export { Field } from "./Field";
-export { CheckIcon, ChevronForward, CloseIcon, MapIcon } from "./icons";
+export { CheckIcon, ChevronBack, ChevronForward, CloseIcon, MapIcon, MenuIcon } from "./icons";
 export { LoadingState } from "./LoadingState";
 export { Modal } from "./Modal";
 export { PORTRAIT_KEYS, type PortraitKey } from "./portraits";

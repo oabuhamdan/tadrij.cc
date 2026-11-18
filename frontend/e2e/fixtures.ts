@@ -15,6 +15,11 @@ export type Language = "ar" | "en";
 export interface E2eOptions {
   /** The project's language; its context starts with this language stored. */
   lang: Language;
+  /**
+   * Console errors this one test causes on purpose (the router error page journey), matched
+   * exactly by pattern; every other console error still fails the test. Empty by default.
+   */
+  expectedConsoleErrors: RegExp[];
 }
 
 /** The media settings the web server's CSP was built from (exported by `make e2e`). */
@@ -44,8 +49,9 @@ interface Fixtures {
 
 export const test = base.extend<E2eOptions & Fixtures>({
   lang: ["ar", { option: true }],
+  expectedConsoleErrors: [[], { option: true }],
   baselineGuard: [
-    async ({ context, page, baseURL }, use) => {
+    async ({ context, page, baseURL, expectedConsoleErrors }, use) => {
       const problems: string[] = [];
       const webOrigin = new URL(baseURL ?? "").origin;
       const media = new Set(mediaHostNames(mediaHosts()));
@@ -56,7 +62,10 @@ export const test = base.extend<E2eOptions & Fixtures>({
         return route.fulfill(stubFor(route.request()));
       });
       page.on("console", (message) => {
-        if (message.type() === "error") problems.push(`console.error: ${message.text()}`);
+        if (message.type() !== "error") return;
+        const text = message.text();
+        if (expectedConsoleErrors.some((pattern) => pattern.test(text))) return;
+        problems.push(`console.error: ${text}`);
       });
       page.on("pageerror", (error) => {
         problems.push(`page error: ${error.message}`);

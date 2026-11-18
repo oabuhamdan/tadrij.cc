@@ -1,4 +1,4 @@
-/* Layout of the shell's own placeholder pages (home, not found, error). */
+/* Content of the shell's own placeholder pages (home, not found, error). */
 .page {
   display: flex;
   flex-direction: column;

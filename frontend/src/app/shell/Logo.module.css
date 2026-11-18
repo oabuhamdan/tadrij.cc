@@ -1,0 +1,35 @@
+/* Logo (SiteHeader.dc.html): 36px tile and the brand word at 24px bold. */
+.logo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.tile {
+  fill: var(--color-ink);
+}
+
+.trail {
+  stroke: var(--color-mist-strong);
+}
+
+.bar {
+  fill: var(--color-amber);
+}
+
+.barFaint {
+  opacity: 0.55;
+}
+
+.start {
+  fill: var(--color-surface);
+}
+
+.word {
+  font-size: 24px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+}

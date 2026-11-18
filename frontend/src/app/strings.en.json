@@ -5,14 +5,37 @@
     "building": "The platform is being built. Paths, courses and live sessions arrive soon.",
     "now": "Now: {{time}} ({{zone}})"
   },
+  "nav": {
+    "home": "Masar home",
+    "main": "Main navigation",
+    "roadmaps": "Roadmaps",
+    "courses": "Courses",
+    "live": "Live Training",
+    "calendar": "Our Calendar",
+    "trainers": "Trainers",
+    "contact": "Contact Us"
+  },
+  "account": {
+    "signIn": "Sign in",
+    "signUp": "Sign up",
+    "myPanel": "My panel",
+    "menu": "Account menu",
+    "yourPanels": "Your panels"
+  },
+  "panels": {
+    "student": "Student panel",
+    "owner": "Path owner panel",
+    "admin": "General admin"
+  },
   "language": {
-    "switchTo": "العربية",
-    "switchLabel": "Switch language"
+    "otherName": "العربية",
+    "switchAria": "التبديل إلى العربية"
   },
   "notFound": {
     "title": "Page not found",
     "body": "The page you asked for does not exist.",
-    "home": "Back to home"
+    "home": "Back to home",
+    "crumb": "Page not found"
   },
   "error": {
     "title": "Something went wrong",
@@ -42,5 +65,25 @@
     "invalid_format": "This format is not valid.",
     "invalid_url": "Enter a valid https link.",
     "invalid": "This value is not valid."
-  }
+  },
+  "back": {
+    "back": "Back",
+    "crumbs": "Breadcrumb",
+    "home": "Home"
+  },
+  "footer": {
+    "tagline": "Learning maps in Arabic, drawn by real trainers who walk them with you.",
+    "learn": "Learn",
+    "about": "Masar",
+    "writeToUs": "Write to us",
+    "copyright": "© {{year}} Masar"
+  },
+  "menu": {
+    "open": "Menu",
+    "close": "Close",
+    "panelCount_one": "You have 1 panel",
+    "panelCount_other": "You have {{count}} panels",
+    "studentHint": "My progress and courses"
+  },
+  "pageTitle": "{{title}} · Masar"
 }

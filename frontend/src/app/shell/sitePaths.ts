@@ -1,0 +1,54 @@
+/**
+ * Every address the shell links to (spec feature 3, "Site paths module"). The navbar, footer,
+ * menus and panel shell use only these, and the feature that serves a page serves exactly this
+ * path; until it lands, the link opens the not-found page.
+ */
+import type { Panel } from "./viewer";
+
+export const HOME_PATH = "/";
+
+/** The six public sections, in navbar order (SiteHeader.dc.html). */
+export const PUBLIC_SECTIONS = ["roadmaps", "courses", "live", "calendar", "trainers", "contact"] as const;
+export type PublicSection = (typeof PUBLIC_SECTIONS)[number];
+
+export const PUBLIC_PATHS: Record<PublicSection, string> = {
+  roadmaps: "/roadmaps",
+  courses: "/courses",
+  live: "/live",
+  calendar: "/calendar",
+  trainers: "/trainers",
+  contact: "/contact",
+};
+
+/** Served by item 3 (`auth`). */
+export const ACCOUNT_PATHS = { signIn: "/sign-in", signUp: "/sign-up" } as const;
+
+/** Each panel's side-menu items and their addresses; the first item is the panel's home. */
+export const PANEL_PATHS = {
+  student: {
+    overview: "/dashboard",
+    roadmap: "/my/roadmap",
+    courses: "/my/courses",
+    live: "/my/live",
+    contrib: "/my/contributions",
+  },
+  owner: {
+    overview: "/owner",
+    students: "/owner/students",
+    editor: "/owner/editor",
+    live: "/owner/live",
+    contrib: "/owner/contributions",
+  },
+  admin: {
+    overview: "/admin",
+    users: "/admin/users",
+    paths: "/admin/paths",
+    content: "/admin/content",
+    contrib: "/admin/contributions",
+  },
+} as const satisfies Record<Panel, Record<string, string>>;
+
+/** Where a panel opens (its overview). */
+export function panelHomePath(panel: Panel): string {
+  return PANEL_PATHS[panel].overview;
+}

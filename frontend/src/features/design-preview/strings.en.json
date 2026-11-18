@@ -120,5 +120,8 @@
     "statUsers": "All users",
     "statPaths": "Published paths",
     "statContributions": "Contributions to review"
+  },
+  "site": {
+    "intro": "A sample public page inside the site layout, with this section marked in the navbar."
   }
 }

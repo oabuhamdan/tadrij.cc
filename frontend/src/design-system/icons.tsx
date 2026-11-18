@@ -35,6 +35,50 @@ export function ChevronForward({ size = 18, className }: IconProps) {
   );
 }
 
+/**
+ * The "back" chevron of the back bar (SiteHeader.dc.html): drawn pointing right (back in Arabic)
+ * and mirrored in left-to-right pages.
+ */
+export function ChevronBack({ size = 18, className }: IconProps) {
+  return (
+    <svg
+      className={[styles.back, className].filter(Boolean).join(" ")}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M9 6l6 6-6 6" />
+    </svg>
+  );
+}
+
+/** Three lines: the navbar's "Menu" button on a phone (M01). */
+export function MenuIcon({ size = 20, className }: IconProps) {
+  return (
+    <svg
+      className={className}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </svg>
+  );
+}
+
 /** A check mark in the current text colour (accepted tag, toast). */
 export function CheckIcon({ size = 14, className }: IconProps) {
   return (
