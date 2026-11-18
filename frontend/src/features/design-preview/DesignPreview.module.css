@@ -198,3 +198,13 @@
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 16px;
 }
+
+/* Sample panel screen content beside the side menu. */
+.panelSample {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}

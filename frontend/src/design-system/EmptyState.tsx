@@ -14,12 +14,13 @@ interface EmptyStateProps {
   /** Up to two actions (a `Button` or `ButtonLink` each), the first one primary. */
   primaryAction?: ReactNode;
   secondaryAction?: ReactNode;
-  headingLevel?: 2 | 3;
+  /** 1 when the state is the whole page (the panel guard). */
+  headingLevel?: 1 | 2 | 3;
 }
 
 /** A dashed box with the screen's own title, body and actions. */
 export function EmptyState({ title, body, illustration, primaryAction, secondaryAction, headingLevel = 2 }: EmptyStateProps) {
-  const Heading = headingLevel === 3 ? "h3" : "h2";
+  const Heading = headingLevel === 1 ? "h1" : headingLevel === 3 ? "h3" : "h2";
   return (
     <div className={`${styles.centered} ${styles.empty}`}>
       {illustration === "trail" ? <TrailIllustration /> : null}

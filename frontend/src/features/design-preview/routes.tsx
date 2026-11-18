@@ -17,6 +17,10 @@ export const routes: RouteObject[] =
           lazy: async () => ({ Component: (await import("./SitePreviewPage")).SitePreviewPage }),
         },
         {
+          path: "design-system/panel/:panel",
+          lazy: async () => ({ Component: (await import("./PanelPreviewPage")).PanelPreviewPage }),
+        },
+        {
           path: "design-system/crash",
           lazy: async () => ({ Component: (await import("./CrashPage")).CrashPage }),
         },

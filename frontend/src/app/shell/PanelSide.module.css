@@ -1,0 +1,190 @@
+/*
+ * Panel side menu (PanelSide.dc.html): ink card, radius 24, 18/16 padding, 16px gaps; items 15px
+ * on a dashed trail at the inline start, the current one white with an amber dot and halo;
+ * amber badge at the inline end; dashed "other panels" links.
+ */
+.side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding-block: 18px;
+  padding-inline: 16px;
+  border-radius: var(--radius-panel);
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.trail {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  color: var(--color-mist-strong);
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+.identity {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-inline-size: 0;
+}
+
+.initial {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 46px;
+  block-size: 46px;
+  border-radius: var(--radius-lg);
+  font-size: 18px;
+  font-weight: var(--font-weight-bold);
+}
+
+.student {
+  background: var(--color-panel-student-bg);
+  color: var(--color-panel-student-fg);
+}
+
+.owner {
+  background: var(--color-panel-owner-bg);
+  color: var(--color-panel-owner-fg);
+}
+
+.admin {
+  background: var(--color-panel-admin-bg);
+  color: var(--color-panel-admin-fg);
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.name {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  color: var(--color-mist-strong);
+  font-size: var(--font-size-caption);
+}
+
+.nav {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dashes {
+  position: absolute;
+  inset-block: 22px;
+  inset-inline-start: 21px;
+  border-inline-start: 2px dashed var(--color-on-ink-faint);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: var(--touch-min);
+  padding-block: 12px;
+  padding-inline: 14px;
+  border-radius: var(--radius-lg);
+  color: var(--color-surface);
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.item:hover {
+  background: var(--color-on-ink-hover);
+}
+
+.current,
+.current:hover {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-bold);
+}
+
+.dot {
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 14px;
+  block-size: 14px;
+  border: 2px solid var(--color-mist-strong);
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+
+.current .dot {
+  border: 0;
+  background: var(--color-amber);
+  box-shadow: 0 0 0 4px var(--color-amber-halo);
+}
+
+.label {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-inline-size: 24px;
+  block-size: 24px;
+  padding-inline: 6px;
+  border-radius: var(--radius-xs);
+  background: var(--color-amber);
+  color: var(--color-ink);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+}
+
+.others {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--color-on-ink-rule);
+}
+
+.othersTitle {
+  padding-inline: 4px;
+  color: var(--color-mist-strong);
+  font-size: var(--font-size-caption);
+}
+
+.otherLink {
+  padding-block: 10px;
+  padding-inline: 12px;
+  border: 1px dashed var(--color-on-ink-muted);
+  border-radius: var(--radius-md);
+  color: var(--color-surface);
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.item:focus-visible,
+.otherLink:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}

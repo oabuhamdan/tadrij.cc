@@ -1,6 +1,6 @@
 # shell
 
-The frame every public page is drawn in (spec feature 3, `site-shell`; design `SiteHeader`, `SiteFooter`, `M01-MobileMenu`, canvas version 1794946293-bec5). Owned by item 2; later items consume it through `index.ts`.
+The frame every public page and every panel screen is drawn in (spec features 3 `site-shell` and 4 `panel-shell`; design `SiteHeader`, `SiteFooter`, `M01-MobileMenu`, `PanelSide`, canvas version 1794946293-bec5). Owned by item 2; later items consume it through `index.ts`.
 
 ## Use it in a page
 
@@ -14,6 +14,20 @@ usePageTitle(t("roadmaps:title"));           // "Roadmaps · Masar"; no argument
 - `SiteLayout({active?, back?, crumb?, children})`: skip link, navbar, the back bar when `back` is given (every page except Home), `<main id="main">`, footer.
 - `active` is one of the six sections and is underlined with `aria-current="page"`.
 
+## Use it in a panel screen
+
+```tsx
+usePageTitle(t("owner:students.title"));
+<PanelLayout panel="owner" active="students" back={{ to: HOME_PATH, label: t("app:back.home") }}
+  crumb={t("owner:students.title")} badges={{ contrib: toReview }}>
+  …screen content…
+</PanelLayout>
+```
+
+- `PanelLayout({panel, active, back?, crumb?, badges?, children})`: skip link, the navbar in panel mode, the back bar when `back` is given, `PanelSide` beside `<main id="main">` (280px at the inline start; stacked above the content under 1024px), footer. `active` and the `badges` keys are typed to that panel's items.
+- Guard (`PanelGuardState`, drawn in `SiteLayout`): viewer loading shows `LoadingState`; a visitor, or a failed viewer call, sees "Sign in to open your panel" with Sign in; a viewer without this panel sees "You do not have this panel" with a link to their first panel and Back to home. Nothing of the panel renders in these states. **The guard is presentation only: every panel endpoint authorizes by role and ownership on the server.**
+- Badges come from the screen's own data (items 12, 14, 17, 20); a count of 0 or none draws nothing, and a count is read as "3 new".
+
 ## Pieces
 
 - `SiteHeader`: logo, the six sections, language button, account area. Visitor: Sign in, Sign up. Signed in (student mode): My panel and `AccountMenu`. While the viewer loads the account area is a blank box of fixed width. Under 900px only the logo and `PhoneMenu` show.
@@ -22,6 +36,9 @@ usePageTitle(t("roadmaps:title"));           // "Roadmaps · Masar"; no argument
 - `SiteFooter`: tagline, the "Learn" and "Masar" link groups (Sign in for a visitor, My panel when signed in), the contact email from `GET /api/site` (left out while loading or on error), language button, "© year" from the app clock.
 - `PhoneMenu` (M01): "Menu" button and a full-screen `Modal` (focus trap, Escape, focus return) with the logo, Sign up and Sign in or the viewer's card (name, panel count, a link per panel), the six sections and the language button. Any link closes it.
 - `LanguageButton`: shows the other language's name and is labelled in that language.
+- `PanelHeader` (panel mode): logo, the panel name chip, View site, language button, `AccountMenu`; no public sections. Under 900px: logo, chip (ellipsis if long) and `PhoneMenu`.
+- `PanelSide`: identity block (initial square in `--color-panel-<panel>-*`, name, panel title), the panel's items (`panelItems.ts`, addresses from `PANEL_PATHS`) on a dashed trail with `aria-current="page"` on the active one, badges, and "Your other panels" (hidden when the viewer has no other panel).
+- `PhoneMenu` in a panel (`PhonePanelBlock`): the viewer's name and panel, the panel's items (current marked), the other panels, then the six sections.
 
 ## Site paths
 
@@ -36,6 +53,7 @@ Item 3 (`auth`) plugs in by filling `current_viewer` on the backend, invalidatin
 ## Rules
 
 - design note `n_comp`: the back bar is on every screen except Home.
-- design note `s_panels`: the avatar menu and the phone card list only the panels the viewer has.
+- design note `s_panels`: the avatar menu, the phone card and "Your other panels" list only the panels the viewer has.
+- design note `n_comp`: the panel side menu has different items for student, path owner and admin.
 - The SiteHeader logo is used everywhere, the phone menu included (M01 draws another; spec decision).
-- Journeys: `frontend/e2e/site-shell.spec.ts`, `frontend/e2e/shell.spec.ts`.
+- Journeys: `frontend/e2e/site-shell.spec.ts`, `frontend/e2e/shell.spec.ts`, `frontend/e2e/panel-shell.spec.ts`.

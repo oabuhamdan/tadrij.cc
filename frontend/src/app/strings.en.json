@@ -27,6 +27,40 @@
     "owner": "Path owner panel",
     "admin": "General admin"
   },
+  "panel": {
+    "viewSite": "View site",
+    "otherPanels": "Your other panels",
+    "items": {
+      "student": {
+        "overview": "Overview",
+        "roadmap": "My path and progress",
+        "courses": "My courses",
+        "live": "My live sessions",
+        "contrib": "My contributions"
+      },
+      "owner": {
+        "overview": "Overview",
+        "students": "Students in my path",
+        "editor": "Path editor",
+        "live": "My live sessions",
+        "contrib": "Review contributions"
+      },
+      "admin": {
+        "overview": "Statistics",
+        "users": "Users and roles",
+        "paths": "Paths and owners",
+        "content": "Courses and sessions",
+        "contrib": "Contributions and reports"
+      }
+    },
+    "badge_one": "{{count}} new",
+    "badge_other": "{{count}} new",
+    "signInTitle": "Sign in to open your panel",
+    "signInBody": "Your panel keeps your progress, courses and live sessions.",
+    "noAccessTitle": "You do not have this panel",
+    "noAccessBody": "This panel belongs to another role. Your own panels are in the account menu.",
+    "backHome": "Back to home"
+  },
   "language": {
     "otherName": "العربية",
     "switchAria": "التبديل إلى العربية"

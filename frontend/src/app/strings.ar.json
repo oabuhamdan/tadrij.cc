@@ -27,6 +27,44 @@
     "owner": "لوحة مالك المسار",
     "admin": "الإدارة العامة"
   },
+  "panel": {
+    "viewSite": "عرض الموقع",
+    "otherPanels": "لوحاتك الأخرى",
+    "items": {
+      "student": {
+        "overview": "نظرة عامة",
+        "roadmap": "مساري وتقدّمي",
+        "courses": "دوراتي",
+        "live": "جلساتي المباشرة",
+        "contrib": "مساهماتي"
+      },
+      "owner": {
+        "overview": "نظرة عامة",
+        "students": "طلاب المسار",
+        "editor": "محرّر المسار",
+        "live": "جلساتي المباشرة",
+        "contrib": "مراجعة المساهمات"
+      },
+      "admin": {
+        "overview": "الإحصائيات",
+        "users": "المستخدمون والأدوار",
+        "paths": "المسارات والمالكون",
+        "content": "الدورات والجلسات",
+        "contrib": "المساهمات والبلاغات"
+      }
+    },
+    "badge_zero": "لا جديد",
+    "badge_one": "{{count}} جديد",
+    "badge_two": "{{count}} جديد",
+    "badge_few": "{{count}} جديدة",
+    "badge_many": "{{count}} جديداً",
+    "badge_other": "{{count}} جديد",
+    "signInTitle": "سجّل الدخول لتفتح لوحتك",
+    "signInBody": "لوحتك تحفظ تقدّمك ودوراتك وجلساتك المباشرة.",
+    "noAccessTitle": "ليست لديك هذه اللوحة",
+    "noAccessBody": "هذه اللوحة لدور آخر. لوحاتك موجودة في قائمة الحساب.",
+    "backHome": "العودة إلى الرئيسية"
+  },
   "language": {
     "otherName": "English",
     "switchAria": "Switch language to English"

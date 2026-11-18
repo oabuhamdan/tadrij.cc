@@ -56,6 +56,9 @@
   /* overlays */
   --color-on-ink-muted: rgb(207 227 222 / 50%); /* mist-strong on ink: dashed lines */
   --color-on-ink-faint: rgb(207 227 222 / 35%);
+  --color-on-ink-rule: rgb(207 227 222 / 20%); /* side menu: rule above other panels */
+  --color-on-ink-hover: rgb(255 255 255 / 8%); /* side menu: item hover */
+  --color-amber-halo: rgb(244 163 64 / 30%); /* side menu: halo of the current dot */
   --color-scrim: rgb(15 59 58 / 45%); /* behind a modal */
   --color-swatch-edge: rgb(20 38 43 / 8%);
 

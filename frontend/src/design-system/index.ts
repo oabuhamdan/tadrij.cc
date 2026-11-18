@@ -9,6 +9,7 @@ export { DepthSwitch } from "./DepthSwitch";
 export { EmptyState } from "./EmptyState";
 export { ErrorState } from "./ErrorState";
 export { Field } from "./Field";
+export { initialOf } from "./initial";
 export { CheckIcon, ChevronBack, ChevronForward, CloseIcon, MapIcon, MenuIcon } from "./icons";
 export { LoadingState } from "./LoadingState";
 export { Modal } from "./Modal";

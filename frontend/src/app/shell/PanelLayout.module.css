@@ -1,0 +1,51 @@
+/*
+ * Panel frame: the public header and footer around a two-column body, the side menu (280px,
+ * PanelSide.dc.html preview width) at the inline start; stacked under 1024px (tokens.css).
+ */
+.layout {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvb;
+}
+
+.header {
+  position: relative;
+  z-index: var(--z-header);
+  border-block-end: 1px solid var(--color-neutral-300);
+  background: var(--color-surface);
+}
+
+.body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: var(--layout-max);
+  margin-inline: auto;
+  padding-block: 24px 48px;
+  padding-inline: var(--gutter);
+}
+
+.main {
+  min-inline-size: 0;
+}
+
+.main:focus {
+  outline: none;
+}
+
+.guard {
+  max-inline-size: 640px;
+  margin-inline: auto;
+  padding-block: 48px;
+  padding-inline: var(--gutter);
+}
+
+@media (width <= 1023px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,65 @@
+/*
+ * Panel navbar row (SiteHeader.dc.html, panel mode): the row of the public navbar with an ink
+ * chip naming the panel and a "View site" link pushed to the inline end. Phone (max-width
+ * 900px): logo, chip and Menu only.
+ */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-inline-size: var(--layout-max);
+  margin-inline: auto;
+  padding-block: 10px;
+  padding-inline: var(--gutter);
+}
+
+/* Shrinks with an ellipsis before the phone row would overflow. */
+.chip {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-block: 5px;
+  padding-inline: 12px;
+  border-radius: var(--radius-xs);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+}
+
+.wide {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  margin-inline-start: auto;
+}
+
+.viewSite {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 40px;
+  padding-inline: 12px;
+  border-radius: var(--radius-sm);
+  color: var(--color-brand);
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.phone {
+  display: none;
+}
+
+@media (width <= 900px) {
+  .wide {
+    display: none;
+  }
+
+  .phone {
+    display: flex;
+    margin-inline-start: auto;
+  }
+}

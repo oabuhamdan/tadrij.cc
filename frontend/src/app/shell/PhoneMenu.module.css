@@ -110,3 +110,11 @@
 .chevron {
   color: var(--color-text-muted);
 }
+
+/* Panel mode: the screen's own item, bold with an amber edge at the inline start. */
+.currentLink {
+  padding-inline-start: 10px;
+  border-inline-start: 4px solid var(--color-amber);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-bold);
+}
