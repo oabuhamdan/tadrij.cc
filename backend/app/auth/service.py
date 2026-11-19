@@ -7,11 +7,11 @@ from typing import NoReturn
 from fastapi import Request, Response
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.auth import passwords, sessions
-from app.auth.models import Account
-from app.auth.schemas import SignInForm, SignUpForm
+from app.auth.models import Account, AccountRole
+from app.auth.schemas import Role, SignInForm, SignUpForm
 from app.core import clock
 from app.core.errors import ApiError
 from app.core.rate_limit import client_address, enforce_limit
@@ -22,7 +22,10 @@ logger = logging.getLogger("masar.auth")
 
 
 def panels_for(account: Account) -> list[Panel]:
-    """The panels the account may open (design note `s_panels`): every account is a student."""
+    """The panels the account may open (design note `s_panels`): student for every account,
+    admin with the `admin` role. Owner waits for path ownership (spec Deferred, ADR 0005)."""
+    if Role.admin in account.roles:
+        return [Panel.student, Panel.admin]
     return [Panel.student]
 
 
@@ -30,7 +33,7 @@ def _viewer(account: Account) -> Viewer:
     return Viewer(display_name=account.display_name, panels=panels_for(account))
 
 
-def _insert_account(db: Session, form: SignUpForm) -> Account | None:
+def create_account(db: Session, form: SignUpForm) -> Account | None:
     """Insert the account and return it; None when the email is taken.
 
     `ON CONFLICT DO NOTHING` on `uq_account_email` makes two racing sign-ups with one email
@@ -50,6 +53,16 @@ def _insert_account(db: Session, form: SignUpForm) -> Account | None:
     return db.scalars(statement).one_or_none()
 
 
+def grant_role(db: Session, account_id: int, role: Role) -> None:
+    """Give the account `role`; granting a role it already has changes nothing."""
+    statement = (
+        insert(AccountRole)
+        .values(account_id=account_id, role=role.value, granted_at=clock.now())
+        .on_conflict_do_nothing(index_elements=["account_id", "role"])
+    )
+    db.execute(statement)
+
+
 def sign_up(
     db: Session, form: SignUpForm, request: Request, response: Response, settings: Settings
 ) -> Viewer:
@@ -57,7 +70,7 @@ def sign_up(
 
     The form is already validated and normalised (trimmed name, trimmed lower-case email).
     """
-    account = _insert_account(db, form)
+    account = create_account(db, form)
     if account is None:
         logger.info("auth.sign_up outcome=exists")
         raise ApiError(409, "account_exists", "An account with this email already exists.")
@@ -87,8 +100,12 @@ def _throttle(request: Request, bucket: str, value: str, per_minute: int) -> Non
         raise
 
 
-def _account_with_email(db: Session, email: str) -> Account | None:
-    return db.scalars(select(Account).where(Account.email == email)).one_or_none()
+def account_with_email(db: Session, email: str) -> Account | None:
+    """The account with `email` and its roles, in one query."""
+    statement = (
+        select(Account).options(joinedload(Account.role_grants)).where(Account.email == email)
+    )
+    return db.scalars(statement).unique().one_or_none()
 
 
 def _refuse_credentials() -> NoReturn:
@@ -109,7 +126,7 @@ def sign_in(
     replaced, and the browser gets a new session (the one its cookie named ends).
     """
     _throttle(request, "sign-in-email", form.email, settings.sign_in_per_email_per_minute)
-    account = _account_with_email(db, form.email)
+    account = account_with_email(db, form.email)
     if account is None:
         # One argon2 verify all the same, so the time taken does not reveal an unknown email.
         passwords.verify_password(passwords.dummy_hash(), form.password)

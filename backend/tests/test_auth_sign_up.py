@@ -47,6 +47,10 @@ def visitor(app_factory: AppFactory) -> TestClient:
     return with_csrf(client_for(app_factory()))
 
 
+# The seeded demo accounts (feature 3 `roles`) are in every test database; leave them out.
+NOT_DEMO = Account.email.not_like("%@masar.example")
+
+
 def _form(**overrides: Any) -> dict[str, Any]:
     values: dict[str, Any] = {
         "display_name": "Nour Suleiman",
@@ -169,7 +173,7 @@ def test_the_name_and_email_are_trimmed_and_the_email_lower_cased(
 ) -> None:
     form = _form(display_name="  Nour  ", email="  Nour@Mail.COM ", password=" spaced pass ")
     assert visitor.post(SIGN_UP, json=form).json()["viewer"]["display_name"] == "Nour"
-    account = db_session.scalars(select(Account)).one()
+    account = db_session.scalars(select(Account).where(NOT_DEMO)).one()
     assert (account.display_name, account.email) == ("Nour", "nour@mail.com")
 
 
@@ -186,7 +190,7 @@ def test_the_email_is_stored_case_folded_and_composed(
     visitor: TestClient, db_session: Session, typed: str, stored: str
 ) -> None:
     assert visitor.post(SIGN_UP, json=_form(email=typed)).status_code == 201
-    assert db_session.scalars(select(Account.email)).one() == stored
+    assert db_session.scalars(select(Account.email).where(NOT_DEMO)).one() == stored
 
 
 @pytest.mark.parametrize(
@@ -224,7 +228,7 @@ def test_the_password_is_stored_only_as_an_argon2id_hash(
     visitor: TestClient, db_session: Session
 ) -> None:
     visitor.post(SIGN_UP, json=_form())
-    stored = db_session.scalars(select(Account.password_hash)).one()
+    stored = db_session.scalars(select(Account.password_hash).where(NOT_DEMO)).one()
     assert stored.startswith("$argon2id$")
     assert PASSWORD not in stored
 

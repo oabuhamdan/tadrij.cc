@@ -39,6 +39,8 @@ make dev     # API on http://127.0.0.1:8100, web app on http://127.0.0.1:5273 (C
 ```
 Checks (each takes `SLOT=<n>`, see `CLAUDE.md`): `make check-backend`, `make check-frontend`, `make e2e`, or all three with `make check`. `make gen-api` after an API change. `make audit` audits the Python and npm dependencies. `make env` adds settings that `.env.example` gained; `make db-reset` rebuilds the dev database.
 
+First admin in production: `cd backend && .venv/bin/python -m app.auth.create_admin --email <e> --name <n>` (password asked twice without echo, never in a file); add `--existing` to promote an account that already exists, which asks its current password (see `backend/app/auth/README.md`).
+
 Production: Docker images for the API and the web app and a compose file in `deploy/` (`deploy/README.md`); `make deploy-check` validates and builds them. CI (`.github/workflows/ci.yml`) runs setup, check, audit and deploy-check on every push and pull request.
 
 ## Rules agents follow

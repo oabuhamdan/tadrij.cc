@@ -11,7 +11,7 @@ from datetime import timedelta
 
 from fastapi import Request, Response
 from sqlalchemy import delete, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.auth.models import Account, AccountSession
 from app.core import clock
@@ -95,15 +95,16 @@ def start(
 
 
 def account_for(db: Session, request: Request) -> Account | None:
-    """The account the request's cookie belongs to, in one query; None when the cookie is
-    missing, malformed, unknown or expired (`expires_at` at or before now)."""
+    """The account the request's cookie belongs to, with its roles, in one query; None when
+    the cookie is missing, malformed, unknown or expired (`expires_at` at or before now)."""
     token = _cookie_token(request)
     if token is None:
         return None
     statement = (
         select(Account)
+        .options(joinedload(Account.role_grants))
         .join(AccountSession, AccountSession.account_id == Account.id)
         .where(AccountSession.token_hash == _token_hash(token))
         .where(AccountSession.expires_at > clock.now())
     )
-    return db.scalars(statement).one_or_none()
+    return db.scalars(statement).unique().one_or_none()

@@ -2,7 +2,8 @@
 
 A policy is a FastAPI dependency registered with `@access_policy`. Every `/api` route must
 depend on at least one (on the route, its router, or through another dependency); the app
-factory refuses to start otherwise. Item 3 adds `require_student`, `require_admin`, ...
+factory refuses to start otherwise. Role policies: `app.auth.policies` (`require_student`,
+`require_admin`).
 """
 
 from collections.abc import Callable, Iterator

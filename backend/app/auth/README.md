@@ -1,6 +1,6 @@
 # auth
 
-Accounts and sessions (roadmap item 3, screen P12). Feature 1 `sign-up` (create an account and stay signed in) and feature 2 `sign-in` (sign in, sign out and come back) are built; `GET /api/viewer` (feature `site`) resolves the session through `service.viewer_for`.
+Accounts and sessions (roadmap item 3, screen P12). Feature 1 `sign-up` (create an account and stay signed in), feature 2 `sign-in` (sign in, sign out and come back) and feature 3 `roles` (roles, panels, access policies, demo accounts, the first admin) are built; `GET /api/viewer` (feature `site`) resolves the session through `service.viewer_for`.
 
 | Endpoint | Access | Response |
 |---|---|---|
@@ -14,9 +14,21 @@ Sign-in body (`extra="forbid"`): `email` normalised, 1..254, no format check (th
 
 Email normalisation (`schemas.normalise_email`, one helper for both forms): trimmed, Unicode NFC, case-folded, then lower-cased (case folding maps Cherokee to upper case and the table checks `email = lower(email)`), so "ΣΣ" and "σσ", "ß" and "ss", composed and decomposed "é" are one account. Lengths are checked on the normalised value.
 
-Tables (migration `202611191227_auth.py`):
+Tables (migrations `202611191227_auth.py`, `202611192012_auth-roles.py`):
 - `account`: `id` bigint identity; `email` varchar(254) unique (`uq_account_email`), checked lower-case and 3..254; `display_name` varchar(80), checked not blank; `password_hash` (argon2id PHC string); `created_at`.
 - `account_session`: `token_hash` char(64) PK (SHA-256 hex of the cookie token); `account_id` FK `account.id` ON DELETE CASCADE, indexed; `created_at`, `expires_at` (checked after `created_at`).
+- `account_role`: PK `(account_id, role)`; `account_id` FK `account.id` ON DELETE CASCADE; `role` varchar(16) checked `IN ('trainer', 'admin')`, indexed; `granted_at`.
+
+Roles (ADR 0005): every account is a student (never stored); `trainer` and `admin` are rows of `account_role` (`schemas.Role`); path owner will be derived from owning a path (spec Deferred). Panels (`service.panels_for`, design note `s_panels`): `student` always, `admin` with the `admin` role, never `owner` yet. Roles load in the same query as the session lookup (`joinedload`).
+
+Access policies (`policies.py`, registered with `@access_policy`, so a route using one passes the deny-by-default startup check):
+- `require_student`: any signed-in account; returns `CurrentAccount` (`id`, `display_name`, `roles: frozenset[Role]`); visitor or expired session → 401 `not_signed_in` "Sign in to continue.".
+- `require_admin`: signed out → 401 `not_signed_in`; without `admin` → 403 `forbidden` "You do not have access to this.".
+- A route that needs the account takes `account: CurrentAccountDep`; one that only gates uses `dependencies=[Depends(require_admin)]` on the route or its router. Ownership (a path's owner) is not a policy yet; IDs from the URL are never trusted for it.
+
+Demo accounts (`seed.py`, dev and test only; production seeds none), upserted on email: نور سليمان `nour@masar.example` (student), ليلى حدّاد `layla@masar.example` (trainer), منى العمري `muna@masar.example` (admin). Password `DEMO_ACCOUNT_PASSWORD`, hashed only when the account is created (an existing account keeps its hash); roles granted idempotently.
+
+First admin: `cd backend && .venv/bin/python -m app.auth.create_admin --email <e> --name <n> [--existing]` (with `DATABASE_URL` set). For a new email it reads the password twice without echo (two stdin lines when not a terminal), applies the sign-up rules and creates the account with `admin`. An email that already has an account is refused unless `--existing` is passed; then it asks that account's current password once (no echo) and grants `admin` only when it matches (password and name unchanged), because sign-up is public and unverified. Prints `Account <id> (new account|existing account) is an admin.`. Exit 1 with `Refused: <field>: <reason>` on stderr for an invalid email, name or password, a missing or mismatched repeat, a wrong current password or a missing argument; never prints the password; logs `auth.admin_granted account_id=<id> account=new|existing` as a JSON line on stdout.
 
 Cookie `masar_session`: 32 random url-safe bytes, `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` outside development, `Max-Age` 30 days. The session lives 30 days from creation on the app clock (not sliding); at `expires_at` it is expired.
 
@@ -27,10 +39,10 @@ Rules:
 - Generic auth errors (roadmap Decisions): an unknown email and a wrong password get the same 401 body, and an unknown email still runs one argon2 verify against a per-process dummy hash, so timing does not tell them apart.
 - Login throttling (roadmap Decisions): per client address (bucket `sign-in`, counted before validation) and per normalised email (bucket `sign-in-email`, HMAC-keyed, counted before the password check, successes included), so guessing one account's password from many addresses is limited too.
 - A missing, malformed (not url-safe or over 128 chars), unknown or expired cookie reads as a visitor; the lookup is one query.
-- Every account has the `student` panel (design note `s_panels`, ADR 0005).
+- Every account has the `student` panel, admins also `admin` (design note `s_panels`, ADR 0005).
 - Responses carry only `viewer` (no id, email, hash or token). Any response that sets a cookie is `Cache-Control: no-store` (core security headers).
 - Logs: `auth.sign_up outcome=created account_id=<id>` or `outcome=exists`; `auth.sign_in outcome=succeeded account_id=<id>` / `failed` / `throttled`; `auth.sign_out`; never an email, name, password or token.
 
-Module interface: `passwords.hash_password(plain)`, `passwords.verify_password(hash, plain)`, `passwords.needs_rehash(hash)`, `passwords.dummy_hash()`; `sessions.start(db, account_id, request, response, settings)`, `sessions.account_for(db, request)`, `sessions.end(db, request, response)`, `sessions.end_expired(db, account_id)`; `service.sign_up(db, form, request, response, settings) -> Viewer`, `service.sign_in(db, form, request, response, settings) -> Viewer`, `service.sign_out(db, request, response)`, `service.limit_sign_in_by_address(request, settings)`, `service.viewer_for(request, db) -> Viewer | None`, `service.panels_for(account)`.
+Module interface: `passwords.hash_password(plain)`, `passwords.verify_password(hash, plain)`, `passwords.needs_rehash(hash)`, `passwords.dummy_hash()`; `sessions.start(db, account_id, request, response, settings)`, `sessions.account_for(db, request)`, `sessions.end(db, request, response)`, `sessions.end_expired(db, account_id)`; `service.sign_up(db, form, request, response, settings) -> Viewer`, `service.sign_in(db, form, request, response, settings) -> Viewer`, `service.sign_out(db, request, response)`, `service.limit_sign_in_by_address(request, settings)`, `service.viewer_for(request, db) -> Viewer | None`, `service.panels_for(account)`, `service.account_with_email(db, email)`, `service.create_account(db, form)`, `service.grant_role(db, account_id, role)`; `policies.require_student`, `policies.require_admin`, `policies.CurrentAccountDep`; `seed.seed_demo_accounts(session, settings)`; `create_admin.main(argv, bind=None)`.
 
-Files: `models.py`, `passwords.py`, `sessions.py`, `schemas.py` (`SignUpForm`, `SignInForm`, `normalise_email`), `service.py`, `router.py`. Tests: `tests/test_auth_sign_up.py`, `tests/test_auth_sign_in.py`.
+Files: `models.py`, `passwords.py`, `sessions.py`, `schemas.py` (`Role`, `SignUpForm`, `SignInForm`, `normalise_email`), `service.py`, `policies.py`, `router.py`, `seed.py`, `create_admin.py`. Tests: `tests/test_auth_sign_up.py`, `tests/test_auth_sign_in.py`, `tests/test_auth_roles.py`.

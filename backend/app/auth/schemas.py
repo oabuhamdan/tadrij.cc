@@ -4,10 +4,20 @@ The limits match the frontend's checks (spec features 1 `sign-up` and 2 `sign-in
 """
 
 import unicodedata
+from enum import StrEnum
 from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, StringConstraints
 from pydantic_core import PydanticCustomError
+
+
+class Role(StrEnum):
+    """A role stored on an account (table `account_role`, ADR 0005); student and owner are not
+    stored: every account is a student, owner follows from owning a path."""
+
+    trainer = "trainer"
+    admin = "admin"
+
 
 DISPLAY_NAME_MAX = 80
 EMAIL_MIN, EMAIL_MAX, EMAIL_LOCAL_MAX = 3, 254, 64

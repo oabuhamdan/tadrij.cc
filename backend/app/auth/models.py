@@ -1,4 +1,5 @@
-"""Tables of the auth feature: `account` and `account_session` (spec feature 1 `sign-up`)."""
+"""Tables of the auth feature: `account`, `account_session` (spec feature 1 `sign-up`) and
+`account_role` (feature 3 `roles`)."""
 
 from datetime import datetime
 
@@ -12,8 +13,9 @@ from sqlalchemy import (
     String,
     UniqueConstraint,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.auth.schemas import Role
 from app.core.db import Base
 
 
@@ -36,6 +38,36 @@ class Account(Base):
     display_name: Mapped[str] = mapped_column(String(80), nullable=False)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    # Rows go with the account in the database (ON DELETE CASCADE), never loaded to delete.
+    role_grants: Mapped[list["AccountRole"]] = relationship(
+        cascade="all, delete-orphan", passive_deletes=True
+    )
+
+    @property
+    def roles(self) -> frozenset[Role]:
+        """The stored roles; student is never stored, every account is one (ADR 0005)."""
+        return frozenset(Role(grant.role) for grant in self.role_grants)
+
+
+class AccountRole(Base):
+    """One stored role of an account (glossary "Role"): `trainer` or `admin`.
+
+    Student is every account and path owner is derived from path ownership (ADR 0005), so
+    neither is a row here.
+    """
+
+    __tablename__ = "account_role"
+    __table_args__ = (
+        CheckConstraint(
+            "role IN (" + ", ".join(f"'{role.value}'" for role in Role) + ")", name="role_known"
+        ),
+    )
+
+    account_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("account.id", ondelete="CASCADE"), primary_key=True
+    )
+    role: Mapped[str] = mapped_column(String(16), primary_key=True, index=True)
+    granted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
 
 class AccountSession(Base):

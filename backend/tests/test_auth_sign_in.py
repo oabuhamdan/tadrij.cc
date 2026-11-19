@@ -196,9 +196,9 @@ def test_an_outdated_hash_is_replaced_on_success(
     browser: TestClient, account: str, db_session: Session
 ) -> None:
     weak = PasswordHasher(time_cost=1, memory_cost=8, parallelism=1).hash(PASSWORD)
-    db_session.execute(update(Account).values(password_hash=weak))
+    db_session.execute(update(Account).where(Account.email == EMAIL).values(password_hash=weak))
     assert browser.post(SIGN_IN, json=_credentials()).status_code == 200
-    stored = db_session.scalars(select(Account.password_hash)).one()
+    stored = db_session.scalars(select(Account.password_hash).where(Account.email == EMAIL)).one()
     assert stored != weak
     assert not PasswordHasher().check_needs_rehash(stored)
     assert PasswordHasher().verify(stored, PASSWORD)
