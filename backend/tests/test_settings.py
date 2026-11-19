@@ -18,6 +18,9 @@ PRODUCTION: dict[str, Any] = {
     "cors_origins": "https://masar.example.org",
     "database_url": "postgresql+psycopg://masar:prod-db-password-123@db:5432/masar",
     "contact_email": "hello@masar.org",
+    "mail_backend": "smtp",
+    "smtp_host": "smtp.masar.org",
+    "mail_from": "no-reply@masar.org",
 }
 
 

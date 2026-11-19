@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Contact Message
+         * @description Email the message to the team's inbox; nothing is stored.
+         */
+        post: operations["send_contact_message_api_contact_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/csrf": {
         parameters: {
             query?: never;
@@ -125,6 +145,43 @@ export interface components {
             message: string;
         };
         /**
+         * ContactMessageIn
+         * @description A contact message as typed on the page (strings are stripped before length checks).
+         */
+        ContactMessageIn: {
+            /** Email */
+            email: string;
+            /**
+             * Language
+             * @default ar
+             * @enum {string}
+             */
+            language: "ar" | "en";
+            /** Message */
+            message: string;
+            /** Name */
+            name: string;
+            subject: components["schemas"]["ContactSubject"];
+        };
+        /**
+         * ContactSent
+         * @description The answer to a delivered message.
+         */
+        ContactSent: {
+            /**
+             * Status
+             * @default sent
+             * @constant
+             */
+            status: "sent";
+        };
+        /**
+         * ContactSubject
+         * @description What the message is about (design P11 subject list), in the design's order.
+         * @enum {string}
+         */
+        ContactSubject: "course_question" | "become_trainer" | "technical" | "suggestion";
+        /**
          * CsrfTokenOut
          * @description The token to send back in `X-CSRF-Token`.
          */
@@ -195,6 +252,48 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    send_contact_message_api_contact_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactMessageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactSent"];
+                };
+            };
+            /** @description The team's mail cannot be reached */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     csrf_token_api_csrf_get: {
         parameters: {
             query?: never;

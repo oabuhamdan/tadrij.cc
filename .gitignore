@@ -19,6 +19,9 @@ frontend/playwright-report/
 .idea/
 *.log
 
+# development mail outbox (contact feature)
+.mail-outbox/
+
 # build output
 *.egg-info/
 

@@ -4,7 +4,7 @@ The platform every feature plugs into. Later items extend it only additively (CL
 
 | Module | Job |
 |---|---|
-| `settings.py` | `Settings` (every env key, see `.env.example`), `get_settings()`, `ensure_safe_for_production()`. The only reader of the environment. |
+| `settings.py` | `Settings` (every env key, see `.env.example`), `get_settings()`, `ensure_safe_for_production()`. The only reader of the environment. Mail keys (`MAIL_*`, `SMTP_*`) belong to the `contact` feature. |
 | `app_factory.py` | `create_app(settings, extra_routers=())`: production checks, app clock, media settings, logging, error handlers, the middleware pipeline, the CSRF router and discovered routers under `/api`, access-policy check. `extra_routers` is for tests. Docs (`/docs`, `/redoc`, `/openapi.json`) only outside production. |
 | `discovery.py` | `discover_routers()`, `discover_models()`, `discover_seeds()`: scan `app/<feature>/` for `router.py` (`router: APIRouter`), `models.py`, `seed.py` (`seed(session)`, optional `DEPENDS_ON`). No central list. |
 | `seeding.py` | `run_seeds(bind)`: seeds in dependency order (ties by name), one transaction each. `python -m app.seed`. |

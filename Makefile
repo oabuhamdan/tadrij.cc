@@ -75,7 +75,7 @@ db-reset: env db-up
 
 # Lint, format check, strict types, tests on the throw-away database masar_test_$(SLOT).
 check-backend: env db-up
-	@$(load_env) export MASAR_ENV=test MASAR_NOW=$(FROZEN_NOW) MASAR_TZ=$(FROZEN_TZ) \
+	@$(load_env) export MASAR_ENV=test MASAR_NOW=$(FROZEN_NOW) MASAR_TZ=$(FROZEN_TZ) MAIL_BACKEND=memory \
 	  MASAR_TEST_DATABASE_URL="$${DATABASE_URL%/*}/$(TEST_DB)"; \
 	cd backend && $(PY)/ruff check . && $(PY)/ruff format --check . && $(PY)/mypy && $(PY)/pytest
 
@@ -108,7 +108,7 @@ check-frontend: env
 # $(E2E_API_PORT) and the production build (vite preview, real CSP) on $(E2E_WEB_PORT), built with
 # the design preview (/design-system) on so journeys can drive the shared components.
 e2e: env db-up
-	@$(load_env) export DATABASE_URL="$${DATABASE_URL%/*}/$(E2E_DB)" MASAR_ENV=test \
+	@$(load_env) export DATABASE_URL="$${DATABASE_URL%/*}/$(E2E_DB)" MASAR_ENV=test MAIL_BACKEND=memory \
 	  MASAR_NOW=$(FROZEN_NOW) MASAR_TZ=$(FROZEN_TZ) API_PORT=$(E2E_API_PORT) WEB_PORT=$(E2E_WEB_PORT) \
 	  CORS_ORIGINS=http://127.0.0.1:$(E2E_WEB_PORT); \
 	cd backend && $(PY)/python -m app.core.db_admin recreate --require-prefix $(E2E_DB_PREFIX) \

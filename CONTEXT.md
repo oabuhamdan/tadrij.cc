@@ -72,6 +72,12 @@ _Avoid_: submission, suggestion (in code)
 **Community link**:
 A link the path owner adds to the path (Discord, Telegram, WhatsApp, GitHub, YouTube or any URL); the only place follow-up with students happens. Shown at the top of that path's map.
 
+### Support
+
+**Contact message**:
+What a person writes on Contact Us: their name, a reply address, a subject (a question about a path or course, becoming a trainer, a technical problem, a suggestion) and the text. It is emailed to the team's inbox and replied to by email; Masar keeps no inbox of these.
+_Avoid_: ticket, inquiry, submission
+
 ### Live
 
 **Live session**:

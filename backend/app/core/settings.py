@@ -3,6 +3,7 @@
 import re
 from datetime import datetime
 from functools import lru_cache
+from ipaddress import ip_address
 from pathlib import Path
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
@@ -18,6 +19,7 @@ DEV_SECRET_KEY = "dev-only-insecure-secret-key-do-not-use-in-production"  # noqa
 DEV_DATABASE_PASSWORD = "masar-dev"  # noqa: S105 - dev default, refused in production
 MIN_SECRET_KEY_LENGTH = 32
 DEV_CONTACT_EMAIL = "contact@masar.example"  # dev default, refused in production
+DEV_MAIL_FROM = "no-reply@masar.example"  # dev default, refused in production
 # Reserved for documentation (RFC 2606): never a real inbox, so refused in production.
 _PLACEHOLDER_MAIL_DOMAINS = ("example.com", "example.net", "example.org")
 
@@ -44,6 +46,15 @@ def _is_mail_address(value: str) -> bool:
     local, domain = value.split("@")
     labels = domain.split(".")
     return bool(local) and len(labels) >= 2 and all(labels)
+
+
+def _is_ip_literal(value: str) -> bool:
+    """True for an IPv4 or IPv6 address."""
+    try:
+        ip_address(value)
+    except ValueError:
+        return False
+    return True
 
 
 def _is_placeholder_mail(address: str) -> bool:
@@ -87,6 +98,16 @@ class Settings(BaseSettings):
     api_port: int = Field(default=8100, ge=1, le=65535)  # used by `make dev`
     web_port: int = Field(default=5273, ge=1, le=65535)  # used by `make dev`
     contact_email: str = Field(default=DEV_CONTACT_EMAIL, min_length=3, max_length=254)
+    # Mail interface of the `contact` feature: smtp (production), outbox (dev), memory (tests).
+    mail_backend: Literal["smtp", "outbox", "memory"] = "memory"
+    mail_from: str = Field(default=DEV_MAIL_FROM, min_length=3, max_length=254)
+    smtp_host: str = Field(default="", max_length=253)
+    smtp_port: int = Field(default=587, ge=1, le=65535)
+    smtp_security: Literal["starttls", "tls", "none"] = "starttls"
+    smtp_username: str = Field(default="", max_length=254)
+    smtp_password: str = Field(default="", max_length=1024)
+    smtp_timeout_seconds: int = Field(default=10, ge=1, le=30)
+    mail_outbox_dir: str = ".mail-outbox"
 
     @field_validator("masar_now")
     @classmethod
@@ -136,6 +157,26 @@ class Settings(BaseSettings):
         if not _is_mail_address(value):
             raise ValueError("CONTACT_EMAIL must be one address: local part @ dotted domain")
         return value
+
+    @field_validator("mail_from")
+    @classmethod
+    def _require_mail_from_address(cls, value: str) -> str:
+        if not _is_mail_address(value):
+            raise ValueError("MAIL_FROM must be one address: local part @ dotted domain")
+        return value
+
+    @field_validator("smtp_host")
+    @classmethod
+    def _require_smtp_host(cls, value: str) -> str:
+        if value and not (HOST_NAME.match(value.lower()) or _is_ip_literal(value)):
+            raise ValueError("SMTP_HOST must be a host name or an IP address")
+        return value
+
+    @property
+    def mail_outbox_path(self) -> Path:
+        """The outbox folder; a relative `MAIL_OUTBOX_DIR` resolves against the repo root."""
+        path = Path(self.mail_outbox_dir)
+        return path if path.is_absolute() else REPO_ROOT / path
 
     @property
     def zone(self) -> ZoneInfo:
@@ -193,6 +234,21 @@ def ensure_safe_for_production(settings: Settings) -> None:
         raise UnsafeConfigurationError("DATABASE_URL", "must not use the dev database password")
     if _is_placeholder_mail(settings.contact_email):
         raise UnsafeConfigurationError("CONTACT_EMAIL", "must be a real inbox of the site")
+    _ensure_mail_is_safe(settings)
+
+
+def _ensure_mail_is_safe(settings: Settings) -> None:
+    """Production sends through a verified SMTP relay from a real sender address."""
+    if settings.mail_backend != "smtp":
+        raise UnsafeConfigurationError("MAIL_BACKEND", "must be smtp")
+    if not settings.smtp_host:
+        raise UnsafeConfigurationError("SMTP_HOST", "must name the SMTP relay")
+    if settings.smtp_security == "none":
+        raise UnsafeConfigurationError("SMTP_SECURITY", "must be starttls or tls")
+    if _is_placeholder_mail(settings.mail_from):
+        raise UnsafeConfigurationError("MAIL_FROM", "must be a real sender address")
+    if settings.smtp_username and not settings.smtp_password:
+        raise UnsafeConfigurationError("SMTP_PASSWORD", "must be set when SMTP_USERNAME is")
 
 
 @lru_cache
