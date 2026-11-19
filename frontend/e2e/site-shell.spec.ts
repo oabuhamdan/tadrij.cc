@@ -14,6 +14,7 @@ const COPY = {
     langAria: "Switch language to English",
     signIn: "تسجيل الدخول",
     signUp: "أنشئ حساباً",
+    signOut: "تسجيل الخروج",
     myPanel: "لوحتي",
     account: "قائمة الحساب",
     yourPanels: "لوحاتك",
@@ -41,6 +42,7 @@ const COPY = {
     langAria: "التبديل إلى العربية",
     signIn: "Sign in",
     signUp: "Sign up",
+    signOut: "Sign out",
     myPanel: "My panel",
     account: "Account menu",
     yourPanels: "Your panels",
@@ -220,7 +222,7 @@ test.describe("signed in", () => {
     await avatar.click();
     await expect(avatar).toHaveAttribute("aria-expanded", "true");
     const menu = page.getByRole("menu", { name: copy.yourPanels });
-    await expect(menu.getByRole("menuitem")).toHaveText([copy.panels.student]);
+    await expect(menu.getByRole("menuitem")).toHaveText([copy.panels.student, copy.signOut]);
     await expect(menu.getByRole("menuitem").first()).toBeFocused();
     await expectNoSeriousA11yViolations(page);
     await page.keyboard.press("Escape");
@@ -235,7 +237,7 @@ test.describe("signed in", () => {
     await page.goto("/");
     await banner(page).getByRole("button", { name: copy.account }).click();
     const items = page.getByRole("menu").getByRole("menuitem");
-    await expect(items).toHaveText([copy.panels.student, copy.panels.owner, copy.panels.admin]);
+    await expect(items).toHaveText([copy.panels.student, copy.panels.owner, copy.panels.admin, copy.signOut]);
     for (const [index, panel] of (["student", "owner", "admin"] as const).entries()) {
       await expect(items.nth(index)).toHaveAttribute("href", PANEL_PATHS[panel]);
     }
@@ -243,7 +245,11 @@ test.describe("signed in", () => {
     await expect(items.nth(1)).toBeFocused();
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("ArrowDown");
+    await expect(items.nth(3)).toBeFocused();
+    await page.keyboard.press("ArrowDown");
     await expect(items.nth(0)).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(items.nth(3)).toBeFocused();
     await page.keyboard.press("ArrowUp");
     await expect(items.nth(2)).toBeFocused();
     await page.keyboard.press("Enter");
@@ -256,7 +262,7 @@ test.describe("signed in", () => {
     await signInAs(page, "Omar", ["student", "owner"]);
     await page.goto("/");
     await banner(page).getByRole("button", { name: copy.account }).click();
-    await expect(page.getByRole("menu").getByRole("menuitem")).toHaveText([copy.panels.student, copy.panels.owner]);
+    await expect(page.getByRole("menu").getByRole("menuitem")).toHaveText([copy.panels.student, copy.panels.owner, copy.signOut]);
     await page.getByRole("heading", { level: 1 }).click();
     await expect(page.getByRole("menu")).toHaveCount(0);
   });

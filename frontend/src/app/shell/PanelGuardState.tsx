@@ -4,6 +4,7 @@
  * for a viewer without it. Drawn in the public frame, so nothing of the panel appears.
  */
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router";
 import { ButtonLink, EmptyState, LoadingState } from "../../design-system";
 import { PANEL_LABEL_KEY } from "./panelLabels";
 import styles from "./PanelLayout.module.css";
@@ -21,8 +22,15 @@ export function PanelGuardState({ viewerState }: { viewerState: ViewerState }) {
   );
 }
 
+/** Sign in, then back to this panel address (`?next`, checked by the sign-in page). */
+function useSignInHref(): string {
+  const { pathname, search } = useLocation();
+  return `${ACCOUNT_PATHS.signIn}?${new URLSearchParams({ next: pathname + search }).toString()}`;
+}
+
 function GuardMessage({ viewerState }: { viewerState: ViewerState }) {
   const { t } = useTranslation();
+  const signInHref = useSignInHref();
   const viewer = viewerState.viewer;
   if (viewerState.status === "loading") return <LoadingState />;
   if (viewer === null) {
@@ -32,7 +40,7 @@ function GuardMessage({ viewerState }: { viewerState: ViewerState }) {
         headingLevel={1}
         title={t("app:panel.signInTitle")}
         body={t("app:panel.signInBody")}
-        primaryAction={<ButtonLink to={ACCOUNT_PATHS.signIn}>{t("app:account.signIn")}</ButtonLink>}
+        primaryAction={<ButtonLink to={signInHref}>{t("app:account.signIn")}</ButtonLink>}
       />
     );
   }

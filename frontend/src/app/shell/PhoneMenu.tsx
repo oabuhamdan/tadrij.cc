@@ -2,7 +2,8 @@
  * The phone menu (M01; design note `n_M01`), shown under 900px: a "Menu" button opening a
  * full-screen `Modal` (focus trap, Escape, focus return) with the account block, the six
  * sections and the language button. In a panel the account block becomes the panel's own items
- * and the viewer's other panels (spec feature 4). Choosing a link closes it.
+ * and the viewer's other panels (spec feature 4). A signed-in viewer gets "Sign out" after the
+ * panel links (item 3 `auth`). Choosing a link closes it.
  */
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,6 +15,7 @@ import type { PanelPlace } from "./panelItems";
 import { PANEL_LABEL_KEY } from "./panelLabels";
 import { PhonePanelBlock } from "./PhonePanelBlock";
 import styles from "./PhoneMenu.module.css";
+import { useSignOut } from "./useSignOut";
 import { ACCOUNT_PATHS, panelHomePath, PUBLIC_PATHS, PUBLIC_SECTIONS } from "./sitePaths";
 import type { Viewer, ViewerState } from "./viewer";
 
@@ -28,6 +30,7 @@ export function PhoneMenu({ viewerState, place }: PhoneMenuProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const dialogId = useId();
+  const { signOut } = useSignOut();
   const close = () => {
     setOpen(false);
   };
@@ -53,6 +56,18 @@ export function PhoneMenu({ viewerState, place }: PhoneMenuProps) {
           ) : (
             <AccountBlock viewerState={viewerState} onNavigate={close} />
           )}
+          {viewerState.viewer ? (
+            <button
+              type="button"
+              className={styles.signOut}
+              onClick={() => {
+                close();
+                signOut();
+              }}
+            >
+              {t("app:account.signOut")}
+            </button>
+          ) : null}
           <nav aria-label={t("app:nav.main")} className={styles.nav}>
             {PUBLIC_SECTIONS.map((section) => (
               <Link key={section} to={PUBLIC_PATHS[section]} className={styles.navLink} onClick={close}>

@@ -1,7 +1,8 @@
 /**
  * The avatar button and its menu (SiteHeader.dc.html; design note `s_panels`): lists only the
  * panels the viewer has. ArrowUp/ArrowDown (and Home/End) move, Escape closes and returns focus
- * to the button, a click outside or Tab away closes. Sign out joins in item 3 (`auth`).
+ * to the button, a click outside or Tab away closes. "Sign out" is the last item, after a
+ * separator (item 3 `auth`).
  */
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,6 +11,7 @@ import { Avatar } from "../../design-system";
 import styles from "./AccountMenu.module.css";
 import { PANEL_LABEL_KEY } from "./panelLabels";
 import { panelHomePath } from "./sitePaths";
+import { useSignOut } from "./useSignOut";
 import type { Viewer } from "./viewer";
 
 interface AccountMenuProps {
@@ -48,6 +50,7 @@ export function AccountMenu({ viewer }: AccountMenuProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
+  const { signOut } = useSignOut();
   const headingId = useId();
   const close = useCallback(() => {
     setOpen(false);
@@ -104,6 +107,20 @@ export function AccountMenu({ viewer }: AccountMenuProps) {
                 {t(PANEL_LABEL_KEY[panel])}
               </Link>
             ))}
+            <span role="separator" className={styles.separator} />
+            <button
+              type="button"
+              role="menuitem"
+              tabIndex={-1}
+              className={`${styles.item} ${styles.signOut}`}
+              onClick={() => {
+                close();
+                buttonRef.current?.focus();
+                signOut();
+              }}
+            >
+              {t("app:account.signOut")}
+            </button>
           </div>
         </div>
       ) : null}

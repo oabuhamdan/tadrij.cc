@@ -64,3 +64,20 @@
 .item:focus {
   background: var(--color-neutral-100);
 }
+
+.separator {
+  block-size: 1px;
+  margin-block: 4px;
+  background: var(--color-neutral-100);
+}
+
+/* Sign out: a button styled like the other items, in the error text colour (SiteHeader). */
+.signOut {
+  border: 0;
+  background: none;
+  color: var(--color-error-text);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-align: start;
+  cursor: pointer;
+}

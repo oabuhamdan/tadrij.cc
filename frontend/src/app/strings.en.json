@@ -20,7 +20,9 @@
     "signUp": "Sign up",
     "myPanel": "My panel",
     "menu": "Account menu",
-    "yourPanels": "Your panels"
+    "yourPanels": "Your panels",
+    "signOut": "Sign out",
+    "signOutFailed": "Could not sign out. Try again."
   },
   "panels": {
     "student": "Student panel",

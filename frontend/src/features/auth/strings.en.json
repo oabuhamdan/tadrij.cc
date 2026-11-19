@@ -15,6 +15,13 @@
     "exists": "An account with this email already exists.",
     "signInInstead": "Sign in instead"
   },
+  "signIn": {
+    "heading": "Welcome back",
+    "submit": "Sign in",
+    "busy": "Signing in…",
+    "invalid": "Email or password is incorrect.",
+    "hint": "Trainers, path owners and staff sign in here too; their panels appear in the account menu."
+  },
   "name": {
     "label": "Name"
   },
@@ -45,5 +52,10 @@
     "community": "Submit projects and join the path's community",
     "notReady": "Not ready yet? Every path, course and recording is open without an account.",
     "keepBrowsing": "Keep browsing without an account"
+  },
+  "forgot": {
+    "link": "Forgot your password?",
+    "body": "Write to us at <mail>{{email}}</mail> from the address you signed up with and the team will help you back in.",
+    "bodyNoEmail": "Write to us through <contact>Contact Us</contact> from the address you signed up with and the team will help you back in."
   }
 }

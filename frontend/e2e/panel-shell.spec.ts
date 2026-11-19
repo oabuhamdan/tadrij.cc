@@ -166,7 +166,10 @@ test.describe("guard", () => {
     const copy = COPY[lang];
     await page.goto("/design-system/panel/student");
     await expect(page.getByRole("heading", { level: 1, name: copy.signInTitle })).toBeVisible();
-    await expect(page.getByRole("main").getByRole("link", { name: copy.signIn, exact: true })).toHaveAttribute("href", "/sign-in");
+    await expect(page.getByRole("main").getByRole("link", { name: copy.signIn, exact: true })).toHaveAttribute(
+      "href",
+      "/sign-in?next=%2Fdesign-system%2Fpanel%2Fstudent",
+    );
     await expect(page.getByRole("complementary")).toHaveCount(0);
     await expect(page.getByRole("link", { name: copy.viewSite })).toHaveCount(0);
     await expectNoSeriousA11yViolations(page);

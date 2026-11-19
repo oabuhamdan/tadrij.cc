@@ -1,8 +1,8 @@
 /**
  * P12, the sign-in and sign-up screen: the tabs and the chosen tab's form in a card at the
  * inline start, and the aside saying what an account adds. A signed-in viewer never sees it:
- * they go to a safe `?next` or their dashboard; right after signing up they go to onboarding
- * (design note `n_P12`: Sign up → S01).
+ * they go to a safe `?next` or their dashboard, which is also where signing in lands; right
+ * after signing up they go to onboarding (design note `n_P12`: Sign up → S01, sign in → S02).
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,6 +20,7 @@ import { LoadingState } from "../../design-system";
 import styles from "./AuthPage.module.css";
 import { AUTH_PANEL_ID, AuthTabs, authTabId, type AuthTab } from "./AuthTabs";
 import { safeNext } from "./safeNext";
+import { SignInForm } from "./SignInForm";
 import { SignUpForm } from "./SignUpForm";
 
 const ASIDE_POINTS = ["progress", "continue", "live", "community"] as const;
@@ -52,12 +53,16 @@ export function AuthPage({ tab }: AuthPageProps) {
             <>
               <AuthTabs selected={tab} next={next} />
               <div id={AUTH_PANEL_ID} role="tabpanel" aria-labelledby={authTabId(tab)} className={styles.panel}>
-                <SignUpForm
-                  next={next}
-                  onSignedUp={() => {
-                    setArrival(ONBOARDING_PATH);
-                  }}
-                />
+                {tab === "signUp" ? (
+                  <SignUpForm
+                    next={next}
+                    onSignedUp={() => {
+                      setArrival(ONBOARDING_PATH);
+                    }}
+                  />
+                ) : (
+                  <SignInForm />
+                )}
               </div>
             </>
           )}

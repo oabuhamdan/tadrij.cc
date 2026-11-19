@@ -20,7 +20,9 @@
     "signUp": "أنشئ حساباً",
     "myPanel": "لوحتي",
     "menu": "قائمة الحساب",
-    "yourPanels": "لوحاتك"
+    "yourPanels": "لوحاتك",
+    "signOut": "تسجيل الخروج",
+    "signOutFailed": "تعذّر تسجيل الخروج. حاول مجدداً."
   },
   "panels": {
     "student": "لوحة الطالب",

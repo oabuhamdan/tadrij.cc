@@ -118,3 +118,17 @@
   color: var(--color-ink);
   font-weight: var(--font-weight-bold);
 }
+
+/* Sign out, after the panel links: a quiet full-width button in the error text colour. */
+.signOut {
+  min-block-size: 48px;
+  padding-inline: 14px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-error-text);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-align: start;
+  cursor: pointer;
+}

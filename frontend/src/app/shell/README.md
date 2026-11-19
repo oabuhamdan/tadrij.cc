@@ -25,16 +25,17 @@ usePageTitle(t("owner:students.title"));
 ```
 
 - `PanelLayout({panel, active, back?, crumb?, badges?, children})`: skip link, the navbar in panel mode, the back bar when `back` is given, `PanelSide` beside `<main id="main">` (280px at the inline start; stacked above the content under 1024px), footer. `active` and the `badges` keys are typed to that panel's items.
-- Guard (`PanelGuardState`, drawn in `SiteLayout`): viewer loading shows `LoadingState`; a visitor, or a failed viewer call, sees "Sign in to open your panel" with Sign in; a viewer without this panel sees "You do not have this panel" with a link to their first panel and Back to home. Nothing of the panel renders in these states. **The guard is presentation only: every panel endpoint authorizes by role and ownership on the server.**
+- Guard (`PanelGuardState`, drawn in `SiteLayout`): viewer loading shows `LoadingState`; a visitor, or a failed viewer call, sees "Sign in to open your panel" with Sign in (`/sign-in?next=<this path and search>`, so signing in comes back here); a viewer without this panel sees "You do not have this panel" with a link to their first panel and Back to home. Nothing of the panel renders in these states. **The guard is presentation only: every panel endpoint authorizes by role and ownership on the server.**
 - Badges come from the screen's own data (items 12, 14, 17, 20); a count of 0 or none draws nothing, and a count is read as "3 new".
 
 ## Pieces
 
 - `SiteHeader`: logo, the six sections, language button, account area. Visitor: Sign in, Sign up. Signed in (student mode): My panel and `AccountMenu`. While the viewer loads the account area is a blank box of fixed width. Under 900px only the logo and `PhoneMenu` show.
-- `AccountMenu`: avatar button (`aria-haspopup="menu"`) and a `role="menu"` listing only the viewer's panels. Arrow keys, Home and End move; Escape closes and gives focus back to the button; a click outside or Tab closes it.
+- `AccountMenu`: avatar button (`aria-haspopup="menu"`) and a `role="menu"` listing only the viewer's panels, then a separator and "Sign out" (error text colour). Arrow keys, Home and End move; Escape closes and gives focus back to the button; a click outside or Tab closes it.
+- `useSignOut` (item 3): `POST /api/auth/sign-out`, then Home, the viewer set to a visitor and every other query reset; a failure shows the toast "Could not sign out. Try again." and keeps the person signed in.
 - `BackBar`: Back link (chevron mirrored by direction) and the breadcrumb `nav`.
 - `SiteFooter`: tagline, the "Learn" and "Masar" link groups (Sign in for a visitor, My panel when signed in), the contact email from `GET /api/site` (left out while loading or on error), language button, "© year" from the app clock.
-- `PhoneMenu` (M01): "Menu" button and a full-screen `Modal` (focus trap, Escape, focus return) with the logo, Sign up and Sign in or the viewer's card (name, panel count, a link per panel), the six sections and the language button. Any link closes it.
+- `PhoneMenu` (M01): "Menu" button and a full-screen `Modal` (focus trap, Escape, focus return) with the logo, Sign up and Sign in or the viewer's card (name, panel count, a link per panel) followed by "Sign out", the six sections and the language button. Any link closes it.
 - `LanguageButton`: shows the other language's name and is labelled in that language.
 - `PanelHeader` (panel mode): logo, the panel name chip, View site, language button, `AccountMenu`; no public sections. Under 900px: logo, chip (ellipsis if long) and `PhoneMenu`.
 - `PanelSide`: identity block (initial square in `--color-panel-<panel>-*`, name, panel title), the panel's items (`panelItems.ts`, addresses from `PANEL_PATHS`) on a dashed trail with `aria-current="page"` on the active one, badges, and "Your other panels" (hidden when the viewer has no other panel).
@@ -48,7 +49,7 @@ usePageTitle(t("owner:students.title"));
 
 `useViewer()` reads `GET /api/viewer` (query key `VIEWER_QUERY_KEY`, 60 s stale) and returns `{status: "loading" | "ready", viewer: {display_name, panels} | null}`. A failed call counts as a visitor, so the navbar never shows an error. The panels come in the order student, owner, admin.
 
-Item 3 (`auth`) plugs in by filling `current_viewer` on the backend, invalidating `VIEWER_QUERY_KEY` after sign-in and sign-out, and adding Sign out to `AccountMenu` and `PhoneMenu`. The menus are a presentation of the viewer only; every panel endpoint still checks access on the server.
+Item 3 (`auth`) fills `current_viewer` on the backend, sets `VIEWER_QUERY_KEY` from the sign-up and sign-in answers, and signs out through `useSignOut` from `AccountMenu` and `PhoneMenu` (in panel mode too). The menus are a presentation of the viewer only; every panel endpoint still checks access on the server.
 
 ## Rules
 
