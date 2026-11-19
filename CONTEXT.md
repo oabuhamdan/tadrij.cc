@@ -14,9 +14,17 @@ _Avoid_: Roadmap (the product), Path (as the product name)
 One subject's map of topics, curated by an owner, with a status (live, coming soon) and a review date. Shown as a card on the Roadmaps screen and as a map.
 _Avoid_: course (a different thing), track
 
-**Topic** (node):
-One stop on a path's map. Has a position, "comes after" links to earlier topics, and up to three levels.
-_Avoid_: lesson, module
+**Topic** (node, stop):
+One stop on a path's map. Has a position, "comes after" links to earlier topics, and up to three levels. The Roadmaps screen counts a path's topics as its "stops on the way".
+_Avoid_: lesson, module, station
+
+**Step**:
+A place along a path's route. Topics on the same step are alternatives a learner chooses between after a fork ("React or Node.js"); a step with one topic is walked by everyone.
+_Avoid_: stage, phase
+
+**Time per depth**:
+The path owner's estimate of the total hours to walk the whole path at a depth (Essentials, Practitioner, Mastery), never smaller at a deeper depth. Shown on the path card.
+_Avoid_: duration, length
 
 **Level** and **Depth**:
 A topic's levels are Essentials, Practitioner, Mastery, each with a summary, a time estimate, a checklist and resources. A **depth** names the level a learner aims at. A level can be unavailable yet.
@@ -48,6 +56,10 @@ Someone without an account. May open every public page, watch videos and read re
 
 **Student** (learner):
 A signed-in person. Saves progress, sets a target depth, joins live sessions, contributes.
+
+**Trainer**:
+A public profile of someone who teaches on Masar: a name in both languages and a photo or illustrated portrait. Shown on cards, courses and the trainers page; it is not an account.
+_Avoid_: teacher, instructor, user
 
 **Path owner**:
 A trainer who owns a path (and may have a backup owner). Edits only their path, reviews its contributions, schedules its live sessions. Keeps the student panel.

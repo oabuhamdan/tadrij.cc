@@ -1,0 +1,89 @@
+"""Catalogue rules: which paths the public sees, in what order, and what each card shows."""
+
+import logging
+
+from sqlalchemy import case, func, select
+from sqlalchemy.orm import Session, selectinload
+
+from app.core.i18n import Localized
+from app.core.media import InvalidMediaError, media_url
+from app.core.pagination import Page, PageParams
+from app.roadmaps.models import Path
+from app.roadmaps.schemas import Hours, Owner, PathCard
+from app.trainers.models import Trainer
+
+logger = logging.getLogger(__name__)
+
+PUBLIC_STATUSES = ("live", "coming_soon")
+
+
+def list_path_cards(session: Session, page: PageParams) -> Page[PathCard]:
+    """One page of the catalogue: decides visibility, order and what a coming-soon card shows.
+
+    Drafts are never listed; live paths come first, then the team's `display_order`, then slug.
+    A coming-soon card carries no audience, hours or owner even if its row has them, so an
+    unopened path never shows made-up numbers (spec "Feature 1"). Owners load in one query.
+    """
+    is_public = Path.status.in_(PUBLIC_STATUSES)
+    total = session.scalar(select(func.count()).select_from(Path).where(is_public)) or 0
+    live_first = case((Path.status == "live", 0), else_=1)
+    paths = session.scalars(
+        select(Path)
+        .where(is_public)
+        .options(selectinload(Path.owner))
+        .order_by(live_first, Path.display_order, Path.slug)
+        .limit(page.limit)
+        .offset(page.offset)
+    ).all()
+    return Page[PathCard](
+        items=[_card(path) for path in paths],
+        total=total,
+        limit=page.limit,
+        offset=page.offset,
+    )
+
+
+def _card(path: Path) -> PathCard:
+    is_live = path.status == "live"
+    return PathCard(
+        slug=path.slug,
+        title=Localized(ar=path.title_ar, en=path.title_en),
+        summary=Localized(ar=path.summary_ar, en=path.summary_en),
+        status="live" if is_live else "coming_soon",
+        audience=path.audience if is_live else None,
+        cover_kind=path.cover_kind,
+        hours=_hours(path) if is_live else None,
+        owner=_owner(path.owner) if is_live and path.owner else None,
+    )
+
+
+def _hours(path: Path) -> Hours | None:
+    """The time per depth; `hours_grow_with_depth` keeps the three set or null together."""
+    essentials, practitioner, mastery = (
+        path.hours_essentials,
+        path.hours_practitioner,
+        path.hours_mastery,
+    )
+    if essentials is None or practitioner is None or mastery is None:
+        return None
+    return Hours(essentials=essentials, practitioner=practitioner, mastery=mastery)
+
+
+def _owner(trainer: Trainer) -> Owner:
+    return Owner(
+        slug=trainer.slug,
+        name=Localized(ar=trainer.name_ar, en=trainer.name_en),
+        portrait=trainer.portrait,
+        photo_url=_photo_url(trainer),
+    )
+
+
+def _photo_url(trainer: Trainer) -> str | None:
+    """The photo as a full URL; a stored value that is not valid is dropped and logged by slug."""
+    if trainer.photo is None:
+        return None
+    try:
+        return media_url(trainer.photo)
+    except InvalidMediaError:
+        logger.warning("trainer %s photo is not a valid media value", trainer.slug)
+        return None

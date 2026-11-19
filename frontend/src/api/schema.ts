@@ -66,6 +66,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/paths": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Paths
+         * @description The live and coming-soon paths, live first, paginated.
+         */
+        get: operations["list_paths_api_paths_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/site": {
         parameters: {
             query?: never;
@@ -201,11 +221,81 @@ export interface components {
             status: "ok";
         };
         /**
+         * Hours
+         * @description The owner's estimate of the time per depth, in hours.
+         */
+        Hours: {
+            /** Essentials */
+            essentials: number;
+            /** Mastery */
+            mastery: number;
+            /** Practitioner */
+            practitioner: number;
+        };
+        /**
+         * Localized
+         * @description A text in both site languages; the frontend picks the reader's language.
+         */
+        Localized: {
+            /** Ar */
+            ar: string;
+            /** En */
+            en: string;
+        };
+        /**
+         * Owner
+         * @description The trainer who curates a path, as the card shows them.
+         */
+        Owner: {
+            name: components["schemas"]["Localized"];
+            /** Photo Url */
+            photo_url: string | null;
+            /** Portrait */
+            portrait: ("p01" | "p02" | "p03" | "p04" | "p05" | "p06" | "p07" | "p08" | "p09" | "p10" | "p11" | "p12") | null;
+            /** Slug */
+            slug: string;
+        };
+        /** Page[PathCard] */
+        Page_PathCard_: {
+            /** Items */
+            items: components["schemas"]["PathCard"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /**
          * Panel
          * @description A panel a person may open (design note `s_panels`), in the order menus list them.
          * @enum {string}
          */
         Panel: "student" | "owner" | "admin";
+        /**
+         * PathCard
+         * @description One path in the catalogue; `audience`, `hours` and `owner` are null while coming soon.
+         */
+        PathCard: {
+            /** Audience */
+            audience: ("beginner" | "intermediate" | "advanced") | null;
+            /**
+             * Cover Kind
+             * @enum {string}
+             */
+            cover_kind: "web" | "js" | "git" | "react" | "node" | "sql" | "python" | "bi" | "mobile" | "deploy";
+            hours: components["schemas"]["Hours"] | null;
+            owner: components["schemas"]["Owner"] | null;
+            /** Slug */
+            slug: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "live" | "coming_soon";
+            summary: components["schemas"]["Localized"];
+            title: components["schemas"]["Localized"];
+        };
         /**
          * SiteInfo
          * @description What the public may know about the deployment (the footer's "Write to us").
@@ -350,6 +440,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_paths_api_paths_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_PathCard_"];
                 };
             };
             /** @description Error envelope */
