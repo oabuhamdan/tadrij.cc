@@ -27,5 +27,10 @@
   },
   "list": "Roadmaps",
   "showMore": "Show more paths",
-  "showMoreError": "We could not load more paths."
+  "showMoreError": "We could not load more paths.",
+  "stops_one": "stop on the way",
+  "stops_other": "stops on the way",
+  "showStops": "Show the stops on the way",
+  "hideStops": "Hide the stops",
+  "stopsList": "Stops on {{title}}"
 }

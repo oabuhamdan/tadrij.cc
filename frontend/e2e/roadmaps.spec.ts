@@ -243,3 +243,86 @@ test("the trail starts at the inline start of the drawing", async ({
     lang === "en" ? "matrix(-1, 0, 0, 1, 0, 0)" : "none",
   );
 });
+
+const STOPS = {
+  ar: {
+    count: "9",
+    label: "محطات على الطريق",
+    dataCount: "5",
+    show: "اعرض محطات الطريق",
+    hide: "أخفِ المحطات",
+    list: "محطات تطوير الويب",
+    fourth: "React أو Node.js",
+  },
+  en: {
+    count: "9",
+    label: "stops on the way",
+    dataCount: "5",
+    show: "Show the stops on the way",
+    hide: "Hide the stops",
+    list: "Stops on Web Development",
+    fourth: "React or Node.js",
+  },
+} as const;
+
+test("a live card counts its stops and the toggle lists the steps, alternatives joined", async ({
+  page,
+  lang,
+}) => {
+  const copy = COPY[lang];
+  const stops = STOPS[lang];
+  await page.goto("/roadmaps");
+  const web = card(page, copy.web);
+  await expect(web.getByText(stops.label, { exact: true })).toBeVisible();
+  await expect(web.locator("strong").nth(1)).toHaveText(stops.count);
+  await expect(card(page, copy.data).locator("strong").nth(1)).toHaveText(
+    stops.dataCount,
+  );
+
+  const toggle = web.getByRole("button", { name: stops.show });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(web.getByRole("list", { name: stops.list })).toBeHidden();
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  const list = web.getByRole("list", { name: stops.list });
+  await expect(list.getByRole("listitem")).toHaveCount(6);
+  await expect(list.getByRole("listitem").nth(3)).toHaveText(stops.fourth);
+  await expect(web.getByRole("button", { name: stops.hide })).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+  await expect(
+    card(page, copy.data).getByRole("button", { name: stops.show }),
+  ).toHaveAttribute("aria-expanded", "false");
+
+  await page.setViewportSize(PHONE);
+  await expectNoHorizontalScroll(page);
+  await expectNoSeriousA11yViolations(page);
+
+  await web.getByRole("button", { name: stops.hide }).click();
+  await expect(list).toBeHidden();
+});
+
+test("the coming-soon card shows no stops and a live card without steps no toggle", async ({
+  page,
+  lang,
+}) => {
+  const copy = COPY[lang];
+  const stops = STOPS[lang];
+  await page.route("**/api/paths?*", async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    body.items[0].steps = [];
+    await route.fulfill({ response, json: body });
+  });
+  await page.goto("/roadmaps");
+  await expect(card(page, copy.web)).toBeVisible();
+  await expect(page.getByRole("button", { name: stops.show })).toHaveCount(1);
+  await expect(card(page, copy.mobile).getByRole("button")).toHaveCount(0);
+  await expect(
+    card(page, copy.mobile).getByText(stops.label, { exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    card(page, copy.web).getByRole("button", { name: stops.show }),
+  ).toHaveCount(0);
+});

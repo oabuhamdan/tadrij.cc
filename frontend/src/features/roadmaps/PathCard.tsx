@@ -5,6 +5,7 @@ import { Avatar, ButtonLink, Tag, type Depth } from "../../design-system";
 import { useLanguage } from "../../i18n/useLanguage";
 import { useLocalized } from "../../i18n/localized";
 import { PathCardArt } from "./PathCardArt";
+import { PathStops } from "./PathStops";
 import styles from "./PathCard.module.css";
 import type { PathCardData } from "./usePathCards";
 
@@ -47,6 +48,12 @@ export function PathCard({ path, depth }: PathCardProps) {
                 </span>
               </span>
             ) : null}
+            {path.stop_count > 0 ? (
+              <span className={styles.fact}>
+                <strong className={styles.number}>{number.format(path.stop_count)}</strong>
+                <span className={styles.caption}>{t("roadmaps:stops", { count: path.stop_count })}</span>
+              </span>
+            ) : null}
             {path.owner ? (
               <span className={styles.owner}>
                 <Avatar
@@ -61,6 +68,7 @@ export function PathCard({ path, depth }: PathCardProps) {
             ) : null}
           </div>
         ) : null}
+        {live ? <PathStops steps={path.steps} pathTitle={title} /> : null}
         <div className={styles.actions}>
           {live ? (
             <ButtonLink to={roadmapPath(path.slug)}>
