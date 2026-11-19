@@ -274,7 +274,7 @@ export interface components {
         Panel: "student" | "owner" | "admin";
         /**
          * PathCard
-         * @description One path in the catalogue; `audience`, `hours` and `owner` are null while coming soon.
+         * @description One path in the catalogue; coming soon, `audience`, `hours`, `owner` are null, no stops.
          */
         PathCard: {
             /** Audience */
@@ -293,6 +293,10 @@ export interface components {
              * @enum {string}
              */
             status: "live" | "coming_soon";
+            /** Steps */
+            steps: components["schemas"]["Step"][];
+            /** Stop Count */
+            stop_count: number;
             summary: components["schemas"]["Localized"];
             title: components["schemas"]["Localized"];
         };
@@ -303,6 +307,23 @@ export interface components {
         SiteInfo: {
             /** Contact Email */
             contact_email: string;
+        };
+        /**
+         * Step
+         * @description A step on the way: one topic, or the alternatives after a fork.
+         */
+        Step: {
+            /** Topics */
+            topics: components["schemas"]["StopTopic"][];
+        };
+        /**
+         * StopTopic
+         * @description One topic on a step, named by its compact title.
+         */
+        StopTopic: {
+            short_title: components["schemas"]["Localized"];
+            /** Slug */
+            slug: string;
         };
         /**
          * TimeOut

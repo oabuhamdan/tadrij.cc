@@ -8,8 +8,8 @@ from sqlalchemy.orm import Session, selectinload
 from app.core.i18n import Localized
 from app.core.media import InvalidMediaError, media_url
 from app.core.pagination import Page, PageParams
-from app.roadmaps.models import Path
-from app.roadmaps.schemas import Hours, Owner, PathCard
+from app.roadmaps.models import Path, Topic
+from app.roadmaps.schemas import Hours, Owner, PathCard, Step, StopTopic
 from app.trainers.models import Trainer
 
 logger = logging.getLogger(__name__)
@@ -22,7 +22,9 @@ def list_path_cards(session: Session, page: PageParams) -> Page[PathCard]:
 
     Drafts are never listed; live paths come first, then the team's `display_order`, then slug.
     A coming-soon card carries no audience, hours or owner even if its row has them, so an
-    unopened path never shows made-up numbers (spec "Feature 1"). Owners load in one query.
+    unopened path never shows made-up numbers (spec "Feature 1"). It also decides the stops shown:
+    only topics of kind `topic`, grouped by step, none while coming soon. Owners and stops load
+    in one query each for the whole page.
     """
     is_public = Path.status.in_(PUBLIC_STATUSES)
     total = session.scalar(select(func.count()).select_from(Path).where(is_public)) or 0
@@ -35,15 +37,46 @@ def list_path_cards(session: Session, page: PageParams) -> Page[PathCard]:
         .limit(page.limit)
         .offset(page.offset)
     ).all()
+    stops = _stops_by_path(session, [path.id for path in paths])
     return Page[PathCard](
-        items=[_card(path) for path in paths],
+        items=[_card(path, stops.get(path.id, [])) for path in paths],
         total=total,
         limit=page.limit,
         offset=page.offset,
     )
 
 
-def _card(path: Path) -> PathCard:
+def _stops_by_path(session: Session, path_ids: list[int]) -> dict[int, list[Topic]]:
+    """The stops (kind `topic`) of the given paths in route order, from one query."""
+    topics = session.scalars(
+        select(Topic)
+        .where(Topic.path_id.in_(path_ids), Topic.kind == "topic")
+        .order_by(Topic.path_id, Topic.step, Topic.step_position)
+    ).all()
+    by_path: dict[int, list[Topic]] = {}
+    for topic in topics:
+        by_path.setdefault(topic.path_id, []).append(topic)
+    return by_path
+
+
+def _steps(topics: list[Topic]) -> list[Step]:
+    """Group ordered topics by step; alternatives after a fork share one step."""
+    steps: list[Step] = []
+    last_step = None
+    for topic in topics:
+        stop = StopTopic(
+            slug=topic.slug,
+            short_title=Localized(ar=topic.short_title_ar, en=topic.short_title_en),
+        )
+        if topic.step == last_step:
+            steps[-1].topics.append(stop)
+        else:
+            steps.append(Step(topics=[stop]))
+            last_step = topic.step
+    return steps
+
+
+def _card(path: Path, topics: list[Topic]) -> PathCard:
     is_live = path.status == "live"
     return PathCard(
         slug=path.slug,
@@ -54,6 +87,8 @@ def _card(path: Path) -> PathCard:
         cover_kind=path.cover_kind,
         hours=_hours(path) if is_live else None,
         owner=_owner(path.owner) if is_live and path.owner else None,
+        stop_count=len(topics) if is_live else 0,
+        steps=_steps(topics) if is_live else [],
     )
 
 

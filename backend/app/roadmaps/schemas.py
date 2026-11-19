@@ -34,8 +34,25 @@ class Owner(BaseModel):
     photo_url: str | None
 
 
+class StopTopic(BaseModel):
+    """One topic on a step, named by its compact title."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    slug: str
+    short_title: Localized
+
+
+class Step(BaseModel):
+    """A step on the way: one topic, or the alternatives after a fork."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    topics: list[StopTopic]
+
+
 class PathCard(BaseModel):
-    """One path in the catalogue; `audience`, `hours` and `owner` are null while coming soon."""
+    """One path in the catalogue; coming soon, `audience`, `hours`, `owner` are null, no stops."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -47,3 +64,5 @@ class PathCard(BaseModel):
     cover_kind: CoverKind
     hours: Hours | None
     owner: Owner | None
+    stop_count: int
+    steps: list[Step]

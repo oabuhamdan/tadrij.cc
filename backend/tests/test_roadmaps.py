@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.core.discovery import discover_seeds
-from app.roadmaps.models import Path
+from app.roadmaps.models import Path, Topic
 from app.trainers.models import Trainer
 from tests.conftest import AppFactory, client_for, with_csrf
 
@@ -196,9 +196,11 @@ def test_seeding_twice_changes_nothing(db_session: Session) -> None:
     def snapshot() -> list[tuple[Any, ...]]:
         paths = db_session.scalars(select(Path).order_by(Path.slug)).all()
         trainers = db_session.scalars(select(Trainer).order_by(Trainer.slug)).all()
+        topics = db_session.scalars(select(Topic).order_by(Topic.path_id, Topic.slug)).all()
         return [
             *((p.id, p.slug, p.title_en, p.hours_mastery, p.owner_id, p.updated_at) for p in paths),
             *((t.id, t.slug, t.name_en, t.portrait, t.created_at) for t in trainers),
+            *((o.id, o.path_id, o.slug, o.title_en, o.step, o.step_position) for o in topics),
         ]
 
     before = snapshot()
@@ -255,3 +257,125 @@ def test_the_database_refuses_an_invalid_trainer(db_session: Session) -> None:
         with pytest.raises(IntegrityError), db_session.begin_nested():
             db_session.add(Trainer(**values))
             db_session.flush()
+
+
+# --- feature 2 `path-stops`: stop_count and steps --------------------------------------------
+
+
+def _insert_topic(session: Session, path_slug: str, **overrides: Any) -> Topic:
+    """A valid topic on `path_slug` with `overrides`, flushed (so a bad value raises)."""
+    path = session.scalars(select(Path).where(Path.slug == path_slug)).one()
+    values: dict[str, Any] = {
+        "path_id": path.id,
+        "slug": "extra",
+        "kind": "topic",
+        "title_ar": "ع",
+        "title_en": "Extra",
+        "short_title_ar": "ع",
+        "short_title_en": "Extra",
+        "step": 50,
+        "step_position": 1,
+    }
+    values.update(overrides)
+    topic = Topic(**values)
+    session.add(topic)
+    session.flush()
+    return topic
+
+
+def _step_titles(card: dict[str, Any], lang: str) -> list[list[str]]:
+    return [[t["short_title"][lang] for t in step["topics"]] for step in card["steps"]]
+
+
+def test_the_web_path_has_nine_stops_in_six_steps(client: TestClient) -> None:
+    web = client.get("/api/paths").json()["items"][0]
+    assert web["stop_count"] == 9
+    assert _step_titles(web, "en") == [
+        ["HTML and CSS"],
+        ["JavaScript"],
+        ["Git and GitHub"],
+        ["React", "Node.js"],
+        ["Projects", "Databases"],
+        ["Deployment", "API"],
+    ]
+    assert _step_titles(web, "ar")[3] == ["React", "Node.js"]
+    assert _step_titles(web, "ar")[4] == ["المشاريع", "قواعد البيانات"]
+
+
+def test_the_data_path_has_five_stops_in_four_steps(client: TestClient) -> None:
+    data = client.get("/api/paths").json()["items"][1]
+    assert data["stop_count"] == 5
+    assert _step_titles(data, "en") == [
+        ["Excel"],
+        ["SQL"],
+        ["Python for data"],
+        ["Power BI", "Statistics"],
+    ]
+
+
+def test_forks_and_milestones_are_neither_counted_nor_listed(
+    client: TestClient, db_session: Session
+) -> None:
+    _insert_topic(db_session, "web-development", slug="fork-1", kind="fork", step=20)
+    _insert_topic(db_session, "web-development", slug="done", kind="milestone", step=21)
+    web = client.get("/api/paths").json()["items"][0]
+    assert web["stop_count"] == 9
+    assert len(web["steps"]) == 6
+
+
+def test_a_coming_soon_card_has_no_stops_even_with_topic_rows(
+    client: TestClient, db_session: Session
+) -> None:
+    _insert_topic(db_session, "mobile-development", slug="flutter")
+    soon = client.get("/api/paths").json()["items"][2]
+    assert (soon["stop_count"], soon["steps"]) == (0, [])
+
+
+def test_the_stop_objects_carry_no_ids(client: TestClient) -> None:
+    schemas = client.get("/openapi.json").json()["components"]["schemas"]
+    for model in ("Step", "StopTopic"):
+        assert schemas[model]["additionalProperties"] is False
+    assert set(schemas["StopTopic"]["properties"]) == {"slug", "short_title"}
+    assert set(schemas["Step"]["properties"]) == {"topics"}
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"slug": "html"},
+        {"slug": "other", "step": 1, "step_position": 1},
+        {"step": 0},
+        {"step": 201},
+        {"step_position": 0},
+        {"step_position": 21},
+        {"kind": "chapter"},
+        {"short_title_en": " "},
+        {"short_title_ar": ""},
+        {"title_en": " "},
+        {"slug": "Bad Slug"},
+    ],
+    ids=str,
+)
+def test_the_database_refuses_an_invalid_topic(
+    db_session: Session, overrides: dict[str, Any]
+) -> None:
+    with pytest.raises(IntegrityError):
+        _insert_topic(db_session, "web-development", **overrides)
+
+
+def test_the_database_accepts_the_step_boundaries(db_session: Session) -> None:
+    _insert_topic(db_session, "web-development", slug="low", step=1, step_position=3)
+    _insert_topic(db_session, "web-development", slug="high", step=200, step_position=20)
+
+
+def test_the_stop_query_count_does_not_grow_with_the_paths(
+    client: TestClient, db_session: Session, engine: Engine
+) -> None:
+    with _count_statements(engine) as three:
+        client.get("/api/paths")
+    for n in range(3):
+        _insert_path(db_session, slug=f"extra-{n}")
+        _insert_topic(db_session, f"extra-{n}", slug="stop")
+    with _count_statements(engine) as six:
+        client.get("/api/paths")
+    assert len(six) == len(three)

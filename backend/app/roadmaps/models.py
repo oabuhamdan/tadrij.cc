@@ -11,6 +11,7 @@ from sqlalchemy import (
     Integer,
     SmallInteger,
     String,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -77,3 +78,35 @@ class Path(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
     owner: Mapped[Trainer | None] = relationship(lazy="raise")
+
+
+class Topic(Base):
+    """A stop on a path; alternatives after a fork share a `step` (spec "Feature 2")."""
+
+    __tablename__ = "topics"
+    __table_args__ = (
+        CheckConstraint(f"slug ~ '{SLUG_PATTERN}'", name="slug_format"),
+        CheckConstraint(_one_of("kind", ("topic", "fork", "milestone")), name="kind_known"),
+        CheckConstraint("length(trim(title_ar)) >= 1", name="title_ar_not_blank"),
+        CheckConstraint("length(trim(title_en)) >= 1", name="title_en_not_blank"),
+        CheckConstraint("length(trim(short_title_ar)) >= 1", name="short_title_ar_not_blank"),
+        CheckConstraint("length(trim(short_title_en)) >= 1", name="short_title_en_not_blank"),
+        CheckConstraint("step BETWEEN 1 AND 200", name="step_in_range"),
+        CheckConstraint("step_position BETWEEN 1 AND 20", name="step_position_in_range"),
+        UniqueConstraint("path_id", "slug"),
+        UniqueConstraint("path_id", "step", "step_position"),
+        Index(
+            "ix_topics_path_id_kind_step_step_position", "path_id", "kind", "step", "step_position"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, Identity(), primary_key=True)
+    path_id: Mapped[int] = mapped_column(ForeignKey("paths.id", ondelete="CASCADE"), nullable=False)
+    slug: Mapped[str] = mapped_column(String(64), nullable=False)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False, server_default="topic")
+    title_ar: Mapped[str] = mapped_column(String(120), nullable=False)
+    title_en: Mapped[str] = mapped_column(String(120), nullable=False)
+    short_title_ar: Mapped[str] = mapped_column(String(60), nullable=False)
+    short_title_en: Mapped[str] = mapped_column(String(60), nullable=False)
+    step: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    step_position: Mapped[int] = mapped_column(SmallInteger, nullable=False)

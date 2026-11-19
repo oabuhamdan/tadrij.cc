@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core import clock
-from app.roadmaps.models import Path
+from app.roadmaps.models import Path, Topic
 from app.trainers.models import Trainer
 
 DEPENDS_ON = ("trainers",)
@@ -73,8 +73,64 @@ SAMPLE_PATHS = (
 )
 
 
+@dataclass(frozen=True)
+class SampleTopic:
+    """One stop: slug, titles (map name, then compact name) and its place on the route."""
+
+    slug: str
+    title_ar: str
+    title_en: str
+    short_ar: str
+    short_en: str
+    step: int
+    position: int
+
+
+def _t(
+    slug: str, ar: str, en: str, step: int, position: int, short: tuple[str, str] | None = None
+) -> SampleTopic:
+    short_ar, short_en = short or (ar, en)
+    return SampleTopic(slug, ar, en, short_ar, short_en, step, position)
+
+
+SAMPLE_TOPICS: dict[str, tuple[SampleTopic, ...]] = {
+    "web-development": (
+        _t(
+            "html",
+            "أساسيات HTML و CSS",
+            "HTML and CSS basics",
+            1,
+            1,
+            ("HTML و CSS", "HTML and CSS"),
+        ),
+        _t(
+            "javascript",
+            "أساسيات JavaScript",
+            "JavaScript basics",
+            2,
+            1,
+            ("JavaScript", "JavaScript"),
+        ),
+        _t("git", "Git و GitHub", "Git and GitHub", 3, 1),
+        _t("react", "React", "React", 4, 1),
+        _t("node", "Node.js", "Node.js", 4, 2),
+        _t("projects", "بناء المشاريع", "Building projects", 5, 1, ("المشاريع", "Projects")),
+        _t("databases", "قواعد البيانات", "Databases", 5, 2),
+        _t("deployment", "النشر", "Deployment", 6, 1),
+        _t("apis", "واجهات API", "APIs", 6, 2, ("API", "API")),
+    ),
+    "data-analysis": (
+        _t("excel", "Excel", "Excel", 1, 1),
+        _t("sql", "SQL", "SQL", 2, 1),
+        _t("python", "Python للبيانات", "Python for data", 3, 1),
+        _t("power-bi", "Power BI", "Power BI", 4, 1),
+        _t("statistics", "الإحصاء", "Statistics", 4, 2),
+    ),
+}
+
+
 def seed(session: Session) -> None:
-    """Upsert the sample paths on `slug`; running twice changes nothing."""
+    """Upsert the sample paths on `slug` and their topics on `(path, slug)`; idempotent."""
     now = clock.now()
     for sample in SAMPLE_PATHS:
         path = session.scalar(select(Path).where(Path.slug == sample.slug))
@@ -82,6 +138,20 @@ def seed(session: Session) -> None:
             path = Path(slug=sample.slug, created_at=now, updated_at=now)
         _apply(session, path, sample)
         session.add(path)
+        session.flush()
+        for sample_topic in SAMPLE_TOPICS.get(sample.slug, ()):
+            _upsert_topic(session, path.id, sample_topic)
+
+
+def _upsert_topic(session: Session, path_id: int, sample: SampleTopic) -> None:
+    topic = session.scalar(select(Topic).where(Topic.path_id == path_id, Topic.slug == sample.slug))
+    if topic is None:
+        topic = Topic(path_id=path_id, slug=sample.slug)
+    topic.kind = "topic"
+    topic.title_ar, topic.title_en = sample.title_ar, sample.title_en
+    topic.short_title_ar, topic.short_title_en = sample.short_ar, sample.short_en
+    topic.step, topic.step_position = sample.step, sample.position
+    session.add(topic)
 
 
 def _apply(session: Session, path: Path, sample: SamplePath) -> None:

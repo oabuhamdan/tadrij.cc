@@ -5,12 +5,16 @@ The public catalogue of learning paths (P02). Item 5 (`roadmap-map`) and later i
 ## Endpoint
 - `GET /api/paths?limit=&offset=` (public): `Page[PathCard]` of live and coming-soon paths. `limit` 1..100
   (default 20), `offset` 0..10000. Fields: `slug`, `title`, `summary` (`{ar, en}`), `status`, `audience`,
-  `cover_kind`, `hours {essentials, practitioner, mastery}`, `owner {slug, name, portrait, photo_url}`.
+  `cover_kind`, `hours {essentials, practitioner, mastery}`, `owner {slug, name, portrait, photo_url}`,
+  `stop_count`, `steps [{topics: [{slug, short_title}]}]`.
 
 ## Tables
 - `paths`: slug, bilingual title and summary, `status` (`draft`, `coming_soon`, `live`), `audience`,
   `cover_kind`, `owner_id` (FK `trainers`, restrict), `hours_*` (owner's estimate per depth),
   `display_order`, timestamps. Index `(status, display_order, slug)`.
+- `topics`: stops of a path: `path_id` (FK, cascade), slug, `kind` (`topic`, `fork`, `milestone`), bilingual
+  `title` and `short_title`, `step` 1..200, `step_position` 1..20. Unique `(path_id, slug)` and
+  `(path_id, step, step_position)`; index `(path_id, kind, step, step_position)`.
 - Trainers live in `backend/app/trainers/` (ADR 0005).
 
 ## Rules
@@ -20,3 +24,6 @@ The public catalogue of learning paths (P02). Item 5 (`roadmap-map`) and later i
 - `photo_url` only through `media_url`; an invalid stored value is returned as null and logged by trainer slug.
 - Responses carry no ids, timestamps or `display_order`. Owners load in one extra query (no N+1).
 - Seed: web-development, data-analysis (live), mobile-development (coming soon); upserted on slug.
+- Stops: only `kind = topic` rows count and are listed; ordered by step then position; topics sharing a step are
+  alternatives after a fork. A coming-soon card has `stop_count` 0 and no steps. One query loads the stops of a page.
+- Seed adds web (9 topics, 6 steps) and data (5 topics, 4 steps), upserted on `(path, slug)`.
