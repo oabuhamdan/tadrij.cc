@@ -42,14 +42,7 @@ its package, a reason and a `reviewBy` date at most 180 days ahead; every run pr
 `ACCEPTED (dev only, review by <date>)`, and it fails after that date. Nothing accepted ships:
 the web image runs nginx only.
 
-Accepted today:
-
-| Advisory | Package | Why it is accepted | Review by |
-| --- | --- | --- | --- |
-| GHSA-fc5q-39xc-vjpf (high, ReDoS) | picomatch <=4.0.7 | build and test tools only (vite, vitest, stylelint, typescript-eslint), on our own glob patterns; no fixed release | 2027-01-31 |
-
-This is a recorded deviation from the `CLAUDE.md` rule "no high or critical issue" (spec
-Deviations); the decision on it is the project owner's.
+Accepted today: none (`npm audit` reports no advisory).
 
 ## Client address
 nginx sends the address it sees as `X-Forwarded-For`, which the API uses for rate limits
