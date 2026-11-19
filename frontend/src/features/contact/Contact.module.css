@@ -1,0 +1,165 @@
+/* P11 Contact Us: form card (22px) beside a side column, wrapping to one column. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  box-sizing: border-box;
+  max-inline-size: var(--layout-max);
+  margin-inline: auto;
+  padding-block: 40px 72px;
+  padding-inline: var(--gutter);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--font-size-stat);
+}
+
+.intro {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-body);
+  line-height: 1.8;
+}
+
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.formCard {
+  flex: 999 1 520px;
+  min-inline-size: 0;
+  padding: 26px;
+  gap: 16px;
+}
+
+.aside {
+  display: flex;
+  flex: 1 1 320px;
+  flex-direction: column;
+  gap: 16px;
+  min-inline-size: 0;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+/* In Arabic the address sits at the right of its left-to-right field, as in the design. */
+.pair:dir(rtl) .email {
+  text-align: end;
+}
+
+.submit {
+  align-self: flex-start;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.sent {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  padding-block: 28px;
+  padding-inline: 10px;
+  text-align: center;
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand);
+  color: var(--color-surface);
+}
+
+.sentTitle {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--font-size-h3);
+}
+
+.sentTitle:focus {
+  outline: none;
+}
+
+.sentBody {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-body);
+}
+
+.sentActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.sideCard {
+  padding: 22px;
+  gap: 8px;
+}
+
+.sideTitle {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--font-size-body);
+}
+
+.sideLine {
+  margin: 0;
+  font-size: var(--font-size-lead);
+}
+
+.address {
+  unicode-bidi: isolate;
+}
+
+.sideHours {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lead);
+}
+
+.faq {
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--color-neutral-100);
+}
+
+.faqQuestion {
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.faqAnswer {
+  margin: 8px 0 0;
+  color: var(--color-text-soft);
+  line-height: 1.8;
+}

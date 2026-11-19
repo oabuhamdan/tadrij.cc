@@ -1,0 +1,60 @@
+{
+  "title": "Contact Us",
+  "intro": "A question, a suggestion, or want to become a trainer? Write to us and we reply within two working days.",
+  "form": {
+    "name": "Name",
+    "email": "Email",
+    "emailPlaceholder": "name@example.com",
+    "subject": "Subject",
+    "message": "Your message",
+    "send": "Send message",
+    "sending": "Sending…",
+    "note": "Your message goes to the Masar team's email, and the reply comes to your email."
+  },
+  "subjects": {
+    "course_question": "A question about a path or course",
+    "become_trainer": "I want to become a trainer",
+    "technical": "A technical problem",
+    "suggestion": "A suggestion"
+  },
+  "errors": {
+    "nameMissing": "Enter your name.",
+    "nameTooLong": "Keep your name to 80 characters.",
+    "nameInvalid": "Your name has a character we cannot use.",
+    "emailMissing": "Enter your email so we can reply.",
+    "emailInvalid": "Enter an email like name@example.com.",
+    "emailTooLong": "This email is too long.",
+    "messageMissing": "Write your message.",
+    "messageTooShort": "Write at least 10 characters.",
+    "messageTooLong": "Keep your message to 4000 characters.",
+    "messageInvalid": "Your message has a character we cannot use.",
+    "rateLimitedTitle": "Too many messages",
+    "rateLimited": "You sent several messages in a short time. Wait a minute and try again.",
+    "unavailableTitle": "Your message was not sent",
+    "unavailable": "We could not reach the team's email right now. Your text is still here; try again in a few minutes.",
+    "generic": "Something went wrong. Your text is still here; try again."
+  },
+  "sent": {
+    "title": "Your message was sent to the team's email",
+    "body": "We will reply to your email within two working days.",
+    "browse": "Browse roadmaps",
+    "again": "Send another message"
+  },
+  "other": {
+    "title": "Other ways",
+    "email": "Email: <mail>{{email}}</mail>",
+    "hours": "Sunday to Thursday · 9 am – 5 pm Amman time"
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "account": {
+      "q": "Do I need an account to learn?",
+      "a": "No. Every path, course and recording is open. An account saves your progress and lets you join live sessions."
+    },
+    "free": { "q": "Is the content free?", "a": "Yes, at this stage." },
+    "trainer": {
+      "q": "How do I become a trainer?",
+      "a": "Choose “I want to become a trainer” in the form and our team will contact you."
+    }
+  }
+}
