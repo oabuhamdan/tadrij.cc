@@ -68,6 +68,18 @@ _Avoid_: admin, author
 **Admin**:
 Platform staff. Sees everything: users and roles, paths and owners, courses to approve, reported contributions.
 
+**Account**:
+What a person creates on the sign-up tab: a display name, an email and a password. Every account is a student; roles add more.
+_Avoid_: user (in code), profile, member
+
+**Role**:
+A stored grant on an account that opens more than the student panel: trainer (may own or back up a path, may be invited) or admin (platform staff). Path owner is not a stored role: an account is a path owner while it owns or backs up a path.
+_Avoid_: permission, group
+
+**Session**:
+One signed-in browser of an account, created by signing up or signing in and ended by signing out or expiry. The viewer is resolved from it.
+_Avoid_: login, token (in prose)
+
 **Panel**:
 The side-menu area a role works in: student (S), path owner (O), admin (A).
 

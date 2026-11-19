@@ -107,10 +107,12 @@ check-frontend: env
 # Playwright on the installed Chrome against a fresh masar_e2e_$(SLOT), a frozen clock, the API on
 # $(E2E_API_PORT) and the production build (vite preview, real CSP) on $(E2E_WEB_PORT), built with
 # the design preview (/design-system) on so journeys can drive the shared components.
+# Auth throttling is lifted: the frozen clock keeps every request in one minute (pytest tests it).
 e2e: env db-up
 	@$(load_env) export DATABASE_URL="$${DATABASE_URL%/*}/$(E2E_DB)" MASAR_ENV=test MAIL_BACKEND=memory \
 	  MASAR_NOW=$(FROZEN_NOW) MASAR_TZ=$(FROZEN_TZ) API_PORT=$(E2E_API_PORT) WEB_PORT=$(E2E_WEB_PORT) \
-	  CORS_ORIGINS=http://127.0.0.1:$(E2E_WEB_PORT); \
+	  CORS_ORIGINS=http://127.0.0.1:$(E2E_WEB_PORT) \
+	  AUTH_ATTEMPTS_PER_MINUTE=1000 SIGN_IN_PER_EMAIL_PER_MINUTE=1000; \
 	cd backend && $(PY)/python -m app.core.db_admin recreate --require-prefix $(E2E_DB_PREFIX) \
 	  && $(PY)/alembic upgrade head && $(PY)/python -m app.seed \
 	  && cd ../frontend && VITE_DESIGN_PREVIEW=1 $(FE_BIN)/vite build --logLevel warn \

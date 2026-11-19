@@ -4,6 +4,27 @@
  */
 
 export interface paths {
+    "/api/auth/sign-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign Up
+         * @description Create an account and sign the browser in (cookie `masar_session`); 409 if the email
+         *     already has an account.
+         */
+        post: operations["sign_up_api_auth_sign_up_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/contact": {
         parameters: {
             query?: never;
@@ -301,6 +322,18 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
+         * SignUpForm
+         * @description What the sign-up tab sends: the name to show, the email to sign in with, a password.
+         */
+        SignUpForm: {
+            /** Display Name */
+            display_name: string;
+            /** Email */
+            email: string;
+            /** Password */
+            password: string;
+        };
+        /**
          * SiteInfo
          * @description What the public may know about the deployment (the footer's "Write to us").
          */
@@ -363,6 +396,39 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    sign_up_api_auth_sign_up_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignUpForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ViewerOut"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     send_contact_message_api_contact_post: {
         parameters: {
             query?: never;

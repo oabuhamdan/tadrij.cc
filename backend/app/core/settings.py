@@ -20,6 +20,7 @@ DEV_DATABASE_PASSWORD = "masar-dev"  # noqa: S105 - dev default, refused in prod
 MIN_SECRET_KEY_LENGTH = 32
 DEV_CONTACT_EMAIL = "contact@masar.example"  # dev default, refused in production
 DEV_MAIL_FROM = "no-reply@masar.example"  # dev default, refused in production
+DEV_DEMO_ACCOUNT_PASSWORD = "masar-demo-password"  # noqa: S105 - dev default, seeded outside production only
 # Reserved for documentation (RFC 2606): never a real inbox, so refused in production.
 _PLACEHOLDER_MAIL_DOMAINS = ("example.com", "example.net", "example.org")
 
@@ -93,6 +94,11 @@ class Settings(BaseSettings):
     )
     max_request_bytes: int = Field(default=1_048_576, ge=1024, le=10 * 1024 * 1024)
     rate_limit_writes_per_minute: int = Field(default=10, ge=1, le=1000)
+    auth_attempts_per_minute: int = Field(default=10, ge=1, le=1000)  # sign-in, sign-up per address
+    sign_in_per_email_per_minute: int = Field(default=5, ge=1, le=1000)
+    demo_account_password: str = Field(
+        default=DEV_DEMO_ACCOUNT_PASSWORD, min_length=8, max_length=128
+    )
     trust_proxy_headers: bool = False
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     api_port: int = Field(default=8100, ge=1, le=65535)  # used by `make dev`

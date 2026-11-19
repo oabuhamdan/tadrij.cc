@@ -14,7 +14,7 @@ HSTS = "max-age=31536000; includeSubDomains"
 # The interactive API docs (development and test only) load their own scripts and styles.
 _DOCS_PATHS = frozenset({"/docs", "/docs/oauth2-redirect", "/redoc"})
 # A route may set its own `Cache-Control` (public, non-personal data such as `GET /api/site`);
-# every other response gets `no-store`.
+# every other response gets `no-store`. A response that sets a cookie (a session) always does.
 _ROUTE_MAY_SET = frozenset({"Cache-Control"})
 
 
@@ -37,7 +37,8 @@ def security_headers(settings: Settings) -> dict[str, str]:
 class SecurityHeadersMiddleware:
     """Set the security headers on every response, errors included.
 
-    `Cache-Control` defaults to `no-store` and is kept only when the route set it itself.
+    `Cache-Control` defaults to `no-store` and is kept only when the route set it itself and
+    the response sets no cookie.
     """
 
     def __init__(self, app: ASGIApp, settings: Settings) -> None:
@@ -54,10 +55,11 @@ class SecurityHeadersMiddleware:
         async def send_with_headers(message: Message) -> None:
             if message["type"] == "http.response.start":
                 headers = MutableHeaders(scope=message)
+                sets_cookie = "set-cookie" in headers
                 for name, value in self.headers.items():
                     if skip_csp and name == "Content-Security-Policy":
                         continue
-                    if name in _ROUTE_MAY_SET and name in headers:
+                    if name in _ROUTE_MAY_SET and name in headers and not sets_cookie:
                         continue
                     headers[name] = value
             await send(message)

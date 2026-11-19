@@ -101,17 +101,26 @@ def rate_limit(
     def check_rate_limit(request: Request) -> None:
         settings: Settings = request.app.state.settings
         limit = per_minute or settings.rate_limit_writes_per_minute
-        now = clock.now()
-        window = _window_start(now)
-        client_key = _client_key(settings.secret_key, key(request))
-        if _record_hit(request.app.state.engine, bucket, client_key, window) <= limit:
-            return
-        retry_after = math.ceil((window + timedelta(minutes=1) - now).total_seconds())
-        raise ApiError(
-            429,
-            "rate_limited",
-            "Too many requests. Try again later.",
-            headers={"Retry-After": str(max(retry_after, 1))},
-        )
+        enforce_limit(request, bucket, key(request), limit)
 
     return check_rate_limit
+
+
+def enforce_limit(request: Request, bucket: str, value: str, per_minute: int) -> None:
+    """Count one hit for `value` (HMAC-keyed) in `bucket`; 429 `rate_limited` over `per_minute`.
+
+    For limits whose key or limit is known only inside the route (item 3: per-email sign-in).
+    """
+    settings: Settings = request.app.state.settings
+    now = clock.now()
+    window = _window_start(now)
+    client_key = _client_key(settings.secret_key, value)
+    if _record_hit(request.app.state.engine, bucket, client_key, window) <= per_minute:
+        return
+    retry_after = math.ceil((window + timedelta(minutes=1) - now).total_seconds())
+    raise ApiError(
+        429,
+        "rate_limited",
+        "Too many requests. Try again later.",
+        headers={"Retry-After": str(max(retry_after, 1))},
+    )
