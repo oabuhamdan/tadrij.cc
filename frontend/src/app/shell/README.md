@@ -42,7 +42,7 @@ usePageTitle(t("owner:students.title"));
 
 ## Site paths
 
-`sitePaths.ts` names every address the shell links to: `/`, the sections (`/roadmaps`, `/courses`, `/live`, `/calendar`, `/trainers`, `/contact`), `/sign-in` and `/sign-up` (item 3), and each panel's items (`/dashboard`, `/my/…`; `/owner`, `/owner/…`; `/admin`, `/admin/…`). The feature that serves a page serves exactly that path; until it lands the link shows not found. `roadmapPath(slug)` gives a path's map address (`/roadmaps/<slug>`, item 5).
+`sitePaths.ts` names every address the shell links to: `/`, the sections (`/roadmaps`, `/courses`, `/live`, `/calendar`, `/trainers`, `/contact`), `/sign-in` and `/sign-up` (item 3), `ONBOARDING_PATH` `/onboarding` where sign-up lands (item 6), and each panel's items (`/dashboard`, `/my/…`; `/owner`, `/owner/…`; `/admin`, `/admin/…`). The feature that serves a page serves exactly that path; until it lands the link shows not found. `roadmapPath(slug)` gives a path's map address (`/roadmaps/<slug>`, item 5).
 
 ## Viewer
 

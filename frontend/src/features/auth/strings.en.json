@@ -1,0 +1,49 @@
+{
+  "crumb": "Sign in and sign up",
+  "tabs": {
+    "label": "Sign in or sign up"
+  },
+  "tab": {
+    "signUp": "Create account",
+    "signIn": "Sign in"
+  },
+  "signUp": {
+    "heading": "Start your path for free",
+    "submit": "Create my account",
+    "busy": "Creating your account…",
+    "hint": "After you sign up we ask three short questions to suggest a path. You can skip them.",
+    "exists": "An account with this email already exists.",
+    "signInInstead": "Sign in instead"
+  },
+  "name": {
+    "label": "Name"
+  },
+  "email": {
+    "label": "Email",
+    "placeholder": "name@example.com"
+  },
+  "password": {
+    "label": "Password",
+    "hint": "At least 8 characters."
+  },
+  "errors": {
+    "nameMissing": "Enter your name.",
+    "nameTooLong": "Use at most 80 characters.",
+    "emailMissing": "Enter your email.",
+    "emailFormat": "Enter an email like name@example.com.",
+    "passwordMissing": "Enter a password.",
+    "passwordTooShort": "Use at least 8 characters.",
+    "passwordTooLong": "Use at most 128 characters.",
+    "rateLimited": "Too many attempts. Wait a minute and try again.",
+    "generic": "Something went wrong. Try again."
+  },
+  "aside": {
+    "title": "What does an account add?",
+    "progress": "Saves your progress on the map and your target depth",
+    "continue": "The “Continue” button takes you to your next step",
+    "live": "Join live sessions",
+    "community": "Submit projects and join the path's community",
+    "notReady": "Not ready yet? Every path, course and recording is open without an account.",
+    "keepBrowsing": "Keep browsing without an account"
+  }
+}

@@ -28,6 +28,9 @@ export function roadmapPath(slug: string): string {
 /** Served by item 3 (`auth`). */
 export const ACCOUNT_PATHS = { signIn: "/sign-in", signUp: "/sign-up" } as const;
 
+/** Where a new account lands after sign-up (design note `n_P12`, S01); served by item 6. */
+export const ONBOARDING_PATH = "/onboarding";
+
 /** Each panel's side-menu items and their addresses; the first item is the panel's home. */
 export const PANEL_PATHS = {
   student: {

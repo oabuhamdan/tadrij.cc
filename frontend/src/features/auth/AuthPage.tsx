@@ -1,0 +1,86 @@
+/**
+ * P12, the sign-in and sign-up screen: the tabs and the chosen tab's form in a card at the
+ * inline start, and the aside saying what an account adds. A signed-in viewer never sees it:
+ * they go to a safe `?next` or their dashboard; right after signing up they go to onboarding
+ * (design note `n_P12`: Sign up → S01).
+ */
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link, Navigate, useSearchParams } from "react-router";
+import {
+  HOME_PATH,
+  ONBOARDING_PATH,
+  PUBLIC_PATHS,
+  SiteLayout,
+  panelHomePath,
+  usePageTitle,
+  useViewer,
+} from "../../app/shell";
+import { LoadingState } from "../../design-system";
+import styles from "./AuthPage.module.css";
+import { AUTH_PANEL_ID, AuthTabs, authTabId, type AuthTab } from "./AuthTabs";
+import { safeNext } from "./safeNext";
+import { SignUpForm } from "./SignUpForm";
+
+const ASIDE_POINTS = ["progress", "continue", "live", "community"] as const;
+
+interface AuthPageProps {
+  tab: AuthTab;
+}
+
+/** The auth page for one tab: redirects a signed-in viewer, else shows the tabs, the form and the aside. */
+export function AuthPage({ tab }: AuthPageProps) {
+  const { t } = useTranslation();
+  const viewerState = useViewer();
+  const [searchParams] = useSearchParams();
+  const next = searchParams.get("next");
+  // Set by the form that just created the session, so the redirect below goes there.
+  const [arrival, setArrival] = useState<string | null>(null);
+  usePageTitle(t(`auth:tab.${tab}`));
+
+  if (viewerState.viewer) {
+    return <Navigate replace to={arrival ?? safeNext(next) ?? panelHomePath("student")} />;
+  }
+
+  return (
+    <SiteLayout back={{ to: HOME_PATH, label: t("app:back.home") }} crumb={t("auth:crumb")}>
+      <div className={styles.page}>
+        <section className={styles.card}>
+          {viewerState.status === "loading" ? (
+            <LoadingState />
+          ) : (
+            <>
+              <AuthTabs selected={tab} next={next} />
+              <div id={AUTH_PANEL_ID} role="tabpanel" aria-labelledby={authTabId(tab)} className={styles.panel}>
+                <SignUpForm
+                  next={next}
+                  onSignedUp={() => {
+                    setArrival(ONBOARDING_PATH);
+                  }}
+                />
+              </div>
+            </>
+          )}
+        </section>
+        <aside className={styles.aside}>
+          <section className={styles.benefits} aria-labelledby="auth-aside-title">
+            <h2 id="auth-aside-title" className={styles.benefitsTitle}>
+              {t("auth:aside.title")}
+            </h2>
+            <ul className={styles.benefitsList}>
+              {ASIDE_POINTS.map((point) => (
+                <li key={point}>{t(`auth:aside.${point}`)}</li>
+              ))}
+            </ul>
+          </section>
+          <section className={styles.browse}>
+            <p className={styles.browseText}>{t("auth:aside.notReady")}</p>
+            <Link className={styles.browseLink} to={PUBLIC_PATHS.roadmaps}>
+              {t("auth:aside.keepBrowsing")}
+            </Link>
+          </section>
+        </aside>
+      </div>
+    </SiteLayout>
+  );
+}

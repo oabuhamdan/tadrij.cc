@@ -1,0 +1,155 @@
+/* P12 (P12-SignIn.dc.html, canvas 1795091191-02be): form card at the inline start, aside beside
+   it; the two wrap into one column when there is no room (phone). */
+.page {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 28px;
+  box-sizing: border-box;
+  max-inline-size: 1040px;
+  margin-inline: auto;
+  padding-block: 48px 72px;
+  padding-inline: 24px;
+}
+
+.card {
+  display: flex;
+  flex: 1 1 420px;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: 28px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+
+/* Tabs: white selected segment with a shadow on the neutral track. */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--color-neutral-100);
+}
+
+.tab {
+  min-block-size: 44px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-soft);
+  font: inherit;
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.tabSelected {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-segment);
+  color: var(--color-brand-deep);
+}
+
+.panel,
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.heading {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 26px; /* P12 heading */
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.35;
+}
+
+/* The email is typed left to right but lines up with the other fields: in Arabic its text
+   sits at the end of the left-to-right box, which is the right edge like its neighbours. */
+:root[dir="rtl"] .email {
+  text-align: end;
+}
+
+.submit {
+  inline-size: 100%;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  line-height: 1.7;
+}
+
+.aside {
+  display: flex;
+  flex: 1 1 340px;
+  flex-direction: column;
+  gap: 16px;
+  min-inline-size: 0;
+}
+
+.benefits {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 26px;
+  border-radius: var(--radius-panel);
+  background: var(--color-mist);
+}
+
+.benefitsTitle {
+  margin: 0;
+  color: var(--color-brand-deep);
+  font-size: 19px; /* P12 aside title */
+  font-weight: var(--font-weight-bold);
+}
+
+.benefitsList {
+  margin: 0;
+  padding-inline-start: 22px;
+  color: var(--color-text);
+  font-size: 16px; /* P12 aside list */
+  line-height: 2;
+}
+
+.browse {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+
+.browseText {
+  margin: 0;
+  font-size: 16px; /* P12 aside card */
+  line-height: 1.7;
+}
+
+.browseLink {
+  align-self: flex-start;
+  color: var(--color-brand);
+  font-weight: var(--font-weight-semibold);
+}
+
+.browseLink:hover {
+  color: var(--color-brand-deep);
+}
+
+@media (width <= 480px) {
+  .page {
+    padding-block: 24px 48px;
+    padding-inline: 16px;
+  }
+
+  .card {
+    padding: 20px;
+  }
+}
