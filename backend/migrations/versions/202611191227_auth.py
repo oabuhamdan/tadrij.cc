@@ -1,7 +1,7 @@
 """auth: account and account_session (spec item 3, feature 1 `sign-up`).
 
 Revision ID: 202611191227_auth
-Revises: 202611172102_scaffold
+Revises: 202611181300_roadmaps_topics
 """
 
 from collections.abc import Sequence
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "202611191227_auth"
-down_revision: str | None = "202611172102_scaffold"
+down_revision: str | None = "202611181300_roadmaps_topics"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

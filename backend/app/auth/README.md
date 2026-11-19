@@ -19,7 +19,7 @@ Tables (migrations `202611191227_auth.py`, `202611192012_auth-roles.py`):
 - `account_session`: `token_hash` char(64) PK (SHA-256 hex of the cookie token); `account_id` FK `account.id` ON DELETE CASCADE, indexed; `created_at`, `expires_at` (checked after `created_at`).
 - `account_role`: PK `(account_id, role)`; `account_id` FK `account.id` ON DELETE CASCADE; `role` varchar(16) checked `IN ('trainer', 'admin')`, indexed; `granted_at`.
 
-Roles (ADR 0005): every account is a student (never stored); `trainer` and `admin` are rows of `account_role` (`schemas.Role`); path owner will be derived from owning a path (spec Deferred). Panels (`service.panels_for`, design note `s_panels`): `student` always, `admin` with the `admin` role, never `owner` yet. Roles load in the same query as the session lookup (`joinedload`).
+Roles (ADR 0006): every account is a student (never stored); `trainer` and `admin` are rows of `account_role` (`schemas.Role`); path owner will be derived from owning a path (spec Deferred). Panels (`service.panels_for`, design note `s_panels`): `student` always, `admin` with the `admin` role, never `owner` yet. Roles load in the same query as the session lookup (`joinedload`).
 
 Access policies (`policies.py`, registered with `@access_policy`, so a route using one passes the deny-by-default startup check):
 - `require_student`: any signed-in account; returns `CurrentAccount` (`id`, `display_name`, `roles: frozenset[Role]`); visitor or expired session → 401 `not_signed_in` "Sign in to continue.".
@@ -39,7 +39,7 @@ Rules:
 - Generic auth errors (roadmap Decisions): an unknown email and a wrong password get the same 401 body, and an unknown email still runs one argon2 verify against a per-process dummy hash, so timing does not tell them apart.
 - Login throttling (roadmap Decisions): per client address (bucket `sign-in`, counted before validation) and per normalised email (bucket `sign-in-email`, HMAC-keyed, counted before the password check, successes included), so guessing one account's password from many addresses is limited too.
 - A missing, malformed (not url-safe or over 128 chars), unknown or expired cookie reads as a visitor; the lookup is one query.
-- Every account has the `student` panel, admins also `admin` (design note `s_panels`, ADR 0005).
+- Every account has the `student` panel, admins also `admin` (design note `s_panels`, ADR 0006).
 - Responses carry only `viewer` (no id, email, hash or token). Any response that sets a cookie is `Cache-Control: no-store` (core security headers).
 - Logs: `auth.sign_up outcome=created account_id=<id>` or `outcome=exists`; `auth.sign_in outcome=succeeded account_id=<id>` / `failed` / `throttled`; `auth.sign_out`; never an email, name, password or token.
 

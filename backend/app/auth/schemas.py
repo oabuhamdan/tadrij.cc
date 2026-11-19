@@ -12,7 +12,7 @@ from pydantic_core import PydanticCustomError
 
 
 class Role(StrEnum):
-    """A role stored on an account (table `account_role`, ADR 0005); student and owner are not
+    """A role stored on an account (table `account_role`, ADR 0006); student and owner are not
     stored: every account is a student, owner follows from owning a path."""
 
     trainer = "trainer"

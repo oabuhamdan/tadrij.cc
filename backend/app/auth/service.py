@@ -23,7 +23,7 @@ logger = logging.getLogger("masar.auth")
 
 def panels_for(account: Account) -> list[Panel]:
     """The panels the account may open (design note `s_panels`): student for every account,
-    admin with the `admin` role. Owner waits for path ownership (spec Deferred, ADR 0005)."""
+    admin with the `admin` role. Owner waits for path ownership (spec Deferred, ADR 0006)."""
     if Role.admin in account.roles:
         return [Panel.student, Panel.admin]
     return [Panel.student]

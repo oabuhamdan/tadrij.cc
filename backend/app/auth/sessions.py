@@ -1,4 +1,4 @@
-"""Server-side sessions behind the `masar_session` cookie (ADR 0005).
+"""Server-side sessions behind the `masar_session` cookie (ADR 0006).
 
 The cookie holds 32 random url-safe bytes; the `account_session` row holds only their SHA-256.
 A session lives 30 days from its creation on the app clock and does not slide.

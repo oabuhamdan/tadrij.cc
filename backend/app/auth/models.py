@@ -20,7 +20,7 @@ from app.core.db import Base
 
 
 class Account(Base):
-    """A person who signed up. Every account is a student (ADR 0005).
+    """A person who signed up. Every account is a student (ADR 0006).
 
     `email` is stored trimmed and lower-cased, so one address is one account however typed.
     """
@@ -45,14 +45,14 @@ class Account(Base):
 
     @property
     def roles(self) -> frozenset[Role]:
-        """The stored roles; student is never stored, every account is one (ADR 0005)."""
+        """The stored roles; student is never stored, every account is one (ADR 0006)."""
         return frozenset(Role(grant.role) for grant in self.role_grants)
 
 
 class AccountRole(Base):
     """One stored role of an account (glossary "Role"): `trainer` or `admin`.
 
-    Student is every account and path owner is derived from path ownership (ADR 0005), so
+    Student is every account and path owner is derived from path ownership (ADR 0006), so
     neither is a row here.
     """
 
@@ -73,7 +73,7 @@ class AccountRole(Base):
 class AccountSession(Base):
     """One signed-in browser of an account (glossary "Session").
 
-    Keyed by the SHA-256 of the cookie token; the token itself is never stored (ADR 0005).
+    Keyed by the SHA-256 of the cookie token; the token itself is never stored (ADR 0006).
     """
 
     __tablename__ = "account_session"

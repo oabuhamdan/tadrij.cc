@@ -28,7 +28,7 @@ class CurrentAccount:
 
 @access_policy
 def require_student(request: Request, session: SessionDep) -> CurrentAccount:
-    """Any signed-in account (every account is a student, ADR 0005); 401 `not_signed_in`
+    """Any signed-in account (every account is a student, ADR 0006); 401 `not_signed_in`
     for a visitor or an expired session."""
     account = sessions.account_for(session, request)
     if account is None:
