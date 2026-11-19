@@ -41,6 +41,31 @@ def _forget(db: Session, request: Request) -> None:
         db.execute(delete(AccountSession).where(AccountSession.token_hash == _token_hash(token)))
 
 
+def end(db: Session, request: Request, response: Response) -> None:
+    """Sign the browser out: delete its session row, if any, and clear the cookie with the
+    attributes it was set with (`Max-Age=0`)."""
+    _forget(db, request)
+    settings: Settings = request.app.state.settings
+    response.delete_cookie(
+        COOKIE_NAME, path="/", samesite="lax", httponly=True, secure=_secure(settings)
+    )
+
+
+def end_expired(db: Session, account_id: int) -> None:
+    """Delete the account's sessions that have expired (at or before now), so they do not
+    pile up; called on every sign-in."""
+    db.execute(
+        delete(AccountSession)
+        .where(AccountSession.account_id == account_id)
+        .where(AccountSession.expires_at <= clock.now())
+    )
+
+
+def _secure(settings: Settings) -> bool:
+    """`Secure` everywhere except local development over plain http."""
+    return settings.masar_env != "development"
+
+
 def start(
     db: Session, account_id: int, request: Request, response: Response, settings: Settings
 ) -> None:
@@ -65,7 +90,7 @@ def start(
         path="/",
         samesite="lax",
         httponly=True,
-        secure=settings.masar_env != "development",
+        secure=_secure(settings),
     )
 
 

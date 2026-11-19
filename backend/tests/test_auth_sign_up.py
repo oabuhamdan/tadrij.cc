@@ -129,6 +129,8 @@ def test_values_at_their_limits_are_accepted(
         ({"display_name": "n" * 81}, "display_name", "too_long"),
         ({"display_name": "    "}, "display_name", "too_short"),
         ({"display_name": "Nour\x07"}, "display_name", "invalid"),
+        ({"display_name": "\u200b"}, "display_name", "too_short"),
+        ({"display_name": "\u200b\u200d\u2060\u00a0"}, "display_name", "too_short"),
         ({"email": _email_of_length(255)}, "email", "too_long"),
         ({"email": "nour.mail.com"}, "email", "invalid_format"),
         ({"email": "nour@@mail.com"}, "email", "invalid_format"),
@@ -169,6 +171,38 @@ def test_the_name_and_email_are_trimmed_and_the_email_lower_cased(
     assert visitor.post(SIGN_UP, json=form).json()["viewer"]["display_name"] == "Nour"
     account = db_session.scalars(select(Account)).one()
     assert (account.display_name, account.email) == ("Nour", "nour@mail.com")
+
+
+@pytest.mark.parametrize(
+    ("typed", "stored"),
+    [
+        ("\u03a3\u03a3@m.co", "\u03c3\u03c3@m.co"),
+        ("rene\u0301@mail.com", "ren\u00e9@mail.com"),
+        ("STRASSE@m.co", "strasse@m.co"),
+        ("\u13a0@m.co", "\uab70@m.co"),
+    ],
+)
+def test_the_email_is_stored_case_folded_and_composed(
+    visitor: TestClient, db_session: Session, typed: str, stored: str
+) -> None:
+    assert visitor.post(SIGN_UP, json=_form(email=typed)).status_code == 201
+    assert db_session.scalars(select(Account.email)).one() == stored
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        ("\u03a3\u03a3@m.co", "\u03c3\u03c3@m.co"),
+        ("ren\u00e9@mail.com", "rene\u0301@mail.com"),
+        ("stra\u00dfe@m.co", "STRASSE@m.co"),
+    ],
+)
+def test_one_email_typed_two_ways_is_one_account(
+    visitor: TestClient, app_factory: AppFactory, first: str, second: str
+) -> None:
+    assert visitor.post(SIGN_UP, json=_form(email=first)).status_code == 201
+    other = with_csrf(client_for(app_factory()))
+    assert other.post(SIGN_UP, json=_form(email=second)).status_code == 409
 
 
 def test_the_same_email_in_another_case_is_refused(

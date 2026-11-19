@@ -1,16 +1,20 @@
-"""Account rules: creating an account, and who the shell's viewer is (spec feature 1)."""
+"""Account rules: creating an account, signing in and out, and who the shell's viewer is
+(spec features 1 `sign-up` and 2 `sign-in`)."""
 
 import logging
+from typing import NoReturn
 
 from fastapi import Request, Response
+from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.auth import passwords, sessions
 from app.auth.models import Account
-from app.auth.schemas import SignUpForm
+from app.auth.schemas import SignInForm, SignUpForm
 from app.core import clock
 from app.core.errors import ApiError
+from app.core.rate_limit import client_address, enforce_limit
 from app.core.settings import Settings
 from app.site.schemas import Panel, Viewer
 
@@ -66,3 +70,61 @@ def viewer_for(request: Request, db: Session) -> Viewer | None:
     """The shell's viewer for the request's session cookie; None for a visitor."""
     account = sessions.account_for(db, request)
     return _viewer(account) if account is not None else None
+
+
+def limit_sign_in_by_address(request: Request, settings: Settings) -> None:
+    """`AUTH_ATTEMPTS_PER_MINUTE` sign-ins per client address, counted before validation
+    (roadmap Decisions "login throttling")."""
+    _throttle(request, "sign-in", client_address(request), settings.auth_attempts_per_minute)
+
+
+def _throttle(request: Request, bucket: str, value: str, per_minute: int) -> None:
+    """`enforce_limit`, logging `auth.sign_in outcome=throttled` when it refuses."""
+    try:
+        enforce_limit(request, bucket, value, per_minute)
+    except ApiError:
+        logger.info("auth.sign_in outcome=throttled")
+        raise
+
+
+def _account_with_email(db: Session, email: str) -> Account | None:
+    return db.scalars(select(Account).where(Account.email == email)).one_or_none()
+
+
+def _refuse_credentials() -> NoReturn:
+    """roadmap Decisions "generic auth errors": one answer whether the email or the password
+    was wrong, so nobody learns which emails have an account."""
+    logger.info("auth.sign_in outcome=failed")
+    raise ApiError(401, "invalid_credentials", "Email or password is incorrect.")
+
+
+def sign_in(
+    db: Session, form: SignInForm, request: Request, response: Response, settings: Settings
+) -> Viewer:
+    """Sign the browser in; 401 `invalid_credentials` for an unknown email or a wrong password
+    alike, 429 after `SIGN_IN_PER_EMAIL_PER_MINUTE` attempts for one email from any address.
+
+    The per-email count comes before the password check and counts successes too, so the limit
+    cannot be probed. On success the account's expired sessions go, an outdated hash is
+    replaced, and the browser gets a new session (the one its cookie named ends).
+    """
+    _throttle(request, "sign-in-email", form.email, settings.sign_in_per_email_per_minute)
+    account = _account_with_email(db, form.email)
+    if account is None:
+        # One argon2 verify all the same, so the time taken does not reveal an unknown email.
+        passwords.verify_password(passwords.dummy_hash(), form.password)
+        _refuse_credentials()
+    if not passwords.verify_password(account.password_hash, form.password):
+        _refuse_credentials()
+    if passwords.needs_rehash(account.password_hash):
+        account.password_hash = passwords.hash_password(form.password)
+    sessions.end_expired(db, account.id)
+    sessions.start(db, account.id, request, response, settings)
+    logger.info("auth.sign_in outcome=succeeded account_id=%s", account.id)
+    return _viewer(account)
+
+
+def sign_out(db: Session, request: Request, response: Response) -> None:
+    """End the browser's session, if it has one, and clear the cookie; always succeeds."""
+    sessions.end(db, request, response)
+    logger.info("auth.sign_out")

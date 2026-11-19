@@ -1,12 +1,12 @@
 """Request shapes of the auth endpoints; responses reuse the shell's `ViewerOut`.
 
-The limits match the frontend's sign-up checks (spec feature 1 "Backend contract").
+The limits match the frontend's checks (spec features 1 `sign-up` and 2 `sign-in`).
 """
 
 import unicodedata
 from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, StringConstraints
 from pydantic_core import PydanticCustomError
 
 DISPLAY_NAME_MAX = 80
@@ -22,6 +22,39 @@ def _no_control_characters(value: str) -> str:
     """Refuse tabs, newlines, bells and other control characters in a name (reason `invalid`)."""
     if any(_is_control(char) for char in value):
         raise ValueError("Control characters are not allowed.")
+    return value
+
+
+def _has_visible_character(value: str) -> str:
+    """Refuse a name made only of spaces and invisible format characters (zero-width space,
+    joiners), which would show blank; reason `too_short`, as for an all-spaces name."""
+    if all(_is_invisible(char) for char in value):
+        raise PydanticCustomError("string_too_short", "Enter a name.")
+    return value
+
+
+def _is_invisible(char: str) -> bool:
+    return unicodedata.category(char) in {"Cc", "Cf", "Zs", "Zl", "Zp"}
+
+
+def normalise_email(value: str) -> str:
+    """The one stored form of an email, used by sign-up and sign-in alike: trimmed, Unicode
+    NFC, case-folded (so upper and lower Greek sigma, "ß" and "SS", composed and decomposed "é"
+    match), then lower-cased, because case folding maps a few scripts (Cherokee) to upper case
+    and the table checks `email = lower(email)`."""
+    composed = unicodedata.normalize("NFC", value.strip())
+    return unicodedata.normalize("NFC", composed.casefold().lower())
+
+
+def _normalised_email(value: object) -> object:
+    """`normalise_email` before the length checks, so they count the stored characters."""
+    return normalise_email(value) if isinstance(value, str) else value
+
+
+def _required(value: str) -> str:
+    """An empty value is reported as `missing`, like an absent one (sign-in contract)."""
+    if not value:
+        raise PydanticCustomError("missing", "Field required")
     return value
 
 
@@ -46,16 +79,26 @@ DisplayName = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=1, max_length=DISPLAY_NAME_MAX),
     AfterValidator(_no_control_characters),
+    AfterValidator(_has_visible_character),
 ]
 Email = Annotated[
     str,
-    StringConstraints(
-        strip_whitespace=True, to_lower=True, min_length=EMAIL_MIN, max_length=EMAIL_MAX
-    ),
+    BeforeValidator(_normalised_email),
+    StringConstraints(min_length=EMAIL_MIN, max_length=EMAIL_MAX),
     AfterValidator(_mail_address),
+]
+# Sign-in checks no format, so the sign-up policy is not revealed (spec feature 2).
+SignInEmail = Annotated[
+    str,
+    BeforeValidator(_normalised_email),
+    StringConstraints(max_length=EMAIL_MAX),
+    AfterValidator(_required),
 ]
 # Never trimmed: spaces are part of a password.
 Password = Annotated[str, StringConstraints(min_length=PASSWORD_MIN, max_length=PASSWORD_MAX)]
+SignInPassword = Annotated[
+    str, StringConstraints(max_length=PASSWORD_MAX), AfterValidator(_required)
+]
 
 
 class SignUpForm(BaseModel):
@@ -66,3 +109,12 @@ class SignUpForm(BaseModel):
     display_name: DisplayName
     email: Email
     password: Password
+
+
+class SignInForm(BaseModel):
+    """What the sign-in tab sends: the email and password of an existing account."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    email: SignInEmail
+    password: SignInPassword
