@@ -1,0 +1,80 @@
+/** One path of the catalogue: drawing, title, tag, summary and, for a live path, hours at the chosen depth, owner and "Open the map". A coming-soon path is dashed and offers "Notify me" only. */
+import { useTranslation } from "react-i18next";
+import { roadmapPath, PUBLIC_PATHS } from "../../app/shell";
+import { Avatar, ButtonLink, Tag, type Depth } from "../../design-system";
+import { useLanguage } from "../../i18n/useLanguage";
+import { useLocalized } from "../../i18n/localized";
+import { PathCardArt } from "./PathCardArt";
+import styles from "./PathCard.module.css";
+import type { PathCardData } from "./usePathCards";
+
+interface PathCardProps {
+  path: PathCardData;
+  depth: Depth;
+}
+
+export function PathCard({ path, depth }: PathCardProps) {
+  const { t } = useTranslation();
+  const { lang } = useLanguage();
+  const title = useLocalized(path.title);
+  const summary = useLocalized(path.summary);
+  const ownerName = useLocalized(path.owner?.name ?? { ar: "", en: "" });
+  const live = path.status === "live";
+  const number = new Intl.NumberFormat(lang, { numberingSystem: "latn" });
+  const hours = path.hours?.[depth];
+  const linkTitle = <span className="visually-hidden">{t("roadmaps:linkPath", { title })}</span>;
+
+  return (
+    <article className={`${styles.card} ${live ? "" : styles.soon}`}>
+      <PathCardArt path={path} />
+      <div className={styles.body}>
+        <div className={styles.head}>
+          <h2 className={styles.title}>{title}</h2>
+          {live && path.audience ? (
+            <Tag tone="level">{t(`roadmaps:audience.${path.audience}`)}</Tag>
+          ) : (
+            <Tag tone="soon">{t("roadmaps:comingSoon")}</Tag>
+          )}
+        </div>
+        <p className={styles.summary}>{summary}</p>
+        {live ? (
+          <div className={styles.facts}>
+            {hours !== undefined ? (
+              <span className={styles.fact}>
+                <strong className={styles.number}>{number.format(hours)}</strong>
+                <span className={styles.caption}>
+                  {t("roadmaps:hours", { count: hours, depth: t(`design-system:depth.${depth}`) })}
+                </span>
+              </span>
+            ) : null}
+            {path.owner ? (
+              <span className={styles.owner}>
+                <Avatar
+                  name={ownerName}
+                  size={30}
+                  decorative
+                  portrait={path.owner.portrait ?? undefined}
+                  photoUrl={path.owner.photo_url}
+                />
+                {t("roadmaps:curatedBy", { name: ownerName })}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+        <div className={styles.actions}>
+          {live ? (
+            <ButtonLink to={roadmapPath(path.slug)}>
+              {t("roadmaps:openMap")}
+              {linkTitle}
+            </ButtonLink>
+          ) : (
+            <ButtonLink to={PUBLIC_PATHS.contact} variant="secondary">
+              {t("roadmaps:notifyMe")}
+              {linkTitle}
+            </ButtonLink>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}

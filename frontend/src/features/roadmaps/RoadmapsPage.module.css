@@ -1,0 +1,65 @@
+/* P02 page: 1240px column, 44px top, 28px between header and cards. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-inline-size: var(--layout-max);
+  margin-inline: auto;
+  padding-block: 44px 72px;
+  padding-inline: var(--gutter);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-inline-size: 620px;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 40px;
+}
+
+.lead {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-body);
+  line-height: 1.8;
+}
+
+.depth {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  inline-size: 100%;
+  max-inline-size: 420px;
+}
+
+.depthLabel {
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+}

@@ -1,0 +1,245 @@
+/** Journeys of the Roadmaps catalogue (roadmaps feature 1, screen P02) in Arabic and English. */
+import type { Page } from "@playwright/test";
+import { expect, expectNoSeriousA11yViolations, test } from "./fixtures";
+
+const COPY = {
+  ar: {
+    title: "المسارات · مسار",
+    heading: "اختر طريقك",
+    depthLabel: "اعرض الوقت لعمق",
+    mastery: "الإتقان",
+    web: "تطوير الويب",
+    data: "تحليل البيانات",
+    mobile: "تطوير تطبيقات الجوال",
+    beginners: "للمبتدئين",
+    soon: "قريباً",
+    hoursEssentials: "ساعة بمستوى الأساسيات",
+    hoursMastery: "ساعة بمستوى الإتقان",
+    curated: "بإشراف ليلى حدّاد",
+    open: "افتح الخريطة",
+    notify: "أعلمني عند الافتتاح",
+    errorTitle: "انقطع الطريق للحظة",
+    retry: "أعد المحاولة",
+    emptyTitle: "لا توجد مسارات بعد",
+    more: "اعرض مسارات أكثر",
+    moreError: "تعذّر تحميل مسارات أخرى.",
+    next: "ArrowLeft",
+  },
+  en: {
+    title: "Roadmaps · Masar",
+    heading: "Choose your path",
+    depthLabel: "Show time for depth",
+    mastery: "Mastery",
+    web: "Web Development",
+    data: "Data Analysis",
+    mobile: "Mobile App Development",
+    beginners: "For beginners",
+    soon: "Coming soon",
+    hoursEssentials: "hours at Essentials",
+    hoursMastery: "hours at Mastery",
+    curated: "Curated by Layla Haddad",
+    open: "Open the map",
+    notify: "Notify me when it opens",
+    errorTitle: "The road is cut for a moment",
+    retry: "Try again",
+    emptyTitle: "No roadmaps yet",
+    more: "Show more paths",
+    moreError: "We could not load more paths.",
+    next: "ArrowRight",
+  },
+} as const;
+
+const PHONE = { width: 390, height: 844 };
+
+function card(page: Page, title: string) {
+  return page.getByRole("article").filter({
+    has: page.getByRole("heading", { level: 2, name: title, exact: true }),
+  });
+}
+
+async function expectNoHorizontalScroll(page: Page): Promise<void> {
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow, "no horizontal scroll").toBeLessThanOrEqual(0);
+}
+
+test("the seeded catalogue shows three cards with Essentials hours and a working map link", async ({
+  page,
+  lang,
+}) => {
+  const copy = COPY[lang];
+  await page.goto("/roadmaps");
+  await expect(page).toHaveTitle(copy.title);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    copy.heading,
+  );
+  await expect(
+    page
+      .getByRole("banner")
+      .getByRole("navigation")
+      .first()
+      .locator("[aria-current='page']"),
+  ).toHaveAttribute("href", "/roadmaps");
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText([
+    copy.web,
+    copy.data,
+    copy.mobile,
+  ]);
+
+  const web = card(page, copy.web);
+  await expect(web.getByText(copy.beginners)).toBeVisible();
+  await expect(web.getByText("22", { exact: true })).toBeVisible();
+  await expect(web.getByText(copy.hoursEssentials)).toBeVisible();
+  await expect(web.getByText(copy.curated)).toBeVisible();
+  await expect(
+    card(page, copy.data).getByText("18", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    web.getByRole("link", { name: new RegExp(`${copy.open}.*${copy.web}`) }),
+  ).toHaveAttribute("href", "/roadmaps/web-development");
+
+  const soon = card(page, copy.mobile);
+  await expect(soon.getByText(copy.soon).first()).toBeVisible();
+  await expect(soon.locator("strong")).toHaveCount(0);
+  await expect(
+    soon.getByRole("link", {
+      name: new RegExp(`${copy.notify}.*${copy.mobile}`),
+    }),
+  ).toHaveAttribute("href", "/contact");
+  await expectNoSeriousA11yViolations(page);
+});
+
+test("the depth switch changes every card by keyboard and the URL keeps it", async ({
+  page,
+  lang,
+}) => {
+  const copy = COPY[lang];
+  await page.goto("/roadmaps");
+  const group = page.getByRole("radiogroup", { name: copy.depthLabel });
+  await group.getByRole("radio", { checked: true }).focus();
+  await page.keyboard.press(copy.next);
+  await expect(page).toHaveURL(/depth=practitioner/);
+  await page.keyboard.press(copy.next);
+  await expect(page).toHaveURL(/depth=mastery/);
+  await expect(
+    card(page, copy.web).getByText("160", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    card(page, copy.data).getByText("120", { exact: true }),
+  ).toBeVisible();
+  await expect(card(page, copy.web).getByText(copy.hoursMastery)).toBeVisible();
+
+  await page.reload();
+  await expect(
+    card(page, copy.web).getByText("160", { exact: true }),
+  ).toBeVisible();
+  await page.goto("/roadmaps?depth=bogus");
+  await expect(
+    card(page, copy.web).getByText("22", { exact: true }),
+  ).toBeVisible();
+});
+
+test.describe("failing API", () => {
+  test.use({ expectedConsoleErrors: [/status of 500/] });
+
+  test("loading, error with retry and empty states", async ({ page, lang }) => {
+    const copy = COPY[lang];
+    let calls = 0;
+    await page.route("**/api/paths?*", async (route) => {
+      calls += 1;
+      if (calls <= 2)
+        return route.fulfill({
+          status: 500,
+          json: { code: "internal_error", message: "x", fields: {} },
+        });
+      return route.continue();
+    });
+    await page.goto("/roadmaps");
+    await expect(
+      page.getByRole("heading", { name: copy.errorTitle }),
+    ).toBeVisible();
+    await expectNoSeriousA11yViolations(page);
+    await page.getByRole("button", { name: copy.retry }).click();
+    await expect(card(page, copy.web)).toBeVisible();
+
+    await page.unroute("**/api/paths?*");
+    await page.route("**/api/paths?*", (route) =>
+      route.fulfill({ json: { items: [], total: 0, limit: 20, offset: 0 } }),
+    );
+    await page.goto("/roadmaps");
+    await expect(
+      page.getByRole("heading", { name: copy.emptyTitle }),
+    ).toBeVisible();
+    await expectNoSeriousA11yViolations(page);
+  });
+
+  test("show more loads the next card and an error keeps the loaded ones", async ({
+    page,
+    lang,
+  }) => {
+    const copy = COPY[lang];
+    const real = await page.request.get("/api/paths?limit=100");
+    const all = (await real.json()) as { items: unknown[]; total: number };
+    let failNext = false;
+    await page.route("**/api/paths?*", (route) => {
+      const offset = Number(
+        new URL(route.request().url()).searchParams.get("offset"),
+      );
+      if (offset > 0 && failNext)
+        return route.fulfill({
+          status: 500,
+          json: { code: "internal_error", message: "x", fields: {} },
+        });
+      return route.fulfill({
+        json: {
+          items: all.items.slice(offset, offset + 1),
+          total: all.total,
+          limit: 1,
+          offset,
+        },
+      });
+    });
+    await page.goto("/roadmaps");
+    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(1);
+    failNext = true;
+    await page.getByRole("button", { name: copy.more }).click();
+    await expect(page.getByText(copy.moreError)).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(1);
+    failNext = false;
+    await page.getByRole("button", { name: copy.retry }).click();
+    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(2);
+    await page.getByRole("button", { name: copy.more }).click();
+    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(3);
+    await expect(page.getByRole("button", { name: copy.more })).toHaveCount(0);
+  });
+});
+
+test("on a phone the drawing stacks above the text and nothing scrolls sideways", async ({
+  page,
+  lang,
+}) => {
+  const copy = COPY[lang];
+  await page.setViewportSize(PHONE);
+  await page.goto("/roadmaps");
+  const web = card(page, copy.web);
+  await expect(web).toBeVisible();
+  const art = await web.locator("svg[viewBox='0 0 300 160']").boundingBox();
+  const title = await web.getByRole("heading").boundingBox();
+  expect(art && title && art.y + art.height <= title.y).toBe(true);
+  await expectNoHorizontalScroll(page);
+});
+
+test("the trail starts at the inline start of the drawing", async ({
+  page,
+  lang,
+}) => {
+  await page.goto("/roadmaps");
+  const svg = page.locator("article svg[viewBox='0 0 300 160']").first();
+  await expect(svg).toHaveCSS(
+    "transform",
+    lang === "en" ? "matrix(-1, 0, 0, 1, 0, 0)" : "none",
+  );
+});

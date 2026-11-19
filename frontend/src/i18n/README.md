@@ -8,3 +8,4 @@ Arabic (default, `dir=rtl`) and English (`dir=ltr`) through i18next.
 - `public/boot.js` applies the stored language to `<html lang dir>` before the app loads (no flash in the wrong direction). Keep it in step with `language.ts`.
 - Shared messages: `app:errors.<code>` for every API error code and `app:fieldErrors.<reason>` for every validation reason (see `src/api/ApiError.ts`).
 - Lay out with logical properties (`margin-inline-start`, `inset-inline-end`) so RTL mirrors for free; Stylelint forbids physical ones.
+- `useLocalized(text)` (`localized.ts`) picks the current language of a bilingual `{ar, en}` text from the API.

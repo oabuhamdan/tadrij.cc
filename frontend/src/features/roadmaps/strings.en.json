@@ -1,0 +1,31 @@
+{
+  "pageTitle": "Roadmaps",
+  "crumb": "Roadmaps",
+  "heading": "Choose your path",
+  "intro": "Every path is a map drawn by a real trainer. Open any one and browse it without an account.",
+  "depthLabel": "Show time for depth",
+  "audience": {
+    "beginner": "For beginners",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced"
+  },
+  "comingSoon": "Coming soon",
+  "hours_one": "hour at {{depth}}",
+  "hours_other": "hours at {{depth}}",
+  "curatedBy": "Curated by {{name}}",
+  "openMap": "Open the map",
+  "notifyMe": "Notify me when it opens",
+  "linkPath": ": {{title}}",
+  "loading": "Loading the roadmaps…",
+  "error": {
+    "title": "The road is cut for a moment",
+    "body": "We could not load the roadmaps. Please try again."
+  },
+  "empty": {
+    "title": "No roadmaps yet",
+    "body": "Trainers are drawing the first paths. Check back soon."
+  },
+  "list": "Roadmaps",
+  "showMore": "Show more paths",
+  "showMoreError": "We could not load more paths."
+}

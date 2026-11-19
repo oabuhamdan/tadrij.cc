@@ -1,0 +1,93 @@
+/** The public Roadmaps page (P02): every live and coming-soon path as a card, with the depth switch choosing the hours shown. */
+import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
+import { HOME_PATH, SiteLayout, usePageTitle } from "../../app/shell";
+import { Alert, Button, DepthSwitch, EmptyState, ErrorState, LoadingState, type Depth } from "../../design-system";
+import { parseDepth } from "./depthParam";
+import { PathCard } from "./PathCard";
+import styles from "./RoadmapsPage.module.css";
+import { usePathCards } from "./usePathCards";
+
+export function RoadmapsPage() {
+  const { t } = useTranslation();
+  usePageTitle(t("roadmaps:pageTitle"));
+  const [params, setParams] = useSearchParams();
+  const depth = parseDepth(params.get("depth"));
+  const chooseDepth = (next: Depth) => {
+    setParams({ depth: next }, { replace: true });
+  };
+
+  return (
+    <SiteLayout active="roadmaps" back={{ to: HOME_PATH, label: t("app:back.home") }} crumb={t("roadmaps:crumb")}>
+      <div className={styles.page}>
+        <div className={styles.top}>
+          <div className={styles.intro}>
+            <h1 className={styles.title}>{t("roadmaps:heading")}</h1>
+            <p className={styles.lead}>{t("roadmaps:intro")}</p>
+          </div>
+          <div className={styles.depth}>
+            <span className={styles.depthLabel}>{t("roadmaps:depthLabel")}</span>
+            <DepthSwitch value={depth} onChange={chooseDepth} label={t("roadmaps:depthLabel")} />
+          </div>
+        </div>
+        <Catalogue depth={depth} />
+      </div>
+    </SiteLayout>
+  );
+}
+
+/** The cards and their loading, error, empty and "show more" states. */
+function Catalogue({ depth }: { depth: Depth }) {
+  const { t } = useTranslation();
+  const query = usePathCards();
+
+  if (query.isPending) return <LoadingState label={t("roadmaps:loading")} />;
+  if (query.isError && !query.data) {
+    return (
+      <ErrorState
+        title={t("roadmaps:error.title")}
+        body={t("roadmaps:error.body")}
+        onRetry={() => void query.refetch()}
+      />
+    );
+  }
+  const paths = query.data?.pages.flatMap((page) => page.items) ?? [];
+  if (paths.length === 0) {
+    return <EmptyState illustration="trail" title={t("roadmaps:empty.title")} body={t("roadmaps:empty.body")} />;
+  }
+
+  return (
+    <>
+      <ul className={styles.list} aria-label={t("roadmaps:list")}>
+        {paths.map((path) => (
+          <li key={path.slug}>
+            <PathCard path={path} depth={depth} />
+          </li>
+        ))}
+      </ul>
+      {query.isFetchNextPageError ? (
+        <Alert
+          tone="error"
+          title={t("roadmaps:showMoreError")}
+          action={
+            <Button size="sm" variant="secondary" onClick={() => void query.fetchNextPage()}>
+              {t("design-system:retry")}
+            </Button>
+          }
+        />
+      ) : null}
+      {query.hasNextPage && !query.isFetchNextPageError ? (
+        <div className={styles.more}>
+          <Button
+            variant="secondary"
+            aria-busy={query.isFetchingNextPage}
+            disabled={query.isFetchingNextPage}
+            onClick={() => void query.fetchNextPage()}
+          >
+            {t("roadmaps:showMore")}
+          </Button>
+        </div>
+      ) : null}
+    </>
+  );
+}

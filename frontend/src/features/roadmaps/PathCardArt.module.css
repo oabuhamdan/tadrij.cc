@@ -1,0 +1,43 @@
+.art {
+  flex: 1 1 300px;
+  min-block-size: 200px;
+}
+
+.svg,
+.mirrored {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.mirrored {
+  transform: scaleX(-1);
+}
+
+.contours {
+  fill: none;
+  stroke: var(--color-surface);
+  stroke-opacity: 0.1;
+  stroke-width: 1.2;
+}
+
+.trail {
+  fill: none;
+  stroke: var(--color-amber);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 9;
+}
+
+.start {
+  fill: var(--color-surface);
+}
+
+.goal {
+  fill: var(--color-amber);
+}
+
+.stop {
+  fill: var(--color-ink);
+  stroke: var(--color-mist-strong);
+  stroke-width: 2px;
+}

@@ -1,0 +1,83 @@
+/* P02 card: white, 1px neutral border, radius 26-28, art and body side by side, wrapping. */
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: hidden;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-card-lg);
+  background: var(--color-surface);
+}
+
+.soon {
+  border-style: dashed;
+  border-color: var(--color-neutral-500);
+}
+
+.body {
+  display: flex;
+  flex: 1 1 380px;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 24px;
+  padding-inline: 26px;
+  min-inline-size: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 28px;
+}
+
+.summary {
+  margin: 0;
+  max-inline-size: 560px;
+  color: var(--color-text-soft);
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 22px;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+}
+
+.number {
+  color: var(--color-ink);
+  font-family: var(--font-latin);
+  font-size: 30px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.caption {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.owner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--font-size-small);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block-start: auto;
+}

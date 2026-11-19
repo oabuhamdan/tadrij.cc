@@ -20,6 +20,11 @@ export const PUBLIC_PATHS: Record<PublicSection, string> = {
   contact: "/contact",
 };
 
+/** The map of one path, served by item 5 (`roadmap-map`). */
+export function roadmapPath(slug: string): string {
+  return `${PUBLIC_PATHS.roadmaps}/${slug}`;
+}
+
 /** Served by item 3 (`auth`). */
 export const ACCOUNT_PATHS = { signIn: "/sign-in", signUp: "/sign-up" } as const;
 
