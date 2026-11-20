@@ -25,6 +25,11 @@ export function roadmapPath(slug: string): string {
   return `${PUBLIC_PATHS.roadmaps}/${slug}`;
 }
 
+/** One course page, served by item 9 (`courses`). */
+export function coursePath(slug: string): string {
+  return `${PUBLIC_PATHS.courses}/${slug}`;
+}
+
 /** Served by item 3 (`auth`). */
 export const ACCOUNT_PATHS = { signIn: "/sign-in", signUp: "/sign-up" } as const;
 

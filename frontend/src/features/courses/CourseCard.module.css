@@ -1,0 +1,70 @@
+/* P04 card: 170px cover with a play circle (inline start, bottom) and the size badge (inline end, top). */
+.cover {
+  position: relative;
+  block-size: 170px;
+}
+
+.play {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline-start: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 46px;
+  block-size: 46px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 95%);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 22%);
+}
+
+.playIcon {
+  fill: var(--color-brand-deep);
+}
+
+.size {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+  background: rgb(15 59 58 / 85%);
+  color: var(--color-surface);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-block: 18px 20px;
+  padding-inline: 20px;
+}
+
+.path {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-100);
+  font-size: var(--font-size-caption);
+}
+
+.title {
+  font-size: 19px;
+}
+
+.summary {
+  color: var(--color-text-soft);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.trainer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-start: 4px;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-small);
+}

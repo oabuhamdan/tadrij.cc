@@ -1,0 +1,27 @@
+/* P04 pills: 42px tall, 999 radius; the pressed one has a 2px brand border on mist. */
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  block-size: 42px;
+  padding-inline: 16px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.pill[aria-pressed="true"] {
+  padding-inline: 15px;
+  border: 2px solid var(--color-brand);
+  background: var(--color-mist);
+  color: var(--color-brand-deep);
+  font-weight: var(--font-weight-semibold);
+}

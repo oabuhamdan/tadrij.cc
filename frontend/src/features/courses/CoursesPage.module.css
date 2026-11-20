@@ -1,0 +1,52 @@
+/* P04 page: 1240px column, 40px top; grid of 300px+ columns, one column on a phone. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-inline-size: var(--layout-max);
+  margin-inline: auto;
+  padding-block: 40px 72px;
+  padding-inline: var(--gutter);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 34px;
+}
+
+.lead {
+  margin: 0;
+  max-inline-size: 700px;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-body);
+  line-height: 1.8;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grid > li {
+  display: flex;
+}
+
+.grid > li > * {
+  flex: 1;
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+}

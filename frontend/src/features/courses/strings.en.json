@@ -1,0 +1,27 @@
+{
+  "pageTitle": "Courses",
+  "crumb": "Courses",
+  "title": "Courses",
+  "intro": "Recorded courses by our trainers, each covering topics on one of the roadmaps. Watch any lesson free; sign up to save your place.",
+  "filter": {
+    "label": "Filter by roadmap",
+    "all": "All courses"
+  },
+  "list": "Courses",
+  "card": {
+    "lessons_one": "{{count}} lesson",
+    "lessons_other": "{{count}} lessons",
+    "hours": "{{hours}} h"
+  },
+  "loading": "Loading the courses…",
+  "empty": {
+    "title": "No courses for this roadmap yet",
+    "body": "Pick another roadmap, or see all the courses."
+  },
+  "error": {
+    "title": "The courses did not load",
+    "body": "We could not load the courses. Please try again."
+  },
+  "more": "Show more courses",
+  "moreError": "We could not load more courses."
+}

@@ -316,8 +316,8 @@ test.describe("phone", () => {
     await page.goto("/");
     await banner(page).getByRole("button", { name: copy.menu, exact: true }).click();
     const dialog = page.getByRole("dialog", { name: copy.menu });
-    await dialog.getByRole("link", { name: copy.nav[1] }).click();
-    await expect(page).toHaveURL("/courses");
+    await dialog.getByRole("link", { name: copy.nav[2] }).click();
+    await expect(page).toHaveURL("/live");
     await expect(dialog).toBeHidden();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(copy.notFound);
   });
