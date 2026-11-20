@@ -59,7 +59,7 @@ def test_the_web_map_has_header_links_and_nodes_in_route_order(client: TestClien
     assert nodes["html"]["comes_after"] == []
     assert (nodes["html"]["map_x"], nodes["html"]["map_y"]) == (110, 90)
     assert nodes["fork"]["description"]["ar"].startswith("هنا ينقسم الطريق")
-    assert nodes["javascript"]["available_levels"] == 0
+    assert nodes["javascript"]["available_levels"] == 3
 
 
 def test_the_data_map_has_seven_nodes(client: TestClient) -> None:

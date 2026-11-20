@@ -55,3 +55,68 @@ class PathMap(BaseModel):
     links: list[PathLinkOut]
     topic_count: int
     nodes: list[MapNode]
+
+
+DepthName = Literal["essentials", "practitioner", "mastery"]
+ResourceKind = Literal["video", "article", "book", "project"]
+
+
+class Neighbour(BaseModel):
+    """A node next to the topic on the route ("comes after" or "leads to")."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    slug: str
+    title: Localized
+
+
+class ResourceLinkOut(BaseModel):
+    """An extra labelled https link in a resource's details."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    label: Localized
+    url: str
+
+
+class ResourceOut(BaseModel):
+    """One source to study; `url` is null for a project (it only expands its details)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: ResourceKind
+    title: Localized
+    meta: Localized | None
+    url: str | None
+    about: Localized | None
+    steps: list[Localized]
+    links: list[ResourceLinkOut]
+    done_when: Localized | None
+    tip: Localized | None
+
+
+class LevelOut(BaseModel):
+    """One depth of a topic: what it covers, the time, outcomes, checklist and resources."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    depth: DepthName
+    summary: Localized
+    hours: int
+    outcomes: list[Localized]
+    checklist: list[Localized]
+    resources: list[ResourceOut]
+
+
+class TopicDetail(BaseModel):
+    """What the topic panel shows; `levels` is empty for a fork or milestone."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    slug: str
+    kind: NodeKind
+    title: Localized
+    description: Localized | None
+    comes_after: list[Neighbour]
+    leads_to: list[Neighbour]
+    levels: list[LevelOut]

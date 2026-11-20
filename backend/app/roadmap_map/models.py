@@ -98,3 +98,132 @@ class TopicLink(Base):
     after_topic_id: Mapped[int] = mapped_column(
         ForeignKey("topics.id", ondelete="CASCADE"), primary_key=True
     )
+
+
+RESOURCE_KINDS = ("video", "article", "book", "project")
+
+
+def _not_blank(*columns: str) -> list[CheckConstraint]:
+    """One `length(trim(col)) >= 1` check per column, named `<col>_not_blank`."""
+    return [CheckConstraint(f"length(trim({c})) >= 1", name=f"{c}_not_blank") for c in columns]
+
+
+class TopicLevel(Base):
+    """One depth of a topic (1 essentials, 2 practitioner, 3 mastery): summary and hours."""
+
+    __tablename__ = "topic_levels"
+    __table_args__ = (
+        CheckConstraint("depth BETWEEN 1 AND 3", name="depth_in_range"),
+        CheckConstraint("hours BETWEEN 1 AND 500", name="hours_in_range"),
+        *_not_blank("summary_ar", "summary_en"),
+        UniqueConstraint("topic_id", "depth"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, Identity(), primary_key=True)
+    topic_id: Mapped[int] = mapped_column(ForeignKey("topics.id", ondelete="CASCADE"))
+    depth: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    summary_ar: Mapped[str] = mapped_column(String(300), nullable=False)
+    summary_en: Mapped[str] = mapped_column(String(300), nullable=False)
+    hours: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+
+
+class LevelOutcome(Base):
+    """One thing the reader can do after the level ("After this level you can")."""
+
+    __tablename__ = "level_outcomes"
+    __table_args__ = (
+        CheckConstraint("position BETWEEN 1 AND 10", name="position_in_range"),
+        *_not_blank("text_ar", "text_en"),
+    )
+
+    level_id: Mapped[int] = mapped_column(
+        ForeignKey("topic_levels.id", ondelete="CASCADE"), primary_key=True
+    )
+    position: Mapped[int] = mapped_column(SmallInteger, primary_key=True, autoincrement=False)
+    text_ar: Mapped[str] = mapped_column(String(200), nullable=False)
+    text_en: Mapped[str] = mapped_column(String(200), nullable=False)
+
+
+class LevelChecklistItem(Base):
+    """One item of "to finish this level"."""
+
+    __tablename__ = "level_checklist_items"
+    __table_args__ = (
+        CheckConstraint("position BETWEEN 1 AND 10", name="position_in_range"),
+        *_not_blank("text_ar", "text_en"),
+    )
+
+    level_id: Mapped[int] = mapped_column(
+        ForeignKey("topic_levels.id", ondelete="CASCADE"), primary_key=True
+    )
+    position: Mapped[int] = mapped_column(SmallInteger, primary_key=True, autoincrement=False)
+    text_ar: Mapped[str] = mapped_column(String(200), nullable=False)
+    text_en: Mapped[str] = mapped_column(String(200), nullable=False)
+
+
+class Resource(Base):
+    """A source to study at one level; a `project` has no url (it only expands its details)."""
+
+    __tablename__ = "resources"
+    __table_args__ = (
+        CheckConstraint("position BETWEEN 1 AND 20", name="position_in_range"),
+        CheckConstraint(
+            "kind IN (" + ", ".join(repr(k) for k in RESOURCE_KINDS) + ")", name="kind_known"
+        ),
+        CheckConstraint("kind = 'project' OR url IS NOT NULL", name="url_unless_project"),
+        *_not_blank("title_ar", "title_en"),
+        UniqueConstraint("level_id", "position"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, Identity(), primary_key=True)
+    level_id: Mapped[int] = mapped_column(
+        ForeignKey("topic_levels.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    position: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    title_ar: Mapped[str] = mapped_column(String(160), nullable=False)
+    title_en: Mapped[str] = mapped_column(String(160), nullable=False)
+    meta_ar: Mapped[str | None] = mapped_column(String(160))
+    meta_en: Mapped[str | None] = mapped_column(String(160))
+    url: Mapped[str | None] = mapped_column(String(2048))
+    about_ar: Mapped[str | None] = mapped_column(String(500))
+    about_en: Mapped[str | None] = mapped_column(String(500))
+    done_when_ar: Mapped[str | None] = mapped_column(String(300))
+    done_when_en: Mapped[str | None] = mapped_column(String(300))
+    tip_ar: Mapped[str | None] = mapped_column(String(300))
+    tip_en: Mapped[str | None] = mapped_column(String(300))
+
+
+class ResourceStep(Base):
+    """One numbered step of a resource's details."""
+
+    __tablename__ = "resource_steps"
+    __table_args__ = (
+        CheckConstraint("position BETWEEN 1 AND 10", name="position_in_range"),
+        *_not_blank("text_ar", "text_en"),
+    )
+
+    resource_id: Mapped[int] = mapped_column(
+        ForeignKey("resources.id", ondelete="CASCADE"), primary_key=True
+    )
+    position: Mapped[int] = mapped_column(SmallInteger, primary_key=True, autoincrement=False)
+    text_ar: Mapped[str] = mapped_column(String(200), nullable=False)
+    text_en: Mapped[str] = mapped_column(String(200), nullable=False)
+
+
+class ResourceLink(Base):
+    """An extra labelled link in a resource's details."""
+
+    __tablename__ = "resource_links"
+    __table_args__ = (
+        CheckConstraint("position BETWEEN 1 AND 5", name="position_in_range"),
+        *_not_blank("label_ar", "label_en"),
+    )
+
+    resource_id: Mapped[int] = mapped_column(
+        ForeignKey("resources.id", ondelete="CASCADE"), primary_key=True
+    )
+    position: Mapped[int] = mapped_column(SmallInteger, primary_key=True, autoincrement=False)
+    label_ar: Mapped[str] = mapped_column(String(80), nullable=False)
+    label_en: Mapped[str] = mapped_column(String(80), nullable=False)
+    url: Mapped[str] = mapped_column(String(2048), nullable=False)

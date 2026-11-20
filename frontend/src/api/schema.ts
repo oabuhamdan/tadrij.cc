@@ -296,6 +296,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/paths/{slug}/topics/{topic_slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Topic
+         * @description A topic's panel content; 404 `path_not_found` or `topic_not_found` (malformed counts).
+         */
+        get: operations["get_topic_api_paths__slug__topics__topic_slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/site": {
         parameters: {
             query?: never;
@@ -600,6 +620,26 @@ export interface components {
             video_url: string | null;
         };
         /**
+         * LevelOut
+         * @description One depth of a topic: what it covers, the time, outcomes, checklist and resources.
+         */
+        LevelOut: {
+            /** Checklist */
+            checklist: components["schemas"]["Localized"][];
+            /**
+             * Depth
+             * @enum {string}
+             */
+            depth: "essentials" | "practitioner" | "mastery";
+            /** Hours */
+            hours: number;
+            /** Outcomes */
+            outcomes: components["schemas"]["Localized"][];
+            /** Resources */
+            resources: components["schemas"]["ResourceOut"][];
+            summary: components["schemas"]["Localized"];
+        };
+        /**
          * Localized
          * @description A text in both site languages; the frontend picks the reader's language.
          */
@@ -635,6 +675,15 @@ export interface components {
             step: number;
             /** Step Position */
             step_position: number;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * Neighbour
+         * @description A node next to the topic on the route ("comes after" or "leads to").
+         */
+        Neighbour: {
+            /** Slug */
+            slug: string;
             title: components["schemas"]["Localized"];
         };
         /**
@@ -799,6 +848,37 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
+         * ResourceLinkOut
+         * @description An extra labelled https link in a resource's details.
+         */
+        ResourceLinkOut: {
+            label: components["schemas"]["Localized"];
+            /** Url */
+            url: string;
+        };
+        /**
+         * ResourceOut
+         * @description One source to study; `url` is null for a project (it only expands its details).
+         */
+        ResourceOut: {
+            about: components["schemas"]["Localized"] | null;
+            done_when: components["schemas"]["Localized"] | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "video" | "article" | "book" | "project";
+            /** Links */
+            links: components["schemas"]["ResourceLinkOut"][];
+            meta: components["schemas"]["Localized"] | null;
+            /** Steps */
+            steps: components["schemas"]["Localized"][];
+            tip: components["schemas"]["Localized"] | null;
+            title: components["schemas"]["Localized"];
+            /** Url */
+            url: string | null;
+        };
+        /**
          * SignInForm
          * @description What the sign-in tab sends: the email and password of an existing account.
          */
@@ -856,6 +936,27 @@ export interface components {
             now: string;
             /** Timezone */
             timezone: string;
+        };
+        /**
+         * TopicDetail
+         * @description What the topic panel shows; `levels` is empty for a fork or milestone.
+         */
+        TopicDetail: {
+            /** Comes After */
+            comes_after: components["schemas"]["Neighbour"][];
+            description: components["schemas"]["Localized"] | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "topic" | "fork" | "milestone";
+            /** Leads To */
+            leads_to: components["schemas"]["Neighbour"][];
+            /** Levels */
+            levels: components["schemas"]["LevelOut"][];
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
         };
         /**
          * TopicRef
@@ -1458,6 +1559,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PathMap"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_topic_api_paths__slug__topics__topic_slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                topic_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicDetail"];
                 };
             };
             /** @description Error envelope */

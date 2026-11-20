@@ -10,6 +10,7 @@ from datetime import date
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app.roadmap_map.level_seed import seed_levels
 from app.roadmap_map.models import PathLink, PathProfile, TopicLink, TopicProfile
 from app.roadmaps.models import Path, Topic
 
@@ -257,13 +258,15 @@ MAPS = {"web-development": WEB, "data-analysis": DATA}
 
 
 def seed(session: Session) -> None:
-    """Upsert the header facts, links, special nodes, positions and trails; idempotent."""
+    """Upsert the header facts, links, special nodes, positions, trails and levels; idempotent."""
     for slug, sample in MAPS.items():
         path = session.scalars(select(Path).where(Path.slug == slug)).one()
         _upsert_profile(session, path.id, sample.last_reviewed_on)
         _sync_links(session, path.id, sample.links)
         topic_ids = _upsert_nodes(session, path.id, sample.nodes)
         _sync_trails(session, topic_ids, sample.nodes)
+    session.flush()
+    seed_levels(session)
 
 
 def _upsert_profile(session: Session, path_id: int, reviewed: date) -> None:
