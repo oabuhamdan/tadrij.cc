@@ -1,0 +1,26 @@
+.line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.line:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+}
+
+.name {
+  font-size: 15px;
+}
+
+.role {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}

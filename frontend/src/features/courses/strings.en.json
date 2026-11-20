@@ -23,5 +23,31 @@
     "body": "We could not load the courses. Please try again."
   },
   "more": "Show more courses",
-  "moreError": "We could not load more courses."
+  "moreError": "We could not load more courses.",
+  "course": {
+    "lessonOf": "Lesson {{n}} of {{total}}",
+    "about": "About this course",
+    "partOf": "Part of:",
+    "levelSeparator": ", ",
+    "free": "Free",
+    "lessons": "Lessons",
+    "track": "Track this course",
+    "trackHint": "You can watch now. Signing up saves the lessons you finished.",
+    "ownerOf": "Owner of the {{path}} path",
+    "loading": "Loading the course…",
+    "player": {
+      "play": "Play: {{title}}",
+      "unavailable": "This lesson's video is not available yet"
+    },
+    "error": {
+      "title": "The course did not load",
+      "body": "We could not load this course. Please try again."
+    },
+    "notFound": {
+      "crumb": "Not found",
+      "title": "We could not find this course",
+      "body": "It may have moved or is not published yet.",
+      "action": "See all courses"
+    }
+  }
 }

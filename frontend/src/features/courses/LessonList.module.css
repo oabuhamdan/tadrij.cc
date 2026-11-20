@@ -1,0 +1,79 @@
+/* P05 lesson list: white card, 12px-radius rows, the current row on mist with a filled number. */
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.heading {
+  padding: 12px 12px 8px;
+  font-size: 16px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.lesson:hover {
+  background: var(--color-neutral-100);
+}
+
+.lesson:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-offset) * -1);
+}
+
+.lesson[aria-current="true"] {
+  background: var(--color-mist);
+}
+
+.number {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: var(--color-neutral-100);
+  color: var(--color-text-soft);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+}
+
+.lesson[aria-current="true"] .number {
+  background: var(--color-brand);
+  color: var(--color-surface);
+}
+
+.title {
+  flex: 1;
+  font-size: 15px;
+  text-align: start;
+}
+
+.length {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
