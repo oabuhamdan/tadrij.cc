@@ -236,6 +236,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landing/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Landing Stats
+         * @description Public platform stats: open paths, stops on them, trainers curating them.
+         */
+        get: operations["landing_stats_api_landing_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/paths": {
         parameters: {
             query?: never;
@@ -531,6 +551,20 @@ export interface components {
             mastery: number;
             /** Practitioner */
             practitioner: number;
+        };
+        /**
+         * LandingStats
+         * @description Platform counts: open paths, stops on them, and their trainers (all distinct).
+         *
+         *     No ids, names or emails. These are public display numbers read once at page load.
+         */
+        LandingStats: {
+            /** Live Paths */
+            live_paths: number;
+            /** Stops */
+            stops: number;
+            /** Trainers */
+            trainers: number;
         };
         /**
          * LessonItem
@@ -1245,6 +1279,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    landing_stats_api_landing_stats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LandingStats"];
                 };
             };
             /** @description Error envelope */
