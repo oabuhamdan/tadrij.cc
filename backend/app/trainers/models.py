@@ -2,12 +2,28 @@
 
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, Identity, Integer, String
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Identity,
+    Index,
+    Integer,
+    SmallInteger,
+    String,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
 
 SLUG_PATTERN = "^[a-z0-9]+(-[a-z0-9]+)*$"
+SPECIALTIES = ("frontend", "backend", "data", "devops")
+LINK_KINDS = ("linkedin", "github", "x", "youtube", "website")
+
+
+def _one_of(column: str, values: tuple[str, ...]) -> str:
+    return f"{column} IN ({', '.join(repr(v) for v in values)})"
 
 
 class Trainer(Base):
@@ -23,6 +39,20 @@ class Trainer(Base):
             "'p07','p08','p09','p10','p11','p12')",
             name="portrait_known",
         ),
+        CheckConstraint("length(trim(role_ar)) >= 1", name="role_ar_not_blank"),
+        CheckConstraint("length(trim(role_en)) >= 1", name="role_en_not_blank"),
+        CheckConstraint(_one_of("specialty", SPECIALTIES), name="specialty_known"),
+        CheckConstraint(
+            "years_experience IS NULL OR (years_experience >= 0 AND years_experience <= 60)",
+            name="years_experience_range",
+        ),
+        CheckConstraint(
+            "(bio_ar IS NULL AND bio_en IS NULL)"
+            " OR (bio_ar IS NOT NULL AND bio_en IS NOT NULL"
+            " AND length(trim(bio_ar)) >= 1 AND length(trim(bio_en)) >= 1)",
+            name="bio_both_or_none",
+        ),
+        Index("ix_trainers_display_order_slug", "display_order", "slug"),
     )
 
     id: Mapped[int] = mapped_column(Integer, Identity(), primary_key=True)
@@ -32,3 +62,48 @@ class Trainer(Base):
     portrait: Mapped[str | None] = mapped_column(String(3))
     photo: Mapped[str | None] = mapped_column(String(2048))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    role_ar: Mapped[str] = mapped_column(String(80), nullable=False)
+    role_en: Mapped[str] = mapped_column(String(80), nullable=False)
+    specialty: Mapped[str] = mapped_column(String(16), nullable=False)
+    years_experience: Mapped[int | None] = mapped_column(SmallInteger)
+    bio_ar: Mapped[str | None] = mapped_column(String(1200))
+    bio_en: Mapped[str | None] = mapped_column(String(1200))
+    display_order: Mapped[int] = mapped_column(SmallInteger, nullable=False, server_default="0")
+
+
+class TrainerExpertise(Base):
+    """One free-label expertise tag of a trainer, in display order (not the specialty filter)."""
+
+    __tablename__ = "trainer_expertise"
+    __table_args__ = (
+        CheckConstraint("position >= 1 AND position <= 10", name="position_range"),
+        CheckConstraint("length(trim(label_ar)) >= 1", name="label_ar_not_blank"),
+        CheckConstraint("length(trim(label_en)) >= 1", name="label_en_not_blank"),
+        UniqueConstraint("trainer_id", "position"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, Identity(), primary_key=True)
+    trainer_id: Mapped[int] = mapped_column(
+        ForeignKey("trainers.id", ondelete="CASCADE"), nullable=False
+    )
+    position: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    label_ar: Mapped[str] = mapped_column(String(40), nullable=False)
+    label_en: Mapped[str] = mapped_column(String(40), nullable=False)
+
+
+class TrainerLink(Base):
+    """A social link of a trainer: one per kind, always https."""
+
+    __tablename__ = "trainer_links"
+    __table_args__ = (
+        CheckConstraint(_one_of("kind", LINK_KINDS), name="kind_known"),
+        CheckConstraint("url LIKE 'https://%'", name="url_is_https"),
+        UniqueConstraint("trainer_id", "kind"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, Identity(), primary_key=True)
+    trainer_id: Mapped[int] = mapped_column(
+        ForeignKey("trainers.id", ondelete="CASCADE"), nullable=False
+    )
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    url: Mapped[str] = mapped_column(String(2048), nullable=False)

@@ -188,6 +188,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trainers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Trainers
+         * @description The trainers, optionally of one specialty, in display order, paginated.
+         */
+        get: operations["list_trainers_api_trainers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/viewer": {
         parameters: {
             query?: never;
@@ -305,6 +325,15 @@ export interface components {
             en: string;
         };
         /**
+         * OwnedPathRef
+         * @description A live path a trainer owns, as the card's owner badge names it.
+         */
+        OwnedPathRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * Owner
          * @description The trainer who curates a path, as the card shows them.
          */
@@ -321,6 +350,17 @@ export interface components {
         Page_PathCard_: {
             /** Items */
             items: components["schemas"]["PathCard"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[TrainerCard] */
+        Page_TrainerCard_: {
+            /** Items */
+            items: components["schemas"]["TrainerCard"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -420,6 +460,29 @@ export interface components {
             now: string;
             /** Timezone */
             timezone: string;
+        };
+        /**
+         * TrainerCard
+         * @description One trainer in the directory.
+         */
+        TrainerCard: {
+            /** Expertise */
+            expertise: components["schemas"]["Localized"][];
+            name: components["schemas"]["Localized"];
+            /** Owned Paths */
+            owned_paths: components["schemas"]["OwnedPathRef"][];
+            /** Photo Url */
+            photo_url: string | null;
+            /** Portrait */
+            portrait: ("p01" | "p02" | "p03" | "p04" | "p05" | "p06" | "p07" | "p08" | "p09" | "p10" | "p11" | "p12") | null;
+            role: components["schemas"]["Localized"];
+            /** Slug */
+            slug: string;
+            /**
+             * Specialty
+             * @enum {string}
+             */
+            specialty: "frontend" | "backend" | "data" | "devops";
         };
         /**
          * Viewer
@@ -728,6 +791,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimeOut"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_trainers_api_trainers_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                specialty?: ("frontend" | "backend" | "data" | "devops") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_TrainerCard_"];
                 };
             };
             /** @description Error envelope */

@@ -252,6 +252,9 @@ def test_the_database_refuses_an_invalid_trainer(db_session: Session) -> None:
             "name_ar": "م",
             "name_en": "M",
             "portrait": "p03",
+            "role_ar": "مدرّب",
+            "role_en": "Trainer",
+            "specialty": "data",
             "created_at": clock.now(),
         } | bad
         with pytest.raises(IntegrityError), db_session.begin_nested():
