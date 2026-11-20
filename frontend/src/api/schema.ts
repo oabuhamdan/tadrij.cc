@@ -276,6 +276,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/paths/{slug}/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Path Map
+         * @description The map of a live path; a malformed, unknown, draft or coming-soon slug is one 404.
+         */
+        get: operations["get_path_map_api_paths__slug__map_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/site": {
         parameters: {
             query?: never;
@@ -590,6 +610,34 @@ export interface components {
             en: string;
         };
         /**
+         * MapNode
+         * @description One node of the map: a topic, the fork or the milestone, with where it is drawn.
+         */
+        MapNode: {
+            /** Available Levels */
+            available_levels: number;
+            /** Comes After */
+            comes_after: string[];
+            description: components["schemas"]["Localized"] | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "topic" | "fork" | "milestone";
+            /** Map X */
+            map_x: number | null;
+            /** Map Y */
+            map_y: number | null;
+            short_title: components["schemas"]["Localized"];
+            /** Slug */
+            slug: string;
+            /** Step */
+            step: number;
+            /** Step Position */
+            step_position: number;
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * OwnedPath
          * @description A live path a trainer owns, as the profile's "path she owns" card shows it.
          */
@@ -701,6 +749,45 @@ export interface components {
             stop_count: number;
             summary: components["schemas"]["Localized"];
             title: components["schemas"]["Localized"];
+        };
+        /**
+         * PathLinkOut
+         * @description One community link of the path's owner, opened in a new tab.
+         */
+        PathLinkOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "discord" | "telegram" | "whatsapp" | "github" | "youtube" | "link";
+            label: components["schemas"]["Localized"];
+            /** Url */
+            url: string;
+        };
+        /**
+         * PathMap
+         * @description A live path as the map page shows it: header, links and nodes in route order.
+         */
+        PathMap: {
+            /**
+             * Audience
+             * @enum {string}
+             */
+            audience: "beginner" | "intermediate" | "advanced";
+            hours: components["schemas"]["Hours"];
+            /** Last Reviewed On */
+            last_reviewed_on: string | null;
+            /** Links */
+            links: components["schemas"]["PathLinkOut"][];
+            /** Nodes */
+            nodes: components["schemas"]["MapNode"][];
+            owner: components["schemas"]["Owner"];
+            /** Slug */
+            slug: string;
+            summary: components["schemas"]["Localized"];
+            title: components["schemas"]["Localized"];
+            /** Topic Count */
+            topic_count: number;
         };
         /**
          * PathRef
@@ -1340,6 +1427,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_PathCard_"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_path_map_api_paths__slug__map_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PathMap"];
                 };
             };
             /** @description Error envelope */

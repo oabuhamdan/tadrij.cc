@@ -22,6 +22,16 @@ _Avoid_: lesson, module, station
 A place along a path's route. Topics on the same step are alternatives a learner chooses between after a fork ("React or Node.js"); a step with one topic is walked by everyone.
 _Avoid_: stage, phase
 
+**Fork** and **Milestone**:
+Special stops on a path's map that are not learnable topics. A fork is where the route splits into alternatives (after Git: front end or back end); a milestone marks the end of a stage. Stored as `topics` rows of that kind, on the step they close at `step_position` 20, and never counted as stops.
+_Avoid_: branch node, checkpoint
+
+**Comes after**:
+The links that order topics on the map: a topic comes after the topics it lists, and leads to those that list it. Drawn as the trail between nodes; unlocking (later items) follows it.
+
+**Map position**:
+Where a node is drawn: distance from the reading start edge and from the top, so one layout mirrors in Arabic and English.
+
 **Time per depth**:
 The path owner's estimate of the total hours to walk the whole path at a depth (Essentials, Practitioner, Mastery), never smaller at a deeper depth. Shown on the path card.
 _Avoid_: duration, length
