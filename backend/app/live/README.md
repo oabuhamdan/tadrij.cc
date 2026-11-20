@@ -1,0 +1,29 @@
+# live
+
+Live training: scheduled live sessions of a path, student registrations and the calendar
+(roadmap item 11). Writes of sessions and recordings belong to item 16; registrations to item 11
+feature 2.
+
+## Endpoints (public, read only)
+- `GET /api/live/sessions?when=upcoming|past&path=&trainer=&limit=&offset=`: `Page[LiveSessionCard]`.
+  `upcoming` (default) = not yet ended, soonest first; `past` = ended with a recording, newest
+  first. Unknown `path` or `trainer` slug gives an empty page; a malformed one or a bad `when` is 422.
+- `GET /api/live/paths`: live paths with at least one session (filter chips), catalogue order.
+- `GET /api/live/sessions/{slug}/calendar.ics?lang=ar|en`: one-event calendar file; unknown or
+  malformed slug is 404 `session_not_found`.
+
+## Tables
+- `live_sessions`: bilingual title and optional description, `starts_at`, `duration_minutes`
+  (5..480), `platform` (zoom|teams), private `join_url` and optional `recording_url` (https only),
+  trainer, path, optional topic and level (a level needs a topic). `ends_at` is derived.
+- `live_session_prep_items`: "before the session" texts, unique on `(session_id, position 1..10)`.
+- `live_registrations`: one per `(session, account)`, read by feature 2 and item 12.
+
+## Rules
+- `states.session_status`: upcoming until 10 minutes before the start, `starting_soon` until the
+  start, `live` until the end, then `ended`; a session is upcoming until it ends (ADR 0004).
+- Times come only from the app clock (`core/clock`).
+- The card never carries ids, the join link or the recording URL.
+- The `.ics` is built from stored values only: text escaped, control characters dropped, lines
+  folded at 75 octets on character boundaries, CRLF line ends, no join link.
+- Seed (`seed.py`): the design's seven sessions upserted on `slug`, prep items on position.
