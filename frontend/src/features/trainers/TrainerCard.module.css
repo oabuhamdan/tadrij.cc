@@ -1,0 +1,53 @@
+/* P09 card: 22px padding, 72px avatar, tag pills on neutral-100, amber owner badge. */
+.card {
+  gap: 12px;
+  padding: 22px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.name {
+  color: var(--color-text);
+  font-size: 18px;
+}
+
+.role {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  padding-block: 3px;
+  padding-inline: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-100);
+  font-size: var(--font-size-caption);
+}
+
+.badge {
+  align-self: flex-start;
+  padding-block: 3px;
+  padding-inline: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-amber-soft);
+  color: var(--color-amber-text);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+}

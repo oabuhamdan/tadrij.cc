@@ -1,0 +1,26 @@
+{
+  "pageTitle": "Trainers",
+  "crumb": "Trainers",
+  "heading": "Trainers",
+  "intro": "People who work in tech every day. Every path has an owner who curates it and guides its students.",
+  "filter": {
+    "label": "Specialty",
+    "all": "All",
+    "frontend": "Frontend",
+    "backend": "Backend",
+    "data": "Data",
+    "devops": "DevOps"
+  },
+  "list": "Trainers",
+  "ownerBadge": "Path owner · {{paths}}",
+  "loading": "Loading the trainers…",
+  "error": {
+    "title": "The road is cut for a moment",
+    "body": "We could not load the trainers. Please try again."
+  },
+  "empty": {
+    "title": "No trainers here yet",
+    "body": "No trainer has this specialty for now.",
+    "showAll": "Show all"
+  }
+}
