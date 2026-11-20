@@ -1,0 +1,71 @@
+{
+  "pageTitle": "Masar: learn tech with a clear map",
+  "hero": {
+    "title": "Learn tech with a clear map, one step at a time",
+    "intro": "Pick your destination, choose how deep you want to go, and learn from real trainers who draw the way and review your projects. Everything is open to browse without an account.",
+    "start": "Start your path for free",
+    "openPanel": "Open my panel",
+    "seeMap": "See the {{title}} map",
+    "who": "Drawn by <strong>{{trainers}}</strong> across <strong>{{paths}}</strong>"
+  },
+  "count": {
+    "trainers_one": "{{count}} trainer",
+    "trainers_other": "{{count}} trainers",
+    "openPaths_one": "{{count}} open path",
+    "openPaths_other": "{{count}} open paths"
+  },
+  "art": {
+    "finished": { "title": "Finished JavaScript basics", "sub": "Next topic unlocked: Git" },
+    "live": { "title": "Live sessions with real trainers", "sub": "Join from your panel" },
+    "depth": { "label": "Your depth: Practitioner" }
+  },
+  "stats": {
+    "heading": "Masar in numbers",
+    "openPaths_one": "Open path",
+    "openPaths_other": "Open paths",
+    "stops_one": "Stop mapped",
+    "stops_other": "Stops mapped",
+    "trainers_one": "Trainer curating",
+    "trainers_other": "Trainers curating"
+  },
+  "audience": {
+    "beginner": "For beginners",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced"
+  },
+  "paths": {
+    "heading_one": "Path open now",
+    "heading_other": "Paths open now",
+    "all": "All roadmaps",
+    "curatedBy": "Curated by {{name}}",
+    "hours": "{{min}} to {{max}} hours",
+    "loading": "Loading the open paths…",
+    "error": {
+      "title": "The road is cut for a moment",
+      "body": "We could not load the open paths. Please try again."
+    }
+  },
+  "faq": {
+    "heading": "Common questions",
+    "notFound": "Did not find your answer?",
+    "contact": "Contact us",
+    "account": {
+      "q": "Do I need an account to learn?",
+      "a": "No. Every path, course and recording is open. An account saves your progress and lets you join live sessions and contribute."
+    },
+    "depths": {
+      "q": "What is the difference between Essentials, Practitioner and Mastery?",
+      "a": "Essentials is enough to finish a topic and move on. Practitioner gives you solid practical knowledge. Mastery is for a deep understanding. You can go deeper at any time."
+    },
+    "free": {
+      "q": "Is the content free?",
+      "a": "Yes, for now: lessons, live sessions and recordings."
+    }
+  },
+  "closing": {
+    "title": "Your first step is closer than you think",
+    "body": "Create a free account, answer three questions, and we suggest where to start.",
+    "teach": "Teach on Masar?",
+    "becomeTrainer": "Become a trainer"
+  }
+}

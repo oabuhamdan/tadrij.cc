@@ -1,0 +1,80 @@
+/* P01 FAQ: heading column beside the list, wrapping on phones. */
+.section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 40px;
+}
+
+.intro {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--font-size-h2);
+}
+
+.more {
+  color: var(--color-text-soft);
+  line-height: 1.7;
+}
+
+.list {
+  display: flex;
+  flex: 2 1 480px;
+  flex-direction: column;
+  gap: 10px;
+  min-inline-size: 0;
+}
+
+.item {
+  padding-inline: 20px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 64px;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  list-style: none;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.chev {
+  flex: none;
+  color: var(--color-brand);
+  transition: transform var(--motion-duration) var(--motion-easing);
+}
+
+.item[open] .chev {
+  transform: rotate(180deg);
+}
+
+.answer {
+  margin: 0;
+  padding-block-end: 18px;
+  color: var(--color-text-soft);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chev {
+    transition: none;
+  }
+}

@@ -107,6 +107,15 @@ test("a visitor's navbar has the logo, six sections, the language button and the
   await expect(page.getByRole("navigation", { name: copy.crumbs })).toHaveCount(0);
   await expect(page.getByRole("main")).toHaveAttribute("id", "main");
   await expect(page.getByRole("contentinfo")).toBeVisible();
+  // Home's entrance fades must have ended, or axe measures a half-faded card.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
+        .map((animation) => animation.finished),
+    ),
+  );
   await expectNoSeriousA11yViolations(page);
 });
 
@@ -224,6 +233,15 @@ test.describe("signed in", () => {
     const menu = page.getByRole("menu", { name: copy.yourPanels });
     await expect(menu.getByRole("menuitem")).toHaveText([copy.panels.student, copy.signOut]);
     await expect(menu.getByRole("menuitem").first()).toBeFocused();
+    // Home's entrance fades must have ended, or axe measures a half-faded card.
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
+          .map((animation) => animation.finished),
+      ),
+    );
     await expectNoSeriousA11yViolations(page);
     await page.keyboard.press("Escape");
     await expect(menu).toHaveCount(0);

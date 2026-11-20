@@ -1,0 +1,55 @@
+/* P01 closing band: brand-teal card with text and the main action. */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 32px;
+  padding: 48px;
+  border-radius: 36px;
+  background: var(--color-brand);
+  color: var(--color-surface);
+}
+
+.text {
+  display: flex;
+  flex: 1 1 420px;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-surface);
+  font-size: var(--font-size-h2);
+  line-height: var(--line-height-h2);
+}
+
+.body {
+  margin: 0;
+  color: var(--color-mist);
+  font-size: 18px;
+  line-height: 1.8;
+}
+
+.trainer {
+  margin: 0;
+  color: var(--color-text-soft);
+  text-align: center;
+}
+
+@media (width <= 600px) {
+  .band {
+    padding: 28px 20px;
+    border-radius: var(--radius-card-lg);
+  }
+
+  .title {
+    font-size: 28px;
+  }
+}

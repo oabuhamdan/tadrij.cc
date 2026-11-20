@@ -1,0 +1,390 @@
+/* P01 picture: a framed night-desert scene with three floating cards around it. */
+.art {
+  position: relative;
+  flex: 1.15 1 460px;
+  min-inline-size: 0;
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
+}
+
+.frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 640 / 520;
+  border-radius: 36px;
+  box-shadow: 0 30px 70px color-mix(in srgb, var(--color-ink) 25%, transparent);
+}
+
+.scene,
+.mirrored {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* The trail starts at the inline start: drawn for Arabic, mirrored in English. */
+.mirrored {
+  transform: scaleX(-1);
+}
+
+.skyTop {
+  stop-color: var(--color-ink);
+}
+
+.skyBottom {
+  stop-color: color-mix(in srgb, var(--color-brand) 70%, var(--color-ink));
+}
+
+.stars {
+  fill: var(--color-surface);
+  opacity: 0.6;
+}
+
+.glow {
+  fill: var(--color-amber);
+  animation: glow 4s ease-in-out infinite;
+}
+
+.sun {
+  fill: var(--color-amber);
+}
+
+.ridge {
+  fill: color-mix(in srgb, var(--color-brand-deep) 60%, var(--color-ink));
+}
+
+.rock {
+  fill: color-mix(in srgb, var(--color-amber-deep) 55%, var(--color-amber-soft));
+}
+
+.rockTop {
+  fill: color-mix(in srgb, var(--color-amber) 35%, var(--color-amber-soft));
+}
+
+.rockFar {
+  fill: color-mix(in srgb, var(--color-amber-deep) 70%, var(--color-amber-soft));
+}
+
+.rockFarTop {
+  fill: color-mix(in srgb, var(--color-amber) 45%, var(--color-amber-soft));
+}
+
+.dune {
+  fill: color-mix(in srgb, var(--color-amber) 30%, var(--color-amber-soft));
+}
+
+.duneNear {
+  fill: color-mix(in srgb, var(--color-amber) 45%, var(--color-amber-soft));
+}
+
+/* The dotted trail is drawn by a mask whose solid stroke grows (stroke-dashoffset). */
+.trail {
+  fill: none;
+  stroke: var(--color-amber-soft);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 2 11;
+}
+
+.reveal {
+  fill: none;
+  stroke: var(--color-surface);
+  stroke-width: 12;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: draw 2.4s ease-out 0.3s both;
+}
+
+.pole {
+  fill: color-mix(in srgb, var(--color-amber-deep) 60%, var(--color-ink));
+}
+
+.summitPole {
+  fill: var(--color-surface);
+}
+
+.flag {
+  fill: var(--color-amber);
+}
+
+.pop {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: pop 0.5s ease-out both;
+}
+
+.wave {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: wave 2.4s ease-in-out infinite;
+}
+
+.shadow {
+  fill: var(--color-ink);
+  opacity: 0.18;
+}
+
+.legs {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.body {
+  fill: var(--color-brand);
+}
+
+.pack {
+  fill: var(--color-amber);
+}
+
+.head {
+  fill: var(--illus-p01-skin);
+}
+
+.hair {
+  fill: var(--illus-p01-hair);
+}
+
+/* Without motion the hiker stands still on the trail (note n_motion). */
+.hikerStill {
+  display: none;
+}
+
+.card {
+  position: absolute;
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.cardTop {
+  inset-block-start: 8%;
+  inset-inline-start: -28px;
+  animation-delay: 0.9s;
+}
+
+.cardMiddle {
+  inset-block-start: 46%;
+  inset-inline-end: -24px;
+  animation-delay: 1.15s;
+}
+
+.cardBottom {
+  inset-block-end: -22px;
+  inset-inline-start: 18%;
+  animation-delay: 1.4s;
+}
+
+.cardBody,
+.depthCard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+  box-shadow: 0 16px 36px color-mix(in srgb, var(--color-ink) 20%, transparent);
+}
+
+.float {
+  animation: bob 5s ease-in-out infinite;
+}
+
+.floatLate {
+  animation-delay: 1.2s;
+}
+
+.floatLater {
+  animation-delay: 2.1s;
+}
+
+.tick,
+.live {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 50%;
+  background: var(--color-brand);
+  color: var(--color-surface);
+}
+
+.live {
+  background: var(--color-amber-soft);
+  position: relative;
+}
+
+.live::after {
+  content: "";
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: 50%;
+  background: var(--color-amber-strong);
+}
+
+.cardText {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--font-size-small);
+}
+
+.sub {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-micro);
+}
+
+.subAmber {
+  color: var(--color-amber-text);
+  font-size: var(--font-size-micro);
+  font-weight: var(--font-weight-semibold);
+}
+
+.depthCard {
+  flex-direction: column;
+  align-items: stretch;
+  min-inline-size: 220px;
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.depthRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--font-size-caption);
+}
+
+.depthName {
+  color: var(--color-mist-strong);
+}
+
+.stripes {
+  display: flex;
+  gap: 4px;
+}
+
+.stripe {
+  flex: 1;
+  block-size: 6px;
+  border-radius: 3px;
+  background: var(--color-amber);
+}
+
+.stripeHalf {
+  opacity: 0.55;
+}
+
+.stripeOff {
+  background: var(--color-on-ink-faint);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  70% {
+    transform: scale(1.15);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.16;
+  }
+
+  50% {
+    opacity: 0.32;
+  }
+}
+
+@keyframes wave {
+  0%,
+  100% {
+    transform: skewY(0);
+  }
+
+  50% {
+    transform: skewY(-8deg);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (width <= 600px) {
+  .cardTop {
+    inset-inline-start: 0;
+  }
+
+  .cardMiddle {
+    inset-inline-end: 0;
+  }
+
+  .frame {
+    border-radius: var(--radius-card);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art,
+  .card,
+  .float,
+  .glow,
+  .pop,
+  .wave,
+  .reveal {
+    animation: none;
+  }
+
+  .glow {
+    opacity: 0.2;
+  }
+
+  .hikerWalking {
+    display: none;
+  }
+
+  .hikerStill {
+    display: inline;
+  }
+}

@@ -1,0 +1,117 @@
+/* P01 "paths open now": two cards in an auto-fit grid. */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--font-size-h2);
+}
+
+.all {
+  font-weight: var(--font-weight-semibold);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grid > li {
+  display: flex;
+}
+
+.card {
+  flex: 1;
+}
+
+.cover {
+  position: relative;
+}
+
+.tag {
+  position: absolute;
+  inset-block-start: 16px;
+  inset-inline-start: 16px;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+}
+
+.cardTitle {
+  color: var(--color-ink);
+  font-size: 26px;
+}
+
+.summary {
+  color: var(--color-text-soft);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding-block: 5px;
+  padding-inline: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--color-neutral-100);
+  font-size: var(--font-size-caption);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-block-start: auto;
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--color-neutral-200);
+}
+
+.owner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--font-size-small);
+}
+
+.ownerText {
+  color: var(--color-text-soft);
+}
+
+.hours {
+  color: var(--color-ink);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+}
+
+@media (width <= 600px) {
+  .title {
+    font-size: 28px;
+  }
+}

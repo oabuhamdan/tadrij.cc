@@ -3,6 +3,10 @@ import { buildCsp } from "../csp.config.ts";
 import { expect, expectNoSeriousA11yViolations, mediaHosts, test, type Language } from "./fixtures";
 
 const BRAND: Record<Language, string> = { ar: "مسار", en: "Masar" };
+const HOME_TITLE: Record<Language, string> = {
+  ar: "تعلّم التقنية بخريطة واضحة، خطوة بخطوة",
+  en: "Learn tech with a clear map, one step at a time",
+};
 const DIR: Record<Language, string> = { ar: "rtl", en: "ltr" };
 const NOT_FOUND: Record<Language, string> = { ar: "الصفحة غير موجودة", en: "Page not found" };
 const HOME_LINK: Record<Language, string> = { ar: "العودة إلى الرئيسية", en: "Back to home" };
@@ -20,7 +24,7 @@ async function tabTo(page: import("@playwright/test").Page, target: import("@pla
 async function expectLanguage(page: import("@playwright/test").Page, lang: Language) {
   await expect(page.locator("html")).toHaveAttribute("lang", lang);
   await expect(page.locator("html")).toHaveAttribute("dir", DIR[lang]);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(BRAND[lang]);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(HOME_TITLE[lang]);
 }
 
 test.describe("first visit", () => {
@@ -30,16 +34,6 @@ test.describe("first visit", () => {
     await page.goto("/");
     await expectLanguage(page, "ar");
   });
-});
-
-test("home shows the brand and the app clock's time in Amman", async ({ page, lang }) => {
-  await page.goto("/");
-  await expectLanguage(page, lang);
-  const now = page.getByTestId("home-now");
-  await expect(now).toContainText("17:00");
-  await expect(now).toContainText("Asia/Amman");
-  await expect(now).toContainText(lang === "ar" ? "20 أكتوبر" : "October 20");
-  await expectNoSeriousA11yViolations(page);
 });
 
 test("the language switch works from the keyboard and survives a reload", async ({ page, lang }) => {
@@ -53,7 +47,7 @@ test("the language switch works from the keyboard and survives a reload", async 
   await expectLanguage(page, other);
   await page.reload();
   await expectLanguage(page, other);
-  await expect(page).toHaveTitle(BRAND[other]);
+  await expect(page).toHaveTitle(new RegExp(BRAND[other]));
 });
 
 test("an unknown URL shows the localized not-found page with a working link home", async ({ page, lang }) => {
@@ -93,7 +87,7 @@ test("the loading skeleton shows at once and its text after two seconds, until t
   await expect(status).toHaveText("");
   await expect(status).toHaveText(lang === "ar" ? "جارٍ التحميل…" : "Loading…", { timeout: 4000 });
   release();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(BRAND[lang]);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(HOME_TITLE[lang]);
 });
 
 test.describe("reduced motion", () => {

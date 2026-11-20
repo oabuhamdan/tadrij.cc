@@ -1,0 +1,17 @@
+/* P01 main column: 1240px, 80px above the first section, 96px between sections. */
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 96px;
+  max-inline-size: var(--layout-max);
+  margin-inline: auto;
+  padding-block: 80px 72px;
+  padding-inline: var(--gutter);
+}
+
+@media (width <= 600px) {
+  .sections {
+    gap: 64px;
+    padding-block-start: 56px;
+  }
+}
