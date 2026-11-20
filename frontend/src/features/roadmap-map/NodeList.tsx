@@ -31,6 +31,7 @@ function NodeRow({
       <button
         type="button"
         className={styles.button}
+        data-node={node.slug}
         aria-current={selected || undefined}
         onClick={() => {
           onSelect(node.slug);

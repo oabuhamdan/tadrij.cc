@@ -6,7 +6,7 @@
  */
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { CloseIcon } from "./icons";
+import { ChevronBack, CloseIcon } from "./icons";
 import styles from "./Modal.module.css";
 import { ToastOutlet } from "./ToastProvider";
 
@@ -15,8 +15,8 @@ interface ModalProps {
   /** Called on Escape and the close button; the parent sets `open` to false. */
   onClose: () => void;
   title: string;
-  /** "md" a centred dialog; "full" covers the screen (phone menu). */
-  size?: "md" | "full";
+  /** "md" a centred dialog; "full" covers the screen (phone menu); "sheet" a bottom sheet from 72 px below the top (M03). */
+  size?: "md" | "full" | "sheet";
   /** Replaces the default close button label ("Close"). */
   closeLabel?: string;
   /** The dialog's id, for an opener's `aria-controls`. */
@@ -58,7 +58,7 @@ export function Modal({ open, onClose, title, size = "md", closeLabel, id, child
     <dialog
       ref={ref}
       id={id}
-      className={`${styles.dialog} ${size === "full" ? styles.full : styles.md}`}
+      className={`${styles.dialog} ${styles[size]}`}
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();
@@ -67,12 +67,13 @@ export function Modal({ open, onClose, title, size = "md", closeLabel, id, child
     >
       {open ? (
         <>
+          {size === "sheet" ? <span className={styles.handle} aria-hidden="true" /> : null}
           <header className={styles.header}>
             <h2 id={titleId} ref={titleRef} tabIndex={-1} className={styles.title}>
               {title}
             </h2>
             <button type="button" className={styles.close} onClick={onClose}>
-              <CloseIcon size={18} />
+              {size === "sheet" ? <ChevronBack size={18} /> : <CloseIcon size={18} />}
               <span>{closeLabel ?? t("design-system:close")}</span>
             </button>
           </header>

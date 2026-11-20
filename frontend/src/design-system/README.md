@@ -16,7 +16,7 @@ The look of every screen, from the design system board (`project/Main.dc.html`) 
 - `Field`: label, `input` / `textarea` / `select` (`as`), hint, translated `error` (sets `aria-invalid` and `aria-describedby`); `required` is announced by the control, the visible marker is hidden from screen readers.
 - `Alert`: inline message; `error` is `role="alert"`, the others `role="status"`.
 - `ToastProvider` (mounted once in `src/app/App.tsx`) and `useToast().show({message, action?, durationMs?})`: one toast at a time in a polite live region; 5 s, or 8 s with an action ("Undo" by default); paused while hovered or focused; Escape or the close button dismisses. While a `Modal` is open the toast renders inside it (`ToastOutlet`), because an open modal makes the rest of the page inert, the top layer included.
-- `Modal`: native `<dialog>` with `showModal()`; labelled by its title, focus moves in, Tab wraps inside, Escape closes, focus returns to the opener, page scroll locked. `size="full"` for the phone menu.
+- `Modal`: native `<dialog>` with `showModal()`; labelled by its title, focus moves in, Tab wraps inside, Escape closes, focus returns to the opener, page scroll locked. `size="full"` for the phone menu, `size="sheet"` for a bottom sheet (top at 72px, drawn handle; the roadmap-map topic sheet).
 - `LoadingState`: skeleton marked `aria-busy`, status text ("Loading…" or `label`) only after 2 s (a timer); shimmer off under reduced motion.
 - `ErrorState`: `role="alert"`, broken-trail picture, title, body, required `onRetry` ("Try again"), optional `secondaryAction`.
 - `EmptyState`: dashed box, title, body, optional `illustration="trail"`, up to two actions.

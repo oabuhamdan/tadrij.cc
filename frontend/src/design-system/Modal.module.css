@@ -61,3 +61,40 @@
 .body {
   padding: 24px;
 }
+
+/* Bottom sheet (M03): top at 72px, rounded top corners, scrolls inside; the handle is drawn only. */
+.sheet {
+  inline-size: 100vi;
+  max-inline-size: none;
+  block-size: calc(100dvb - 72px);
+  max-block-size: none;
+  margin: 0;
+  margin-block-start: auto;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+}
+
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet .body {
+  flex: 1;
+  overflow-block: auto;
+  padding-block: 14px 24px;
+  padding-inline: 16px;
+}
+
+.sheet .header {
+  padding-block: 8px 12px;
+  padding-inline: 16px;
+}
+
+.handle {
+  align-self: center;
+  inline-size: 44px;
+  block-size: 5px;
+  margin-block-start: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-500);
+}

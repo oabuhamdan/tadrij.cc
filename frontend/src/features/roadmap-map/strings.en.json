@@ -64,5 +64,62 @@
   "empty": {
     "title": "No topics yet",
     "body": "The trainer has not drawn the map of this path yet."
+  },
+  "panel": {
+    "label": "Topic details",
+    "close": "Close",
+    "back": "Back to the map",
+    "loading": "Loading the topic…",
+    "error": {
+      "title": "This topic did not load",
+      "body": "Please try again."
+    },
+    "missing": {
+      "title": "We could not find that topic",
+      "body": "It is not part of this path. Pick a topic from the map."
+    },
+    "comesAfter": "Comes after",
+    "leadsTo": "Leads to",
+    "firstTopic": "The first topic on the path",
+    "lockedNote": "Opens in order once you start the path. You can browse its content now.",
+    "levelLabel": "Level",
+    "tabStatus": {
+      "target": "Your target",
+      "available": "Available",
+      "comingSoon": "Coming soon"
+    },
+    "soon": {
+      "title": "More depth is coming soon",
+      "body": "The owner is working on this level's resources. It does not affect your progress."
+    },
+    "time": "Estimated time: {{time}}",
+    "outcomes": "After this level you can",
+    "resources": "Resources",
+    "kind": {
+      "video": "Video",
+      "article": "Article",
+      "book": "Book",
+      "project": "Project"
+    },
+    "action": {
+      "video": "Watch",
+      "article": "Open",
+      "book": "Open",
+      "project": "Read the brief"
+    },
+    "details": "Details",
+    "steps": "Steps",
+    "doneWhen": "You know you are done when:",
+    "tip": "Tip:",
+    "checklist": "To finish this level",
+    "visitor": {
+      "text": "The sources are open to you now. Create an account and we save what you finish and suggest your next step.",
+      "cta": "Create an account to save your progress"
+    },
+    "ownerRole": "Trainer and path owner",
+    "fork": {
+      "title": "Where do you want to head?",
+      "note": "Sign up to choose your branch. You can browse both now."
+    }
   }
 }

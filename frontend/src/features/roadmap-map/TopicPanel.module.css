@@ -1,0 +1,180 @@
+/* Topic panel (design `RoadmapMap` aside, M03 sheet). */
+.aside {
+  display: flex;
+  flex: 0 1 400px;
+  flex-direction: column;
+  min-inline-size: 0;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: 20px;
+  background: var(--color-surface);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-block: 18px 14px;
+  padding-inline: 18px;
+  border-block-end: 1px solid var(--color-neutral-100);
+}
+
+.headRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: 23px;
+  line-height: 1.35;
+}
+
+.close {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 40px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-ground);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.content {
+  padding-block: 14px 18px;
+  padding-inline: 18px;
+}
+
+.sheetChip {
+  margin-block-end: 12px;
+}
+
+.chip {
+  padding-block: 4px;
+  padding-inline: 12px;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+}
+
+.available {
+  background: var(--color-amber-soft);
+  color: var(--color-amber-text);
+}
+
+.locked,
+.fork {
+  background: var(--color-neutral-100);
+  color: var(--color-text-soft);
+}
+
+.milestone {
+  background: var(--color-amber-soft);
+  color: var(--color-amber-text);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.description {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-lead);
+  line-height: 1.8;
+}
+
+.neighbours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.neighbour {
+  min-block-size: 32px;
+  padding-inline: 12px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-brand);
+  font: inherit;
+  cursor: pointer;
+}
+
+.lockedNote {
+  padding-block: 10px;
+  padding-inline: 12px;
+  border: 1px dashed var(--color-neutral-500);
+  border-radius: var(--radius-md);
+  background: var(--color-neutral-100);
+  font-size: var(--font-size-small);
+  line-height: 1.7;
+}
+
+.prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  background: var(--color-mist);
+  color: var(--color-brand-deep);
+  font-size: var(--font-size-small);
+  line-height: 1.7;
+}
+
+.prompt p {
+  margin: 0;
+}
+
+.owner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--color-neutral-100);
+}
+
+.ownerText {
+  display: flex;
+  flex-direction: column;
+}
+
+.ownerRole {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bar,
+.block {
+  display: block;
+  border-radius: var(--radius-md);
+  background: var(--color-neutral-100);
+}
+
+.bar {
+  block-size: 18px;
+}
+
+.block {
+  block-size: 72px;
+}

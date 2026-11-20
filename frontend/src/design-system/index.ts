@@ -4,7 +4,7 @@ export { Avatar, type AvatarPerson } from "./Avatar";
 export { AvatarStack } from "./AvatarStack";
 export { Button, ButtonLink, IconButton, type ButtonSize, type ButtonVariant } from "./Button";
 export { Card } from "./Card";
-export { DEPTHS, type Depth } from "./depth";
+export { DEPTHS, depthAfterKey, type Depth } from "./depth";
 export { DepthSwitch } from "./DepthSwitch";
 export { EmptyState } from "./EmptyState";
 export { ErrorState } from "./ErrorState";

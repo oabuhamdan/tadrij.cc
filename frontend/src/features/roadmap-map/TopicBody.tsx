@@ -1,0 +1,188 @@
+/** Everything of a loaded topic under its title: description, neighbours, locked note, then the fork, the milestone or the levels, the sign-up prompt, the owner and the extension area. */
+import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { Avatar, ButtonLink, type Depth } from "../../design-system";
+import { useViewer } from "../../app/shell";
+import { useLanguage } from "../../i18n/useLanguage";
+import { ForkPanel } from "./ForkPanel";
+import { chosenDepth } from "./levelChoice";
+import { DeeperComingSoon, LevelView } from "./LevelView";
+import { LevelTabs } from "./LevelTabs";
+import type {
+  MapNodeData,
+  NeighbourData,
+  PathMapData,
+  TopicDetailData,
+} from "./mapTypes";
+import { visitorState } from "./nodeState";
+import styles from "./TopicPanel.module.css";
+import { useSignUpHref } from "./useSignUpHref";
+
+interface TopicBodyProps {
+  path: PathMapData;
+  node: MapNodeData;
+  detail: TopicDetailData;
+  tryOut: Depth;
+  level: Depth | null;
+  onSelect: (slug: string) => void;
+  onLevel: (depth: Depth) => void;
+  /** The extension area after the owner row ("From the community", item 13). */
+  children?: ReactNode;
+}
+
+function Neighbours({
+  label,
+  emptyLabel,
+  items,
+  onSelect,
+}: {
+  label: string;
+  emptyLabel?: string;
+  items: readonly NeighbourData[];
+  onSelect: (slug: string) => void;
+}) {
+  const { lang } = useLanguage();
+  if (items.length === 0 && !emptyLabel) return null;
+  return (
+    <div className={styles.neighbours}>
+      <span className={styles.neighbourLabel}>{label}</span>
+      {items.length === 0 ? <span>{emptyLabel}</span> : null}
+      {items.map((item) => (
+        <button
+          key={item.slug}
+          type="button"
+          className={styles.neighbour}
+          onClick={() => {
+            onSelect(item.slug);
+          }}
+        >
+          {item.title[lang]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function VisitorPrompt() {
+  const { t } = useTranslation();
+  const signUpHref = useSignUpHref();
+  return (
+    <div className={styles.prompt}>
+      <p>{t("roadmap-map:panel.visitor.text")}</p>
+      <ButtonLink to={signUpHref}>
+        {t("roadmap-map:panel.visitor.cta")}
+      </ButtonLink>
+    </div>
+  );
+}
+
+function OwnerRow({ owner }: { owner: PathMapData["owner"] }) {
+  const { t } = useTranslation();
+  const { lang } = useLanguage();
+  return (
+    <div className={styles.owner}>
+      <Avatar
+        name={owner.name[lang]}
+        size={44}
+        decorative
+        portrait={owner.portrait ?? undefined}
+        photoUrl={owner.photo_url}
+      />
+      <span className={styles.ownerText}>
+        <strong>{owner.name[lang]}</strong>
+        <span className={styles.ownerRole}>
+          {t("roadmap-map:panel.ownerRole")}
+        </span>
+      </span>
+    </div>
+  );
+}
+
+/** Level tabs and the open level (or its coming-soon note). */
+function Levels({
+  detail,
+  tryOut,
+  level,
+  onLevel,
+}: Pick<TopicBodyProps, "detail" | "tryOut" | "level" | "onLevel">) {
+  const available = detail.levels.length;
+  const chosen = chosenDepth(level, tryOut, available);
+  const open = detail.levels.find((item) => item.depth === chosen);
+  return (
+    <>
+      <LevelTabs
+        chosen={chosen}
+        tryOut={tryOut}
+        available={available}
+        onChange={onLevel}
+      />
+      <div
+        id="level-panel"
+        role="tabpanel"
+        aria-labelledby={`level-tab-${chosen}`}
+      >
+        {open ? <LevelView level={open} /> : <DeeperComingSoon />}
+      </div>
+    </>
+  );
+}
+
+export function TopicBody({
+  path,
+  node,
+  detail,
+  tryOut,
+  level,
+  onSelect,
+  onLevel,
+  children,
+}: TopicBodyProps) {
+  const { t } = useTranslation();
+  const { lang } = useLanguage();
+  const { viewer } = useViewer();
+  const state = visitorState(node);
+  const isTopic = detail.kind === "topic";
+
+  return (
+    <div className={styles.body}>
+      {detail.description ? (
+        <p className={styles.description}>{detail.description[lang]}</p>
+      ) : null}
+      <Neighbours
+        label={t("roadmap-map:panel.comesAfter")}
+        emptyLabel={t("roadmap-map:panel.firstTopic")}
+        items={detail.comes_after}
+        onSelect={onSelect}
+      />
+      <Neighbours
+        label={t("roadmap-map:panel.leadsTo")}
+        items={detail.leads_to}
+        onSelect={onSelect}
+      />
+      {state === "locked" ? (
+        <div className={styles.lockedNote}>
+          {t("roadmap-map:panel.lockedNote")}
+        </div>
+      ) : null}
+      {detail.kind === "fork" ? (
+        <ForkPanel
+          branches={detail.leads_to}
+          nodes={path.nodes}
+          isVisitor={!viewer}
+          onSelect={onSelect}
+        />
+      ) : null}
+      {isTopic ? (
+        <Levels
+          detail={detail}
+          tryOut={tryOut}
+          level={level}
+          onLevel={onLevel}
+        />
+      ) : null}
+      {isTopic && !viewer ? <VisitorPrompt /> : null}
+      {isTopic ? <OwnerRow owner={path.owner} /> : null}
+      {children}
+    </div>
+  );
+}

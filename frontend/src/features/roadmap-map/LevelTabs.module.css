@@ -1,0 +1,45 @@
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-block-size: var(--touch-min);
+  padding-block: 8px;
+  padding-inline: 4px;
+  border: 2px solid var(--color-neutral-300);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.on {
+  border-color: var(--color-brand);
+  background: var(--color-mist);
+}
+
+.soon {
+  border-style: dashed;
+}
+
+.name {
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+}
+
+.status {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-micro);
+  font-weight: var(--font-weight-semibold);
+}
+
+.on .status {
+  color: var(--color-brand-deep);
+}

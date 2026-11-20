@@ -22,6 +22,7 @@ import { NodeList } from "./NodeList";
 import { PathHeader } from "./PathHeader";
 import styles from "./RoadmapMapPage.module.css";
 import { SignUpBanner } from "./SignUpBanner";
+import { TopicMissing, TopicPanel } from "./TopicPanel";
 import { useMapParams } from "./useMapParams";
 import { isPathNotFound, useRoadmapMap } from "./useRoadmapMap";
 import { ViewTabs } from "./ViewTabs";
@@ -79,9 +80,9 @@ function LoadedMap({ path }: { path: PathMapData }) {
   const { t } = useTranslation();
   const { viewer } = useViewer();
   const params = useMapParams();
-  const selected = path.nodes.some((node) => node.slug === params.topic)
-    ? params.topic
-    : null;
+  const selectedNode = path.nodes.find((node) => node.slug === params.topic);
+  const selected = selectedNode?.slug ?? null;
+  const unknownTopic = params.topic !== null && !selectedNode;
 
   return (
     <>
@@ -101,32 +102,46 @@ function LoadedMap({ path }: { path: PathMapData }) {
           body={t("roadmap-map:empty.body")}
         />
       ) : (
-        <section className={styles.map}>
-          <div className={styles.toolbar}>
-            <ViewTabs value={params.view} onChange={params.setView} />
-            <MapLegend />
-          </div>
-          <div
-            id="map-panel"
-            role="tabpanel"
-            aria-labelledby={`view-tab-${params.view}`}
-          >
-            {params.view === "map" ? (
-              <MapView
-                nodes={path.nodes}
-                selected={selected}
-                onSelect={params.selectTopic}
-              />
-            ) : (
-              <NodeList
-                nodes={path.nodes}
-                selected={selected}
-                onSelect={params.selectTopic}
-              />
-            )}
-          </div>
-        </section>
+        <div className={styles.stage}>
+          <section className={styles.map}>
+            <div className={styles.toolbar}>
+              <ViewTabs value={params.view} onChange={params.setView} />
+              <MapLegend />
+            </div>
+            <div
+              id="map-panel"
+              role="tabpanel"
+              aria-labelledby={`view-tab-${params.view}`}
+            >
+              {params.view === "map" ? (
+                <MapView
+                  nodes={path.nodes}
+                  selected={selected}
+                  onSelect={params.selectTopic}
+                />
+              ) : (
+                <NodeList
+                  nodes={path.nodes}
+                  selected={selected}
+                  onSelect={params.selectTopic}
+                />
+              )}
+            </div>
+          </section>
+          {selectedNode ? (
+            <TopicPanel
+              path={path}
+              node={selectedNode}
+              tryOut={params.depth}
+              level={params.level}
+              onSelect={params.selectTopic}
+              onLevel={params.setLevel}
+              onClose={params.closeTopic}
+            />
+          ) : null}
+        </div>
       )}
+      {unknownTopic ? <TopicMissing /> : null}
     </>
   );
 }
