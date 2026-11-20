@@ -8,6 +8,11 @@ Item 4 (`roadmaps`) added the model and seed it needs; item 10 (`trainers`) exte
   `display_order, slug`. `specialty` is `frontend|backend|data|devops` (else 422), `limit` 1..100
   (default 20), `offset` 0..10000.
 
+- `GET /api/trainers/{slug}` (public): `TrainerProfile` = card fields plus `years_experience`, `bio`,
+  `links` (kind order) and `owned_paths` (live only: slug, title, summary, `topic_count`, topic
+  titles in route order). Unknown or malformed slug: 404 `trainer_not_found`. Code in
+  `profile_service.py`; fixed 5 queries however many paths.
+
 ## Tables
 - `trainers`: `slug`, `name_*`, `role_*`, `specialty` (the filter), `portrait` (`p01`..`p12`),
   `photo` (media key or https URL, turned into a URL only through `media_url`), `years_experience`
@@ -22,3 +27,7 @@ Item 4 (`roadmaps`) added the model and seed it needs; item 10 (`trainers`) exte
 - A stored photo that is not a valid media value gives `photo_url: null` and logs the slug.
 - Expertise and owned paths load in one query each per page (no N+1).
 - Seed (`seed.py`): the design's six trainers upserted on `slug`, tags on position, links on kind.
+- Profile links are re-checked with `validate_user_url` on read; a bad stored value is dropped and
+  logged by trainer slug. Only `kind = topic` stops are listed under an owned path.
+- A link `kind` is not tied to its host (a `github` link may point anywhere on https); check this when
+  link writes arrive.

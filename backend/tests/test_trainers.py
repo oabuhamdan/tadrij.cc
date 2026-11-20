@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.core.discovery import discover_seeds
-from app.roadmaps.models import Path
+from app.roadmaps.models import Path, Topic
 from app.trainers.models import Trainer, TrainerExpertise, TrainerLink
 
 ALL_SLUGS = [
@@ -24,6 +24,13 @@ ALL_SLUGS = [
     "reem-zoubi",
     "khaled-nasser",
 ]
+
+LIVE_FIELDS: dict[str, Any] = {
+    "audience": "beginner",
+    "hours_essentials": 1,
+    "hours_practitioner": 2,
+    "hours_mastery": 3,
+}
 
 
 def _slugs(client: TestClient, query: str = "") -> list[str]:
@@ -269,3 +276,127 @@ def test_the_database_refuses_duplicate_positions_and_kinds(db_session: Session)
         with pytest.raises(IntegrityError), db_session.begin_nested():
             db_session.add(row)
             db_session.flush()
+
+
+# --- GET /api/trainers/{slug} (spec feature 2 `trainer-profile`) ---
+
+
+def test_layla_profile_is_public_and_complete(client: TestClient, db_session: Session) -> None:
+    response = client.get("/api/trainers/layla-haddad")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["name"]["en"] == "Layla Haddad"
+    assert body["years_experience"] == 9
+    assert body["bio"]["en"].startswith("Layla taught herself")
+    assert [link["kind"] for link in body["links"]] == ["linkedin", "github"]
+    assert all(link["url"].startswith("https://") for link in body["links"])
+    path = body["owned_paths"][0]
+    assert path["summary"]["en"]
+    assert path["topic_count"] == len(path["topics"]) == 9
+    assert set(path["topics"][0]) == {"slug", "title"}
+    assert set(body).isdisjoint({"id", "created_at", "display_order", "owner_id"})
+
+
+@pytest.mark.parametrize("slug", ["nobody", "bad_slug", "Layla-Haddad", "a" * 65, "-x"])
+def test_an_unknown_or_malformed_slug_is_404_in_the_envelope(client: TestClient, slug: str) -> None:
+    response = client.get(f"/api/trainers/{slug}")
+    assert response.status_code == 404
+    body = response.json()
+    assert body["code"] == "trainer_not_found"
+    assert set(body) == {"code", "message", "fields"}
+
+
+def test_a_trainer_without_bio_links_or_paths_has_empty_values(client: TestClient) -> None:
+    body = client.get("/api/trainers/omar-khatib").json()
+    assert body["bio"] is None
+    assert body["links"] == []
+    assert body["owned_paths"] == []
+    assert body["years_experience"] is None
+
+
+def test_a_stored_non_https_link_is_dropped_and_logged_by_slug(
+    client: TestClient, db_session: Session, caplog: pytest.LogCaptureFixture
+) -> None:
+    trainer = _trainer(db_session, "layla-haddad")
+    link = db_session.scalars(
+        select(TrainerLink).where(
+            TrainerLink.trainer_id == trainer.id, TrainerLink.kind == "github"
+        )
+    ).one()
+    link.url = "https://user:pw@evil.example/x"
+    db_session.flush()
+    with caplog.at_level(logging.WARNING):
+        body = client.get("/api/trainers/layla-haddad").json()
+    assert [item["kind"] for item in body["links"]] == ["linkedin"]
+    assert "trainer layla-haddad" in caplog.text
+    assert "evil.example" not in caplog.text
+
+
+def test_only_live_paths_and_topic_stops_are_returned(
+    client: TestClient, db_session: Session
+) -> None:
+    owner = _trainer(db_session, "omar-khatib")
+    paths = {}
+    for status in ("live", "coming_soon"):
+        paths[status] = Path(
+            slug=f"own-{status.replace('_', '-')}",
+            title_ar="ت",
+            title_en="T",
+            summary_ar="م",
+            summary_en="S",
+            status=status,
+            cover_kind="web",
+            owner_id=owner.id,
+            **(LIVE_FIELDS if status == "live" else {}),
+            created_at=clock.now(),
+            updated_at=clock.now(),
+        )
+        db_session.add(paths[status])
+    db_session.flush()
+    for position, kind in enumerate(("topic", "fork", "milestone"), start=1):
+        db_session.add(
+            Topic(
+                path_id=paths["live"].id,
+                slug=f"s{position}",
+                kind=kind,
+                title_ar="ع",
+                title_en=f"Stop {position}",
+                short_title_ar="ع",
+                short_title_en="S",
+                step=position,
+                step_position=1,
+            )
+        )
+    db_session.flush()
+    owned = client.get("/api/trainers/omar-khatib").json()["owned_paths"]
+    assert [p["slug"] for p in owned] == ["own-live"]
+    assert owned[0]["topic_count"] == 1
+    assert owned[0]["topics"][0]["title"]["en"] == "Stop 1"
+
+
+def test_the_profile_statement_count_does_not_grow_with_paths(
+    client: TestClient, db_session: Session, engine: Engine
+) -> None:
+    with _count_statements(engine) as one:
+        client.get("/api/trainers/layla-haddad")
+    owner = _trainer(db_session, "layla-haddad")
+    db_session.add(
+        Path(
+            slug="second-path",
+            title_ar="ت",
+            title_en="T",
+            summary_ar="م",
+            summary_en="S",
+            status="live",
+            cover_kind="web",
+            owner_id=owner.id,
+            **LIVE_FIELDS,
+            created_at=clock.now(),
+            updated_at=clock.now(),
+        )
+    )
+    db_session.flush()
+    with _count_statements(engine) as two:
+        body = client.get("/api/trainers/layla-haddad").json()
+    assert len(body["owned_paths"]) == 2
+    assert len(two) == len(one)

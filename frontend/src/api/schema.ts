@@ -208,6 +208,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trainers/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Trainer
+         * @description One trainer's profile; an unknown or malformed slug is 404 `trainer_not_found`.
+         */
+        get: operations["get_trainer_api_trainers__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/viewer": {
         parameters: {
             query?: never;
@@ -323,6 +343,20 @@ export interface components {
             ar: string;
             /** En */
             en: string;
+        };
+        /**
+         * OwnedPath
+         * @description A live path a trainer owns, as the profile's "path she owns" card shows it.
+         */
+        OwnedPath: {
+            /** Slug */
+            slug: string;
+            summary: components["schemas"]["Localized"];
+            title: components["schemas"]["Localized"];
+            /** Topic Count */
+            topic_count: number;
+            /** Topics */
+            topics: components["schemas"]["TopicRef"][];
         };
         /**
          * OwnedPathRef
@@ -462,6 +496,15 @@ export interface components {
             timezone: string;
         };
         /**
+         * TopicRef
+         * @description A topic stop of an owned path, by title only.
+         */
+        TopicRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * TrainerCard
          * @description One trainer in the directory.
          */
@@ -483,6 +526,47 @@ export interface components {
              * @enum {string}
              */
             specialty: "frontend" | "backend" | "data" | "devops";
+        };
+        /**
+         * TrainerLinkOut
+         * @description A social link of a trainer: the kind and its https URL.
+         */
+        TrainerLinkOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "linkedin" | "github" | "x" | "youtube" | "website";
+            /** Url */
+            url: string;
+        };
+        /**
+         * TrainerProfile
+         * @description One trainer's public profile (P10).
+         */
+        TrainerProfile: {
+            bio: components["schemas"]["Localized"] | null;
+            /** Expertise */
+            expertise: components["schemas"]["Localized"][];
+            /** Links */
+            links: components["schemas"]["TrainerLinkOut"][];
+            name: components["schemas"]["Localized"];
+            /** Owned Paths */
+            owned_paths: components["schemas"]["OwnedPath"][];
+            /** Photo Url */
+            photo_url: string | null;
+            /** Portrait */
+            portrait: ("p01" | "p02" | "p03" | "p04" | "p05" | "p06" | "p07" | "p08" | "p09" | "p10" | "p11" | "p12") | null;
+            role: components["schemas"]["Localized"];
+            /** Slug */
+            slug: string;
+            /**
+             * Specialty
+             * @enum {string}
+             */
+            specialty: "frontend" | "backend" | "data" | "devops";
+            /** Years Experience */
+            years_experience: number | null;
         };
         /**
          * Viewer
@@ -824,6 +908,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_TrainerCard_"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_trainer_api_trainers__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainerProfile"];
                 };
             };
             /** @description Error envelope */

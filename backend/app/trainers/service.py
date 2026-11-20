@@ -43,6 +43,11 @@ def list_trainer_cards(
     )
 
 
+def expertise_for(session: Session, trainer: Trainer) -> list[Localized]:
+    """The expertise tags of one trainer in position order."""
+    return _expertise_by_trainer(session, [trainer.id]).get(trainer.id, [])
+
+
 def _expertise_by_trainer(session: Session, trainer_ids: list[int]) -> dict[int, list[Localized]]:
     """The expertise tags of the given trainers in position order, from one query."""
     rows = session.execute(
@@ -83,13 +88,13 @@ def _card(
         role=Localized(ar=trainer.role_ar, en=trainer.role_en),
         specialty=trainer.specialty,
         portrait=trainer.portrait,
-        photo_url=_photo_url(trainer),
+        photo_url=photo_url(trainer),
         expertise=expertise,
         owned_paths=owned_paths,
     )
 
 
-def _photo_url(trainer: Trainer) -> str | None:
+def photo_url(trainer: Trainer) -> str | None:
     """The photo as a full URL; a stored value that is not valid is dropped and logged by slug."""
     if trainer.photo is None:
         return None
