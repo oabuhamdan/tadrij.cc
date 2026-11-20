@@ -208,6 +208,7 @@
   --radius-card: 22px;
   --radius-panel: 24px;
   --radius-card-lg: 26px;
+  --radius-panel-lg: 36px; /* P01 "try your route" panel */
   --radius-pill: 999px;
 
   /* shadows */

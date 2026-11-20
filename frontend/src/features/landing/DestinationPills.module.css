@@ -1,0 +1,27 @@
+/* P01 destination pills: wrapping row of 46px pills. */
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  min-block-size: 46px;
+  padding-inline: 20px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+/* The pills sit on the dark panel, so the chosen one is amber. */
+.checked {
+  border-color: var(--color-amber);
+  background: var(--color-amber);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-bold);
+}

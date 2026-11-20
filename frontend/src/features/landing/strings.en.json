@@ -67,5 +67,33 @@
     "body": "Create a free account, answer three questions, and we suggest where to start.",
     "teach": "Teach on Masar?",
     "becomeTrainer": "Become a trainer"
+  },
+  "picker": {
+    "heading": "Try it: where do you want to get to?",
+    "intro": "Pick a destination and a depth, and watch your way being drawn. Press any stop to see what is there.",
+    "destination": "Your destination",
+    "depth": "Depth",
+    "hoursAt": "≈ {{hours}} hours",
+    "steps_one": "{{count}} step",
+    "steps_other": "{{count}} steps",
+    "summary": "Your route: {{steps}}, about {{hours}} hours at {{depth}}.",
+    "mapLabel": "The route, stop by stop",
+    "stop": "Stop {{number}}",
+    "stepOf": "Step {{n}} of {{total}}",
+    "fork": {
+      "title": "Choose your direction",
+      "body": "Here you choose between {{options}}. You can try the other later without losing progress."
+    },
+    "goal": {
+      "title": "You made it",
+      "body": "The end of the route: the whole path walked at {{depth}}."
+    },
+    "start": "Start this route",
+    "open": "Open this route",
+    "loading": "Preparing the routes…",
+    "error": {
+      "title": "The road broke for a moment",
+      "body": "The routes could not be loaded. Try again."
+    }
   }
 }

@@ -216,11 +216,11 @@ test.describe("failures", () => {
         : route.continue(),
     );
     await page.goto("/");
-    await page
-      .getByRole("button", { name: COPY[lang].retry })
-      .click({ trial: true });
+    const retry = page.getByRole("button", { name: COPY[lang].retry });
+    await expect(retry).toHaveCount(2);
     fail = false;
-    await page.getByRole("button", { name: COPY[lang].retry }).click();
+    await retry.first().click();
+    await expect(retry).toHaveCount(0);
     await expect(
       page.getByRole("link", { name: new RegExp(COPY[lang].webTitle) }).first(),
     ).toBeVisible();

@@ -1,0 +1,202 @@
+/* P01 route drawing: a 560x440 board scaled to its column; positions are percentages from the inline start. */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-inline-size: 0;
+}
+
+.board {
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: 560px;
+  margin-inline: auto;
+  aspect-ratio: var(--board-ratio);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-neutral-300);
+}
+
+.trail {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+.mirror {
+  transform: scaleX(-1);
+}
+
+.ghost,
+.drawn {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 6;
+  vector-effect: non-scaling-stroke;
+}
+
+.ghost {
+  stroke: var(--color-neutral-300);
+}
+
+.drawn {
+  stroke: var(--color-amber);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: draw 1.2s var(--motion-easing) both;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+.node:dir(rtl) {
+  transform: translate(50%, -50%);
+}
+
+.shape {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand);
+  color: var(--color-surface);
+  font-weight: var(--font-weight-bold);
+  transition: transform var(--motion-duration) var(--motion-easing);
+}
+
+.fork .shape {
+  border-radius: var(--radius-xs);
+  background: var(--color-amber-deep);
+  rotate: 45deg;
+}
+
+.fork .badge {
+  rotate: -45deg;
+}
+
+.goal .shape {
+  background: var(--color-ink);
+}
+
+.selected .shape {
+  box-shadow: 0 0 0 6px var(--color-amber-halo);
+  outline: 3px solid var(--color-amber);
+}
+
+.node:hover .shape {
+  transform: translateY(var(--motion-lift));
+}
+
+.node:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 4px;
+  border-radius: var(--radius-pill);
+}
+
+.chip {
+  position: absolute;
+  inset-block-start: 100%;
+  margin-block-start: 8px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  border: 1px solid var(--color-neutral-300);
+  color: var(--color-text);
+  font-size: var(--font-size-caption);
+  white-space: nowrap;
+  max-inline-size: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+/* Chips grow toward the board's middle, so a node at either edge never pushes the page sideways. */
+.atStart .chip {
+  inset-inline-start: 0;
+}
+
+.atEnd .chip {
+  inset-inline-end: 0;
+}
+
+/* The goal sits on the board's last row, so its chip goes beside it instead of below. */
+.goal .chip {
+  inset-block-start: 50%;
+  margin-block-start: 0;
+  transform: translateY(-50%);
+}
+
+.goal.atStart .chip {
+  inset-inline-start: calc(100% + 8px);
+}
+
+.goal.atEnd .chip {
+  inset-inline: auto calc(100% + 8px);
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 20px;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  border: 1px solid var(--color-neutral-300);
+}
+
+.infoTitle {
+  color: var(--color-ink);
+  font-size: var(--font-size-h3);
+}
+
+.infoBody {
+  color: var(--color-text-soft);
+  line-height: 1.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawn {
+    animation: none;
+  }
+
+  .shape {
+    transition: none;
+  }
+
+  .node:hover .shape {
+    transform: none;
+  }
+}
+
+/* Phones: a taller board gives each stop room for its label (design has only the wide board). */
+@media (width < 600px) {
+  .board {
+    aspect-ratio: 5 / 6;
+  }
+}
