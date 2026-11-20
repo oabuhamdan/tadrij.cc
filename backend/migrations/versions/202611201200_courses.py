@@ -1,7 +1,7 @@
 """courses: courses, lessons, topic links, tracking and finished lessons (item `courses`).
 
 Revision ID: 202611201200_courses
-Revises: 202611192012_auth_roles
+Revises: 202611201000_trainers
 """
 
 from collections.abc import Sequence
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "202611201200_courses"
-down_revision: str | None = "202611192012_auth_roles"
+down_revision: str | None = "202611201000_trainers"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
