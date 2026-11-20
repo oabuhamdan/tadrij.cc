@@ -1,0 +1,105 @@
+{
+  "pageTitle": "التدريب المباشر",
+  "crumb": "التدريب المباشر",
+  "heading": "تعلّم مع المدرّب، مباشرة",
+  "intro": "جلسات على Zoom أو Teams تسأل فيها وتبني مع المدرّب. فاتتك جلسة؟ تسجيلها متاح للجميع.",
+  "seeCalendar": "اعرض في التقويم",
+  "next": "الجلسة القادمة",
+  "details": "التفاصيل والانضمام",
+  "addToCalendar": "أضف إلى التقويم",
+  "added": "أُضيفت ✓",
+  "tabs": {
+    "label": "الجلسات",
+    "upcoming": "القادمة",
+    "past": "التسجيلات"
+  },
+  "filter": {
+    "label": "المسار",
+    "all": "كل المسارات"
+  },
+  "watch": "شاهد التسجيل",
+  "hero": {
+    "meta": "{{when}}، {{zone}}، على {{platform}} لمدة {{duration}}. مع {{trainer}}، ضمن {{path}}."
+  },
+  "row": {
+    "meta": "{{trainer}} على {{platform}}، {{duration}}"
+  },
+  "zone": {
+    "amman": "بتوقيت عمّان",
+    "other": "بتوقيت {{city}}"
+  },
+  "countdown": {
+    "box": {
+      "days": "يوم",
+      "hours": "ساعة",
+      "minutes": "دقيقة",
+      "seconds": "ثانية"
+    },
+    "unit": {
+      "days_zero": "{{count}} يوم",
+      "days_one": "يوم",
+      "days_two": "يومان",
+      "days_few": "{{count}} أيام",
+      "days_many": "{{count}} يوماً",
+      "days_other": "{{count}} يوم",
+      "hours_zero": "{{count}} ساعة",
+      "hours_one": "ساعة",
+      "hours_two": "ساعتان",
+      "hours_few": "{{count}} ساعات",
+      "hours_many": "{{count}} ساعة",
+      "hours_other": "{{count}} ساعة",
+      "minutes_zero": "{{count}} دقيقة",
+      "minutes_one": "دقيقة",
+      "minutes_two": "دقيقتان",
+      "minutes_few": "{{count}} دقائق",
+      "minutes_many": "{{count}} دقيقة",
+      "minutes_other": "{{count}} دقيقة",
+      "seconds_zero": "{{count}} ثانية",
+      "seconds_one": "ثانية",
+      "seconds_two": "ثانيتان",
+      "seconds_few": "{{count}} ثوانٍ",
+      "seconds_many": "{{count}} ثانية",
+      "seconds_other": "{{count}} ثانية"
+    },
+    "aria": "باقٍ {{left}}",
+    "startingSoon": "تبدأ قريباً",
+    "liveNow": "مباشر الآن",
+    "ended": "انتهت، التسجيل قريباً",
+    "recordingAdded": "أُضيف التسجيل"
+  },
+  "duration": {
+    "minutes_zero": "{{count}} دقيقة",
+    "minutes_one": "دقيقة",
+    "minutes_two": "دقيقتان",
+    "minutes_few": "{{count}} دقائق",
+    "minutes_many": "{{count}} دقيقة",
+    "minutes_other": "{{count}} دقيقة",
+    "hours_zero": "{{count}} ساعة",
+    "hours_one": "ساعة",
+    "hours_two": "ساعتان",
+    "hours_few": "{{count}} ساعات",
+    "hours_many": "{{count}} ساعة",
+    "hours_other": "{{count}} ساعة",
+    "hourAndHalf": "ساعة ونصف"
+  },
+  "platform": {
+    "zoom": "Zoom",
+    "teams": "Teams"
+  },
+  "loading": "نحمّل الجلسات…",
+  "error": {
+    "title": "انقطع الطريق للحظة",
+    "body": "تعذّر تحميل الجلسات. حاول مرة أخرى."
+  },
+  "empty": {
+    "upcoming": {
+      "title": "لا جلسات قادمة",
+      "body": "لا توجد جلسة مباشرة مجدولة الآن. تصفّح التسجيلات في هذه الأثناء."
+    },
+    "past": {
+      "title": "لا تسجيلات بعد",
+      "body": "تظهر هنا تسجيلات الجلسات المنتهية."
+    },
+    "showAll": "اعرض كل المسارات"
+  }
+}

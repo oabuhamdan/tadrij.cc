@@ -1,0 +1,81 @@
+{
+  "pageTitle": "Live Training",
+  "crumb": "Live Training",
+  "heading": "Learn with the trainer, live",
+  "intro": "Sessions on Zoom or Teams where you ask and build with the trainer. Missed one? Its recording is open to everyone.",
+  "seeCalendar": "See the calendar",
+  "next": "Next session",
+  "details": "Details and join",
+  "addToCalendar": "Add to calendar",
+  "added": "Added ✓",
+  "tabs": {
+    "label": "Sessions",
+    "upcoming": "Upcoming",
+    "past": "Recordings"
+  },
+  "filter": {
+    "label": "Path",
+    "all": "All paths"
+  },
+  "watch": "Watch recording",
+  "hero": {
+    "meta": "{{when}}, {{zone}}, on {{platform}} for {{duration}}. With {{trainer}}, in {{path}}."
+  },
+  "row": {
+    "meta": "{{trainer}} on {{platform}}, {{duration}}"
+  },
+  "zone": {
+    "amman": "Amman time",
+    "other": "{{city}} time"
+  },
+  "countdown": {
+    "box": {
+      "days": "Days",
+      "hours": "Hours",
+      "minutes": "Minutes",
+      "seconds": "Seconds"
+    },
+    "unit": {
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes",
+      "seconds_one": "{{count}} second",
+      "seconds_other": "{{count}} seconds"
+    },
+    "aria": "{{left}} left",
+    "startingSoon": "Starting soon",
+    "liveNow": "Live now",
+    "ended": "Ended, recording coming soon",
+    "recordingAdded": "Recording added"
+  },
+  "duration": {
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "hourAndHalf": "1.5 hours"
+  },
+  "platform": {
+    "zoom": "Zoom",
+    "teams": "Teams"
+  },
+  "loading": "Loading the sessions…",
+  "error": {
+    "title": "The road is cut for a moment",
+    "body": "We could not load the sessions. Please try again."
+  },
+  "empty": {
+    "upcoming": {
+      "title": "No upcoming sessions",
+      "body": "No live session is scheduled for now. Check the recordings in the meantime."
+    },
+    "past": {
+      "title": "No recordings yet",
+      "body": "Recordings of finished sessions appear here."
+    },
+    "showAll": "Show all paths"
+  }
+}

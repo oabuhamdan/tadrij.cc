@@ -1,0 +1,27 @@
+/* P06 segmented control: 4px padding on neutral, 40px tabs, the selected one white with a soft shadow. */
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--color-neutral-100);
+}
+
+.tab {
+  block-size: 40px;
+  padding-inline: 18px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-text-soft);
+  font: inherit;
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-segment);
+  color: var(--color-brand-deep);
+}

@@ -1,0 +1,46 @@
+/* P06 page: 1240px column, 44px top, 28px between blocks. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-inline-size: var(--layout-max);
+  margin-inline: auto;
+  padding-block: 44px 72px;
+  padding-inline: var(--gutter);
+}
+
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-inline-size: 620px;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 40px;
+}
+
+.lead {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-body);
+  line-height: 1.8;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}

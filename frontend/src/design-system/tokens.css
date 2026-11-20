@@ -59,6 +59,11 @@
   --color-panel-admin-bg: #A99BD6;
   --color-panel-admin-fg: #0F3B3A;
 
+  /* second path colour of the live calendar and timeline (P06, P08; the first is mist and brand) */
+  --color-path-b-bg: #E7EDF6;
+  --color-path-b-fg: #2B4466;
+  --color-path-b-edge: #3D5A80;
+
   /* overlays */
   --color-on-ink-muted: rgb(207 227 222 / 50%); /* mist-strong on ink: dashed lines */
   --color-on-ink-faint: rgb(207 227 222 / 35%);

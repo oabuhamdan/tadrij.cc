@@ -1,0 +1,111 @@
+/* P06 timeline row: 18px rail with a 16px dot and a dashed line, then a wrapping content row. */
+.row {
+  display: flex;
+  align-items: stretch;
+  gap: 18px;
+}
+
+.rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  inline-size: 18px;
+}
+
+.dot {
+  box-sizing: border-box;
+  inline-size: 16px;
+  block-size: 16px;
+  margin-block-start: 8px;
+  border-radius: 50%;
+}
+
+.dotNext {
+  background: var(--color-amber);
+  box-shadow: 0 0 0 5px var(--color-amber-halo);
+}
+
+.dotUpcoming {
+  border: 3px solid var(--color-brand);
+  background: var(--color-surface);
+}
+
+.dotPast {
+  background: var(--color-mist-strong);
+}
+
+.line {
+  flex: 1;
+  border-inline-start: 2px dashed var(--color-trail);
+}
+
+.row:last-child .line {
+  display: none;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  padding-block: 4px 26px;
+}
+
+.when {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  inline-size: 120px;
+}
+
+.day {
+  color: var(--color-ink);
+  font-size: 20px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.time {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.title {
+  display: flex;
+  flex: 1 1 300px;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.name {
+  font-size: 18px;
+}
+
+.title:hover .name {
+  text-decoration: underline;
+}
+
+.meta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.path {
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+}
+
+.pathA {
+  background: var(--color-mist);
+  color: var(--color-brand-deep);
+}
+
+.pathB {
+  background: var(--color-path-b-bg);
+  color: var(--color-path-b-fg);
+}

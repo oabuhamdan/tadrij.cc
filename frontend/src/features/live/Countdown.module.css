@@ -1,0 +1,90 @@
+/* P06 hero boxes (18px radius, 40px numerals) and P07 panel boxes (12px radius, 24px numerals). */
+.boxes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  text-align: center;
+}
+
+.boxes[data-count="3"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.value {
+  font-family: var(--font-latin);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero .box {
+  padding-block: 16px;
+  padding-inline: 4px;
+  border: 1px solid var(--color-on-ink-rule);
+  border-radius: var(--radius-2xl);
+  background: var(--color-on-ink-hover);
+}
+
+.hero .value {
+  font-size: 40px;
+}
+
+.hero .label {
+  color: var(--color-mist-strong);
+  font-size: var(--font-size-caption);
+}
+
+.panel .box {
+  padding-block: 10px;
+  padding-inline: 4px;
+  border-radius: var(--radius-md);
+  background: var(--color-ground);
+}
+
+.panel .value {
+  font-size: 24px;
+}
+
+.panel .label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-micro);
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 16px;
+  border-radius: var(--radius-2xl);
+  font-size: 22px;
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+}
+
+.message.hero {
+  border: 1px solid var(--color-on-ink-rule);
+  background: var(--color-on-ink-hover);
+  color: var(--color-amber);
+}
+
+.message.panel {
+  background: var(--color-ground);
+  color: var(--color-amber-text);
+  font-size: var(--font-size-body);
+}
+
+.liveDot {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: var(--color-error);
+}
