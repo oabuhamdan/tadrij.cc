@@ -106,6 +106,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/courses/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Course
+         * @description One published course with its lessons and the topics it feeds; 404 for any other.
+         */
+        get: operations["get_course_api_courses__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/courses/paths": {
         parameters: {
             query?: never;
@@ -365,6 +385,32 @@ export interface components {
             trainer: components["schemas"]["Owner"];
         };
         /**
+         * CourseDetail
+         * @description The public course page (P05): card fields, about text, parts and lessons.
+         */
+        CourseDetail: {
+            about: components["schemas"]["Localized"];
+            /**
+             * Cover Kind
+             * @enum {string}
+             */
+            cover_kind: "web" | "js" | "git" | "react" | "node" | "sql" | "python" | "bi" | "mobile" | "deploy";
+            /** Duration Minutes */
+            duration_minutes: number;
+            /** Lesson Count */
+            lesson_count: number;
+            /** Lessons */
+            lessons: components["schemas"]["LessonItem"][];
+            /** Parts */
+            parts: components["schemas"]["Part"][];
+            path: components["schemas"]["PathRef"] | null;
+            /** Slug */
+            slug: string;
+            summary: components["schemas"]["Localized"];
+            title: components["schemas"]["Localized"];
+            trainer: components["schemas"]["DetailTrainer"];
+        };
+        /**
          * CoursePath
          * @description A filter choice: a live path that has published courses, and how many.
          */
@@ -382,6 +428,20 @@ export interface components {
         CsrfTokenOut: {
             /** Token */
             token: string;
+        };
+        /**
+         * DetailTrainer
+         * @description The trainer of a course page, plus the live path they own, if any.
+         */
+        DetailTrainer: {
+            name: components["schemas"]["Localized"];
+            owns_path: components["schemas"]["PathRef"] | null;
+            /** Photo Url */
+            photo_url: string | null;
+            /** Portrait */
+            portrait: ("p01" | "p02" | "p03" | "p04" | "p05" | "p06" | "p07" | "p08" | "p09" | "p10" | "p11" | "p12") | null;
+            /** Slug */
+            slug: string;
         };
         /**
          * HealthOut
@@ -405,6 +465,19 @@ export interface components {
             mastery: number;
             /** Practitioner */
             practitioner: number;
+        };
+        /**
+         * LessonItem
+         * @description One lesson; `video_url` is null when the stored link is missing or not embeddable.
+         */
+        LessonItem: {
+            /** Duration Seconds */
+            duration_seconds: number;
+            /** Position */
+            position: number;
+            title: components["schemas"]["Localized"];
+            /** Video Url */
+            video_url: string | null;
         };
         /**
          * Localized
@@ -491,6 +564,16 @@ export interface components {
          * @enum {string}
          */
         Panel: "student" | "owner" | "admin";
+        /**
+         * Part
+         * @description A topic of a path that the course feeds, at which levels ("part of" chip).
+         */
+        Part: {
+            /** Levels */
+            levels: ("essentials" | "practitioner" | "mastery")[];
+            path: components["schemas"]["PathRef"];
+            topic: components["schemas"]["PathRef"];
+        };
         /**
          * PathCard
          * @description One path in the catalogue; coming soon, `audience`, `hours`, `owner` are null, no stops.
@@ -841,6 +924,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_CourseCard_"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_course_api_courses__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseDetail"];
                 };
             };
             /** @description Error envelope */

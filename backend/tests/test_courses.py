@@ -203,3 +203,77 @@ def test_the_openapi_schema_forbids_extra_fields_and_has_no_ids(client: TestClie
     schemas = client.get("/openapi.json").json()["components"]["schemas"]
     assert schemas["CourseCard"]["additionalProperties"] is False
     assert "id" not in schemas["CourseCard"]["properties"]
+
+
+# --- GET /api/courses/{slug} (feature 2 `course-lessons`) ---
+
+
+def test_the_course_page_has_lessons_parts_and_the_owned_path(client: TestClient) -> None:
+    response = client.get("/api/courses/javascript-from-scratch")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["about"]["en"]
+    lessons = body["lessons"]
+    assert [lesson["position"] for lesson in lessons] == list(range(1, 13))
+    assert [lessons[0]["duration_seconds"], lessons[1]["duration_seconds"]] == [500, 1450]
+    assert lessons[0]["video_url"] == "https://www.youtube-nocookie.com/embed/M7lc1UVf-VE"
+    assert body["trainer"]["owns_path"]["slug"] == "web-development"
+    assert [(p["path"]["slug"], p["topic"]["slug"], p["levels"]) for p in body["parts"]] == [
+        ("web-development", "javascript", ["essentials", "mastery"])
+    ]
+    assert body["path"]["slug"] == "web-development"
+    assert (body["lesson_count"], body["duration_minutes"]) == (12, 284)
+    assert "id" not in body and "id" not in lessons[0] and "id" not in body["trainer"]
+
+
+def test_a_trainer_who_owns_no_path_has_no_owns_path(client: TestClient) -> None:
+    body = client.get("/api/courses/git-and-github").json()
+    assert body["trainer"]["owns_path"] is None
+
+
+@pytest.mark.parametrize("status", ["draft", "in_review"])
+def test_unknown_or_unpublished_courses_are_404(
+    client: TestClient, db_session: Session, status: str
+) -> None:
+    _insert_course(db_session, status=status)
+    for slug in ("test-course", "no-such-course"):
+        response = client.get(f"/api/courses/{slug}")
+        assert response.status_code == 404
+        assert response.json()["code"] == "course_not_found"
+
+
+@pytest.mark.parametrize("slug", ["Bad_Slug", "a" * 65])
+def test_a_malformed_slug_is_a_validation_error(client: TestClient, slug: str) -> None:
+    response = client.get(f"/api/courses/{slug}")
+    assert (response.status_code, response.json()["code"]) == (422, "validation_error")
+
+
+@pytest.mark.parametrize("url", ["http://example.com/x", "https://evil.example/embed/x", None])
+def test_a_video_link_that_may_not_be_embedded_is_null(
+    client: TestClient, db_session: Session, url: str | None
+) -> None:
+    query = select(Lesson).join(Course).where(Course.slug == "git-and-github")
+    lesson = db_session.scalars(query).first()
+    assert lesson is not None
+    lesson.video_url = url
+    db_session.flush()
+    lessons = client.get("/api/courses/git-and-github").json()["lessons"]
+    assert len(lessons) == 6
+    assert [item["video_url"] is None for item in lessons].count(True) == 1
+
+
+def test_a_course_without_a_topic_has_no_parts(client: TestClient, db_session: Session) -> None:
+    _insert_course(db_session)
+    body = client.get("/api/courses/test-course").json()
+    assert (body["parts"], body["path"]) == ([], None)
+
+
+def test_the_course_page_statement_count_is_fixed(
+    client: TestClient, db_session: Session, engine: Engine
+) -> None:
+    _insert_course(db_session, "sql", slug="one-lesson")
+    with _count_statements(engine) as one:
+        assert len(client.get("/api/courses/one-lesson").json()["lessons"]) == 1
+    with _count_statements(engine) as twelve:
+        assert len(client.get("/api/courses/javascript-from-scratch").json()["lessons"]) == 12
+    assert len(twelve) == len(one)

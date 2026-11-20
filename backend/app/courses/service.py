@@ -1,15 +1,26 @@
 """Catalogue rules: which courses the public sees, how a path filters them, what a card shows."""
 
 import logging
+from typing import cast
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.errors import ApiError
 from app.core.i18n import Localized
-from app.core.media import InvalidMediaError, media_url
+from app.core.media import InvalidMediaError, embed_url_allowed, media_url
 from app.core.pagination import Page, PageParams
-from app.courses.models import Course, CourseTopic, Lesson
-from app.courses.schemas import CourseCard, CoursePath, PathRef
+from app.courses.models import LEVELS, Course, CourseTopic, Lesson
+from app.courses.schemas import (
+    CourseCard,
+    CourseDetail,
+    CoursePath,
+    DetailTrainer,
+    LessonItem,
+    Level,
+    Part,
+    PathRef,
+)
 from app.roadmaps.models import Path, Topic
 from app.roadmaps.schemas import Owner
 from app.trainers.models import Trainer
@@ -74,6 +85,94 @@ def list_course_paths(session: Session) -> list[CoursePath]:
         CoursePath(slug=slug, title=Localized(ar=ar, en=en), course_count=count)
         for slug, ar, en, count in rows
     ]
+
+
+def get_course_detail(session: Session, slug: str) -> CourseDetail:
+    """The public page of a published course; an unknown or unpublished slug is the same 404.
+
+    Loads the course, trainer, owned path, lessons and parts in a fixed number of queries.
+    """
+    course = session.scalars(
+        select(Course).where(Course.slug == slug, Course.status == PUBLISHED)
+    ).one_or_none()
+    if course is None:
+        raise ApiError(404, "course_not_found", "This course does not exist.")
+    trainers = _trainers(session, [course.trainer_id])
+    lessons = session.scalars(
+        select(Lesson).where(Lesson.course_id == course.id).order_by(Lesson.position)
+    ).all()
+    parts = _parts(session, course.id)
+    card = _card(
+        course,
+        trainers[course.trainer_id],
+        (len(lessons), sum(lesson.duration_seconds for lesson in lessons)),
+        parts[0].path if parts else None,
+    )
+    owned = _owned_path(session, course.trainer_id)
+    return CourseDetail(
+        **card.model_dump(exclude={"trainer"}),
+        about=Localized(ar=course.about_ar, en=course.about_en),
+        trainer=DetailTrainer(**card.trainer.model_dump(), owns_path=owned),
+        parts=parts,
+        lessons=[_lesson_item(course.slug, lesson) for lesson in lessons],
+    )
+
+
+def _owned_path(session: Session, trainer_id: int) -> PathRef | None:
+    """The first live path the trainer owns."""
+    row = session.execute(
+        select(Path.slug, Path.title_ar, Path.title_en)
+        .where(Path.owner_id == trainer_id, Path.status == "live")
+        .order_by(Path.display_order, Path.slug)
+        .limit(1)
+    ).first()
+    return None if row is None else PathRef(slug=row[0], title=Localized(ar=row[1], en=row[2]))
+
+
+def _parts(session: Session, course_id: int) -> list[Part]:
+    """The topics the course feeds, by path order then step, with levels in depth order."""
+    rows = session.execute(
+        select(
+            Path.slug,
+            Path.title_ar,
+            Path.title_en,
+            Topic.slug,
+            Topic.title_ar,
+            Topic.title_en,
+            CourseTopic.level,
+        )
+        .join(Topic, Topic.id == CourseTopic.topic_id)
+        .join(Path, Path.id == Topic.path_id)
+        .where(CourseTopic.course_id == course_id, Path.status.in_(SHOWN_PATH_STATUSES))
+        .order_by(Path.display_order, Path.slug, Topic.step, Topic.step_position)
+    ).all()
+    parts: dict[tuple[str, str], Part] = {}
+    for path_slug, path_ar, path_en, topic_slug, topic_ar, topic_en, level in rows:
+        key = (path_slug, topic_slug)
+        if key not in parts:
+            parts[key] = Part(
+                path=PathRef(slug=path_slug, title=Localized(ar=path_ar, en=path_en)),
+                topic=PathRef(slug=topic_slug, title=Localized(ar=topic_ar, en=topic_en)),
+                levels=[],
+            )
+        parts[key].levels.append(cast(Level, level))
+    for part in parts.values():
+        part.levels.sort(key=LEVELS.index)
+    return list(parts.values())
+
+
+def _lesson_item(course_slug: str, lesson: Lesson) -> LessonItem:
+    """A lesson; a stored video link that may not be embedded is dropped and logged."""
+    video_url = lesson.video_url
+    if video_url is not None and not embed_url_allowed(video_url):
+        logger.warning("course %s lesson %s video is not embeddable", course_slug, lesson.position)
+        video_url = None
+    return LessonItem(
+        position=lesson.position,
+        title=Localized(ar=lesson.title_ar, en=lesson.title_en),
+        duration_seconds=lesson.duration_seconds,
+        video_url=video_url,
+    )
 
 
 def _trainers(session: Session, trainer_ids: list[int]) -> dict[int, Owner]:

@@ -7,6 +7,11 @@ Trainer-made courses (P04 catalogue; P05 and tracking come in later features of 
   `path` is an optional slug (1..64, slug pattern); a course matches when any topic it feeds belongs to
   that path; an unknown slug gives an empty page. `limit` 1..100, `offset` 0..10000.
 - `GET /api/courses/paths`: live paths with at least one published course, with `course_count`.
+- `GET /api/courses/{slug}`: `CourseDetail` = card fields plus `about`, `trainer.owns_path` (first live
+  path the trainer owns, or null), `parts` (path, topic and levels in depth order, by path then step) and
+  `lessons` (`position`, `title`, `duration_seconds`, `video_url`). Slug is validated (422 if malformed);
+  an unknown or unpublished course is 404 `course_not_found`. `video_url` is null (and logged by course
+  slug and position) unless it passes `embed_url_allowed`.
 - `CourseCard`: `slug`, `title`, `summary`, `cover_kind`, `lesson_count`, `duration_minutes`,
   `trainer` (same `Owner` shape as roadmaps), `path` (first linked path, or null). No ids or timestamps.
 
@@ -21,6 +26,7 @@ Trainer-made courses (P04 catalogue; P05 and tracking come in later features of 
   primary path although the filter pills (`/courses/paths`) list live paths only.
 - Trainer `photo_url` only through `media_url`; an invalid stored value is null and logged by slug.
 - Statement count is fixed per request (count, courses, trainers, sizes, primary paths).
+- Course page statements are fixed (course, trainer, lessons, parts, owned path).
 - Route order: `/courses/paths` is declared before any `/courses/{slug}` route.
 
 ## Seed
