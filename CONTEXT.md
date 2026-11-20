@@ -49,6 +49,14 @@ A link, video or article attached to a topic level by the owner or by an accepte
 A trainer-made set of lessons. A course feeds topics of one or more paths ("part of"). Needs admin approval before it is public.
 _Avoid_: path
 
+**Lesson**:
+One video of a course, in a fixed order, with a duration. Every lesson plays for everyone, signed in or not.
+_Avoid_: episode, chapter, module
+
+**Tracking a course**:
+A student's saved choice to follow a course. It stores which lessons they finished and the instant the last one was finished. Without it, watching still works but nothing is saved.
+_Avoid_: enrolment, subscription, purchase
+
 ### People and panels
 
 **Visitor**:

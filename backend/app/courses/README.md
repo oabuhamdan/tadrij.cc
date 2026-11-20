@@ -1,0 +1,30 @@
+# courses
+
+Trainer-made courses (P04 catalogue; P05 and tracking come in later features of the item).
+
+## Endpoints (public, read only)
+- `GET /api/courses?path=&limit=&offset=`: `Page[CourseCard]` of published courses by `display_order`, slug.
+  `path` is an optional slug (1..64, slug pattern); a course matches when any topic it feeds belongs to
+  that path; an unknown slug gives an empty page. `limit` 1..100, `offset` 0..10000.
+- `GET /api/courses/paths`: live paths with at least one published course, with `course_count`.
+- `CourseCard`: `slug`, `title`, `summary`, `cover_kind`, `lesson_count`, `duration_minutes`,
+  `trainer` (same `Owner` shape as roadmaps), `path` (first linked path, or null). No ids or timestamps.
+
+## Tables
+- `courses` (status `draft`, `in_review`, `published`; only `published` is public), `lessons`
+  (unique `(course_id, position)`), `course_topics` (course feeds a topic at a level),
+  `course_enrollments` and `lesson_completions` (tracking; used by later features and item 12).
+
+## Rules
+- `duration_minutes` is the sum of lesson seconds divided by 60, rounded; durations are the truth.
+- Primary path: first by path `display_order`, then the topic's step; draft paths never show, but a `coming_soon` path can be a card's
+  primary path although the filter pills (`/courses/paths`) list live paths only.
+- Trainer `photo_url` only through `media_url`; an invalid stored value is null and logged by slug.
+- Statement count is fixed per request (count, courses, trainers, sizes, primary paths).
+- Route order: `/courses/paths` is declared before any `/courses/{slug}` route.
+
+## Seed
+Six published courses (JavaScript 12 lessons = 284 min from the design, the others 150, 540, 420, 300,
+360 min), linked to topics of web-development and data-analysis. Trainers `yousef-al-ali`,
+`omar-al-khatib`, `reem-al-zoubi` are inserted only when absent. Every lesson's `video_url` is the sample
+embed `https://www.youtube-nocookie.com/embed/M7lc1UVf-VE`. Data lives in `sample_courses.py`.

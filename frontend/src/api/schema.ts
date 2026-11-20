@@ -86,6 +86,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Courses
+         * @description Published courses in catalogue order, optionally only those feeding one path.
+         */
+        get: operations["list_courses_api_courses_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/courses/paths": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Course Paths
+         * @description The paths that have published courses, for the filter pills.
+         */
+        get: operations["list_course_paths_api_courses_paths_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/csrf": {
         parameters: {
             query?: never;
@@ -304,6 +344,38 @@ export interface components {
          */
         ContactSubject: "course_question" | "become_trainer" | "technical" | "suggestion";
         /**
+         * CourseCard
+         * @description One course in the catalogue; `path` is the first path the course feeds, if any.
+         */
+        CourseCard: {
+            /**
+             * Cover Kind
+             * @enum {string}
+             */
+            cover_kind: "web" | "js" | "git" | "react" | "node" | "sql" | "python" | "bi" | "mobile" | "deploy";
+            /** Duration Minutes */
+            duration_minutes: number;
+            /** Lesson Count */
+            lesson_count: number;
+            path: components["schemas"]["PathRef"] | null;
+            /** Slug */
+            slug: string;
+            summary: components["schemas"]["Localized"];
+            title: components["schemas"]["Localized"];
+            trainer: components["schemas"]["Owner"];
+        };
+        /**
+         * CoursePath
+         * @description A filter choice: a live path that has published courses, and how many.
+         */
+        CoursePath: {
+            /** Course Count */
+            course_count: number;
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * CsrfTokenOut
          * @description The token to send back in `X-CSRF-Token`.
          */
@@ -380,6 +452,17 @@ export interface components {
             /** Slug */
             slug: string;
         };
+        /** Page[CourseCard] */
+        Page_CourseCard_: {
+            /** Items */
+            items: components["schemas"]["CourseCard"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
         /** Page[PathCard] */
         Page_PathCard_: {
             /** Items */
@@ -434,6 +517,15 @@ export interface components {
             /** Stop Count */
             stop_count: number;
             summary: components["schemas"]["Localized"];
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * PathRef
+         * @description A path named by its slug and title.
+         */
+        PathRef: {
+            /** Slug */
+            slug: string;
             title: components["schemas"]["Localized"];
         };
         /**
@@ -716,6 +808,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_courses_api_courses_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                path?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_CourseCard_"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_course_paths_api_courses_paths_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoursePath"][];
                 };
             };
             /** @description Error envelope */
