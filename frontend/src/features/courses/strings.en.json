@@ -48,6 +48,18 @@
       "title": "We could not find this course",
       "body": "It may have moved or is not published yet.",
       "action": "See all courses"
-    }
+    },
+    "tracking": "Tracking this course",
+    "goToMyCourses": "Go to my courses",
+    "progress_one": "{{done}} of {{count}} lesson finished",
+    "progress_other": "{{done}} of {{count}} lessons finished",
+    "allFinished": "All lessons finished",
+    "markFinished": "Mark as finished",
+    "finishedUndo": "Finished, undo",
+    "finished": "finished",
+    "trackError": "We could not start tracking this course. Please try again.",
+    "finishError": "We could not save that. Please try again.",
+    "progressError": "We could not load your progress.",
+    "retry": "Try again"
   }
 }

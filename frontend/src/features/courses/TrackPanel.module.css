@@ -1,0 +1,16 @@
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  text-align: center;
+}
+
+.tracking {
+  color: var(--color-brand-deep);
+  font-size: var(--font-size-body);
+}
+
+.skeleton {
+  block-size: 50px;
+  border-radius: var(--radius-md);
+  background: var(--color-neutral-100);
+}

@@ -14,18 +14,42 @@ export function CourseFilter({ value, onChange }: CourseFilterProps) {
   const { t } = useTranslation();
   const paths = useCoursePaths();
   return (
-    <div role="group" aria-label={t("courses:filter.label")} className={styles.group}>
-      <Pill pressed={value === null} onClick={() => { onChange(null); }}>
+    <div
+      role="group"
+      aria-label={t("courses:filter.label")}
+      className={styles.group}
+    >
+      <Pill
+        pressed={value === null}
+        onClick={() => {
+          onChange(null);
+        }}
+      >
         {t("courses:filter.all")}
       </Pill>
       {paths.data?.map((path) => (
-        <PathPill key={path.slug} title={path.title} pressed={value === path.slug} onClick={() => { onChange(path.slug); }} />
+        <PathPill
+          key={path.slug}
+          title={path.title}
+          pressed={value === path.slug}
+          onClick={() => {
+            onChange(path.slug);
+          }}
+        />
       ))}
     </div>
   );
 }
 
-function PathPill({ title, pressed, onClick }: { title: { ar: string; en: string }; pressed: boolean; onClick: () => void }) {
+function PathPill({
+  title,
+  pressed,
+  onClick,
+}: {
+  title: { ar: string; en: string };
+  pressed: boolean;
+  onClick: () => void;
+}) {
   const label = useLocalized(title);
   return (
     <Pill pressed={pressed} onClick={onClick}>
@@ -34,9 +58,22 @@ function PathPill({ title, pressed, onClick }: { title: { ar: string; en: string
   );
 }
 
-function Pill({ pressed, onClick, children }: { pressed: boolean; onClick: () => void; children: string }) {
+function Pill({
+  pressed,
+  onClick,
+  children,
+}: {
+  pressed: boolean;
+  onClick: () => void;
+  children: string;
+}) {
   return (
-    <button type="button" aria-pressed={pressed} onClick={onClick} className={styles.pill}>
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={styles.pill}
+    >
       {children}
     </button>
   );

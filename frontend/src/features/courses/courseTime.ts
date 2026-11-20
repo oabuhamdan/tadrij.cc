@@ -10,9 +10,16 @@ export function formatLessonLength(seconds: number): string {
   return `${hours}:${String(minutes).padStart(2, "0")}:${rest}`;
 }
 
-/** The lesson position `?lesson=` names; 1 when it is absent, not a whole number, or outside 1..count. */
-export function selectedPosition(param: string | null, count: number): number {
-  if (param === null || !/^\d{1,3}$/.test(param)) return 1;
+/**
+ * The lesson position `?lesson=` names; `fallback` (1 by default, a tracked student's first unfinished
+ * lesson when known) when it is absent, not a whole number, or outside 1..count.
+ */
+export function selectedPosition(
+  param: string | null,
+  count: number,
+  fallback = 1,
+): number {
+  if (param === null || !/^\d{1,3}$/.test(param)) return fallback;
   const position = Number(param);
-  return position >= 1 && position <= count ? position : 1;
+  return position >= 1 && position <= count ? position : fallback;
 }

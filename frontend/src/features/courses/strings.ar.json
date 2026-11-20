@@ -52,6 +52,22 @@
       "title": "لم نجد هذه الدورة",
       "body": "ربما نُقلت أو لم تُنشر بعد.",
       "action": "عرض كل الدورات"
-    }
+    },
+    "tracking": "تتابع هذه الدورة",
+    "goToMyCourses": "اذهب إلى دوراتي",
+    "progress_zero": "{{done}} من {{count}} دروس منتهية",
+    "progress_one": "{{done}} من درس واحد منتهٍ",
+    "progress_two": "{{done}} من درسين منتهيين",
+    "progress_few": "{{done}} من {{count}} دروس منتهية",
+    "progress_many": "{{done}} من {{count}} درساً منتهياً",
+    "progress_other": "{{done}} من {{count}} درس منتهٍ",
+    "allFinished": "أنهيت كل الدروس",
+    "markFinished": "علّم كمنتهٍ",
+    "finishedUndo": "منتهٍ، تراجع",
+    "finished": "منتهٍ",
+    "trackError": "تعذّر بدء متابعة هذه الدورة. حاول مرة أخرى.",
+    "finishError": "تعذّر حفظ ذلك. حاول مرة أخرى.",
+    "progressError": "تعذّر تحميل تقدّمك.",
+    "retry": "أعد المحاولة"
   }
 }

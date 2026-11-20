@@ -2,7 +2,13 @@
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { HOME_PATH, SiteLayout, usePageTitle } from "../../app/shell";
-import { Alert, Button, EmptyState, ErrorState, LoadingState } from "../../design-system";
+import {
+  Alert,
+  Button,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from "../../design-system";
 import { CourseCard } from "./CourseCard";
 import { CourseFilter } from "./CourseFilter";
 import styles from "./CoursesPage.module.css";
@@ -18,7 +24,11 @@ export function CoursesPage() {
   };
 
   return (
-    <SiteLayout active="courses" back={{ to: HOME_PATH, label: t("app:back.home") }} crumb={t("courses:crumb")}>
+    <SiteLayout
+      active="courses"
+      back={{ to: HOME_PATH, label: t("app:back.home") }}
+      crumb={t("courses:crumb")}
+    >
       <div className={styles.page}>
         <div className={styles.intro}>
           <h1 className={styles.title}>{t("courses:title")}</h1>
@@ -48,7 +58,13 @@ function Catalogue({ pathSlug }: { pathSlug: string | null }) {
   }
   const courses = query.data?.pages.flatMap((page) => page.items) ?? [];
   if (courses.length === 0) {
-    return <EmptyState illustration="trail" title={t("courses:empty.title")} body={t("courses:empty.body")} />;
+    return (
+      <EmptyState
+        illustration="trail"
+        title={t("courses:empty.title")}
+        body={t("courses:empty.body")}
+      />
+    );
   }
 
   return (
@@ -65,7 +81,11 @@ function Catalogue({ pathSlug }: { pathSlug: string | null }) {
           tone="error"
           title={t("courses:moreError")}
           action={
-            <Button size="sm" variant="secondary" onClick={() => void query.fetchNextPage()}>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => void query.fetchNextPage()}
+            >
               {t("design-system:retry")}
             </Button>
           }

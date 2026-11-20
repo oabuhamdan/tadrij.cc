@@ -12,13 +12,7 @@
   font-size: 20px;
 }
 
-.size,
-.hint {
+.size {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-}
-
-.hint {
-  font-size: var(--font-size-caption);
-  text-align: center;
 }

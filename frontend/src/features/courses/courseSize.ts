@@ -7,6 +7,10 @@ export function courseHours(minutes: number): string {
 }
 
 /** "12 lessons · 6 h" in the language of `t`. design note: durations are the truth, not the prototype's text. */
-export function formatCourseSize(t: TFunction, count: number, minutes: number): string {
+export function formatCourseSize(
+  t: TFunction,
+  count: number,
+  minutes: number,
+): string {
   return `${t("courses:card.lessons", { count })} · ${t("courses:card.hours", { hours: courseHours(minutes) })}`;
 }

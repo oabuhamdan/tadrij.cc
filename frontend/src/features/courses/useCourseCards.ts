@@ -14,7 +14,13 @@ export function useCourseCards(pathSlug: string | null) {
     queryFn: ({ pageParam }) =>
       ok(
         api.GET("/api/courses", {
-          params: { query: { limit: PAGE_SIZE, offset: pageParam, ...(pathSlug ? { path: pathSlug } : {}) } },
+          params: {
+            query: {
+              limit: PAGE_SIZE,
+              offset: pageParam,
+              ...(pathSlug ? { path: pathSlug } : {}),
+            },
+          },
         }),
       ),
     getNextPageParam: (last) => {

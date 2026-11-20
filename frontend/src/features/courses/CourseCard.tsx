@@ -23,7 +23,9 @@ export function CourseCard({ course }: { course: CourseCardData }) {
             <path d="M8 5v14l11-7z" className={styles.playIcon} />
           </svg>
         </span>
-        <span className={styles.size}>{formatCourseSize(t, course.lesson_count, course.duration_minutes)}</span>
+        <span className={styles.size}>
+          {formatCourseSize(t, course.lesson_count, course.duration_minutes)}
+        </span>
       </div>
       <div className={styles.body}>
         {course.path ? <span className={styles.path}>{pathTitle}</span> : null}

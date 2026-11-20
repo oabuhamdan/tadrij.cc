@@ -1,0 +1,29 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.track {
+  overflow: hidden;
+  block-size: 8px;
+  border-radius: 999px;
+  background: var(--color-neutral-200);
+}
+
+.fill {
+  display: block;
+  block-size: 100%;
+  border-radius: 999px;
+  background: var(--color-brand);
+}
+
+.text {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.all {
+  color: var(--color-brand-deep);
+  font-size: var(--font-size-small);
+}
