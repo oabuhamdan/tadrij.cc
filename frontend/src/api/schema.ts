@@ -126,6 +126,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/courses/{slug}/lessons/{position}/finished": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Finish Lesson
+         * @description Mark a lesson finished (409 `not_tracking` unless the course is tracked).
+         */
+        put: operations["finish_lesson_api_courses__slug__lessons__position__finished_put"];
+        post?: never;
+        /**
+         * Unfinish Lesson
+         * @description Undo a finished lesson; clears the course's completion.
+         */
+        delete: operations["unfinish_lesson_api_courses__slug__lessons__position__finished_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/courses/{slug}/tracking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Tracking
+         * @description The signed-in student's progress in a course (not tracking is `tracking: false`).
+         */
+        get: operations["get_tracking_api_courses__slug__tracking_get"];
+        /**
+         * Track Course
+         * @description Start tracking a course; repeating it changes nothing.
+         */
+        put: operations["track_course_api_courses__slug__tracking_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/courses/paths": {
         parameters: {
             query?: never;
@@ -420,6 +468,24 @@ export interface components {
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
+        };
+        /**
+         * CourseProgress
+         * @description What the signed-in student has done in one course (P05 track panel, S04 data).
+         */
+        CourseProgress: {
+            /** Completed At */
+            completed_at: string | null;
+            /** Finished Count */
+            finished_count: number;
+            /** Finished Positions */
+            finished_positions: number[];
+            /** Lesson Count */
+            lesson_count: number;
+            /** Next Position */
+            next_position: number | null;
+            /** Tracking */
+            tracking: boolean;
         };
         /**
          * CsrfTokenOut
@@ -955,6 +1021,132 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CourseDetail"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    finish_lesson_api_courses__slug__lessons__position__finished_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                position: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseProgress"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    unfinish_lesson_api_courses__slug__lessons__position__finished_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                position: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseProgress"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_tracking_api_courses__slug__tracking_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseProgress"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    track_course_api_courses__slug__tracking_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseProgress"];
                 };
             };
             /** @description Error envelope */

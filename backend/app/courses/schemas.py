@@ -1,5 +1,6 @@
 """Response shapes of the course catalogue: never ids, timestamps or display order."""
 
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -87,3 +88,16 @@ class CourseDetail(BaseModel):
     path: PathRef | None
     parts: list[Part]
     lessons: list[LessonItem]
+
+
+class CourseProgress(BaseModel):
+    """What the signed-in student has done in one course (P05 track panel, S04 data)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    tracking: bool
+    finished_positions: list[int]
+    finished_count: int
+    lesson_count: int
+    next_position: int | None
+    completed_at: datetime | None

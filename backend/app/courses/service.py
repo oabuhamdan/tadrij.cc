@@ -92,11 +92,7 @@ def get_course_detail(session: Session, slug: str) -> CourseDetail:
 
     Loads the course, trainer, owned path, lessons and parts in a fixed number of queries.
     """
-    course = session.scalars(
-        select(Course).where(Course.slug == slug, Course.status == PUBLISHED)
-    ).one_or_none()
-    if course is None:
-        raise ApiError(404, "course_not_found", "This course does not exist.")
+    course = published_course(session, slug)
     trainers = _trainers(session, [course.trainer_id])
     lessons = session.scalars(
         select(Lesson).where(Lesson.course_id == course.id).order_by(Lesson.position)
@@ -116,6 +112,16 @@ def get_course_detail(session: Session, slug: str) -> CourseDetail:
         parts=parts,
         lessons=[_lesson_item(course.slug, lesson) for lesson in lessons],
     )
+
+
+def published_course(session: Session, slug: str) -> Course:
+    """The published course with this slug; an unknown or unpublished one is 404."""
+    course = session.scalars(
+        select(Course).where(Course.slug == slug, Course.status == PUBLISHED)
+    ).one_or_none()
+    if course is None:
+        raise ApiError(404, "course_not_found", "This course does not exist.")
+    return course
 
 
 def _owned_path(session: Session, trainer_id: int) -> PathRef | None:
