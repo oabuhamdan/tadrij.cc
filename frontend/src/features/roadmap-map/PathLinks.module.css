@@ -1,0 +1,82 @@
+/* P03 path links: 42px buttons; the first is filled with the kind colour, the rest outline. */
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 0 0;
+  list-style: none;
+}
+
+.link {
+  --kind-color: var(--color-brand);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: var(--control-height-md);
+  padding-block: 0;
+  padding-inline: 10px 14px;
+  border: 1.5px solid var(--color-neutral-300);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--color-text);
+  border-color: var(--kind-color);
+}
+
+.discord {
+  --kind-color: var(--color-link-discord);
+}
+
+.telegram {
+  --kind-color: var(--color-link-telegram);
+}
+
+.whatsapp {
+  --kind-color: var(--color-link-whatsapp);
+}
+
+.github {
+  --kind-color: var(--color-text);
+}
+
+.youtube {
+  --kind-color: var(--color-link-youtube);
+}
+
+.primary {
+  border-color: var(--kind-color);
+  background: var(--kind-color);
+  color: var(--color-surface);
+}
+
+.primary:hover {
+  color: var(--color-surface);
+  filter: brightness(0.92);
+}
+
+.dot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 22px;
+  block-size: 22px;
+  border-radius: 7px;
+  background: var(--kind-color);
+  color: var(--color-surface);
+  font-family: var(--font-latin);
+  font-size: var(--font-size-micro);
+  font-weight: var(--font-weight-bold);
+}
+
+.primary .dot {
+  background: rgb(255 255 255 / 22%);
+}

@@ -1,0 +1,21 @@
+.ring {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  fill: none;
+}
+
+.mirrored {
+  transform: scaleX(-1);
+}
+
+.written {
+  stroke: var(--color-ring-track);
+  stroke-width: 5px;
+}
+
+.empty {
+  stroke: var(--color-ring-track-off);
+  stroke-width: 2.5px;
+}

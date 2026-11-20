@@ -1,0 +1,44 @@
+/* Map ground: 580px high, scrolls when the drawing is larger (zoom and pan: feature map-viewport). */
+.viewport {
+  position: relative;
+  block-size: 580px;
+  overflow: auto;
+  background: color-mix(in srgb, var(--color-mist) 55%, var(--color-surface));
+}
+
+.hintRow {
+  position: sticky;
+  inset-block-start: 12px;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.hint {
+  padding-block: 6px;
+  padding-inline: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-size: var(--font-size-small);
+}
+
+.canvas {
+  position: relative;
+  margin-inline: auto;
+}
+
+.edges {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+
+.edge {
+  fill: none;
+  stroke: var(--color-trail);
+  stroke-width: 4px;
+  stroke-dasharray: 2 11;
+  stroke-linecap: round;
+}

@@ -1,0 +1,26 @@
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: var(--color-neutral-100);
+}
+
+.tab {
+  min-block-size: var(--control-height-sm);
+  padding-block: 0;
+  padding-inline: 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-text-soft);
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+}
+
+.on {
+  background: var(--color-surface);
+  color: var(--color-brand-deep);
+  box-shadow: var(--shadow-segment);
+}

@@ -1,0 +1,76 @@
+{
+  "backLabel": "المسارات",
+  "mapLabel": "خريطة المسار",
+  "topics_zero": "لا مواضيع",
+  "topics_one": "موضوع واحد",
+  "topics_two": "موضوعان",
+  "topics_few": "{{count}} مواضيع",
+  "topics_many": "{{count}} موضوعاً",
+  "topics_other": "{{count}} موضوع",
+  "curatedBy": "من تنسيق",
+  "lastReview": "آخر مراجعة: {{date}}",
+  "links": {
+    "label": "روابط المسار",
+    "opensNewTab": "(يُفتح في تبويب جديد)"
+  },
+  "depth": {
+    "label": "إلى أي عمق تريد أن تصل؟",
+    "hours": "≈ {{count}} ساعة"
+  },
+  "signUp": {
+    "text": "تصفّح كل المواضيع وشاهد المصادر بحرية. سجّل لنحفظ تقدّمك وهدفك.",
+    "cta": "ابدأ هذا المسار"
+  },
+  "views": {
+    "label": "طريقة العرض",
+    "map": "الخريطة",
+    "list": "قائمة"
+  },
+  "legend": {
+    "label": "دليل الرموز",
+    "completed": "مكتمل",
+    "inProgress": "قيد التقدّم",
+    "available": "متاح",
+    "locked": "مقفل",
+    "fork": "تفرّع",
+    "milestone": "محطة",
+    "ring": "حلقة العمق"
+  },
+  "state": {
+    "available": "متاح",
+    "locked": "مقفل",
+    "fork": "تفرّع",
+    "milestone": "محطة"
+  },
+  "startHere": "ابدأ من هنا",
+  "hint": "اضغط على أي موضوع لترى ما فيه",
+  "nodeLabel": "{{title}} — {{state}}",
+  "nodeLabelStart": "{{label}}. ابدأ من هنا",
+  "listLabel": "المواضيع بترتيب الطريق",
+  "listRow": "{{state}} · {{depth}}",
+  "depthText": {
+    "none": "—",
+    "comingSoon": "المستويات قريباً",
+    "essentialsOnly": "الأساسيات فقط حالياً",
+    "levels_zero": "{{count}} مستوى",
+    "levels_one": "مستوى واحد",
+    "levels_two": "مستويان",
+    "levels_few": "{{count}} مستويات",
+    "levels_many": "{{count}} مستوى",
+    "levels_other": "{{count}} مستوى"
+  },
+  "loading": "نجهّز الخريطة…",
+  "error": {
+    "title": "انقطع الطريق للحظة",
+    "body": "لم نتمكّن من تحميل هذه الخريطة. حاول مرة أخرى."
+  },
+  "notFound": {
+    "title": "هذا المسار غير متاح بعد أو غير موجود",
+    "body": "تحقّق من العنوان، أو اختر مساراً آخر من القائمة.",
+    "link": "العودة إلى المسارات"
+  },
+  "empty": {
+    "title": "لا توجد مواضيع بعد",
+    "body": "لم يرسم المدرّب خريطة هذا المسار بعد."
+  }
+}

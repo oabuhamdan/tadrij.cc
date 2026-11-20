@@ -1,0 +1,68 @@
+{
+  "backLabel": "Roadmaps",
+  "mapLabel": "Roadmap map",
+  "topics_one": "{{count}} topic",
+  "topics_other": "{{count}} topics",
+  "curatedBy": "From the curation of",
+  "lastReview": "Last review: {{date}}",
+  "links": {
+    "label": "Path links",
+    "opensNewTab": "(opens in a new tab)"
+  },
+  "depth": {
+    "label": "How deep do you want to go?",
+    "hours": "≈ {{count}} h"
+  },
+  "signUp": {
+    "text": "Browse every topic and watch the sources freely. Sign up and we save your progress and target.",
+    "cta": "Start this path"
+  },
+  "views": {
+    "label": "View",
+    "map": "Map",
+    "list": "List"
+  },
+  "legend": {
+    "label": "Key",
+    "completed": "Completed",
+    "inProgress": "In progress",
+    "available": "Available",
+    "locked": "Locked",
+    "fork": "Fork",
+    "milestone": "Milestone",
+    "ring": "Depth ring"
+  },
+  "state": {
+    "available": "Available",
+    "locked": "Locked",
+    "fork": "Fork",
+    "milestone": "Milestone"
+  },
+  "startHere": "Start here",
+  "hint": "Tap any topic to see what is in it",
+  "nodeLabel": "{{title}} — {{state}}",
+  "nodeLabelStart": "{{label}}. Start here",
+  "listLabel": "Topics in route order",
+  "listRow": "{{state}} · {{depth}}",
+  "depthText": {
+    "none": "—",
+    "comingSoon": "Levels coming soon",
+    "essentialsOnly": "Essentials only for now",
+    "levels_one": "{{count}} level",
+    "levels_other": "{{count}} levels"
+  },
+  "loading": "Loading the map…",
+  "error": {
+    "title": "The road is cut for a moment",
+    "body": "We could not load this map. Please try again."
+  },
+  "notFound": {
+    "title": "This path is not open yet or does not exist",
+    "body": "Check the address, or choose another path from the list.",
+    "link": "Back to Roadmaps"
+  },
+  "empty": {
+    "title": "No topics yet",
+    "body": "The trainer has not drawn the map of this path yet."
+  }
+}

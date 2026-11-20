@@ -1,0 +1,15 @@
+.banner {
+  display: flex;
+  flex: 1 1 340px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.text {
+  flex: 1 1 200px;
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-lead);
+  line-height: 1.7;
+}

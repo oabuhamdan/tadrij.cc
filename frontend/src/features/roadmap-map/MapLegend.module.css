@@ -1,0 +1,49 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-caption);
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  box-sizing: border-box;
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 50%;
+}
+
+.completed {
+  background: var(--color-brand);
+}
+
+.inProgress {
+  border: 2px solid var(--color-brand);
+  background: var(--color-mist);
+}
+
+.available {
+  border: 2px solid var(--color-amber);
+}
+
+.locked {
+  border: 2px dashed var(--color-neutral-500);
+  background: var(--color-neutral-200);
+}
+
+.ring {
+  inline-size: 18px;
+  block-size: 5px;
+  border-radius: 3px;
+  background: var(--color-amber-strong);
+}

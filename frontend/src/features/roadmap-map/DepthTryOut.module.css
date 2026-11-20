@@ -1,0 +1,31 @@
+.block {
+  display: flex;
+  flex: 1 1 400px;
+  flex-direction: column;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.label {
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The three values sit under the three radios (same 4px inset and 4px gap as the switch). */
+.hours {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding-block: 0;
+  padding-inline: 4px;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-micro);
+  text-align: center;
+}
+
+.current {
+  color: var(--color-brand-deep);
+  font-weight: var(--font-weight-semibold);
+}

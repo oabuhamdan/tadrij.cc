@@ -45,6 +45,12 @@
   --color-ring-track: #D5DEDB;
   --color-ring-track-off: #E9EEEC;
 
+  /* community link kinds on the map page (item 5); telegram and whatsapp are darkened from the brands' own colours so white text reaches 4.5:1 */
+  --color-link-discord: #5865F2;
+  --color-link-telegram: #1D76A3;
+  --color-link-whatsapp: #1B7F4B;
+  --color-link-youtube: #CC0000;
+
   /* panel identity (initial square in the side menu, PanelSide) */
   --color-panel-student-bg: #CDE6E2;
   --color-panel-student-fg: #0A4F50;

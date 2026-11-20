@@ -1,0 +1,61 @@
+/* P03 header: title column and owner card, wrapping; title 38px. */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.text {
+  display: flex;
+  flex: 1 1 480px;
+  flex-direction: column;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 38px;
+}
+
+.summary {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-body);
+  line-height: 1.7;
+}
+
+.count {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.owner {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding-block: 10px;
+  padding-inline: 14px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.ownerText {
+  display: flex;
+  flex-direction: column;
+}
+
+.ownerLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-micro);
+}
+
+.ownerName {
+  font-size: var(--font-size-lead);
+}

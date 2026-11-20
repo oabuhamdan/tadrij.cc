@@ -1,0 +1,102 @@
+/* Node 88px, its label under it; the box is 140px wide so long names wrap (design `RoadmapMap` node). */
+.node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  inline-size: 140px;
+}
+
+.button {
+  position: relative;
+  inline-size: 88px;
+  block-size: 88px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.inner {
+  position: absolute;
+  inset: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: 50%;
+}
+
+.locked {
+  border: 2px dashed var(--color-neutral-500);
+  background: var(--color-neutral-200);
+  color: var(--color-disabled-text);
+}
+
+.available {
+  border: 3px solid var(--color-amber);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-available);
+}
+
+.fork {
+  inset: 18px;
+  border: 2px dashed var(--color-neutral-500);
+  border-radius: var(--radius-md);
+  background: var(--color-neutral-200);
+  color: var(--color-disabled-text);
+  transform: rotate(45deg);
+}
+
+.milestone {
+  inset: 8px;
+  border: 2px dashed var(--color-amber-deep);
+  border-radius: 24px;
+  background: var(--color-amber-soft);
+  color: var(--color-amber-text);
+}
+
+.forkIcon {
+  transform: rotate(-45deg);
+}
+
+.mono {
+  font-family: var(--font-latin);
+  font-size: 16px;
+  font-weight: var(--font-weight-bold);
+}
+
+.selected {
+  position: absolute;
+  inset: -7px;
+  border: 3px solid var(--color-text);
+  border-radius: 50%;
+}
+
+.flag {
+  position: absolute;
+  inset-block-start: -34px;
+  inset-inline: 0;
+  inline-size: fit-content;
+  margin-inline: auto;
+  padding-block: 3px;
+  padding-inline: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-size: var(--font-size-micro);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.name {
+  color: var(--color-text);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.45;
+  text-align: center;
+}
