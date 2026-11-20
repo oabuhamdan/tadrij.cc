@@ -27,13 +27,16 @@ export function DepthSwitch({ value, onChange, label, disabledDepths = [] }: Dep
   const disabled = DEPTHS.flatMap((depth, index) => (disabledDepths.includes(depth) ? [index] : []));
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    const next = depthAfterKey(event.key, DEPTHS.indexOf(value), dir, disabled);
+    // Step from the radio that has focus, not from `value`: focus moves synchronously, the prop only
+    // after the parent renders, so two quick presses would otherwise step once.
+    const from = radios.current.indexOf(event.currentTarget);
+    const next = depthAfterKey(event.key, from, dir, disabled);
     if (next === null) return;
     event.preventDefault();
     const depth = DEPTHS[next];
     if (!depth) return;
     radios.current[next]?.focus();
-    if (depth !== value) onChange(depth);
+    if (depth !== DEPTHS[from]) onChange(depth);
   };
 
   return (

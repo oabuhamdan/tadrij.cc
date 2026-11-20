@@ -114,6 +114,19 @@ test("the depth switch picks Mastery with the arrow keys in the reading directio
   await essentials.click();
   await expect(essentials).toHaveAttribute("aria-checked", "true");
 
+  // Two presses in the same tick step twice: each one starts from the radio that has focus.
+  await essentials.focus();
+  await essentials.evaluate((element) => {
+    for (let press = 0; press < 2; press += 1) {
+      (document.activeElement ?? element).dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }),
+      );
+    }
+  });
+  await expect(mastery).toBeFocused();
+  await expect(mastery).toHaveAttribute("aria-checked", "true");
+  await essentials.click();
+
   // At phone width every radio still holds its stripes and its label, checked (bold) or not.
   await page.setViewportSize({ width: 390, height: 900 });
   const radios = await group.getByRole("radio").all();
