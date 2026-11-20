@@ -1,5 +1,6 @@
 /** One path of the catalogue: drawing, title, tag, summary and, for a live path, hours at the chosen depth, owner and "Open the map". A coming-soon path is dashed and offers "Notify me" only. */
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { roadmapPath, PUBLIC_PATHS } from "../../app/shell";
 import { Avatar, ButtonLink, Tag, type Depth } from "../../design-system";
 import { useLanguage } from "../../i18n/useLanguage";
@@ -63,7 +64,11 @@ export function PathCard({ path, depth }: PathCardProps) {
                   portrait={path.owner.portrait ?? undefined}
                   photoUrl={path.owner.photo_url}
                 />
-                {t("roadmaps:curatedBy", { name: ownerName })}
+                <Trans
+                  i18nKey="roadmaps:curatedBy"
+                  values={{ name: ownerName }}
+                  components={{ owner: <Link className={styles.ownerLink} to={`/trainers/${path.owner.slug}`} /> }}
+                />
               </span>
             ) : null}
           </div>

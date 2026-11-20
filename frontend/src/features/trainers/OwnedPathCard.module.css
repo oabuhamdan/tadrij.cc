@@ -1,0 +1,31 @@
+/* P10 "path owned" card: 2px brand border, 20px padding, text then button. */
+.card {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 18px;
+  padding: 20px;
+  border: 2px solid var(--color-brand);
+}
+
+.body {
+  display: flex;
+  flex: 1 1 300px;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+}
+
+.summary {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-lead);
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}

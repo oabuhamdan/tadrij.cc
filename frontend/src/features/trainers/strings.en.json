@@ -22,5 +22,33 @@
     "title": "No trainers here yet",
     "body": "No trainer has this specialty for now.",
     "showAll": "Show all"
+  },
+  "profile": {
+    "pageTitle": "{{name}} — Trainer profile",
+    "ownerBadge": "Path owner · {{paths}}",
+    "experience_one": "{{formatted}} year of experience",
+    "experience_other": "{{formatted}} years of experience",
+    "expertise": "Expertise",
+    "ownedPaths_one": "The path they own",
+    "ownedPaths_other": "The paths they own",
+    "openMap": "Open the map",
+    "topicCount_one": "{{formatted}} topic",
+    "topicCount_other": "{{formatted}} topics",
+    "about": "About",
+    "topics": "Topics",
+    "links": {
+      "label": "Follow",
+      "newTab": "{{name}} (opens in a new tab)",
+      "linkedin": "LinkedIn",
+      "github": "GitHub",
+      "x": "X",
+      "youtube": "YouTube",
+      "website": "Website"
+    },
+    "loading": "Loading the profile…",
+    "error": {
+      "title": "The road is cut for a moment",
+      "body": "We could not load this profile. Please try again."
+    }
   }
 }

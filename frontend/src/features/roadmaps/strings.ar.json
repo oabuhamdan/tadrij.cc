@@ -16,7 +16,7 @@
   "hours_few": "ساعات بمستوى {{depth}}",
   "hours_many": "ساعة بمستوى {{depth}}",
   "hours_other": "ساعة بمستوى {{depth}}",
-  "curatedBy": "بإشراف {{name}}",
+  "curatedBy": "بإشراف <owner>{{name}}</owner>",
   "openMap": "افتح الخريطة",
   "notifyMe": "أعلمني عند الافتتاح",
   "linkPath": ": {{title}}",

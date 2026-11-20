@@ -81,3 +81,8 @@
   gap: 10px;
   margin-block-start: auto;
 }
+
+.ownerLink {
+  color: var(--color-brand);
+  font-weight: var(--font-weight-semibold);
+}

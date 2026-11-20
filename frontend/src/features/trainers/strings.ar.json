@@ -22,5 +22,45 @@
     "title": "لا يوجد مدرّبون هنا بعد",
     "body": "لا يوجد مدرّب بهذا التخصّص حالياً.",
     "showAll": "اعرض الكل"
+  },
+  "profile": {
+    "pageTitle": "{{name}} — ملف المدرّب",
+    "ownerBadge": "مالك مسار · {{paths}}",
+    "expertise": "الخبرات",
+    "ownedPaths_zero": "المسار الذي يملكه",
+    "ownedPaths_one": "المسار الذي يملكه",
+    "ownedPaths_two": "المساران اللذان يملكهما",
+    "ownedPaths_few": "المسارات التي يملكها",
+    "ownedPaths_many": "المسارات التي يملكها",
+    "ownedPaths_other": "المسارات التي يملكها",
+    "openMap": "افتح الخريطة",
+    "about": "نبذة",
+    "topics": "المواضيع",
+    "links": {
+      "label": "تابعه",
+      "newTab": "{{name}} (يفتح في تبويب جديد)",
+      "linkedin": "LinkedIn",
+      "github": "GitHub",
+      "x": "X",
+      "youtube": "YouTube",
+      "website": "الموقع"
+    },
+    "loading": "جارٍ تحميل الملف…",
+    "error": {
+      "title": "انقطع الطريق للحظة",
+      "body": "تعذّر تحميل هذا الملف. حاول مرة أخرى."
+    },
+    "experience_zero": "{{formatted}} سنة خبرة",
+    "experience_one": "سنة خبرة",
+    "experience_two": "سنتا خبرة",
+    "experience_few": "{{formatted}} سنوات خبرة",
+    "experience_many": "{{formatted}} سنة خبرة",
+    "experience_other": "{{formatted}} سنة خبرة",
+    "topicCount_zero": "{{formatted}} مواضيع",
+    "topicCount_one": "موضوع واحد",
+    "topicCount_two": "موضوعان",
+    "topicCount_few": "{{formatted}} مواضيع",
+    "topicCount_many": "{{formatted}} موضوعاً",
+    "topicCount_other": "{{formatted}} موضوع"
   }
 }

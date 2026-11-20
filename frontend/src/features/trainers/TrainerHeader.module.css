@@ -1,0 +1,84 @@
+/* P10 header: white band, 180px portrait, 36px name, tags and link buttons. */
+.header {
+  border-block-end: 1px solid var(--color-neutral-300);
+  background: var(--color-surface);
+}
+
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 32px;
+  max-inline-size: var(--layout-max);
+  margin-inline: auto;
+  padding-block: 36px;
+  padding-inline: var(--gutter);
+}
+
+.text {
+  display: flex;
+  flex: 1 1 420px;
+  flex-direction: column;
+  gap: 10px;
+  min-inline-size: 0;
+}
+
+.badge {
+  align-self: flex-start;
+  padding-block: 4px;
+  padding-inline: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-amber-soft);
+  color: var(--color-amber-text);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+}
+
+.name {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 36px;
+}
+
+.role {
+  color: var(--color-text-soft);
+  font-size: 18px;
+}
+
+.tags,
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  padding-block: 4px;
+  padding-inline: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-100);
+  font-size: var(--font-size-small);
+}
+
+.links {
+  gap: 10px;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  block-size: 44px;
+  padding-inline: 14px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.link:hover {
+  border-color: var(--color-brand);
+}
