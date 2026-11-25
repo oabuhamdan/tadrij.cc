@@ -1,0 +1,41 @@
+/* S01 choice cards (OnboardingMobileAR.dc.html): white card, 2px border, mist and brand when chosen. */
+.grid,
+.list {
+  display: grid;
+  gap: 10px;
+}
+
+.grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-inline-size: 0;
+  padding: 14px;
+  border: 2px solid var(--color-neutral-300);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.card:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.checked {
+  border-color: var(--color-brand);
+  background: var(--color-mist);
+  box-shadow: 0 0 0 3px rgb(14 107 107 / 12%);
+}
+
+.grid .card {
+  min-block-size: 128px;
+}

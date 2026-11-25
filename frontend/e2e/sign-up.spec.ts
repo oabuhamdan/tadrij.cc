@@ -31,6 +31,7 @@ const COPY = {
     keepBrowsing: "تابع التصفّح دون حساب",
     myPanel: "لوحتي",
     account: "قائمة الحساب",
+    onboardingHeading: "ماذا تريد أن تصبح أو تتعلّم؟",
     displayName: "نور سليمان",
     initial: "ن",
     forwardKey: "ArrowLeft",
@@ -60,6 +61,7 @@ const COPY = {
     asideTitle: "What does an account add?",
     keepBrowsing: "Keep browsing without an account",
     myPanel: "My panel",
+    onboardingHeading: "What do you want to become or learn?",
     account: "Account menu",
     displayName: "Nour Suleiman",
     initial: "N",
@@ -183,14 +185,15 @@ test("signing up shows a busy button, then lands on onboarding signed in", async
   release();
 
   await expect(page).toHaveURL("/onboarding");
-  const banner = page.getByRole("banner");
-  await expect(banner.getByRole("link", { name: copy.myPanel })).toHaveAttribute("href", "/dashboard");
-  await expect(banner.getByRole("button", { name: copy.account })).toHaveText(copy.initial);
-  await expect(banner.getByRole("link", { name: copy.signUpLink })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1, name: copy.onboardingHeading })).toBeVisible();
 
   // The session is a cookie: a reload still knows the person, and the auth page sends them on.
   await page.goto("/sign-up");
   await expect(page).toHaveURL("/dashboard");
+  const banner = page.getByRole("banner");
+  await expect(banner.getByRole("link", { name: copy.myPanel })).toHaveAttribute("href", "/dashboard");
+  await expect(banner.getByRole("button", { name: copy.account })).toHaveText(copy.initial);
+  await expect(banner.getByRole("link", { name: copy.signUpLink })).toHaveCount(0);
 });
 
 test.describe("an email that already has an account", () => {

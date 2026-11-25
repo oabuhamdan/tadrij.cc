@@ -1,0 +1,83 @@
+/* Texts of the question steps (OnboardingMobileAR.dc.html). */
+.heading {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.45;
+}
+
+.intro {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-lead);
+  line-height: 1.7;
+}
+
+.monogram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-inline-size: 40px;
+  block-size: 40px;
+  padding-inline: 6px;
+  border-radius: var(--radius-md);
+  background: var(--color-neutral-100);
+  color: var(--color-brand-deep);
+  direction: ltr;
+  font-family: var(--font-latin);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+}
+
+.monogramOn {
+  background: var(--color-brand);
+  color: var(--color-surface);
+}
+
+.name {
+  font-size: var(--font-size-lead);
+  line-height: 1.4;
+}
+
+.nameLarge {
+  font-size: 16px;
+}
+
+.note {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-micro);
+  line-height: 1.5;
+}
+
+.sentence {
+  color: var(--color-text-soft);
+  font-size: var(--font-size-small);
+  line-height: 1.6;
+}
+
+.depthRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+}
+
+.depthText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.hours {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  white-space: nowrap;
+}
+
+.footnote {
+  margin: 0;
+  color: var(--color-brand-deep);
+  font-size: var(--font-size-small);
+}

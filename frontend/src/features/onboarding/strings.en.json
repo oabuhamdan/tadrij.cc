@@ -1,0 +1,63 @@
+{
+  "title": "Get started",
+  "back": "Back",
+  "skip": "Skip for now",
+  "next": "Next",
+  "progress": "Step {{n}} of {{total}}",
+  "goal": {
+    "heading": "What do you want to become or learn?",
+    "label": "Your goal",
+    "comingSoon": "Coming soon",
+    "option": {
+      "web": "Web developer",
+      "data": "Data analyst",
+      "mobile": "Mobile app developer",
+      "ui": "UI designer",
+      "cloud": "Cloud engineer",
+      "unsure": "Not sure yet"
+    },
+    "sub": {
+      "web": "Web Developer",
+      "data": "Data Analyst",
+      "unsure": "We will help you choose"
+    }
+  },
+  "experience": {
+    "heading": "How experienced are you now?",
+    "label": "Your experience",
+    "option": {
+      "beginner": "Beginner",
+      "some": "Some experience",
+      "intermediate": "Intermediate"
+    },
+    "sub": {
+      "beginner": "I have never written code, or tried a little.",
+      "some": "I know the basics of HTML or another language.",
+      "intermediate": "I built small projects and want to advance."
+    }
+  },
+  "depth": {
+    "heading": "How deep do you want to go?",
+    "intro": "Every topic has three levels. Pick your goal and we will suggest your next step from it.",
+    "label": "Depth",
+    "footnote": "You can change this at any time.",
+    "hours": "about {{hours}} h",
+    "sub": {
+      "essentials": "The minimum to move on to the next topic quickly.",
+      "practitioner": "Solid working knowledge and real projects.",
+      "mastery": "Deep understanding: books and bigger projects reviewed by a trainer."
+    }
+  },
+  "suggestion": {
+    "label": "Your suggested path",
+    "start": "Start path",
+    "noneTitle": "No path is open yet",
+    "noneBody": "Paths open soon. Browse the roadmaps meanwhile.",
+    "browse": "Browse roadmaps"
+  },
+  "saveError": {
+    "title": "We could not save your answers",
+    "body": "Check your connection and try again.",
+    "retry": "Try again"
+  }
+}

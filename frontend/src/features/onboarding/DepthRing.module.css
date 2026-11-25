@@ -1,0 +1,14 @@
+.ring {
+  flex: none;
+}
+
+/* The ring fills against the reading direction in Arabic (the design flips it there). */
+.ring:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+.segment {
+  fill: none;
+  stroke-width: 8px;
+  stroke-linecap: round;
+}

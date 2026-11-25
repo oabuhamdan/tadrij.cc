@@ -1,0 +1,10 @@
+# onboarding (frontend)
+
+The onboarding flow at `/onboarding` (screen S01, design note `n_S01`), where sign-up lands.
+
+- Route: `/onboarding` (`routes.tsx`, lazy `OnboardingPage`), no site navbar or footer: `OnboardingLayout` is its own centred column (max 480 px).
+- Endpoints: `GET /api/onboarding` (`useOnboardingState`, preselects saved answers; a skipped depth stays unselected), `PUT /api/onboarding` (`useSaveOnboarding`, on Next from the depth question and on "Skip for now"), `GET /api/paths` (`usePathHours`, the hours on the depth cards), `GET /api/viewer` through the shell.
+- Steps: `onboardingFlow.ts` is a pure reducer (goal, experience, depth, suggestion); Next needs an answer, Back keeps answers, Back on the first question goes Home. Skip saves with the depth picked so far, else none (the API stores Essentials).
+- Components: `GoalStep`, `ExperienceStep`, `DepthStep` (with `DepthRing`) over the generic `ChoiceGroup` radiogroup (roving tabindex, arrows follow the reading direction), `StepProgress` ("Step n of 3"), `SuggestionStep` (title and "Start path" to `/my/roadmap`; the preview and owner row come with the suggestion feature).
+- Visitors are sent to `/sign-up`; a failed save shows an alert with "Try again"; a 401 goes to sign-up.
+- Strings: namespace `onboarding` (EN and AR). Journeys: `frontend/e2e/onboarding.spec.ts`.

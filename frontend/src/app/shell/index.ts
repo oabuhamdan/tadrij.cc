@@ -1,5 +1,6 @@
 /** The shell's public surface for pages and features (see README.md). */
 export { type BackLink } from "./BackBar";
+export { LanguageButton } from "./LanguageButton";
 export { PanelLayout } from "./PanelLayout";
 export { panelItems, type PanelBadges, type PanelItemKey } from "./panelItems";
 export { SiteLayout } from "./SiteLayout";
