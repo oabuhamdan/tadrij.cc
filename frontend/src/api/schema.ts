@@ -256,6 +256,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/live/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Calendar
+         * @description Sessions starting in the instant window [from, to), at most 62 days; no private URLs.
+         */
+        get: operations["calendar_api_live_calendar_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/live/paths": {
         parameters: {
             query?: never;
@@ -555,6 +575,14 @@ export interface components {
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
+        };
+        /**
+         * CalendarWindow
+         * @description The calendar response: every session whose start falls inside the requested window.
+         */
+        CalendarWindow: {
+            /** Items */
+            items: components["schemas"]["LiveSessionCard"][];
         };
         /**
          * ContactMessageIn
@@ -1759,6 +1787,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LandingStats"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    calendar_api_live_calendar_get: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarWindow"];
                 };
             };
             /** @description Error envelope */

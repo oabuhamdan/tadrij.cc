@@ -38,6 +38,8 @@ logger = logging.getLogger(__name__)
 
 MAX_SLUG_LENGTH = 64
 MAX_PATH_FACETS = 50
+MAX_CALENDAR_DAYS = 62
+MAX_CALENDAR_ROWS = 300
 
 _ends_at = LiveSession.starts_at + func.make_interval(
     0, 0, 0, 0, 0, LiveSession.duration_minutes, type_=Interval
@@ -73,6 +75,28 @@ def list_sessions(
         limit=page.limit,
         offset=page.offset,
     )
+
+
+def list_calendar(session: Session, start: datetime, end: datetime) -> list[LiveSessionCard]:
+    """Sessions with `start <= starts_at < end`, ordered `starts_at, slug`, one statement.
+    design note: the calendar groups days in the viewer's zone, so the window is an instant range.
+    A bad window (to not after from, or over 62 days) is 422 `validation_error`."""
+    _check_window(start, end)
+    now = clock.now()
+    rows = session.execute(
+        _joined(select(LiveSession, Path, Trainer))
+        .where(LiveSession.starts_at >= start, LiveSession.starts_at < end)
+        .order_by(LiveSession.starts_at, LiveSession.slug)
+        .limit(MAX_CALENDAR_ROWS)
+    ).all()
+    return [card(live, path, trainer, now) for live, path, trainer in rows]
+
+
+def _check_window(start: datetime, end: datetime) -> None:
+    if end <= start:
+        raise ApiError(422, "validation_error", "Some fields are invalid.", {"to": "invalid"})
+    if end - start > timedelta(days=MAX_CALENDAR_DAYS):
+        raise ApiError(422, "validation_error", "Some fields are invalid.", {"to": "too_long"})
 
 
 def _joined(query: Any) -> Any:

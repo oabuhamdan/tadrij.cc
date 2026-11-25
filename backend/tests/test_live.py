@@ -2,7 +2,7 @@
 
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -315,3 +315,59 @@ def test_the_database_refuses_duplicate_prep_positions_and_registrations(
     with pytest.raises(IntegrityError), db_session.begin_nested():
         db_session.add(LiveRegistration(session_id=live.id, account_id=account_id, created_at=now))
         db_session.flush()
+
+
+OCT = "from=2026-10-01T00:00:00Z&to=2026-11-01T00:00:00Z"
+
+
+def _calendar(client: TestClient, query: str) -> Any:
+    return client.get(f"/api/live/calendar?{query}")
+
+
+def _utc(moment: datetime) -> str:
+    return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def test_the_calendar_lists_the_october_sessions_in_order_signed_out(client: TestClient) -> None:
+    response = _calendar(client, OCT)
+    assert response.status_code == 200
+    items = response.json()["items"]
+    assert len(items) == 7
+    keys = [(i["starts_at"], i["slug"]) for i in items]
+    assert keys == sorted(keys)
+    assert set(items[0]) == set(client.get("/api/live/sessions").json()["items"][0])
+    assert "zoom.us" not in response.text and "recording_url" not in response.text
+
+
+def test_the_window_includes_from_and_excludes_to(client: TestClient, db_session: Session) -> None:
+    start = _session(db_session).starts_at
+    hour = timedelta(hours=1)
+    included = _calendar(client, f"from={_utc(start)}&to={_utc(start + hour)}").json()["items"]
+    assert [i["slug"] for i in included] == ["first-github-repo"]
+    excluded = _calendar(client, f"from={_utc(start - hour)}&to={_utc(start)}").json()["items"]
+    assert excluded == []
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "to=2026-11-01T00:00:00Z",
+        "from=2026-10-01T00:00:00Z",
+        "from=2026-10-01T00:00:00&to=2026-11-01T00:00:00Z",
+        "from=2026-10-01T00:00:00Z&to=2026-11-01T00:00:00",
+        "from=2026-10-01T00:00:00Z&to=2026-10-01T00:00:00Z",
+        "from=2026-10-02T00:00:00Z&to=2026-10-01T00:00:00Z",
+        "from=2026-10-01T00:00:00Z&to=2026-12-03T00:00:01Z",
+        "from=x&to=y",
+    ],
+)
+def test_a_bad_calendar_window_is_422_in_the_envelope(client: TestClient, query: str) -> None:
+    response = _calendar(client, query)
+    assert response.status_code == 422
+    body = response.json()
+    assert set(body) == {"code", "message", "fields"}
+    assert body["code"] == "validation_error"
+
+
+def test_a_62_day_window_passes(client: TestClient) -> None:
+    assert _calendar(client, "from=2026-10-01T00:00:00Z&to=2026-12-02T00:00:00Z").status_code == 200

@@ -98,3 +98,11 @@ class LiveSessionDetail(LiveSessionCard):
     recording_url: str | None
     recording_embed_url: str | None
     viewer: RegistrationState | None
+
+
+class CalendarWindow(BaseModel):
+    """The calendar response: every session whose start falls inside the requested window."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    items: list[LiveSessionCard]

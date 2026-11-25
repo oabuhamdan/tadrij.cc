@@ -3,6 +3,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Request, Response
+from pydantic import AwareDatetime
 
 from app.auth import sessions
 from app.auth.policies import CurrentAccount, CurrentAccountDep
@@ -12,6 +13,7 @@ from app.core.db import SessionDep
 from app.core.pagination import Page, PageParams
 from app.live import service
 from app.live.schemas import (
+    CalendarWindow,
     Language,
     LiveSessionCard,
     LiveSessionDetail,
@@ -36,6 +38,16 @@ def list_sessions(
 ) -> Page[LiveSessionCard]:
     """Upcoming (not yet ended) or past sessions with a recording; filter by path or trainer."""
     return service.list_sessions(session, when, path, trainer, page)
+
+
+@router.get("/live/calendar", dependencies=[Depends(public)])
+def calendar(
+    session: SessionDep,
+    start: Annotated[AwareDatetime, Query(alias="from")],
+    end: Annotated[AwareDatetime, Query(alias="to")],
+) -> CalendarWindow:
+    """Sessions starting in the instant window [from, to), at most 62 days; no private URLs."""
+    return CalendarWindow(items=service.list_calendar(session, start, end))
 
 
 @router.get("/live/paths", dependencies=[Depends(public)])

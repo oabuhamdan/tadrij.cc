@@ -8,6 +8,10 @@ Live training: scheduled live sessions of a path, student registrations and the 
 - `GET /api/live/sessions?when=upcoming|past&path=&trainer=&limit=&offset=`: `Page[LiveSessionCard]`.
   `upcoming` (default) = not yet ended, soonest first; `past` = ended with a recording, newest
   first. Unknown `path` or `trainer` slug gives an empty page; a malformed one or a bad `when` is 422.
+- `GET /api/live/calendar?from=&to=`: `{items: [LiveSessionCard]}` of sessions with
+  `from <= starts_at < to`, ordered `starts_at, slug`, capped at 300 (the window is bounded, so no
+  pagination). Both bounds required, timezone-aware ISO 8601; `to > from` and at most 62 days,
+  else 422 `validation_error`. Served by the `starts_at` index; no ids or private URLs.
 - `GET /api/live/paths`: live paths with at least one session (filter chips), catalogue order.
 - `GET /api/live/sessions/{slug}/calendar.ics?lang=ar|en`: one-event calendar file; unknown or
   malformed slug is 404 `session_not_found`.
