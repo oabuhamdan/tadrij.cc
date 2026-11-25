@@ -1,0 +1,39 @@
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  list-style: none;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.byline {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.byline strong {
+  color: var(--color-text);
+}
+
+.title {
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.5;
+}
+
+.accepted {
+  color: var(--color-brand-deep);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+}

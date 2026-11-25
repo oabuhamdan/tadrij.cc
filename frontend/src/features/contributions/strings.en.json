@@ -1,0 +1,30 @@
+{
+  "community": {
+    "title": "From the community",
+    "allLink": "All path contributions",
+    "empty": "No contributions at this level yet. Be the first to suggest a helpful resource.",
+    "loading": "Loading community contributions",
+    "error": {
+      "title": "Community contributions could not load",
+      "body": "The rest of the topic is fine. Try again."
+    },
+    "showMore": "Show more",
+    "loadingMore": "Loading",
+    "accepted": "Accepted by the path owner",
+    "by": "by",
+    "opensNewTab": "(opens in a new tab)",
+    "signUp": "Sign up to contribute to this topic"
+  },
+  "kind": {
+    "article": "Article",
+    "video": "Video",
+    "exercise": "Exercise",
+    "book": "Book",
+    "cheatsheet": "Cheat sheet"
+  },
+  "useful": {
+    "label": "Useful",
+    "ownTitle": "You cannot mark your own contribution",
+    "failed": "Your vote could not be saved. Try again."
+  }
+}

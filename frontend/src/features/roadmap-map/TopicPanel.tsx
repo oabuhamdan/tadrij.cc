@@ -18,7 +18,7 @@ import type { MapNodeData, PathMapData, TopicDetailData } from "./mapTypes";
 import type { StudentExtras } from "./studentExtras";
 import { stateWord, visitorState, type NodeState } from "./nodeState";
 import styles from "./TopicPanel.module.css";
-import { TopicBody } from "./TopicBody";
+import { TopicBody, type TopicContext } from "./TopicBody";
 import { isTopicNotFound, useTopicDetail } from "./useTopicDetail";
 import { usePhone } from "./usePhone";
 
@@ -34,8 +34,8 @@ interface TopicPanelProps {
   state?: NodeState;
   /** Builds what a student's page adds once the topic's detail is loaded; leave out for a visitor. */
   student?: (detail: TopicDetailData) => StudentExtras;
-  /** The extension area after the owner row (item 13 puts "From the community" here). */
-  children?: ReactNode;
+  /** The extension area after the owner row (item 13 puts "From the community" here), told the open level. */
+  children?: (context: TopicContext) => ReactNode;
 }
 
 /** Shown in place of the panel when the topic named in the address is not on this path. */

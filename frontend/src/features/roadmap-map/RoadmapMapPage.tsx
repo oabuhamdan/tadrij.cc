@@ -21,6 +21,7 @@ import { MapLegend } from "./MapLegend";
 import { MapView } from "./MapView";
 import { NodeList } from "./NodeList";
 import { PathAbout } from "./PathAbout";
+import { CommunityBlock } from "../contributions/CommunityBlock";
 import { PathHeader } from "./PathHeader";
 import styles from "./RoadmapMapPage.module.css";
 import { SignUpBanner } from "./SignUpBanner";
@@ -153,7 +154,17 @@ function LoadedMap({ path }: { path: PathMapData }) {
               onSelect={params.selectTopic}
               onLevel={params.setLevel}
               onClose={params.closeTopic}
-            />
+            >
+              {({ depth }) =>
+                depth ? (
+                  <CommunityBlock
+                    pathSlug={path.slug}
+                    topicSlug={selectedNode.slug}
+                    depth={depth}
+                  />
+                ) : null
+              }
+            </TopicPanel>
           ) : null}
         </div>
       )}

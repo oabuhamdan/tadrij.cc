@@ -355,7 +355,7 @@ test("a topic opens beside the map with its levels, resources and checklist, and
   ).toBeVisible();
   await expect(aside.getByText(copy.locked)).toBeVisible();
   await expect(aside.getByText(copy.owner)).toBeVisible();
-  await expect(aside.getByText(copy.community)).toHaveCount(0);
+  await expect(aside.getByText(copy.community)).toBeVisible();
   await expect(
     aside.getByRole("link", { name: copy.visitorCta }),
   ).toHaveAttribute("href", /^\/sign-up\?path=web-development.*&next=/);

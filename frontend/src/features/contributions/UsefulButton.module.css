@@ -1,0 +1,28 @@
+.vote {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-block-size: 34px;
+  padding-inline: 12px;
+  border: 1.5px solid var(--color-amber-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-amber-text);
+  font: inherit;
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.vote[aria-pressed="true"] {
+  background: var(--color-amber);
+  color: var(--color-ink);
+}
+
+.vote:disabled {
+  border-color: var(--color-neutral-300);
+  background: var(--color-neutral-200);
+  color: var(--color-disabled-text);
+  cursor: not-allowed;
+}

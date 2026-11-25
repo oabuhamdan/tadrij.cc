@@ -31,8 +31,13 @@ interface TopicBodyProps {
   onLevel: (depth: Depth) => void;
   /** What a student's page adds: locked note, fork choice, level actions, checklist status. */
   student?: StudentExtras;
-  /** The extension area after the owner row ("From the community", item 13). */
-  children?: ReactNode;
+  /** The extension area after the owner row ("From the community", item 13), told the open level. */
+  children?: (context: TopicContext) => ReactNode;
+}
+
+/** What the extension area needs to know about the open topic: the level tab showing (null for a fork or milestone). */
+export interface TopicContext {
+  depth: Depth | null;
 }
 
 function Neighbours({
@@ -202,7 +207,9 @@ export function TopicBody({
       ) : null}
       {isTopic && !viewer ? <VisitorPrompt /> : null}
       {isTopic ? <OwnerRow owner={path.owner} /> : null}
-      {children}
+      {children?.({
+        depth: isTopic ? chosenDepth(level, tryOut, detail.levels.length) : null,
+      })}
     </div>
   );
 }
