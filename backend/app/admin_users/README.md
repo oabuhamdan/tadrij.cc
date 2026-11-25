@@ -1,6 +1,6 @@
 # admin_users
 
-Admin panel backend (roadmap item 19). This part: the users directory (A02). Roles, invitations
+Admin panel backend (roadmap item 19). This part: the users directory (A02) and role management. Invitations
 and the overview are added by later features of the item.
 
 ## Endpoints
@@ -9,6 +9,11 @@ and the overview are added by later features of the item.
   stripped, at most 80 characters, matched as a case-insensitive substring of name or email
   (`%`, `_`, `\` are literal); `role` is `all|student|trainer|owner|admin` (else 422); order is
   `created_at` desc, `id` desc. Fixed query count: page, total, counts, owned paths.
+- `PUT /api/admin/users/{id}/roles` body `{trainer, admin}` (both booleans, no other field; admin
+  only, CSRF, `rate_limit("admin-write")`): sets the stored roles to exactly the body and returns
+  the `AdminUser`. 404 `user_not_found`; 409 `cannot_remove_own_admin`, `last_admin`,
+  `owns_paths`; 422 for id outside 1..2^63-1 or a bad body. Logs
+  `admin.roles_changed actor= target= granted= revoked=` (ids only).
 
 ## Tables
 - `trainers.user_id` (this item's migration): nullable unique FK to `account.id`, ON DELETE SET NULL;
@@ -24,3 +29,8 @@ and the overview are added by later features of the item.
 - A substring search is a sequential scan, fine at the scale of the 10,000 offset cap.
 - Seed (`seed.py`, dev and test only): the design's seven people with join dates, trainer
   profiles linked to accounts; production seeds nothing.
+- Role guards (`roles_service.set_roles`): revoking admin first locks every `admin` grant in id
+  order (`FOR UPDATE`), so concurrent revocations queue and the later one sees the earlier
+  result; then own-admin, last-admin and a demoted actor are refused. Removing `trainer` from
+  an account whose linked profile owns a path is 409 `owns_paths`; the profile link stays.
+  Roles load per request, so changes apply on the target's next request.

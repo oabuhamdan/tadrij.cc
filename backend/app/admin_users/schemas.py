@@ -4,7 +4,7 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, StrictBool
 
 from app.core.i18n import Localized
 from app.core.pagination import Page
@@ -62,3 +62,16 @@ class UserPage(Page[AdminUser]):
     """A page of accounts plus the pill counts."""
 
     counts: RoleCounts
+
+
+class RolesForm(BaseModel):
+    """The full desired set of stored roles of an account (spec feature 2 `role-management`).
+
+    `owner` is derived from path ownership and `student` is every account (ADR 0006), so
+    neither can be set here.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    trainer: StrictBool
+    admin: StrictBool

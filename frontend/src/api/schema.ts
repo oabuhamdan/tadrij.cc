@@ -24,6 +24,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/users/{account_id}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Roles
+         * @description Set the account's trainer and admin roles to the body; 409 when a guard refuses.
+         */
+        put: operations["set_roles_api_admin_users__account_id__roles_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/sign-in": {
         parameters: {
             query?: never;
@@ -750,6 +770,19 @@ export interface components {
          */
         RoleFilter: "all" | "student" | "trainer" | "owner" | "admin";
         /**
+         * RolesForm
+         * @description The full desired set of stored roles of an account (spec feature 2 `role-management`).
+         *
+         *     `owner` is derived from path ownership and `student` is every account (ADR 0006), so
+         *     neither can be set here.
+         */
+        RolesForm: {
+            /** Admin */
+            admin: boolean;
+            /** Trainer */
+            trainer: boolean;
+        };
+        /**
          * SignInForm
          * @description What the sign-in tab sends: the email and password of an existing account.
          */
@@ -944,6 +977,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserPage"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    set_roles_api_admin_users__account_id__roles_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RolesForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUser"];
                 };
             };
             /** @description Error envelope */

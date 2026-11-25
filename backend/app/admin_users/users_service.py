@@ -162,3 +162,9 @@ def list_users(db: Session, query: UserQuery) -> UserPage:
         offset=query.page.offset,
         counts=role_counts(db),
     )
+
+
+def get_user(db: Session, account_id: int) -> AdminUser | None:
+    """One account as the directory shows it, or None when there is no such account."""
+    row = db.execute(_with_roles().where(Account.id == account_id)).one_or_none()
+    return _present(db, [row])[0] if row else None
