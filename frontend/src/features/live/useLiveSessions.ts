@@ -4,7 +4,7 @@ import { api, ok } from "../../api/client";
 import type { components } from "../../api/schema";
 
 export type LiveSessionCardData = components["schemas"]["LiveSessionCard"];
-export type LivePathData = components["schemas"]["PathRef"];
+export type LivePathData = components["schemas"]["LivePathRef"];
 
 export type SessionWhen = "upcoming" | "past";
 

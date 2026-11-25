@@ -337,7 +337,7 @@ test.describe("phone", () => {
     await dialog.getByRole("link", { name: copy.nav[2] }).click();
     await expect(page).toHaveURL("/live");
     await expect(dialog).toBeHidden();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(copy.notFound);
+    await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(copy.notFound);
   });
 
   test("a signed-in person with one panel sees a card with the singular count and the student hint", async ({ page, lang }) => {

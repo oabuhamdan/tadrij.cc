@@ -139,7 +139,7 @@ def test_status_at_the_boundaries(
 
 def test_the_card_has_no_ids_or_private_urls(client: TestClient) -> None:
     schemas = client.get("/openapi.json").json()["components"]["schemas"]
-    for name in ("LiveSessionCard", "PathRef", "SessionTrainer"):
+    for name in ("LiveSessionCard", "LivePathRef", "SessionTrainer"):
         assert schemas[name]["additionalProperties"] is False
         assert {"id", "join_url", "recording_url", "trainer_id"}.isdisjoint(
             schemas[name]["properties"]

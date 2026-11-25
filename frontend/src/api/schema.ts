@@ -559,24 +559,6 @@ export interface components {
             message: string;
         };
         /**
-         * PathRef
-         * @description A path named by its slug and title.
-         */
-        app__courses__schemas__PathRef: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * PathRef
-         * @description The path a session belongs to, by slug and title.
-         */
-        app__live__schemas__PathRef: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
          * CalendarWindow
          * @description The calendar response: every session whose start falls inside the requested window.
          */
@@ -635,7 +617,7 @@ export interface components {
             duration_minutes: number;
             /** Lesson Count */
             lesson_count: number;
-            path: components["schemas"]["app__courses__schemas__PathRef"] | null;
+            path: components["schemas"]["PathRef"] | null;
             /** Slug */
             slug: string;
             summary: components["schemas"]["Localized"];
@@ -661,7 +643,7 @@ export interface components {
             lessons: components["schemas"]["LessonItem"][];
             /** Parts */
             parts: components["schemas"]["Part"][];
-            path: components["schemas"]["app__courses__schemas__PathRef"] | null;
+            path: components["schemas"]["PathRef"] | null;
             /** Slug */
             slug: string;
             summary: components["schemas"]["Localized"];
@@ -711,7 +693,7 @@ export interface components {
          */
         DetailTrainer: {
             name: components["schemas"]["Localized"];
-            owns_path: components["schemas"]["app__courses__schemas__PathRef"] | null;
+            owns_path: components["schemas"]["PathRef"] | null;
             /** Photo Url */
             photo_url: string | null;
             /** Portrait */
@@ -799,6 +781,15 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
+         * LivePathRef
+         * @description The path a session belongs to, by slug and title.
+         */
+        LivePathRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * LiveSessionCard
          * @description One session in a list or on the calendar; `status` is as of the request.
          */
@@ -812,7 +803,7 @@ export interface components {
             ends_at: string;
             /** Has Recording */
             has_recording: boolean;
-            path: components["schemas"]["app__live__schemas__PathRef"];
+            path: components["schemas"]["LivePathRef"];
             /**
              * Platform
              * @enum {string}
@@ -849,7 +840,7 @@ export interface components {
             /** Has Recording */
             has_recording: boolean;
             linked: components["schemas"]["SessionLinked"];
-            path: components["schemas"]["app__live__schemas__PathRef"];
+            path: components["schemas"]["LivePathRef"];
             /**
              * Platform
              * @enum {string}
@@ -1017,8 +1008,8 @@ export interface components {
         Part: {
             /** Levels */
             levels: ("essentials" | "practitioner" | "mastery")[];
-            path: components["schemas"]["app__courses__schemas__PathRef"];
-            topic: components["schemas"]["app__courses__schemas__PathRef"];
+            path: components["schemas"]["PathRef"];
+            topic: components["schemas"]["PathRef"];
         };
         /**
          * PathCard
@@ -1088,6 +1079,15 @@ export interface components {
             topic_count: number;
         };
         /**
+         * PathRef
+         * @description A path named by its slug and title.
+         */
+        PathRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * RegistrationState
          * @description A student's registration; `join_url` and `can_join` only inside the join window.
          */
@@ -1137,7 +1137,7 @@ export interface components {
         SessionLinked: {
             /** Level */
             level: ("essentials" | "practitioner" | "mastery") | null;
-            path: components["schemas"]["app__live__schemas__PathRef"];
+            path: components["schemas"]["LivePathRef"];
             topic: components["schemas"]["LinkedTopic"] | null;
         };
         /**
@@ -1160,7 +1160,7 @@ export interface components {
         SessionTrainerDetail: {
             name: components["schemas"]["Localized"];
             /** Owner Of */
-            owner_of: components["schemas"]["app__live__schemas__PathRef"][];
+            owner_of: components["schemas"]["LivePathRef"][];
             /** Photo Url */
             photo_url: string | null;
             /** Portrait */
@@ -1847,7 +1847,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__live__schemas__PathRef"][];
+                    "application/json": components["schemas"]["LivePathRef"][];
                 };
             };
             /** @description Error envelope */

@@ -15,9 +15,9 @@ from app.live import service
 from app.live.schemas import (
     CalendarWindow,
     Language,
+    LivePathRef,
     LiveSessionCard,
     LiveSessionDetail,
-    PathRef,
     RegistrationState,
     When,
 )
@@ -51,7 +51,7 @@ def calendar(
 
 
 @router.get("/live/paths", dependencies=[Depends(public)])
-def list_session_paths(session: SessionDep) -> list[PathRef]:
+def list_session_paths(session: SessionDep) -> list[LivePathRef]:
     """The live paths that have sessions, for the path filter chips."""
     return service.list_session_paths(session)
 

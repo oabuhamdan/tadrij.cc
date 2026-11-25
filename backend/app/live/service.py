@@ -20,9 +20,9 @@ from app.live.models import LiveRegistration, LiveSession, LiveSessionPrepItem
 from app.live.schemas import (
     Language,
     LinkedTopic,
+    LivePathRef,
     LiveSessionCard,
     LiveSessionDetail,
-    PathRef,
     RegistrationState,
     SessionLinked,
     SessionTrainer,
@@ -119,7 +119,7 @@ def card(live: LiveSession, path: Path, trainer: Trainer, now: datetime) -> Live
         platform=live.platform,
         status=session_status(live.starts_at, live.duration_minutes, now),
         has_recording=live.recording_url is not None,
-        path=PathRef(slug=path.slug, title=Localized(ar=path.title_ar, en=path.title_en)),
+        path=LivePathRef(slug=path.slug, title=Localized(ar=path.title_ar, en=path.title_en)),
         trainer=SessionTrainer(
             slug=trainer.slug,
             name=Localized(ar=trainer.name_ar, en=trainer.name_en),
@@ -129,7 +129,7 @@ def card(live: LiveSession, path: Path, trainer: Trainer, now: datetime) -> Live
     )
 
 
-def list_session_paths(session: Session) -> list[PathRef]:
+def list_session_paths(session: Session) -> list[LivePathRef]:
     """The live paths with at least one session, in the catalogue order (the filter chips)."""
     has_session = select(LiveSession.id).where(LiveSession.path_id == Path.id).exists()
     paths = session.scalars(
@@ -138,7 +138,7 @@ def list_session_paths(session: Session) -> list[PathRef]:
         .order_by(Path.display_order, Path.slug)
         .limit(MAX_PATH_FACETS)
     ).all()
-    return [PathRef(slug=p.slug, title=Localized(ar=p.title_ar, en=p.title_en)) for p in paths]
+    return [LivePathRef(slug=p.slug, title=Localized(ar=p.title_ar, en=p.title_en)) for p in paths]
 
 
 def session_calendar_file(session: Session, slug: str, lang: Language) -> str:
@@ -222,14 +222,14 @@ def _description(live: LiveSession) -> Localized | None:
     return Localized(ar=live.description_ar, en=live.description_en)
 
 
-def _owned_live_paths(session: Session, trainer_id: int) -> list[PathRef]:
+def _owned_live_paths(session: Session, trainer_id: int) -> list[LivePathRef]:
     rows = session.scalars(
         select(Path)
         .where(Path.owner_id == trainer_id, Path.status == "live")
         .order_by(Path.display_order, Path.slug)
         .limit(MAX_PATH_FACETS)
     ).all()
-    return [PathRef(slug=p.slug, title=Localized(ar=p.title_ar, en=p.title_en)) for p in rows]
+    return [LivePathRef(slug=p.slug, title=Localized(ar=p.title_ar, en=p.title_en)) for p in rows]
 
 
 def _recording_url(live: LiveSession) -> str | None:

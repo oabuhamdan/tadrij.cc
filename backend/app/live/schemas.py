@@ -15,7 +15,7 @@ When = Literal["upcoming", "past"]
 Level = Literal["essentials", "practitioner", "mastery"]
 
 
-class PathRef(BaseModel):
+class LivePathRef(BaseModel):
     """The path a session belongs to, by slug and title."""
 
     model_config = ConfigDict(extra="forbid")
@@ -48,7 +48,7 @@ class LiveSessionCard(BaseModel):
     platform: Platform
     status: Status
     has_recording: bool
-    path: PathRef
+    path: LivePathRef
     trainer: SessionTrainer
 
 
@@ -66,7 +66,7 @@ class SessionLinked(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    path: PathRef
+    path: LivePathRef
     topic: LinkedTopic | None
     level: Level | None
 
@@ -75,7 +75,7 @@ class SessionTrainerDetail(SessionTrainer):
     """The trainer on the detail page: the card fields plus role and the live paths owned."""
 
     role: Localized
-    owner_of: list[PathRef]
+    owner_of: list[LivePathRef]
 
 
 class RegistrationState(BaseModel):
