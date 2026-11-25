@@ -23,6 +23,7 @@ const COPY = {
     crumbs: "مسار التنقّل",
     homeCrumb: "الرئيسية",
     notFound: "الصفحة غير موجودة",
+    liveHeading: "تعلّم مع المدرّب، مباشرة",
     learn: "تعلّم",
     about: "مسار",
     copyright: "© 2026 مسار",
@@ -51,6 +52,7 @@ const COPY = {
     crumbs: "Breadcrumb",
     homeCrumb: "Home",
     notFound: "Page not found",
+    liveHeading: "Learn with the trainer, live",
     learn: "Learn",
     about: "Masar",
     copyright: "© 2026 Masar",
@@ -337,7 +339,7 @@ test.describe("phone", () => {
     await dialog.getByRole("link", { name: copy.nav[2] }).click();
     await expect(page).toHaveURL("/live");
     await expect(dialog).toBeHidden();
-    await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(copy.notFound);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(copy.liveHeading);
   });
 
   test("a signed-in person with one panel sees a card with the singular count and the student hint", async ({ page, lang }) => {
