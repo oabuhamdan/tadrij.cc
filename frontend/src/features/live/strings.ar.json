@@ -145,6 +145,9 @@
     },
     "registerError": "تعذّر تحديث تسجيلك."
   },
+  "trainerAside": {
+    "title": "الجلسات القادمة"
+  },
   "calendar": {
     "pageTitle": "تقويمنا",
     "crumb": "تقويمنا",

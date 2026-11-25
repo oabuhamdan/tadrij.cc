@@ -117,6 +117,9 @@
     },
     "registerError": "We could not update your registration."
   },
+  "trainerAside": {
+    "title": "Upcoming sessions"
+  },
   "calendar": {
     "pageTitle": "Our Calendar",
     "crumb": "Our Calendar",

@@ -1,6 +1,6 @@
 # live (frontend)
 
-Live training: the Live Training page (P06) and the session page (P07). The trainer aside arrives with the next ticket.
+Live training: the Live Training page (P06), the session page (P07), the calendar (P08), and the trainer aside (P10).
 
 - Route `/live` (`LiveTrainingPage`, `SiteLayout active="live"`, back to Home). Endpoints: `GET /api/live/sessions?when=upcoming|past&path=`, `GET /api/live/paths`, `GET /api/live/sessions/{slug}/calendar.ics?lang=` (through `useLiveSessions`, `useNextSession`, `useLivePaths`).
 - Hero (`NextSessionHero`): the soonest session not yet ended, never filtered by the chips. Tabs (`SessionTabs`, `?tab=past`) and path chips (`PathFilter`, `?path=`) filter the timeline through the API.
@@ -21,3 +21,8 @@ Live training: the Live Training page (P06) and the session page (P07). The trai
 - `monthGrid.ts` is the pure month maths (Saturday-first cells, request window of the month plus a day each side in UTC, grouping by display-zone day, arrow-key focus moves mirrored in RTL); Vitest in `monthGrid.test.ts`.
 - `MonthGrid` is an ARIA grid with one tab stop (roving tabindex): arrows move by day and week, Home and End to the week's ends, Enter or Space picks the day. `DayCell` shows chips (dots under 640 px); chip colour is the path's rank modulo 2, greyed when the session has ended by the app clock. `DayPanel` lists the selected day's sessions. A failed month keeps the grid and shows an alert with retry.
 - Strings: `live:calendar.*`. Journeys: `e2e/live.spec.ts` (calendar tests).
+
+## Trainer aside (P10)
+- Aside `TrainerLivesAside` mounted on `/trainers/:slug` within `TrainerSections`. Endpoint: `GET /api/live/sessions?when=upcoming&trainer=<slug>&limit=3` through `useTrainerLives`.
+- Shows up to 3 upcoming sessions for the trainer, hidden when empty or error. Each session links to `/live/<slug>` with title and date/time/platform meta.
+- Strings: `live:trainerAside.*`. Journeys: `e2e/trainers.spec.ts` (trainer profile test includes the aside).

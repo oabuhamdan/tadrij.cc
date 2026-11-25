@@ -1,0 +1,49 @@
+/* P10 aside: upcoming sessions of the trainer on their profile. */
+
+.aside {
+  flex: 1 1 300px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-card);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--font-size-h4);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.item:not(:last-child) {
+  border-block-end: 1px solid var(--color-neutral-100);
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-block: 14px;
+  text-decoration: none;
+  color: var(--color-text);
+}
+
+.title {
+  font-size: 16px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.meta {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}

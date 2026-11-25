@@ -1,13 +1,22 @@
-/* P10 main column: 24px between blocks, white panels radius 22 with 22px padding. */
-.column {
+/* P10 layout: main column with optional aside. */
+.container {
   display: flex;
-  flex-direction: column;
   gap: 24px;
+  flex-wrap: wrap;
+  align-items: flex-start;
   max-inline-size: var(--layout-max);
   margin-inline: auto;
   padding-block: 32px 72px;
   padding-inline: var(--gutter);
   box-sizing: border-box;
+}
+
+.column {
+  flex: 999 1 560px;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
 .block {

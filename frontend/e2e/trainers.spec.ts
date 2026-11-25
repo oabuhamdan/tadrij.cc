@@ -148,6 +148,7 @@ const PROFILE = {
     role: "مهندسة واجهات أمامية · 9 سنوات خبرة",
     about: "نبذة",
     topics: "المواضيع",
+    upcoming: "الجلسات القادمة",
     back: "المدرّبون",
     openMap: "افتح الخريطة",
     notFound: "الصفحة غير موجودة",
@@ -160,6 +161,7 @@ const PROFILE = {
     role: "9 years of experience",
     about: "About",
     topics: "Topics",
+    upcoming: "Upcoming sessions",
     back: "Trainers",
     openMap: "Open the map",
     notFound: "Page not found",
@@ -168,7 +170,7 @@ const PROFILE = {
   },
 } as const;
 
-test("a profile opens from the directory and shows header, owned path, about and topics", async ({
+test("a profile opens from the directory and shows header, owned path, about, topics, and upcoming sessions", async ({
   page,
   lang,
 }) => {
@@ -188,6 +190,17 @@ test("a profile opens from the directory and shows header, owned path, about and
   await expect(
     page.getByRole("heading", { level: 2, name: copy.topics }),
   ).toBeVisible();
+
+  // Upcoming sessions aside
+  const upcomingAside = page.getByRole("complementary", {
+    name: copy.upcoming,
+  });
+  await expect(
+    upcomingAside.getByRole("heading", { name: copy.upcoming }),
+  ).toBeVisible();
+  const sessionLinks = upcomingAside.getByRole("link");
+  await expect(sessionLinks).toHaveCount(2);
+
   await expect(
     page
       .getByRole("banner")
