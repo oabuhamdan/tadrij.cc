@@ -1,0 +1,47 @@
+{
+  "users": {
+    "title": "Users and roles",
+    "back": "Statistics",
+    "subtitle": "The role decides which panels a person sees. A person can hold more than one role.",
+    "search": {
+      "label": "Search for a user",
+      "placeholder": "Name or email"
+    },
+    "filter": {
+      "label": "Role",
+      "all": "All",
+      "student": "Students",
+      "trainer": "Trainers",
+      "owner": "Path owners",
+      "admin": "Admins",
+      "withCount": "{{label}} ({{n}})"
+    },
+    "columns": {
+      "name": "Name",
+      "roles": "Roles",
+      "paths": "Paths",
+      "joined": "Joined"
+    },
+    "role": {
+      "student": "Student",
+      "trainer": "Trainer",
+      "owner": "Path owner",
+      "admin": "Admin"
+    },
+    "noPaths": "—",
+    "listSeparator": ", ",
+    "hint": "The real email shows to admins only.",
+    "loading": "Loading the people…",
+    "empty": {
+      "title": "No one matches",
+      "body": "Try another name or email, or another role.",
+      "clear": "Clear filters"
+    },
+    "error": {
+      "title": "The list did not load",
+      "body": "We could not load the people. Please try again."
+    },
+    "more": "Show more",
+    "moreError": "We could not load more people."
+  }
+}

@@ -58,6 +58,8 @@
   --color-panel-owner-fg: #0F3B3A;
   --color-panel-admin-bg: #A99BD6;
   --color-panel-admin-fg: #0F3B3A;
+  --color-admin-soft: #E9E6F2; /* admin role pill (A02) */
+  --color-admin-text: #3D2F78;
 
   /* second path colour of the live calendar and timeline (P06, P08; the first is mist and brand) */
   --color-path-b-bg: #E7EDF6;

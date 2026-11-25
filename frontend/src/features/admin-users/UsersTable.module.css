@@ -1,0 +1,63 @@
+/* A02 table: white card, radius 18, scrolls sideways under 700px; cells text-align start. */
+.wrap {
+  overflow-inline: auto;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+}
+
+.table {
+  inline-size: 100%;
+  min-inline-size: 700px;
+  border-collapse: collapse;
+  font-size: var(--font-size-small);
+}
+
+.caption {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.table th,
+.table td {
+  padding: 12px;
+  border-block-end: 1px solid var(--color-neutral-100);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.table thead th {
+  border-block-end-color: var(--color-neutral-300);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-inline-start: 16px;
+}
+
+.table tbody tr:last-child > * {
+  border-block-end: 0;
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  font-weight: var(--font-weight-regular);
+}
+
+.person strong {
+  font-weight: var(--font-weight-bold);
+}
+
+.email {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-micro);
+  align-self: flex-start;
+  inline-size: fit-content;
+  unicode-bidi: isolate;
+}

@@ -1,0 +1,68 @@
+/* A02 toolbar: 44px search box (1.5px border, radius 12) beside 40px pills. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.search {
+  display: flex;
+  flex: 1 1 240px;
+  align-items: center;
+  gap: 8px;
+  max-inline-size: 320px;
+  block-size: 44px;
+  padding-inline: 12px;
+  border: 1.5px solid var(--color-neutral-500);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}
+
+.search:focus-within {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.input {
+  flex: 1;
+  min-inline-size: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-lead);
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill {
+  block-size: 40px;
+  padding-inline: 15px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.pill[aria-pressed="true"] {
+  padding-inline: 14px;
+  border: 2px solid var(--color-brand);
+  background: var(--color-mist);
+  color: var(--color-brand-deep);
+  font-weight: var(--font-weight-semibold);
+}
