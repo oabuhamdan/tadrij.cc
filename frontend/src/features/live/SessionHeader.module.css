@@ -1,0 +1,28 @@
+/* P07 header: amber chip, 34px title, 17px description. */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chip {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-amber-soft);
+  color: var(--color-amber-text);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+}
+
+.title {
+  margin: 0;
+  font-size: 34px;
+}
+
+.description {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-body);
+  line-height: 1.8;
+}

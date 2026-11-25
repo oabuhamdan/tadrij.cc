@@ -1,0 +1,43 @@
+/* P07 layout: a wide column and a 340-420px aside that wraps below on narrow screens. */
+.page {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+  max-inline-size: var(--layout-max);
+  margin-inline: auto;
+  padding-block: 40px 72px;
+  padding-inline: var(--gutter);
+  box-sizing: border-box;
+}
+
+.main {
+  display: flex;
+  flex: 999 1 560px;
+  flex-direction: column;
+  gap: 20px;
+  min-inline-size: 0;
+}
+
+.aside {
+  display: flex;
+  flex: 1 1 340px;
+  flex-direction: column;
+  gap: 16px;
+  max-inline-size: 420px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lead);
+}

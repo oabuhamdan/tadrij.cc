@@ -1,0 +1,41 @@
+/* P07 aside actions: countdown boxes, 50px primary action, outlined calendar button, 13px note. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.join {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  block-size: 50px;
+  border-radius: var(--radius-lg);
+  background: var(--color-brand);
+  color: var(--color-surface);
+  font-size: 16px;
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.join:hover {
+  background: var(--color-brand-deep);
+  color: var(--color-surface);
+}
+
+.registered {
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--color-mist);
+  color: var(--color-brand-deep);
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  line-height: 1.7;
+}

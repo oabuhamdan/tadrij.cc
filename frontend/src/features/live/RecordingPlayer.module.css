@@ -1,0 +1,52 @@
+/* The recording panel: a 16:9 click-to-load poster that becomes the player. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.heading {
+  margin: 0;
+  font-size: 20px;
+}
+
+.frame,
+.poster {
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: var(--radius-xl);
+}
+
+.poster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.poster:hover {
+  background: var(--color-brand-deep);
+}
+
+.play {
+  inline-size: 0;
+  block-size: 0;
+  border-block: 14px solid transparent;
+  border-inline-start: 24px solid var(--color-amber);
+}
+
+.open {
+  align-self: flex-start;
+  font-weight: var(--font-weight-semibold);
+}

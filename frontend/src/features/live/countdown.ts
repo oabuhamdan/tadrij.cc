@@ -58,3 +58,16 @@ export function inJoinWindow(
 ): boolean {
   return nowMs >= startsMs - STARTING_SOON_MS && nowMs < endsMs;
 }
+
+/** The server answers differently from now on: the join link is due but missing, or the session ended but the detail still says otherwise. */
+export function needsReload(state: {
+  windowOpen: boolean;
+  registered: boolean;
+  canJoin: boolean;
+  ended: boolean;
+  status: string;
+}): boolean {
+  const missingJoin = state.windowOpen && state.registered && !state.canJoin;
+  const missingRecording = state.ended && state.status !== "ended";
+  return missingJoin || missingRecording;
+}

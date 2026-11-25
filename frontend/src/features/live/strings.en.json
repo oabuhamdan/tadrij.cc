@@ -77,5 +77,44 @@
       "body": "Recordings of finished sessions appear here."
     },
     "showAll": "Show all paths"
+  },
+  "session": {
+    "status": {
+      "inDays_one": "Upcoming · in {{count}} day",
+      "inDays_other": "Upcoming · in {{count}} days",
+      "today": "Today",
+      "live": "Live now",
+      "ended": "Ended"
+    },
+    "facts": {
+      "when": "When",
+      "duration": "Duration",
+      "platform": "Platform",
+      "zone": "Time zone"
+    },
+    "before": "Before the session",
+    "linkedTo": "Linked to",
+    "register": "Register",
+    "registered": "You're registered",
+    "cancel": "Cancel registration",
+    "join": "Join",
+    "newTab": "(opens in a new tab)",
+    "signUpToJoin": "Sign up to join",
+    "joinNote": "The join link appears for registrants 10 minutes before the session. The recording is added here after it ends.",
+    "recording": {
+      "title": "Recording",
+      "play": "Play the recording",
+      "open": "Open the recording",
+      "frameTitle": "Recording of {{title}}"
+    },
+    "trainer": {
+      "ownerOf": "path owner of {{paths}}"
+    },
+    "loading": "Loading the session…",
+    "error": {
+      "title": "The road is cut for a moment",
+      "body": "We could not load this session. Please try again."
+    },
+    "registerError": "We could not update your registration."
   }
 }

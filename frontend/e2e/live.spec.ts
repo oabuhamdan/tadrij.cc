@@ -1,4 +1,6 @@
 /** Journeys of the Live Training page (live feature 1, screen P06) in Arabic and English; frozen clock Tue 20 Oct 2026 17:00 Amman. */
+import { randomUUID } from "node:crypto";
+import type { Page } from "@playwright/test";
 import { expect, expectNoSeriousA11yViolations, test } from "./fixtures";
 
 const COPY = {
@@ -196,4 +198,230 @@ test("tabs use a roving tabindex and arrow keys that follow the reading directio
   await expect(recordings).toBeFocused();
   await page.keyboard.press("Home");
   await expect(upcoming).toBeFocused();
+});
+
+const SESSION = {
+  ar: {
+    title: "جلسة Intro to JavaScript Q&A · مسار",
+    chip: "قادمة · بعد يومين",
+    before: "قبل الجلسة",
+    linked: "تطوير الويب",
+    facts: ["الموعد", "المدّة", "المنصّة", "التوقيت"],
+    signUp: "سجّل لتنضمّ",
+    register: "سجّل",
+    registered: "أنت مسجّل",
+    cancel: "إلغاء التسجيل",
+    note: "رابط الانضمام يظهر للمسجّلين قبل الجلسة بـ 10 دقائق",
+    join: "انضم",
+    recording: "التسجيل",
+    play: "شغّل التسجيل",
+    open: "افتح التسجيل",
+    soon: "انتهت، التسجيل قريباً",
+    failure: "تعذّر تحديث تسجيلك.",
+    trainer: "ليلى حدّاد",
+  },
+  en: {
+    title: "Intro to JavaScript Q&A · Masar",
+    chip: "Upcoming · in 2 days",
+    before: "Before the session",
+    linked: "Web Development",
+    facts: ["When", "Duration", "Platform", "Time zone"],
+    signUp: "Sign up to join",
+    register: "Register",
+    registered: "You're registered",
+    cancel: "Cancel registration",
+    note: "The join link appears for registrants 10 minutes before the session",
+    join: "Join",
+    recording: "Recording",
+    play: "Play the recording",
+    open: "Open the recording",
+    soon: "Ended, recording coming soon",
+    failure: "We could not update your registration.",
+    trainer: "Layla Haddad",
+  },
+} as const;
+
+/** A new student account made through the API, then signed in on the page's own context. */
+async function signedInLearner(page: Page): Promise<void> {
+  const learner = {
+    email: `learner-${randomUUID()}@mail.example`,
+    password: `pw-${randomUUID()}`,
+  };
+  const csrf = (await (await page.request.get("/api/csrf")).json()) as {
+    token: string;
+  };
+  const created = await page.request.post("/api/auth/sign-up", {
+    headers: { "X-CSRF-Token": csrf.token },
+    data: {
+      display_name: "Session Learner",
+      email: learner.email,
+      password: learner.password,
+    },
+  });
+  expect(created.status()).toBe(201);
+}
+
+test("a visitor reads the session, sees three countdown boxes and signs up to join", async ({
+  page,
+  lang,
+}) => {
+  const copy = SESSION[lang];
+  await page.goto("/live/js-qa");
+  await expect(page).toHaveTitle(copy.title);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    new RegExp("JavaScript"),
+  );
+  await expect(page.getByText(copy.chip)).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: copy.before }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: new RegExp(`^${copy.linked} ›`) }),
+  ).toHaveAttribute("href", "/roadmaps/web-development");
+  for (const label of copy.facts)
+    await expect(page.getByRole("term").filter({ hasText: label })).toBeVisible();
+  await expect(page.getByRole("timer").locator("strong")).toHaveCount(3);
+  await expect(
+    page.getByRole("link", { name: new RegExp(copy.trainer) }),
+  ).toHaveAttribute("href", "/trainers/layla-haddad");
+  await expect(page.getByText(copy.note)).toBeVisible();
+  await expect(page.getByRole("link", { name: copy.signUp })).toHaveAttribute(
+    "href",
+    "/sign-in?next=%2Flive%2Fjs-qa",
+  );
+  await expectNoSeriousA11yViolations(page);
+});
+
+test.describe("unknown session", () => {
+  test.use({ expectedConsoleErrors: [/status of 404/] });
+
+  test("shows the not-found page", async ({ page }) => {
+    await page.goto("/live/no-such-session");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator("iframe")).toHaveCount(0);
+    await expectNoSeriousA11yViolations(page);
+  });
+});
+
+test("a student registers, sees the note and cancels", async ({
+  page,
+  lang,
+}) => {
+  const copy = SESSION[lang];
+  await signedInLearner(page);
+  await page.goto("/live/js-qa");
+  const register = page.getByRole("button", { name: copy.register, exact: true });
+  await register.click();
+  await expect(page.getByText(copy.registered)).toBeVisible();
+  await expect(page.getByText(copy.note)).toBeVisible();
+  await expect(page.getByRole("link", { name: copy.join })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByText(copy.registered)).toBeVisible();
+  await page.getByRole("button", { name: copy.cancel }).click();
+  await expect(register).toBeVisible();
+  await expectNoSeriousA11yViolations(page);
+});
+
+test.describe("failing registration", () => {
+  test.use({ expectedConsoleErrors: [/status of 5\d\d/] });
+
+  test("the error shows in an alert", async ({ page, lang }) => {
+    const copy = SESSION[lang];
+    await signedInLearner(page);
+    await page.route("**/api/live/sessions/js-qa/registration", (route) =>
+      route.fulfill({
+        status: 500,
+        json: { code: "internal_error", message: "x", fields: {} },
+      }),
+    );
+    await page.goto("/live/js-qa");
+    await page.getByRole("button", { name: copy.register, exact: true }).click();
+    await expect(page.getByRole("alert")).toContainText(copy.failure);
+  });
+});
+
+test("a registered student inside the window gets a Join link that opens a new tab safely", async ({
+  page,
+  lang,
+}) => {
+  const copy = SESSION[lang];
+  await page.route("**/api/live/sessions/first-github-repo", async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as Record<string, unknown>;
+    await route.fulfill({
+      response,
+      json: {
+        ...body,
+        viewer: {
+          registered: true,
+          can_join: true,
+          join_url: "https://zoom.us/j/sample",
+        },
+      },
+    });
+  });
+  await page.goto("/live/first-github-repo");
+  const join = page.getByRole("link", { name: new RegExp(`^${copy.join}`) });
+  await expect(join).toHaveAttribute("href", "https://zoom.us/j/sample");
+  await expect(join).toHaveAttribute("target", "_blank");
+  await expect(join).toHaveAttribute("rel", "noopener noreferrer");
+});
+
+test("an ended session loads its recording only on a click, in a sandboxed lazy iframe", async ({
+  page,
+  lang,
+}) => {
+  const copy = SESSION[lang];
+  await page.goto("/live/html-css-intro");
+  await expect(
+    page.getByRole("heading", { level: 2, name: copy.recording }),
+  ).toBeVisible();
+  await expect(page.locator("iframe")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: copy.register })).toHaveCount(0);
+  await page.getByRole("button", { name: copy.play }).click();
+  const frame = page.locator("iframe");
+  await expect(frame).toHaveAttribute("loading", "lazy");
+  await expect(frame).toHaveAttribute("sandbox", /allow-scripts/);
+  await expect(frame).toHaveAttribute("src", /youtube-nocookie\.com\/embed\//);
+  await expect(frame).toHaveAttribute("title", /.+/);
+  await expectNoSeriousA11yViolations(page);
+});
+
+test("a recording that cannot be embedded opens as a link, and an ended session without one says so", async ({
+  page,
+  lang,
+}) => {
+  const copy = SESSION[lang];
+  await page.route("**/api/live/sessions/html-css-intro", async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as Record<string, unknown>;
+    await route.fulfill({
+      response,
+      json: {
+        ...body,
+        recording_url: "https://example.com/watch/1",
+        recording_embed_url: null,
+      },
+    });
+  });
+  await page.route("**/api/live/sessions/excel-pivot-tables", async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as Record<string, unknown>;
+    await route.fulfill({
+      response,
+      json: {
+        ...body,
+        recording_url: null,
+        recording_embed_url: null,
+        has_recording: false,
+      },
+    });
+  });
+  await page.goto("/live/html-css-intro");
+  const open = page.getByRole("link", { name: new RegExp(copy.open) });
+  await expect(open).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(open).toHaveAttribute("target", "_blank");
+  await expect(page.locator("iframe")).toHaveCount(0);
+  await page.goto("/live/excel-pivot-tables");
+  await expect(page.getByText(copy.soon)).toBeVisible();
 });

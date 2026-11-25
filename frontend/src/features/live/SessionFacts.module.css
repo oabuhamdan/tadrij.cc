@@ -1,0 +1,21 @@
+/* P07 facts: label and value in two columns. */
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 16px;
+  margin: 0;
+  font-size: var(--font-size-lead);
+}
+
+.row {
+  display: contents;
+}
+
+.label {
+  color: var(--color-text-muted);
+}
+
+.value {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}

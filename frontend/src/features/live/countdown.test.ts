@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countdownAt, inJoinWindow } from "./countdown";
+import { countdownAt, inJoinWindow, needsReload } from "./countdown";
 
 const START = Date.parse("2026-10-20T15:30:00Z");
 const END = Date.parse("2026-10-20T16:15:00Z");
@@ -40,5 +40,35 @@ describe("inJoinWindow", () => {
     expect(inJoinWindow(START, END, before(10 * MIN))).toBe(true);
     expect(inJoinWindow(START, END, END - 1)).toBe(true);
     expect(inJoinWindow(START, END, END)).toBe(false);
+  });
+});
+
+describe("needsReload", () => {
+  const idle = {
+    windowOpen: false,
+    registered: false,
+    canJoin: false,
+    ended: false,
+    status: "upcoming",
+  };
+
+  it("reloads when the window is open and the registered student has no join link yet", () => {
+    expect(needsReload({ ...idle, windowOpen: true, registered: true })).toBe(
+      true,
+    );
+    expect(
+      needsReload({
+        ...idle,
+        windowOpen: true,
+        registered: true,
+        canJoin: true,
+      }),
+    ).toBe(false);
+    expect(needsReload({ ...idle, windowOpen: true })).toBe(false);
+  });
+
+  it("reloads once the session ended but the detail is not marked ended", () => {
+    expect(needsReload({ ...idle, ended: true })).toBe(true);
+    expect(needsReload({ ...idle, ended: true, status: "ended" })).toBe(false);
   });
 });
