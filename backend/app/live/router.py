@@ -1,23 +1,32 @@
-"""Live training endpoints (public, read only): sessions, the path facet and the `.ics` file."""
+"""Live training endpoints: public reads, and registration for signed-in students."""
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
-from fastapi.responses import Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 
+from app.auth import sessions
+from app.auth.policies import CurrentAccount, CurrentAccountDep
+from app.core import clock
 from app.core.access import public
 from app.core.db import SessionDep
 from app.core.pagination import Page, PageParams
 from app.live import service
-from app.live.schemas import Language, LiveSessionCard, PathRef, When
+from app.live.schemas import (
+    Language,
+    LiveSessionCard,
+    LiveSessionDetail,
+    PathRef,
+    RegistrationState,
+    When,
+)
 from app.trainers.models import SLUG_PATTERN
 
-router = APIRouter(tags=["live"], dependencies=[Depends(public)])
+router = APIRouter(tags=["live"])
 
 SlugFilter = Annotated[str | None, Query(max_length=64, pattern=SLUG_PATTERN)]
 
 
-@router.get("/live/sessions")
+@router.get("/live/sessions", dependencies=[Depends(public)])
 def list_sessions(
     session: SessionDep,
     page: Annotated[PageParams, Depends()],
@@ -29,7 +38,7 @@ def list_sessions(
     return service.list_sessions(session, when, path, trainer, page)
 
 
-@router.get("/live/paths")
+@router.get("/live/paths", dependencies=[Depends(public)])
 def list_session_paths(session: SessionDep) -> list[PathRef]:
     """The live paths that have sessions, for the path filter chips."""
     return service.list_session_paths(session)
@@ -37,6 +46,7 @@ def list_session_paths(session: SessionDep) -> list[PathRef]:
 
 @router.get(
     "/live/sessions/{slug}/calendar.ics",
+    dependencies=[Depends(public)],
     response_class=Response,
     responses={200: {"content": {"text/calendar": {}}}},
 )
@@ -53,3 +63,37 @@ def session_calendar_file(
             "X-Content-Type-Options": "nosniff",
         },
     )
+
+
+def _optional_viewer(request: Request, session: SessionDep) -> CurrentAccount | None:
+    """The signed-in account, or None for a visitor, an expired or a garbage cookie."""
+    account = sessions.account_for(session, request)
+    if account is None:
+        return None
+    return CurrentAccount(id=account.id, display_name=account.display_name, roles=account.roles)
+
+
+ViewerDep = Annotated[CurrentAccount | None, Depends(_optional_viewer)]
+
+
+@router.get("/live/sessions/{slug}", dependencies=[Depends(public)])
+def get_session(session: SessionDep, slug: str, viewer: ViewerDep) -> LiveSessionDetail:
+    """One session page; the join link only for the registered viewer inside the window."""
+    return service.get_session_detail(session, slug, viewer, clock.now())
+
+
+@router.put("/live/sessions/{slug}/registration", responses={201: {"model": RegistrationState}})
+def register(
+    session: SessionDep, slug: str, account: CurrentAccountDep, response: Response
+) -> RegistrationState:
+    """Register the signed-in student: 201 the first time, 200 after; 409 once ended."""
+    state, created = service.register(session, slug, account.id, clock.now())
+    response.status_code = 201 if created else 200
+    return state
+
+
+@router.delete("/live/sessions/{slug}/registration", status_code=204)
+def unregister(session: SessionDep, slug: str, account: CurrentAccountDep) -> Response:
+    """Cancel the signed-in student's own registration (idempotent); 409 once ended."""
+    service.unregister(session, slug, account.id, clock.now())
+    return Response(status_code=204)

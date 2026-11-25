@@ -18,3 +18,9 @@ def session_status(starts_at: datetime, duration_minutes: int, now: datetime) ->
     if now >= starts_at - STARTING_SOON_WINDOW:
         return "starting_soon"
     return "upcoming"
+
+
+def can_join(starts_at: datetime, duration_minutes: int, now: datetime) -> bool:
+    """The join link is available from 10 minutes before the start until the end (spec
+    feature 2): the same instants as `starting_soon` and `live`."""
+    return session_status(starts_at, duration_minutes, now) in ("starting_soon", "live")
