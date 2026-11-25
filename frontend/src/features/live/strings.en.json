@@ -116,5 +116,42 @@
       "body": "We could not load this session. Please try again."
     },
     "registerError": "We could not update your registration."
+  },
+  "calendar": {
+    "pageTitle": "Our Calendar",
+    "crumb": "Our Calendar",
+    "heading": "Our Calendar",
+    "intro": "All live sessions in one place. Pick a day to see its sessions.",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "gridLabel": "Sessions in {{month}}",
+    "legend": {
+      "ended": "Ended"
+    },
+    "day": {
+      "today": "Today · {{date}}",
+      "empty": "No sessions on this day."
+    },
+    "dayWithSessions_one": "{{date}}, {{count}} session",
+    "dayWithSessions_other": "{{date}}, {{count}} sessions",
+    "status": {
+      "today": "Today",
+      "upcoming": "Upcoming",
+      "ended": "Ended, recording available",
+      "endedPlain": "Ended"
+    },
+    "cta": {
+      "details": "Details and join",
+      "detailsOnly": "Details",
+      "recording": "Watch recording"
+    },
+    "meta": "{{time}} · {{platform}} · {{trainer}} · {{duration}}",
+    "allAsList": "All sessions as a list",
+    "loading": "Loading the month…",
+    "error": {
+      "title": "The road is cut for a moment",
+      "body": "We could not load this month's sessions. The grid is still here.",
+      "retry": "Try again"
+    }
   }
 }

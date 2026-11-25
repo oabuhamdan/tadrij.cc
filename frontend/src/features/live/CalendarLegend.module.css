@@ -1,0 +1,36 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-caption);
+  list-style: none;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: 4px;
+}
+
+.slotA {
+  border-inline-start: 4px solid var(--color-brand);
+  background: var(--color-mist);
+}
+
+.slotB {
+  border-inline-start: 4px solid var(--color-path-b-edge);
+  background: var(--color-path-b-bg);
+}
+
+.ended {
+  background: var(--color-neutral-100);
+}

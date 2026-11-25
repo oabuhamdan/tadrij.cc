@@ -1,6 +1,6 @@
 # live (frontend)
 
-Live training: the Live Training page (P06) and the session page (P07). Calendar and the trainer aside arrive with the next tickets.
+Live training: the Live Training page (P06) and the session page (P07). The trainer aside arrives with the next ticket.
 
 - Route `/live` (`LiveTrainingPage`, `SiteLayout active="live"`, back to Home). Endpoints: `GET /api/live/sessions?when=upcoming|past&path=`, `GET /api/live/paths`, `GET /api/live/sessions/{slug}/calendar.ics?lang=` (through `useLiveSessions`, `useNextSession`, `useLivePaths`).
 - Hero (`NextSessionHero`): the soonest session not yet ended, never filtered by the chips. Tabs (`SessionTabs`, `?tab=past`) and path chips (`PathFilter`, `?path=`) filter the timeline through the API.
@@ -15,3 +15,9 @@ Live training: the Live Training page (P06) and the session page (P07). Calendar
 - `JoinPanel`: visitor sees "Sign up to join" (`/sign-in?next=/live/<slug>`); a signed-in viewer registers or cancels; a registered one gets the Join link (new tab, `noopener noreferrer`) only when the API returns `join_url` (10 minutes before the start until the end). `useRefetchAtBoundaries` reloads the detail once when the app clock enters the join window or reaches the end.
 - `RecordingPlayer`: an embeddable recording loads on a click into a lazy sandboxed iframe (privacy domain only, set by the API); any other recording is a link that opens in a new tab.
 - Header chip, countdown boxes and facts all read the app clock and display zone. Strings: `live:session.*`.
+
+## Calendar (P08)
+- Route `/calendar` (`LiveCalendarPage`, `SiteLayout active="calendar"`). Endpoint: `GET /api/live/calendar?from=&to=` through `useCalendar`; state in the URL (`?month=2026-10&day=22`, default today in the display zone).
+- `monthGrid.ts` is the pure month maths (Saturday-first cells, request window of the month plus a day each side in UTC, grouping by display-zone day, arrow-key focus moves mirrored in RTL); Vitest in `monthGrid.test.ts`.
+- `MonthGrid` is an ARIA grid with one tab stop (roving tabindex): arrows move by day and week, Home and End to the week's ends, Enter or Space picks the day. `DayCell` shows chips (dots under 640 px); chip colour is the path's rank modulo 2, greyed when the session has ended by the app clock. `DayPanel` lists the selected day's sessions. A failed month keeps the grid and shows an alert with retry.
+- Strings: `live:calendar.*`. Journeys: `e2e/live.spec.ts` (calendar tests).

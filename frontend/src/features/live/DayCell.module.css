@@ -1,0 +1,147 @@
+/* P08 day cell: 92px tall button, number at the start, one chip per session. */
+
+/* The cell is the box; the day button's ::after stretches over it so the whole cell is clickable
+   while the chips (pointer-events none) stay out of the button's accessible name. */
+.cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: 92px;
+  padding: 8px;
+  border: 1px solid var(--color-neutral-100);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.selected {
+  padding: 7px;
+  border: 2px solid var(--color-brand);
+  background: var(--color-mist);
+}
+
+.day {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.day::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.today {
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-amber);
+}
+
+.past {
+  color: var(--color-text-muted);
+}
+
+.events {
+  display: flex;
+  pointer-events: none;
+  flex-direction: column;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.chip {
+  display: block;
+  box-sizing: border-box;
+  padding: 2px 6px;
+  overflow: hidden;
+  border-radius: 6px;
+  font-size: var(--font-size-micro);
+  font-weight: var(--font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slotA {
+  border-inline-start: 3px solid var(--color-brand);
+  background: var(--color-mist);
+  color: var(--color-brand-deep);
+}
+
+.slotB {
+  border-inline-start: 3px solid var(--color-path-b-edge);
+  background: var(--color-path-b-bg);
+  color: var(--color-path-b-fg);
+}
+
+.ended {
+  background: var(--color-neutral-100);
+  color: var(--color-text-soft);
+}
+
+/* Phones: a dot per session instead of a chip (design: chips are too wide). */
+@media (width < 640px) {
+  .cell {
+    min-block-size: 56px;
+    padding: 4px;
+    align-items: center;
+  }
+
+  .selected {
+    padding: 3px;
+  }
+
+  .day {
+    align-self: center;
+  }
+
+  .events {
+    flex-flow: row wrap;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .chip {
+    inline-size: 8px;
+    block-size: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+  }
+
+  .slotA {
+    background: var(--color-brand);
+  }
+
+  .slotB {
+    background: var(--color-path-b-edge);
+  }
+
+  .ended {
+    background: var(--color-neutral-500);
+  }
+
+  .chipText {
+    display: none;
+  }
+}
+
+/* The tiny day button has no room for a ring; the whole cell shows the focus. */
+.cell:has(.day:focus-visible) {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.day:focus-visible {
+  outline: none;
+}

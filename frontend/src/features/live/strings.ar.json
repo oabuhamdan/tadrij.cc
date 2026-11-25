@@ -144,5 +144,46 @@
       "body": "تعذّر تحميل هذه الجلسة. حاول مرة أخرى."
     },
     "registerError": "تعذّر تحديث تسجيلك."
+  },
+  "calendar": {
+    "pageTitle": "تقويمنا",
+    "crumb": "تقويمنا",
+    "heading": "تقويمنا",
+    "intro": "كل الجلسات المباشرة في مكان واحد. اختر يوماً لترى جلساته.",
+    "previousMonth": "الشهر السابق",
+    "nextMonth": "الشهر التالي",
+    "gridLabel": "جلسات {{month}}",
+    "legend": {
+      "ended": "انتهت"
+    },
+    "day": {
+      "today": "اليوم · {{date}}",
+      "empty": "لا جلسات في هذا اليوم."
+    },
+    "dayWithSessions_zero": "{{date}}، {{count}} جلسة",
+    "dayWithSessions_one": "{{date}}، جلسة واحدة",
+    "dayWithSessions_two": "{{date}}، جلستان",
+    "dayWithSessions_few": "{{date}}، {{count}} جلسات",
+    "dayWithSessions_many": "{{date}}، {{count}} جلسة",
+    "dayWithSessions_other": "{{date}}، {{count}} جلسة",
+    "status": {
+      "today": "اليوم",
+      "upcoming": "قادمة",
+      "ended": "انتهت · التسجيل متاح",
+      "endedPlain": "انتهت"
+    },
+    "cta": {
+      "details": "التفاصيل والانضمام",
+      "detailsOnly": "التفاصيل",
+      "recording": "شاهد التسجيل"
+    },
+    "meta": "{{time}} · {{platform}} · {{trainer}} · {{duration}}",
+    "allAsList": "كل الجلسات كقائمة",
+    "loading": "جارٍ تحميل الشهر…",
+    "error": {
+      "title": "انقطع الطريق للحظة",
+      "body": "تعذّر تحميل جلسات هذا الشهر. الشبكة ما زالت أمامك.",
+      "retry": "أعد المحاولة"
+    }
   }
 }

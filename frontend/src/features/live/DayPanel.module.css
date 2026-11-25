@@ -1,0 +1,75 @@
+/* P08 day panel: white card up to 400px wide, one bordered link card per session. */
+.panel {
+  display: flex;
+  flex: 1 1 320px;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  max-inline-size: 400px;
+  padding: 20px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lead);
+  line-height: 1.7;
+}
+
+.session {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-xl);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.status {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-amber-soft);
+  color: var(--color-amber-text);
+  font-size: var(--font-size-micro);
+  font-weight: var(--font-weight-semibold);
+}
+
+.statusEnded {
+  background: var(--color-neutral-100);
+  color: var(--color-text-soft);
+}
+
+.name {
+  font-size: 16px;
+}
+
+.session:hover .name {
+  text-decoration: underline;
+}
+
+.meta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.cta {
+  color: var(--color-brand);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+}
+
+.all {
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-semibold);
+}

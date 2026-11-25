@@ -1,0 +1,34 @@
+/* P08 grid: seven equal columns, 6px gaps. */
+.grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.weekday {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.blank {
+  display: block;
+}
+
+/* Phones: long Arabic weekday names get a smaller size and tighter padding so neighbours do not touch. */
+@media (width < 640px) {
+  .weekday {
+    padding-inline: 1px;
+    font-size: var(--font-size-micro);
+  }
+}

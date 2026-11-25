@@ -425,3 +425,146 @@ test("a recording that cannot be embedded opens as a link, and an ended session 
   await page.goto("/live/excel-pivot-tables");
   await expect(page.getByText(copy.soon)).toBeVisible();
 });
+
+const CALENDAR = {
+  ar: {
+    title: "تقويمنا · مسار",
+    month: "أكتوبر 2026",
+    nextMonth: "نوفمبر 2026",
+    next: "الشهر التالي",
+    previous: "الشهر السابق",
+    weekdays: ["السبت", "الأحد", "الإثنين"],
+    today: "اليوم · 20 أكتوبر",
+    day20: "20 أكتوبر، جلسة واحدة",
+    day22: "22 أكتوبر، جلسة واحدة",
+    day22Title: "22 أكتوبر",
+    github: "أول مستودع لك على GitHub",
+    js: "Intro to JavaScript Q&A",
+    todayChip: "اليوم",
+    upcomingChip: "قادمة",
+    details: "التفاصيل والانضمام",
+    empty: "لا جلسات في هذا اليوم.",
+    list: "كل الجلسات كقائمة",
+    retry: "أعد المحاولة",
+    errorTitle: "انقطع الطريق للحظة",
+  },
+  en: {
+    title: "Our Calendar · Masar",
+    month: "October 2026",
+    nextMonth: "November 2026",
+    next: "Next month",
+    previous: "Previous month",
+    weekdays: ["Sat", "Sun", "Mon"],
+    today: "Today · October 20",
+    day20: "October 20, 1 session",
+    day22: "October 22, 1 session",
+    day22Title: "October 22",
+    github: "Your first GitHub repository",
+    js: "Intro to JavaScript Q&A",
+    todayChip: "Today",
+    upcomingChip: "Upcoming",
+    details: "Details and join",
+    empty: "No sessions on this day.",
+    list: "All sessions as a list",
+    retry: "Try again",
+    errorTitle: "The road is cut for a moment",
+  },
+} as const;
+
+test("the calendar opens on today with the Saturday-first grid and the GitHub session in the panel", async ({
+  page,
+  lang,
+}) => {
+  const copy = CALENDAR[lang];
+  await page.goto("/calendar");
+  await expect(page).toHaveTitle(copy.title);
+  await expect(page.getByRole("heading", { level: 2, name: copy.month })).toBeVisible();
+  await expect(page.getByRole("columnheader")).toHaveCount(7);
+  await expect(page.getByRole("columnheader").nth(0)).toHaveText(copy.weekdays[0]);
+  await expect(page.getByRole("columnheader").nth(1)).toHaveText(copy.weekdays[1]);
+  const today = page.getByRole("button", { name: copy.day20 });
+  await expect(today).toHaveAttribute("aria-pressed", "true");
+  const panel = page.getByRole("complementary");
+  await expect(panel.getByRole("heading", { level: 2 })).toHaveText(copy.today);
+  await expect(panel.getByText(copy.todayChip, { exact: true })).toBeVisible();
+  await expect(panel.getByRole("link", { name: new RegExp(copy.github) })).toHaveAttribute(
+    "href",
+    "/live/first-github-repo",
+  );
+  await expect(panel.getByRole("link", { name: copy.list })).toHaveAttribute("href", "/live");
+  await expectNoSeriousA11yViolations(page);
+});
+
+test("picking a day lists its sessions and the next month is empty", async ({
+  page,
+  lang,
+}) => {
+  const copy = CALENDAR[lang];
+  await page.goto("/calendar");
+  await page.getByRole("button", { name: copy.day22 }).click();
+  await expect(page).toHaveURL(/month=2026-10&day=22/);
+  const panel = page.getByRole("complementary");
+  await expect(panel.getByRole("heading", { level: 2 })).toHaveText(copy.day22Title);
+  await expect(panel.getByText(copy.upcomingChip, { exact: true })).toBeVisible();
+  await expect(panel.getByText(copy.details)).toBeVisible();
+  await panel.getByRole("link", { name: new RegExp(copy.js) }).click();
+  await expect(page).toHaveURL(/\/live\/js-qa$/);
+  await page.goBack();
+
+  await page.getByRole("button", { name: copy.next }).click();
+  await expect(page).toHaveURL(/month=2026-11/);
+  await expect(page.getByRole("heading", { level: 2, name: copy.nextMonth })).toBeVisible();
+  await expect(page.getByText(copy.empty)).toBeVisible();
+  await page.getByRole("button", { name: copy.previous }).click();
+  await expect(page.getByRole("heading", { level: 2, name: copy.month })).toBeVisible();
+});
+
+test("the grid keeps one tab stop and arrow keys follow the reading direction", async ({
+  page,
+  lang,
+}) => {
+  const copy = CALENDAR[lang];
+  await page.goto("/calendar");
+  const stops = page.getByRole("grid").locator("button[tabindex='0']");
+  await expect(stops).toHaveCount(1);
+  await page.getByRole("button", { name: copy.day20 }).focus();
+  // The next day is to the right in English and to the left in Arabic.
+  await page.keyboard.press(lang === "ar" ? "ArrowLeft" : "ArrowRight");
+  await expect(page.locator("[data-day='21']")).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("[data-day='28']")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/day=28/);
+});
+
+test("the phone grid shows dots with no horizontal scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/calendar");
+  await expect(page.getByRole("grid")).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  await expectNoSeriousA11yViolations(page);
+});
+
+test.describe("failing month", () => {
+  test.use({ expectedConsoleErrors: [/status of 5\d\d/] });
+
+  test("the grid stays and an alert offers a retry", async ({ page, lang }) => {
+    const copy = CALENDAR[lang];
+    let fail = true;
+    await page.route("**/api/live/calendar**", (route) =>
+      fail
+        ? route.fulfill({ status: 500, json: { code: "internal_error", message: "x", fields: {} } })
+        : route.continue(),
+    );
+    await page.goto("/calendar");
+    await expect(page.getByRole("alert")).toContainText(copy.errorTitle);
+    await expect(page.getByRole("grid")).toBeVisible();
+    fail = false;
+    await page.getByRole("button", { name: copy.retry }).click();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: copy.day20 })).toBeVisible();
+  });
+});
