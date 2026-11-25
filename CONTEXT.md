@@ -131,6 +131,12 @@ _Avoid_: recommendation (in code)
 A resource a signed-in learner suggests for a topic level. States: in review, accepted, changes requested, duplicate, snoozed, declined (with a reason). Accepted contributions show under "From the community" with the author's name. An admin may hide a reported one.
 _Avoid_: submission, suggestion (in code)
 
+**Useful vote**:
+A signed-in person's mark that an accepted contribution helped; one per person, never on your own.
+
+**Reviewer note**:
+The path owner's text shown with a decision on a contribution (thanks, or why changes or a refusal).
+
 **Community link**:
 A link the path owner adds to the path (Discord, Telegram, WhatsApp, GitHub, YouTube or any URL); the only place follow-up with students happens. Shown at the top of that path's map.
 
