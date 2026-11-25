@@ -4,7 +4,7 @@ from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, delete, event, select
+from sqlalchemy import Engine, delete, event, select, update
 from sqlalchemy.orm import Session
 
 from app.auth.models import Account
@@ -68,7 +68,15 @@ def test_the_directory_lists_the_seven_accounts_newest_first(admin: TestClient) 
     assert by_name["omar"]["roles"] == ["trainer"] and by_name["omar"]["paths"] == []
     assert by_name["muna"]["roles"] == ["admin"]
     assert by_name["nour"]["roles"] == ["student"] and by_name["ahmad"]["roles"] == ["student"]
-    assert set(by_name["muna"]) == {"id", "display_name", "email", "roles", "paths", "created_at"}
+    assert set(by_name["muna"]) == {
+        "id",
+        "display_name",
+        "email",
+        "roles",
+        "paths",
+        "created_at",
+        "is_self",
+    }
     assert by_name["muna"]["created_at"] == "2026-02-01T07:00:00Z"
 
 
@@ -175,3 +183,16 @@ def test_seeding_twice_changes_nothing(db_session: Session) -> None:
     run_seeds(db_session.connection())
     after = list(db_session.execute(select(Account.email, Account.created_at).order_by(Account.id)))
     assert before == after and len(after) == 7
+
+
+def test_only_the_callers_own_row_is_self_even_with_a_namesake(
+    admin: TestClient, db_session: Session
+) -> None:
+    muna_name = admin.get(URL).json()["items"][-1]["display_name"]
+    db_session.execute(
+        update(Account).where(Account.email == "nour@masar.example").values(display_name=muna_name)
+    )
+    db_session.flush()
+    items = admin.get(URL).json()["items"]
+    assert {i["email"].split("@")[0] for i in items if i["is_self"]} == {"muna"}
+    assert [i["display_name"] for i in items].count(muna_name) == 2

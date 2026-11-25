@@ -44,6 +44,8 @@ class AdminUser(BaseModel):
     roles: list[UserRole]
     paths: list[OwnedPath]
     created_at: datetime
+    is_self: bool
+    """True only on the signed-in admin's own row; the viewer elsewhere stays idless."""
 
 
 class RoleCounts(BaseModel):

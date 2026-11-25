@@ -9,6 +9,7 @@ and the overview are added by later features of the item.
   stripped, at most 80 characters, matched as a case-insensitive substring of name or email
   (`%`, `_`, `\` are literal); `role` is `all|student|trainer|owner|admin` (else 422); order is
   `created_at` desc, `id` desc. Fixed query count: page, total, counts, owned paths.
+  Each row carries `is_self`, true only for the caller's own account (the dialog uses it to lock the own Admin box).
 - `PUT /api/admin/users/{id}/roles` body `{trainer, admin}` (both booleans, no other field; admin
   only, CSRF, `rate_limit("admin-write")`): sets the stored roles to exactly the body and returns
   the `AdminUser`. 404 `user_not_found`; 409 `cannot_remove_own_admin`, `last_admin`,

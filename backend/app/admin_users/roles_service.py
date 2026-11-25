@@ -105,7 +105,7 @@ def set_roles(db: Session, actor_id: int, account_id: int, wanted: RolesForm) ->
             ",".join(revoked),
         )
     db.expire_all()
-    user = users_service.get_user(db, account_id)
+    user = users_service.get_user(db, actor_id, account_id)
     if user is None:  # locked above, so it cannot vanish; keeps the type honest
         raise ApiError(404, "user_not_found", "No such user.")
     return user

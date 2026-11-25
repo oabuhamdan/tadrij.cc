@@ -110,7 +110,9 @@ def _owned_paths(db: Session, account_ids: list[int]) -> dict[int, list[OwnedPat
     return owned
 
 
-def _present(db: Session, rows: Sequence[tuple[Account, bool, bool, bool]]) -> list[AdminUser]:
+def _present(
+    db: Session, viewer_id: int, rows: Sequence[tuple[Account, bool, bool, bool]]
+) -> list[AdminUser]:
     owned = _owned_paths(db, [row[0].id for row in rows]) if rows else {}
     return [
         AdminUser(
@@ -120,6 +122,7 @@ def _present(db: Session, rows: Sequence[tuple[Account, bool, bool, bool]]) -> l
             roles=_roles(is_admin, is_trainer, is_owner),
             paths=owned.get(account.id, []),
             created_at=account.created_at,
+            is_self=account.id == viewer_id,
         )
         for account, is_admin, is_trainer, is_owner in rows
     ]
@@ -138,7 +141,7 @@ def role_counts(db: Session) -> RoleCounts:
     return RoleCounts(all=total, student=student, trainer=trainer, owner=owner, admin=admin)
 
 
-def list_users(db: Session, query: UserQuery) -> UserPage:
+def list_users(db: Session, viewer_id: int, query: UserQuery) -> UserPage:
     """One page of accounts, newest first, narrowed by search text and role pill."""
     conditions: list[ColumnElement[bool]] = []
     role_condition = _role_condition(query.role)
@@ -156,7 +159,7 @@ def list_users(db: Session, query: UserQuery) -> UserPage:
     )
     rows = list(db.execute(statement))
     return UserPage(
-        items=_present(db, rows),
+        items=_present(db, viewer_id, rows),
         total=total,
         limit=query.page.limit,
         offset=query.page.offset,
@@ -164,7 +167,7 @@ def list_users(db: Session, query: UserQuery) -> UserPage:
     )
 
 
-def get_user(db: Session, account_id: int) -> AdminUser | None:
+def get_user(db: Session, viewer_id: int, account_id: int) -> AdminUser | None:
     """One account as the directory shows it, or None when there is no such account."""
     row = db.execute(_with_roles().where(Account.id == account_id)).one_or_none()
-    return _present(db, [row])[0] if row else None
+    return _present(db, viewer_id, [row])[0] if row else None

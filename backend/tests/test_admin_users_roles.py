@@ -232,7 +232,15 @@ def test_the_response_has_no_secrets_and_the_query_count_is_fixed(
         try:
             status, user = _put(admin, _id(db_session, who), body)
             assert status == 200
-            assert set(user) == {"id", "display_name", "email", "roles", "paths", "created_at"}
+            assert set(user) == {
+                "id",
+                "display_name",
+                "email",
+                "roles",
+                "paths",
+                "created_at",
+                "is_self",
+            }
         finally:
             event.remove(engine, "before_cursor_execute", record)
         return len(seen)
