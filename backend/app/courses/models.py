@@ -109,7 +109,10 @@ class CourseEnrollment(Base):
     """A student tracking a course; `completed_at` is set when the last lesson is finished."""
 
     __tablename__ = "course_enrollments"
-    __table_args__ = (PrimaryKeyConstraint("account_id", "course_id"),)
+    __table_args__ = (
+        PrimaryKeyConstraint("account_id", "course_id"),
+        Index("ix_course_enrollments_tracked_at", "tracked_at"),
+    )
 
     account_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("account.id", ondelete="CASCADE"), nullable=False
@@ -125,7 +128,10 @@ class LessonCompletion(Base):
     """A lesson an account finished."""
 
     __tablename__ = "lesson_completions"
-    __table_args__ = (PrimaryKeyConstraint("account_id", "lesson_id"),)
+    __table_args__ = (
+        PrimaryKeyConstraint("account_id", "lesson_id"),
+        Index("ix_lesson_completions_finished_at", "finished_at"),
+    )
 
     account_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("account.id", ondelete="CASCADE"), nullable=False

@@ -3,6 +3,7 @@
 from datetime import datetime
 
 from sqlalchemy import (
+    BigInteger,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -69,6 +70,10 @@ class Trainer(Base):
     bio_ar: Mapped[str | None] = mapped_column(String(1200))
     bio_en: Mapped[str | None] = mapped_column(String(1200))
     display_order: Mapped[int] = mapped_column(SmallInteger, nullable=False, server_default="0")
+    # The account that runs this profile (ADR 0005, 0007); never part of a public response.
+    user_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("account.id", ondelete="SET NULL"), unique=True
+    )
 
 
 class TrainerExpertise(Base):

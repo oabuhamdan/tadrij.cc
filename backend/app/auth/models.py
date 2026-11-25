@@ -10,6 +10,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Identity,
+    Index,
     String,
     UniqueConstraint,
 )
@@ -31,6 +32,7 @@ class Account(Base):
         CheckConstraint("email = lower(email)", name="email_lower_case"),
         CheckConstraint("char_length(email) BETWEEN 3 AND 254", name="email_length"),
         CheckConstraint("char_length(btrim(display_name)) >= 1", name="display_name_not_blank"),
+        Index("ix_account_created_at", "created_at"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)

@@ -77,6 +77,7 @@ A signed-in person. Saves progress, sets a target depth, joins live sessions, co
 
 **Trainer**:
 A public profile of someone who teaches on Masar: a name in both languages and a photo or illustrated portrait. Shown on cards, courses and the trainers page; it is not an account.
+An account with the trainer role may be linked to one profile (`trainers.user_id`), set by accepting a trainer invitation.
 _Avoid_: teacher, instructor, user
 
 **Path owner**:
@@ -85,6 +86,10 @@ _Avoid_: admin, author
 
 **Admin**:
 Platform staff. Sees everything: users and roles, paths and owners, courses to approve, reported contributions.
+
+**Trainer invitation**:
+An admin's emailed, single-use offer (14 days, one email, optionally one trainer profile) to become a trainer. Accepting it grants the trainer role and links the profile to the account that accepted.
+_Avoid_: invite code, referral
 
 **Account**:
 What a person creates on the sign-up tab: a display name, an email and a password. Every account is a student; roles add more.
