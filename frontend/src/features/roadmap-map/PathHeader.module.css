@@ -59,3 +59,15 @@
 .ownerName {
   font-size: var(--font-size-lead);
 }
+
+/* Phone header (M02): title and owner line only. */
+.compact {
+  display: flex;
+  flex-direction: column;
+}
+
+.compactTitle {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--font-size-lead);
+}

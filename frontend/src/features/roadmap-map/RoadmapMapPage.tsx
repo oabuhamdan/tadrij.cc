@@ -1,4 +1,4 @@
-/** P03 for a visitor: header, depth try-out, sign-up invitation, and the map or list of nodes. The topic panel and zoom are other features. */
+/** P03 for a visitor: header, depth try-out (a chip on a phone), sign-up invitation, and the zoomable map or list of nodes with the topic panel. */
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import {
@@ -14,16 +14,19 @@ import {
   LoadingState,
 } from "../../design-system";
 import { useLocalized } from "../../i18n/localized";
+import { DepthChip } from "./DepthChip";
 import { DepthTryOut } from "./DepthTryOut";
 import type { PathMapData } from "./mapTypes";
 import { MapLegend } from "./MapLegend";
 import { MapView } from "./MapView";
 import { NodeList } from "./NodeList";
+import { PathAbout } from "./PathAbout";
 import { PathHeader } from "./PathHeader";
 import styles from "./RoadmapMapPage.module.css";
 import { SignUpBanner } from "./SignUpBanner";
 import { TopicMissing, TopicPanel } from "./TopicPanel";
 import { useMapParams } from "./useMapParams";
+import { usePhone } from "./usePhone";
 import { isPathNotFound, useRoadmapMap } from "./useRoadmapMap";
 import { ViewTabs } from "./ViewTabs";
 
@@ -80,21 +83,24 @@ function LoadedMap({ path }: { path: PathMapData }) {
   const { t } = useTranslation();
   const { viewer } = useViewer();
   const params = useMapParams();
+  const phone = usePhone();
   const selectedNode = path.nodes.find((node) => node.slug === params.topic);
   const selected = selectedNode?.slug ?? null;
   const unknownTopic = params.topic !== null && !selectedNode;
 
   return (
     <>
-      <PathHeader path={path} />
-      <section className={styles.depth}>
-        <DepthTryOut
-          hours={path.hours}
-          depth={params.depth}
-          onChange={params.setDepth}
-        />
-        {viewer ? null : <SignUpBanner />}
-      </section>
+      <PathHeader path={path} compact={phone} />
+      {phone ? null : (
+        <section className={styles.depth}>
+          <DepthTryOut
+            hours={path.hours}
+            depth={params.depth}
+            onChange={params.setDepth}
+          />
+          {viewer ? null : <SignUpBanner />}
+        </section>
+      )}
       {path.nodes.length === 0 ? (
         <EmptyState
           illustration="trail"
@@ -106,7 +112,15 @@ function LoadedMap({ path }: { path: PathMapData }) {
           <section className={styles.map}>
             <div className={styles.toolbar}>
               <ViewTabs value={params.view} onChange={params.setView} />
-              <MapLegend />
+              {phone ? (
+                <DepthChip
+                  hours={path.hours}
+                  depth={params.depth}
+                  onChange={params.setDepth}
+                />
+              ) : (
+                <MapLegend />
+              )}
             </div>
             <div
               id="map-panel"
@@ -115,6 +129,8 @@ function LoadedMap({ path }: { path: PathMapData }) {
             >
               {params.view === "map" ? (
                 <MapView
+                  pathSlug={path.slug}
+                  phone={phone}
                   nodes={path.nodes}
                   selected={selected}
                   onSelect={params.selectTopic}
@@ -141,6 +157,7 @@ function LoadedMap({ path }: { path: PathMapData }) {
           ) : null}
         </div>
       )}
+      {phone ? <PathAbout path={path} signedIn={viewer !== null} /> : null}
       {unknownTopic ? <TopicMissing /> : null}
     </>
   );

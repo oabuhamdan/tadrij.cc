@@ -1,6 +1,6 @@
 /** Journeys of the visitor's path map (roadmap-map feature path-map, screen P03) in Arabic and English. */
 import { randomUUID } from "node:crypto";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, expectNoSeriousA11yViolations, test } from "./fixtures";
 
 const COPY = {
@@ -136,7 +136,7 @@ test("the map shows each node with its state, the start flag and the fork and mi
   const map = page.getByRole("region", {
     name: lang === "ar" ? "خريطة المسار" : "Roadmap map",
   });
-  await expect(map.getByRole("button")).toHaveCount(11);
+  await expect(map.locator("[data-node]")).toHaveCount(11);
   await expect(map.getByRole("button", { name: copy.html })).toBeVisible();
   await expect(
     map.getByRole("button", { name: copy.javascript }),
@@ -435,7 +435,10 @@ test("the fork lists its branches and a branch opens its topic; the milestone sh
     .click();
   await expect(page).toHaveURL(/topic=react/);
 
-  await page.getByRole("button", { name: copy.milestoneNode }).click();
+  // The map is centred on the branch; focusing the far node pans it into view.
+  const milestoneNode = page.getByRole("button", { name: copy.milestoneNode });
+  await milestoneNode.focus();
+  await milestoneNode.click();
   await expect(aside.getByText(copy.milestone)).toBeVisible();
   await expect(aside.getByRole("tablist")).toHaveCount(0);
 });
@@ -505,4 +508,186 @@ test("on a phone the topic is a bottom sheet with a trapped focus that Escape an
   await page.getByRole("button", { name: copy.htmlNode }).click();
   await sheet.getByRole("button", { name: copy.back }).click();
   await expect(sheet).toHaveCount(0);
+});
+
+const VIEW = {
+  ar: {
+    region: "خريطة المسار",
+    zoomIn: "تكبير",
+    zoomOut: "تصغير",
+    fit: "ملاءمة الخريطة كلها",
+    html: "أساسيات HTML و CSS — متاح",
+    startWith: "ابدأ بـ أساسيات HTML و CSS",
+    hintPhone: "اسحب للتنقّل · قرّب بإصبعين",
+    chip: "العمق: الأساسيات",
+  },
+  en: {
+    region: "Roadmap map",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    fit: "Fit the whole map",
+    html: "HTML and CSS basics — Available",
+    startWith: "Start with HTML and CSS basics",
+    hintPhone: "Drag to move · pinch with two fingers",
+    chip: "Depth: Essentials",
+  },
+} as const;
+
+/** The box of a moving element once it has stopped moving. */
+async function stableBox(locator: Locator) {
+  let last = await locator.boundingBox();
+  await expect
+    .poll(async () => {
+      const box = await locator.boundingBox();
+      const still = box?.y === last?.y && box?.x === last?.x;
+      last = box;
+      return still;
+    })
+    .toBe(true);
+  return last;
+}
+
+/** How big the first node is drawn compared with its 88 px design size: the map's zoom. */
+async function zoomOf(page: Page, name: string): Promise<number> {
+  const box = await page
+    .getByRole("region", { name })
+    .locator("[data-node]")
+    .first()
+    .boundingBox();
+  return (box?.width ?? 0) / 88;
+}
+
+test("zoom buttons, wheel, drag and keyboard move the map, and a small movement is still a click", async ({
+  page,
+  lang,
+}) => {
+  const copy = VIEW[lang];
+  await page.goto("/roadmaps/web-development");
+  const map = page.getByRole("region", { name: copy.region });
+  const html = map.getByRole("button", { name: copy.html });
+  await expect(html).toBeVisible();
+  const mapBox = await map.boundingBox();
+  const start = await html.boundingBox();
+  expect(mapBox && start).toBeTruthy();
+  if (!mapBox || !start) return;
+  // First load shows the start node inside the box, at its reading-start side.
+  expect(start.x).toBeGreaterThanOrEqual(mapBox.x);
+  expect(start.x + start.width).toBeLessThanOrEqual(mapBox.x + mapBox.width);
+  const middle = mapBox.x + mapBox.width / 2;
+  if (lang === "ar") expect(start.x).toBeGreaterThan(middle);
+  else expect(start.x).toBeLessThan(middle);
+  expect(await zoomOf(page, copy.region)).toBeCloseTo(1, 1);
+
+  const zoomIn = map.getByRole("button", { name: copy.zoomIn });
+  const zoomOut = map.getByRole("button", { name: copy.zoomOut });
+  for (let index = 0; index < 4; index += 1) {
+    if (await zoomIn.isEnabled()) await zoomIn.click();
+  }
+  await expect(zoomIn).toBeDisabled();
+  await expect.poll(() => zoomOf(page, copy.region)).toBeCloseTo(1.6, 1);
+  for (let index = 0; index < 8; index += 1) {
+    if (await zoomOut.isEnabled()) await zoomOut.click();
+  }
+  await expect(zoomOut).toBeDisabled();
+  await expect.poll(() => zoomOf(page, copy.region)).toBeCloseTo(0.6, 1);
+  await map.getByRole("button", { name: copy.fit }).click();
+  await expect.poll(() => zoomOf(page, copy.region)).toBeGreaterThan(0.6);
+
+  // The wheel zooms and the page does not scroll.
+  await map.scrollIntoViewIfNeeded();
+  const box = (await map.boundingBox()) ?? mapBox;
+  await page.mouse.move(middle, box.y + box.height / 2);
+  const before = await zoomOf(page, copy.region);
+  const scrollBefore = await page.evaluate(() => window.scrollY);
+  await page.mouse.wheel(0, -200);
+  await expect.poll(() => zoomOf(page, copy.region)).toBeGreaterThan(before);
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore);
+
+  // Dragging empty ground pans; a drag over a node is not a click.
+  const node = await html.boundingBox();
+  if (!node) return;
+  const ground = { x: box.x + 20, y: box.y + box.height - 20 };
+  await page.mouse.move(ground.x, ground.y);
+  await page.mouse.down();
+  await page.mouse.move(ground.x + 60, ground.y - 30, { steps: 5 });
+  await page.mouse.up();
+  const moved = await html.boundingBox();
+  expect(moved && Math.round(moved.x - node.x)).toBe(60);
+  await expect(page).not.toHaveURL(/topic=/);
+  await page.mouse.move(moved ? moved.x + 20 : 0, moved ? moved.y + 20 : 0);
+  await page.mouse.down();
+  await page.mouse.move((moved?.x ?? 0) + 60, (moved?.y ?? 0) + 60, {
+    steps: 5,
+  });
+  await page.mouse.up();
+  await expect(page).not.toHaveURL(/topic=/);
+
+  // A plain click on a node still selects it.
+  await map.getByRole("button", { name: copy.fit }).click();
+  await html.click();
+  await expect(page).toHaveURL(/topic=html/);
+  await page.keyboard.press("Escape");
+  await expect(html).toBeFocused();
+
+  // With the map focused the arrow keys pan and plus and minus zoom.
+  await map.focus();
+  const beforeKeys = await stableBox(html);
+  await page.keyboard.press("ArrowDown");
+  await expect
+    .poll(async () => (await html.boundingBox())?.y ?? 0)
+    .toBeLessThan((beforeKeys?.y ?? 0) - 40);
+  const keyZoom = await zoomOf(page, copy.region);
+  await page.keyboard.press("-");
+  await expect.poll(() => zoomOf(page, copy.region)).toBeLessThan(keyZoom);
+  await expectNoSeriousA11yViolations(page);
+});
+
+test("on a phone the map runs top to bottom, the start button and the hint do not cover the start flag", async ({
+  page,
+  lang,
+}) => {
+  const copy = VIEW[lang];
+  await page.setViewportSize(PHONE);
+  await page.goto("/roadmaps/web-development");
+  const map = page.getByRole("region", { name: copy.region });
+  const html = map.getByRole("button", { name: copy.html });
+  await expect(html).toBeVisible();
+  // design M02: the map and the start button are on the first screen, not below a tall header.
+  const mapBox = await map.boundingBox();
+  const startBox = await map
+    .getByRole("button", { name: copy.startWith })
+    .boundingBox();
+  expect(mapBox && mapBox.y < PHONE.height / 2).toBe(true);
+  expect(startBox && startBox.y + startBox.height <= PHONE.height).toBe(true);
+  const first = await html.boundingBox();
+  const second = await map.locator("[data-node]").nth(1).boundingBox();
+  expect(first && second && first.y < second.y).toBe(true);
+  await expectNoHorizontalScroll(page);
+
+  const flag = await map
+    .getByText(lang === "ar" ? "ابدأ من هنا" : "Start here", { exact: true })
+    .boundingBox();
+  const hint = await map.getByText(copy.hintPhone).boundingBox();
+  const button = await map
+    .getByRole("button", { name: copy.startWith })
+    .boundingBox();
+  expect(flag && hint && button).toBeTruthy();
+  if (flag && hint && button) {
+    expect(hint.y).toBeGreaterThan(flag.y + flag.height);
+    expect(button.y).toBeGreaterThan(flag.y + flag.height);
+  }
+
+  // Zoom out, wander off, then the floating button brings the start node back.
+  await map.getByRole("button", { name: copy.zoomOut }).click();
+  await map.getByRole("button", { name: copy.startWith }).click();
+  await expect
+    .poll(async () => (await html.boundingBox())?.width ?? 0)
+    .toBeCloseTo(88, -1);
+  await expectNoSeriousA11yViolations(page);
+
+  // The depth lives in a chip with the same switch in a popover.
+  await page.getByRole("button", { name: copy.chip }).click();
+  await expect(page.getByRole("radiogroup")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("radiogroup")).toHaveCount(0);
 });

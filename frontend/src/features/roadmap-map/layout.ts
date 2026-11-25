@@ -8,6 +8,8 @@ import type { MapNodeData } from "./mapTypes";
 export const CANVAS_WIDTH = 900;
 export const CANVAS_HEIGHT = 580;
 export const NODE_SIZE = 88;
+/** Width of the phone's vertical drawing (design M02: a 390 px screen). */
+export const PHONE_WIDTH = 400;
 
 export interface Point {
   x: number;
@@ -22,8 +24,12 @@ export interface MapLayout {
 }
 
 /** The x of a start-edge distance on the physical canvas: mirrored in a right-to-left page. */
-export function physicalX(x: number, dir: "ltr" | "rtl"): number {
-  return dir === "rtl" ? CANVAS_WIDTH - x : x;
+export function physicalX(
+  x: number,
+  dir: "ltr" | "rtl",
+  width: number = CANVAS_WIDTH,
+): number {
+  return dir === "rtl" ? width - x : x;
 }
 
 /** Longest distance in "comes after" steps from a node with nothing before it. */
@@ -55,12 +61,19 @@ function ranksOf(nodes: readonly MapNodeData[]): Map<string, number> {
   return ranks;
 }
 
-/** Stored coordinates when every node has them, else rank rows (top to bottom) with nodes of a rank side by side. */
-export function positionsOf(nodes: readonly MapNodeData[]): MapLayout {
+/**
+ * Stored coordinates when every node has them, else rank rows (top to bottom) with nodes of a
+ * rank side by side. `vertical` (phone, design M02) always computes: a narrow drawing whose
+ * single nodes zigzag left and right of the middle and whose rank rows run down.
+ */
+export function positionsOf(
+  nodes: readonly MapNodeData[],
+  vertical = false,
+): MapLayout {
   const stored = nodes.every(
     (node) => node.map_x !== null && node.map_y !== null,
   );
-  if (stored) {
+  if (stored && !vertical) {
     return {
       positions: new Map(
         nodes.map((node) => [
@@ -79,21 +92,24 @@ export function positionsOf(nodes: readonly MapNodeData[]): MapLayout {
     const rank = ranks.get(node.slug) ?? 0;
     rankSizes.set(rank, (rankSizes.get(rank) ?? 0) + 1);
   });
+  const width = vertical ? PHONE_WIDTH : CANVAS_WIDTH;
+  const laneGap = vertical ? 190 : 220;
   const positions = new Map<string, Point>();
   nodes.forEach((node) => {
     const rank = ranks.get(node.slug) ?? 0;
     const lane = lanes.get(rank) ?? 0;
     lanes.set(rank, lane + 1);
     const size = rankSizes.get(rank) ?? 1;
+    const zigzag = vertical && size === 1 ? (rank % 2 === 0 ? 70 : -70) : 0;
     positions.set(node.slug, {
-      x: CANVAS_WIDTH / 2 + (lane - (size - 1) / 2) * 220,
+      x: width / 2 + zigzag + (lane - (size - 1) / 2) * laneGap,
       y: 90 + rank * 150,
     });
   });
   const lastRank = Math.max(0, ...ranks.values());
   return {
     positions,
-    width: CANVAS_WIDTH,
-    height: Math.max(CANVAS_HEIGHT, 90 + lastRank * 150 + 90),
+    width,
+    height: Math.max(vertical ? 0 : CANVAS_HEIGHT, 90 + lastRank * 150 + 90),
   };
 }

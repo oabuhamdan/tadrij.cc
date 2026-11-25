@@ -8,7 +8,13 @@ import styles from "./PathHeader.module.css";
 import { PathLinks } from "./PathLinks";
 import { formatReviewDate } from "./reviewDate";
 
-export function PathHeader({ path }: { path: PathMapData }) {
+export function PathHeader({
+  path,
+  compact = false,
+}: {
+  path: PathMapData;
+  compact?: boolean;
+}) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
   const title = useLocalized(path.title);
@@ -17,6 +23,18 @@ export function PathHeader({ path }: { path: PathMapData }) {
   const reviewed = path.last_reviewed_on
     ? formatReviewDate(path.last_reviewed_on, lang)
     : null;
+
+  if (compact) {
+    // design M02: on a phone the header is only the title and the owner line; the rest moves below the map (PathAbout).
+    return (
+      <section className={styles.compact}>
+        <h1 className={styles.compactTitle}>{title}</h1>
+        <span className={styles.ownerLabel}>
+          {t("roadmap-map:curatedBy")} {ownerName}
+        </span>
+      </section>
+    );
+  }
 
   return (
     <section className={styles.header}>

@@ -9,13 +9,15 @@ import { monogram, spokenState, type NodeState } from "./nodeState";
 interface MapNodeProps {
   node: MapNodeData;
   state: NodeState;
-  /** Centre of the node from the inline-start edge of the canvas. */
+  /** Centre of the node on the physical canvas (already mirrored for a right-to-left page). */
   x: number;
   y: number;
   selected: boolean;
   isStart: boolean;
   mirrored: boolean;
-  onSelect: (slug: string) => void;
+  dir: "ltr" | "rtl";
+  /** `pointerType` tells touch (which waits for a possible double tap) from mouse and keyboard. */
+  onSelect: (slug: string, pointerType: string) => void;
 }
 
 function LockIcon() {
@@ -92,6 +94,7 @@ export function MapNode({
   selected,
   isStart,
   mirrored,
+  dir,
   onSelect,
 }: MapNodeProps) {
   const { t } = useTranslation();
@@ -104,15 +107,18 @@ export function MapNode({
   return (
     <div
       className={styles.node}
-      style={{ insetInlineStart: x - 70, top: y - 44 }}
+      data-cx={x}
+      data-cy={y}
+      style={{ insetInlineStart: x - 70, insetBlockStart: y - 44 }}
     >
       <button
         type="button"
         className={styles.button}
+        dir={dir}
         data-node={node.slug}
         aria-current={selected || undefined}
-        onClick={() => {
-          onSelect(node.slug);
+        onClick={(event) => {
+          onSelect(node.slug, (event.nativeEvent as PointerEvent).pointerType);
         }}
       >
         {state === "fork" || state === "milestone" ? null : (
@@ -139,7 +145,7 @@ export function MapNode({
           </span>
         ) : null}
       </button>
-      <span className={styles.name} aria-hidden="true">
+      <span className={styles.name} dir={dir} aria-hidden="true">
         {shortTitle}
       </span>
     </div>

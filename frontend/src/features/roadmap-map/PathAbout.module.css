@@ -1,0 +1,6 @@
+/* Phone: the details under the map, stacked. */
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

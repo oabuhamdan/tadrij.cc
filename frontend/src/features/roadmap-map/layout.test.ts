@@ -1,5 +1,5 @@
-import { expect, it } from "vitest";
-import { CANVAS_WIDTH, physicalX, positionsOf } from "./layout";
+import { describe, expect, it } from "vitest";
+import { CANVAS_WIDTH, PHONE_WIDTH, physicalX, positionsOf } from "./layout";
 import type { MapNodeData } from "./mapTypes";
 
 function node(
@@ -57,4 +57,35 @@ it("survives a cycle without looping", () => {
 it("mirrors by direction", () => {
   expect(physicalX(110, "ltr")).toBe(110);
   expect(physicalX(110, "rtl")).toBe(CANVAS_WIDTH - 110);
+});
+
+describe("the phone's vertical layout", () => {
+  const route = [
+    node("a", [], null, null),
+    node("b", ["a"], 100, 100),
+    node("c", ["b"], 200, 200),
+    node("d", ["c"], null, null),
+    node("e", ["c"], null, null),
+  ];
+
+  it("ignores stored coordinates, runs rank rows downwards and zigzags single nodes", () => {
+    const layout = positionsOf(route, true);
+    const at = (slug: string) => layout.positions.get(slug);
+    expect(layout.width).toBe(PHONE_WIDTH);
+    expect(at("a")?.y).toBeLessThan(at("b")?.y ?? 0);
+    expect(at("a")?.x).not.toBe(at("b")?.x);
+    expect(at("a")?.x).toBe(at("c")?.x);
+  });
+
+  it("puts a fork's branches side by side, inside the width", () => {
+    const layout = positionsOf(route, true);
+    const d = layout.positions.get("d");
+    const e = layout.positions.get("e");
+    expect(d?.y).toBe(e?.y);
+    expect(Math.abs((d?.x ?? 0) - (e?.x ?? 0))).toBeGreaterThanOrEqual(140);
+    expect(Math.min(d?.x ?? 0, e?.x ?? 0)).toBeGreaterThanOrEqual(70);
+    expect(Math.max(d?.x ?? 0, e?.x ?? 0)).toBeLessThanOrEqual(
+      PHONE_WIDTH - 70,
+    );
+  });
 });

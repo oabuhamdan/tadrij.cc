@@ -121,5 +121,18 @@
       "title": "Where do you want to head?",
       "note": "Sign up to choose your branch. You can browse both now."
     }
+  },
+  "hintPhone": "Drag to move · pinch with two fingers",
+  "keyboardHelp": "With the map focused, arrow keys move it, plus and minus zoom, and 0 fits the whole map. Tab walks the topics in route order.",
+  "startWith": "Start with {{topic}}",
+  "zoom": {
+    "label": "Map zoom",
+    "in": "Zoom in",
+    "out": "Zoom out",
+    "fit": "Fit the whole map"
+  },
+  "depthChip": {
+    "label": "Depth: {{depth}}",
+    "menu": "Try another depth"
   }
 }
