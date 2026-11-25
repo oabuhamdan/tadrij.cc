@@ -280,6 +280,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/onboarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Onboarding
+         * @description The signed-in account's saved answers (all null before the first save).
+         */
+        get: operations["get_onboarding_api_onboarding_get"];
+        /**
+         * Put Onboarding
+         * @description Save the three answers and the target for the suggested path in one transaction.
+         */
+        put: operations["put_onboarding_api_onboarding_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/paths": {
         parameters: {
             query?: never;
@@ -601,6 +625,18 @@ export interface components {
             slug: string;
         };
         /**
+         * Experience
+         * @description How experienced the person is now (design screen S01, second question).
+         * @enum {string}
+         */
+        Experience: "beginner" | "some" | "intermediate";
+        /**
+         * Goal
+         * @description What the person wants to become or learn (design screen S01, first question).
+         * @enum {string}
+         */
+        Goal: "web" | "data" | "mobile" | "ui" | "cloud" | "unsure";
+        /**
          * HealthOut
          * @description The API is up and the database answers.
          */
@@ -716,6 +752,42 @@ export interface components {
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
+        };
+        /**
+         * OnboardingForm
+         * @description Body of `PUT /api/onboarding`; every answer is optional because each question can be
+         *     skipped (note `n_S01`). `depth` null means skipped; `path` is a carried path slug.
+         */
+        OnboardingForm: {
+            depth?: components["schemas"]["Depth"] | null;
+            experience?: components["schemas"]["Experience"] | null;
+            goal?: components["schemas"]["Goal"] | null;
+            /** Path */
+            path?: string | null;
+        };
+        /**
+         * OnboardingResult
+         * @description Answer of `PUT /api/onboarding`: the effective depth and the suggestion (null when no
+         *     path is live).
+         */
+        OnboardingResult: {
+            depth: components["schemas"]["Depth"];
+            suggestion: components["schemas"]["Suggestion"] | null;
+        };
+        /**
+         * OnboardingState
+         * @description Answer of `GET /api/onboarding`, used to prefill a revisit; no ids or timestamps.
+         */
+        OnboardingState: {
+            /** Completed */
+            completed: boolean;
+            depth: components["schemas"]["Depth"] | null;
+            experience: components["schemas"]["Experience"] | null;
+            goal: components["schemas"]["Goal"] | null;
+            /** Path */
+            path: string | null;
+            /** Skipped */
+            skipped: boolean;
         };
         /**
          * OwnedPath
@@ -955,6 +1027,17 @@ export interface components {
             short_title: components["schemas"]["Localized"];
             /** Slug */
             slug: string;
+        };
+        /**
+         * Suggestion
+         * @description The path onboarding suggests; `matched` is false when the goal has no live path yet.
+         */
+        Suggestion: {
+            /** Matched */
+            matched: boolean;
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
         };
         /**
          * TargetForm
@@ -1607,6 +1690,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TargetOut"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_onboarding_api_onboarding_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingState"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    put_onboarding_api_onboarding_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnboardingForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingResult"];
                 };
             };
             /** @description Error envelope */

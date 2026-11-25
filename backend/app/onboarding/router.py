@@ -8,7 +8,13 @@ from app.auth.policies import CurrentAccountDep
 from app.core.db import SessionDep
 from app.core.errors import ApiError
 from app.onboarding import service, targets
-from app.onboarding.schemas import TargetForm, TargetOut
+from app.onboarding.schemas import (
+    OnboardingForm,
+    OnboardingResult,
+    OnboardingState,
+    TargetForm,
+    TargetOut,
+)
 from app.trainers.models import SLUG_PATTERN
 
 router = APIRouter(tags=["onboarding"])
@@ -45,3 +51,17 @@ def put_target(
     path_id = _live_path_id(session, slug)
     targets.save_target(session, account.id, path_id, form.depth)
     return TargetOut(depth=form.depth)
+
+
+@router.put("/onboarding")
+def put_onboarding(
+    session: SessionDep, account: CurrentAccountDep, form: OnboardingForm
+) -> OnboardingResult:
+    """Save the three answers and the target for the suggested path in one transaction."""
+    return service.save_answers(session, account.id, form)
+
+
+@router.get("/onboarding")
+def get_onboarding(session: SessionDep, account: CurrentAccountDep) -> OnboardingState:
+    """The signed-in account's saved answers (all null before the first save)."""
+    return service.state_of(session, account.id)
