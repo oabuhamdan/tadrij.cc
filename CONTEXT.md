@@ -105,6 +105,14 @@ The side-menu area a role works in: student (S), path owner (O), admin (A).
 Whoever is looking at a page right now: a visitor, or a signed-in person with a display name and the panels they have. The shell (navbar, avatar menu, phone menu, side menu) is drawn from the viewer.
 _Avoid_: current user, me (in code)
 
+**Onboarding**:
+The three questions a new account answers right after sign-up (goal, experience, depth), ending on a suggested path. The answers are saved when the suggestion is reached; skipping answers the depth as Essentials. Items later read the saved goal and experience; nothing asks again.
+_Avoid_: wizard, welcome tour
+
+**Suggested path**:
+The live path onboarding proposes: the path the visitor carried in from a try-out, else the path of the chosen goal, else the first live path. It also becomes the learner's target depth for that path.
+_Avoid_: recommendation (in code)
+
 ### Community
 
 **Contribution**:
