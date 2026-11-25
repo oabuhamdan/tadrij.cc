@@ -7,7 +7,6 @@ from app.core import clock
 from app.core.media import validate_user_url
 from app.courses.models import Course, CourseTopic, Lesson
 from app.courses.sample_courses import (
-    EXTRA_TRAINERS,
     SAMPLE_COURSES,
     SAMPLE_VIDEO_URL,
     SampleCourse,
@@ -19,29 +18,12 @@ DEPENDS_ON = ("trainers", "roadmaps")
 
 
 def seed(session: Session) -> None:
-    """Add missing trainers, then upsert courses on `slug`, lessons on position, links to match."""
+    """Upsert courses on `slug`, lessons on position, links to match; trainers come from item 10."""
     video_url = validate_user_url(SAMPLE_VIDEO_URL, frozenset({"www.youtube-nocookie.com"}))
-    _insert_missing_trainers(session)
     for order, sample in enumerate(SAMPLE_COURSES, start=1):
         course = _upsert_course(session, sample, order)
         _upsert_lessons(session, course, sample, video_url)
         _replace_topic_links(session, course, sample)
-
-
-def _insert_missing_trainers(session: Session) -> None:
-    """Insert a trainer only when its slug is absent; an existing one is never touched."""
-    for slug, name_ar, name_en, portrait in EXTRA_TRAINERS:
-        if session.scalar(select(Trainer.id).where(Trainer.slug == slug)) is None:
-            session.add(
-                Trainer(
-                    slug=slug,
-                    name_ar=name_ar,
-                    name_en=name_en,
-                    portrait=portrait,
-                    created_at=clock.now(),
-                )
-            )
-    session.flush()
 
 
 def _upsert_course(session: Session, sample: SampleCourse, order: int) -> Course:

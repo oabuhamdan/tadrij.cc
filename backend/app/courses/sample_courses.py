@@ -92,7 +92,7 @@ SAMPLE_COURSES = (
         "Save your work and share it the way professionals do.",
         "تتعلّم الالتزامات والفروع والمراجعة عبر GitHub بتمارين على مشروع حقيقي.",
         "Learn commits, branches and review on GitHub with exercises on a real project.",
-        "yousef-al-ali",
+        "yousef-ali",
         "git",
         ("web-development", "git"),
         ("essentials", "practitioner"),
@@ -148,7 +148,7 @@ SAMPLE_COURSES = (
         "Your first server, then a complete API.",
         "من تشغيل أول خادم إلى واجهة برمجية بمسارات وتحقق من المدخلات وقاعدة بيانات.",
         "From running your first server to an API with routes, input validation and a database.",
-        "omar-al-khatib",
+        "omar-khatib",
         "node",
         ("web-development", "node"),
         ("essentials", "practitioner"),
@@ -205,7 +205,7 @@ SAMPLE_COURSES = (
         "pandas, cleaning and your first analysis.",
         "تستخدم Python و pandas لتنظيف البيانات واستكشافها وإخراج أول تحليل.",
         "Use Python and pandas to clean and explore data and produce your first analysis.",
-        "reem-al-zoubi",
+        "reem-zoubi",
         "python",
         ("data-analysis", "python"),
         ("essentials", "practitioner"),
@@ -224,11 +224,4 @@ SAMPLE_COURSES = (
             ),
         ),
     ),
-)
-
-# Trainers the courses need that item 4 does not seed: (slug, name_ar, name_en, portrait).
-EXTRA_TRAINERS = (
-    ("yousef-al-ali", "يوسف العلي", "Yousef Al-Ali", "p03"),
-    ("omar-al-khatib", "عمر الخطيب", "Omar Al-Khatib", "p04"),
-    ("reem-al-zoubi", "ريم الزعبي", "Reem Al-Zoubi", "p05"),
 )

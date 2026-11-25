@@ -42,6 +42,5 @@ Trainer-made courses (P04 catalogue; P05 and tracking come in later features of 
 
 ## Seed
 Six published courses (JavaScript 12 lessons = 284 min from the design, the others 150, 540, 420, 300,
-360 min), linked to topics of web-development and data-analysis. Trainers `yousef-al-ali`,
-`omar-al-khatib`, `reem-al-zoubi` are inserted only when absent. Every lesson's `video_url` is the sample
+360 min), linked to topics of web-development and data-analysis. Courses reference trainers of the trainers seed by slug and never create them. Every lesson's `video_url` is the sample
 embed `https://www.youtube-nocookie.com/embed/M7lc1UVf-VE`. Data lives in `sample_courses.py`.
