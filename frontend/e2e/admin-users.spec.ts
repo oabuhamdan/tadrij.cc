@@ -1,15 +1,27 @@
 /** Journeys of the admin Users and roles screen (admin-users feature 1, screen A02) in Arabic and English. */
 import type { Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test, type Language } from "./fixtures";
+import {
+  expect,
+  expectNoSeriousA11yViolations,
+  test,
+  type Language,
+} from "./fixtures";
 
 const COPY = {
   ar: {
     title: "المستخدمون والأدوار · مسار",
     heading: "المستخدمون والأدوار",
-    subtitle: "الدور يحدّد اللوحات التي يراها الشخص. يمكن للشخص أن يحمل أكثر من دور.",
+    subtitle:
+      "الدور يحدّد اللوحات التي يراها الشخص. يمكن للشخص أن يحمل أكثر من دور.",
     search: "ابحث عن مستخدم",
     filter: "الدور",
-    pills: ["الكل (7)", "طلاب (2)", "مدرّبون (4)", "مالكو مسارات (2)", "مشرفون (1)"],
+    pills: [
+      "الكل (7)",
+      "طلاب (2)",
+      "مدرّبون (4)",
+      "مالكو مسارات (2)",
+      "مشرفون (1)",
+    ],
     trainers: "مدرّبون (4)",
     owners: "مالكو مسارات (2)",
     all: "الكل (7)",
@@ -31,10 +43,17 @@ const COPY = {
   en: {
     title: "Users and roles · Masar",
     heading: "Users and roles",
-    subtitle: "The role decides which panels a person sees. A person can hold more than one role.",
+    subtitle:
+      "The role decides which panels a person sees. A person can hold more than one role.",
     search: "Search for a user",
     filter: "Role",
-    pills: ["All (7)", "Students (2)", "Trainers (4)", "Path owners (2)", "Admins (1)"],
+    pills: [
+      "All (7)",
+      "Students (2)",
+      "Trainers (4)",
+      "Path owners (2)",
+      "Admins (1)",
+    ],
     trainers: "Trainers (4)",
     owners: "Path owners (2)",
     all: "All (7)",
@@ -55,13 +74,43 @@ const COPY = {
   },
 } as const;
 
+const ROLES = {
+  ar: {
+    title: "تعديل الأدوار",
+    legend: "الأدوار",
+    editOf: (name: string) => `تعديل أدوار ${name}`,
+    save: "حفظ",
+    saved: "تم تحديث الأدوار",
+    trainer: "مدرّب",
+    admin: "مشرف",
+    noOwner: "ليس مالكاً. يُعيَّن المالكون من كل مسار.",
+    ownsPaths: "أعد إسناد مسارات هذا الشخص قبل إزالة دور المدرّب.",
+    ownAdmin: "لا يمكنك إزالة دور المشرف عن حسابك.",
+  },
+  en: {
+    title: "Edit roles",
+    legend: "Roles",
+    editOf: (name: string) => `Edit roles of ${name}`,
+    save: "Save",
+    saved: "Roles updated",
+    trainer: "Trainer",
+    admin: "Admin",
+    noOwner: "Not an owner. Owners are set on each path.",
+    ownsPaths: "Reassign this person's paths before removing the trainer role.",
+    ownAdmin: "You cannot remove your own admin role.",
+  },
+} as const;
+
 const PHONE = { width: 390, height: 844 };
-const DEMO_PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password";
+const DEMO_PASSWORD =
+  process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password";
 const API = "**/api/admin/users*";
 
 /** Signs in as a seeded demo account through the API (cookies land in the page's context). */
 async function signInAs(page: Page, email: string): Promise<void> {
-  const csrf = (await (await page.request.get("/api/csrf")).json()) as { token: string };
+  const csrf = (await (await page.request.get("/api/csrf")).json()) as {
+    token: string;
+  };
   const response = await page.request.post("/api/auth/sign-in", {
     headers: { "X-CSRF-Token": csrf.token },
     data: { email, password: DEMO_PASSWORD },
@@ -70,11 +119,18 @@ async function signInAs(page: Page, email: string): Promise<void> {
 }
 
 function rowsOf(page: Page) {
-  return page.getByRole("table").getByRole("row").filter({ has: page.getByRole("rowheader") });
+  return page
+    .getByRole("table")
+    .getByRole("row")
+    .filter({ has: page.getByRole("rowheader") });
 }
 
 async function expectNoHorizontalScroll(page: Page): Promise<void> {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
   expect(overflow, "no horizontal scroll").toBeLessThanOrEqual(0);
 }
 
@@ -82,14 +138,17 @@ async function expectNoHorizontalScroll(page: Page): Promise<void> {
 function fakePage(url: URL, total: number) {
   const offset = Number(url.searchParams.get("offset") ?? 0);
   const limit = Number(url.searchParams.get("limit") ?? 20);
-  const items = Array.from({ length: Math.max(0, Math.min(limit, total - offset)) }, (_, index) => ({
-    id: offset + index + 1,
-    display_name: `Person ${offset + index + 1}`,
-    email: `person${offset + index + 1}@masar.example`,
-    roles: ["student"],
-    paths: [],
-    created_at: "2026-10-01T07:00:00Z",
-  }));
+  const items = Array.from(
+    { length: Math.max(0, Math.min(limit, total - offset)) },
+    (_, index) => ({
+      id: offset + index + 1,
+      display_name: `Person ${offset + index + 1}`,
+      email: `person${offset + index + 1}@masar.example`,
+      roles: ["student"],
+      paths: [],
+      created_at: "2026-10-01T07:00:00Z",
+    }),
+  );
   return {
     items,
     total,
@@ -107,16 +166,27 @@ test.describe("as the seeded admin", () => {
     await signInAs(page, "muna@masar.example");
   });
 
-  test("the directory shows the seven accounts in the admin panel with counts, roles, paths and join month", async ({ page, lang }) => {
+  test("the directory shows the seven accounts in the admin panel with counts, roles, paths and join month", async ({
+    page,
+    lang,
+  }) => {
     const copy = COPY[lang];
     await page.goto("/admin/users");
     await expect(page).toHaveTitle(copy.title);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(copy.heading);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      copy.heading,
+    );
     await expect(page.getByText(copy.subtitle)).toBeVisible();
-    await expect(page.getByRole("complementary").locator("[aria-current='page']")).toHaveAttribute("href", "/admin/users");
-    await expect(page.getByRole("link", { name: copy.back, exact: true }).first()).toHaveAttribute("href", "/admin");
+    await expect(
+      page.getByRole("complementary").locator("[aria-current='page']"),
+    ).toHaveAttribute("href", "/admin/users");
+    await expect(
+      page.getByRole("link", { name: copy.back, exact: true }).first(),
+    ).toHaveAttribute("href", "/admin");
 
-    const pills = page.getByRole("group", { name: copy.filter }).getByRole("button");
+    const pills = page
+      .getByRole("group", { name: copy.filter })
+      .getByRole("button");
     await expect(pills).toHaveText([...copy.pills]);
     await expect(pills.first()).toHaveAttribute("aria-pressed", "true");
 
@@ -125,13 +195,20 @@ test.describe("as the seeded admin", () => {
     await expect(layla).toContainText(copy.ownerTag);
     await expect(layla).toContainText(copy.webPath);
     await expect(layla).toContainText(copy.joinedLayla);
-    await expect(layla.locator("[dir='ltr']")).toHaveText("layla@masar.example");
-    await expect(rowsOf(page).filter({ hasText: copy.nour })).toContainText("—");
+    await expect(layla.locator("[dir='ltr']")).toHaveText(
+      "layla@masar.example",
+    );
+    await expect(rowsOf(page).filter({ hasText: copy.nour })).toContainText(
+      "—",
+    );
     await expect(page.getByRole("button", { name: copy.more })).toHaveCount(0);
     await expectNoSeriousA11yViolations(page);
   });
 
-  test("search and role pills write the address, narrow the table and survive a reload", async ({ page, lang }) => {
+  test("search and role pills write the address, narrow the table and survive a reload", async ({
+    page,
+    lang,
+  }) => {
     const copy = COPY[lang];
     await page.goto("/admin/users");
     await expect(rowsOf(page)).toHaveCount(7);
@@ -139,31 +216,50 @@ test.describe("as the seeded admin", () => {
     await page.getByRole("searchbox", { name: copy.search }).fill("layla@");
     await expect(page).toHaveURL(/[?&]q=layla%40/);
     await expect(rowsOf(page)).toHaveCount(1);
-    await expect(page.getByRole("button", { name: copy.pills[0] ?? "" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: copy.pills[0] ?? "" }),
+    ).toBeVisible();
 
     await page.getByRole("button", { name: copy.owners }).click();
     await expect(page).toHaveURL(/role=owner/);
-    await expect(page.getByRole("button", { name: copy.owners })).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      page.getByRole("button", { name: copy.owners }),
+    ).toHaveAttribute("aria-pressed", "true");
 
     await page.reload();
-    await expect(page.getByRole("searchbox", { name: copy.search })).toHaveValue("layla@");
-    await expect(page.getByRole("button", { name: copy.owners })).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      page.getByRole("searchbox", { name: copy.search }),
+    ).toHaveValue("layla@");
+    await expect(
+      page.getByRole("button", { name: copy.owners }),
+    ).toHaveAttribute("aria-pressed", "true");
     await expect(rowsOf(page)).toHaveCount(1);
 
     await page.getByRole("searchbox", { name: copy.search }).fill("zzz-nobody");
-    await expect(page.getByRole("heading", { name: copy.emptyTitle })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: copy.emptyTitle }),
+    ).toBeVisible();
     await page.getByRole("button", { name: copy.clear }).click();
     await expect(rowsOf(page)).toHaveCount(7);
-    await expect(page.getByRole("searchbox", { name: copy.search })).toHaveValue("");
+    await expect(
+      page.getByRole("searchbox", { name: copy.search }),
+    ).toHaveValue("");
     await expect(page).not.toHaveURL(/[?&](q|role)=/);
   });
 
-  test("Show more loads the next twenty, and a failing next page shows an inline retry", async ({ page, lang }) => {
+  test("Show more loads the next twenty, and a failing next page shows an inline retry", async ({
+    page,
+    lang,
+  }) => {
     const copy = COPY[lang];
     let failNext = false;
     await page.route(API, async (route) => {
       const url = new URL(route.request().url());
-      if (failNext && url.searchParams.get("offset") !== "0") return route.fulfill({ status: 500, json: { code: "server_error", message: "x", fields: {} } });
+      if (failNext && url.searchParams.get("offset") !== "0")
+        return route.fulfill({
+          status: 500,
+          json: { code: "server_error", message: "x", fields: {} },
+        });
       return route.fulfill({ json: fakePage(url, 34) });
     });
     await page.goto("/admin/users");
@@ -177,17 +273,139 @@ test.describe("as the seeded admin", () => {
     await expect(page.getByRole("button", { name: copy.more })).toHaveCount(0);
   });
 
-  test("a failed load shows an error with retry, and retrying shows the table", async ({ page, lang }) => {
+  test("a failed load shows an error with retry, and retrying shows the table", async ({
+    page,
+    lang,
+  }) => {
     const copy = COPY[lang];
     let fail = true;
     await page.route(API, (route) =>
-      fail ? route.fulfill({ status: 500, json: { code: "server_error", message: "x", fields: {} } }) : route.continue(),
+      fail
+        ? route.fulfill({
+            status: 500,
+            json: { code: "server_error", message: "x", fields: {} },
+          })
+        : route.continue(),
     );
     await page.goto("/admin/users");
-    await expect(page.getByRole("heading", { name: copy.errorTitle })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: copy.errorTitle }),
+    ).toBeVisible();
     fail = false;
     await page.getByRole("button", { name: copy.retry, exact: true }).click();
     await expect(rowsOf(page)).toHaveCount(7);
+  });
+
+  test("Edit roles grants and revokes trainer, shows each guard's reason, and keeps focus", async ({
+    page,
+    lang,
+  }) => {
+    const copy = ROLES[lang];
+    await page.goto("/admin/users");
+    await expect(rowsOf(page)).toHaveCount(7);
+    const nour = rowsOf(page).filter({ hasText: COPY[lang].nour });
+    const opener = nour.getByRole("button", {
+      name: copy.editOf("نور سليمان"),
+    });
+    await opener.click();
+    const dialog = page.getByRole("dialog", { name: copy.title });
+    await expect(
+      dialog.getByRole("group", { name: copy.legend }),
+    ).toBeVisible();
+    await expect(dialog).toContainText("nour@masar.example");
+    await expect(dialog).toContainText(copy.noOwner);
+    const save = dialog.getByRole("button", { name: copy.save, exact: true });
+    await expect(save).toBeDisabled();
+    await expectNoSeriousA11yViolations(page);
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+
+    await opener.click();
+    await dialog.getByRole("checkbox", { name: copy.trainer }).check();
+    await save.click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText(copy.saved)).toBeVisible();
+    await expect(nour).toContainText(copy.trainer);
+    await expect(
+      page.getByRole("button", { name: COPY[lang].pills[2] ?? "" }),
+    ).toHaveCount(0);
+
+    await opener.click();
+    await dialog.getByRole("checkbox", { name: copy.trainer }).uncheck();
+    await save.click();
+    await expect(dialog).toBeHidden();
+    await expect(nour).not.toContainText(copy.trainer);
+  });
+
+  test.describe("guard refusal", () => {
+    test.use({ expectedConsoleErrors: [/status of 409/] });
+    test("a guard's reason shows inline in the dialog and nothing changes", async ({
+      page,
+      lang,
+    }) => {
+      const copy = ROLES[lang];
+      await page.goto("/admin/users");
+      const layla = rowsOf(page).filter({ hasText: COPY[lang].layla });
+      await layla
+        .getByRole("button", { name: copy.editOf(COPY[lang].layla) })
+        .click();
+      const dialog = page.getByRole("dialog", { name: copy.title });
+      await expect(dialog).toContainText(COPY[lang].webPath);
+      await dialog.getByRole("checkbox", { name: copy.trainer }).uncheck();
+      await dialog
+        .getByRole("button", { name: copy.save, exact: true })
+        .click();
+      await expect(dialog.getByRole("alert")).toHaveText(copy.ownsPaths);
+      await expect(dialog).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(layla).toContainText(copy.trainer);
+    });
+  });
+
+  test("the admin's own Admin box is disabled with its reason", async ({
+    page,
+    lang,
+  }) => {
+    const copy = ROLES[lang];
+    await page.goto("/admin/users");
+    await rowsOf(page)
+      .filter({ hasText: "muna@" })
+      .getByRole("button", { name: /.+/ })
+      .click();
+    const dialog = page.getByRole("dialog", { name: copy.title });
+    await expect(
+      dialog.getByRole("checkbox", { name: copy.admin }),
+    ).toBeDisabled();
+    await expect(dialog).toContainText(copy.ownAdmin);
+  });
+
+  test("another admin's Admin box stays enabled, so an admin can revoke them", async ({
+    page,
+    lang,
+  }) => {
+    const copy = ROLES[lang];
+    await page.goto("/admin/users");
+    const ahmad = rowsOf(page).filter({ hasText: "ahmad@" });
+    const opener = ahmad.getByRole("button", { name: /.+/ });
+    const dialog = page.getByRole("dialog", { name: copy.title });
+    const save = dialog.getByRole("button", { name: copy.save, exact: true });
+    const adminBox = dialog.getByRole("checkbox", { name: copy.admin });
+
+    await opener.click();
+    await adminBox.check();
+    await save.click();
+    await expect(dialog).toBeHidden();
+    await expect(ahmad).toContainText(copy.admin);
+
+    await opener.click();
+    await expect(adminBox).toBeEnabled();
+    await expect(dialog).not.toContainText(copy.ownAdmin);
+    await adminBox.uncheck();
+    await save.click();
+    await expect(dialog).toBeHidden();
+    await expect(ahmad).not.toContainText(copy.admin);
   });
 
   test("a phone has no horizontal page scroll", async ({ page }) => {
@@ -198,8 +416,17 @@ test.describe("as the seeded admin", () => {
   });
 });
 
-for (const [who, email] of [["a visitor", null], ["a student", "nour@masar.example"]] as const) {
-  test(`${who} gets the panel guard and no request to the directory`, async ({ page, lang }: { page: Page; lang: Language }) => {
+for (const [who, email] of [
+  ["a visitor", null],
+  ["a student", "nour@masar.example"],
+] as const) {
+  test(`${who} gets the panel guard and no request to the directory`, async ({
+    page,
+    lang,
+  }: {
+    page: Page;
+    lang: Language;
+  }) => {
     const copy = COPY[lang];
     let requested = false;
     await page.route(API, (route) => {
@@ -208,7 +435,11 @@ for (const [who, email] of [["a visitor", null], ["a student", "nour@masar.examp
     });
     if (email) await signInAs(page, email);
     await page.goto("/admin/users");
-    await expect(page.getByRole("heading", { name: email ? copy.noAccessTitle : copy.signInTitle })).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        name: email ? copy.noAccessTitle : copy.signInTitle,
+      }),
+    ).toBeVisible();
     await expect(page.getByRole("table")).toHaveCount(0);
     expect(requested).toBe(false);
   });

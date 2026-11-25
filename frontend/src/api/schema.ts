@@ -416,6 +416,8 @@ export interface components {
             email: string;
             /** Id */
             id: number;
+            /** Is Self */
+            is_self: boolean;
             /** Paths */
             paths: components["schemas"]["app__admin_users__schemas__OwnedPath"][];
             /** Roles */

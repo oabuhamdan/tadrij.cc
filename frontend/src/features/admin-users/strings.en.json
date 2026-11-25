@@ -20,7 +20,8 @@
       "name": "Name",
       "roles": "Roles",
       "paths": "Paths",
-      "joined": "Joined"
+      "joined": "Joined",
+      "action": "Action"
     },
     "role": {
       "student": "Student",
@@ -43,5 +44,24 @@
     },
     "more": "Show more",
     "moreError": "We could not load more people."
+  },
+  "roles": {
+    "edit": "Edit roles",
+    "editOf": "Edit roles of {{name}}",
+    "title": "Edit roles",
+    "legend": "Roles",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "Roles updated",
+    "owner": {
+      "label": "Path owner:",
+      "none": "Not an owner. Owners are set on each path."
+    },
+    "error": {
+      "cannot_remove_own_admin": "You cannot remove your own admin role.",
+      "last_admin": "There must be at least one admin.",
+      "owns_paths": "Reassign this person's paths before removing the trainer role.",
+      "user_not_found": "This account no longer exists."
+    }
   }
 }
