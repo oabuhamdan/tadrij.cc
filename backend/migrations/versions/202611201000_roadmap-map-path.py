@@ -1,7 +1,7 @@
 """roadmap_map_path: path_profile, path_links, topic_profile, topic_links (item roadmap-map).
 
 Revision ID: 202611201000_roadmap_map_path
-Revises: 202611201000_trainers
+Revises: 202611201200_courses
 """
 
 from collections.abc import Sequence
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "202611201000_roadmap_map_path"
-down_revision: str | None = "202611201000_trainers"
+down_revision: str | None = "202611201200_courses"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
