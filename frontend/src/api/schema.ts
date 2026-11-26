@@ -110,6 +110,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/contributions/recent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recent Contributions
+         * @description The latest accepted contributions across live paths, for the Home section.
+         */
+        get: operations["recent_contributions_api_contributions_recent_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/contributions/targets": {
         parameters: {
             query?: never;
@@ -374,6 +394,27 @@ export interface paths {
          *     sees `voted` false, a signed-in viewer their own votes.
          */
         get: operations["list_contributions_api_paths__slug__contributions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/paths/{slug}/contributions/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Path Overview
+         * @description Owner, numbers, top contributors of the last 30 days and the topics with accepted
+         *     contributions for a live path; one 404 for a malformed, unknown or not live path.
+         */
+        get: operations["path_overview_api_paths__slug__contributions_overview_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1015,6 +1056,20 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
+         * OverviewStats
+         * @description The three tiles: accepted contributions, distinct authors, mean days to a decision.
+         *
+         *     `review_days` is null while the path has no decided contribution.
+         */
+        OverviewStats: {
+            /** Accepted */
+            accepted: number;
+            /** Contributors */
+            contributors: number;
+            /** Review Days */
+            review_days: number | null;
+        };
+        /**
          * OwnedPath
          * @description A live path a trainer owns, as the profile's "path she owns" card shows it.
          */
@@ -1167,6 +1222,56 @@ export interface components {
             topic_count: number;
         };
         /**
+         * PathOverview
+         * @description What the path's contributions page shows beside the cards: owner, numbers, authors,
+         *     and the topics that have accepted contributions (the filter pills).
+         */
+        PathOverview: {
+            owner_name: components["schemas"]["Localized"] | null;
+            stats: components["schemas"]["OverviewStats"];
+            /** Top Contributors */
+            top_contributors: components["schemas"]["TopContributor"][];
+            /** Topics */
+            topics: components["schemas"]["app__contributions__schemas__TopicRef"][];
+        };
+        /**
+         * RecentContribution
+         * @description One of the latest accepted contributions, as the Home section words it.
+         */
+        RecentContribution: {
+            /** Author Name */
+            author_name: string;
+            /**
+             * Decided At
+             * Format: date-time
+             */
+            decided_at: string;
+            /** Depth */
+            depth: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "article" | "video" | "exercise" | "book" | "cheatsheet";
+            owner_name: components["schemas"]["Localized"] | null;
+            /** Path Slug */
+            path_slug: string;
+            path_title: components["schemas"]["Localized"];
+            /** Title */
+            title: string;
+            topic: components["schemas"]["Localized"];
+        };
+        /**
+         * RecentContributions
+         * @description The latest accepted contributions across live paths and how many there are in all.
+         */
+        RecentContributions: {
+            /** Items */
+            items: components["schemas"]["RecentContribution"][];
+            /** Total Accepted */
+            total_accepted: number;
+        };
+        /**
          * ResourceLinkOut
          * @description An extra labelled https link in a resource's details.
          */
@@ -1277,6 +1382,18 @@ export interface components {
             now: string;
             /** Timezone */
             timezone: string;
+        };
+        /**
+         * TopContributor
+         * @description An author with accepted contributions in the last 30 days and the topics they helped.
+         */
+        TopContributor: {
+            /** Count */
+            count: number;
+            /** Name */
+            name: string;
+            /** Topics */
+            topics: components["schemas"]["Localized"][];
         };
         /**
          * TopicDetail
@@ -1583,6 +1700,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VoteState"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    recent_contributions_api_contributions_recent_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecentContributions"];
                 };
             };
             /** @description Error envelope */
@@ -2065,6 +2213,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommunityPage"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    path_overview_api_paths__slug__contributions_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PathOverview"];
                 };
             };
             /** @description Error envelope */

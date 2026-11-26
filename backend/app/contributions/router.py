@@ -7,13 +7,15 @@ from fastapi import APIRouter, Depends, Path, Query, Request
 
 from app.auth import sessions
 from app.auth.policies import CurrentAccountDep
-from app.contributions import community, submission, voting
+from app.contributions import community, overview, submission, voting
 from app.contributions.schemas import (
     CommunityPage,
     ContributionEdit,
     ContributionIn,
     MyContribution,
     MyContributionsPage,
+    PathOverview,
+    RecentContributions,
     TargetPath,
     VoteState,
 )
@@ -72,6 +74,26 @@ def list_contributions(
     if result is None:
         raise ApiError(404, "path_not_found", "This path is not open yet or does not exist.")
     return result
+
+
+@router.get("/paths/{slug}/contributions/overview", dependencies=[Depends(public)])
+def path_overview(slug: str, session: SessionDep) -> PathOverview:
+    """Owner, numbers, top contributors of the last 30 days and the topics with accepted
+    contributions for a live path; one 404 for a malformed, unknown or not live path."""
+    result = None
+    if len(slug) <= MAX_SLUG_LENGTH and _SLUG.fullmatch(slug):
+        result = overview.path_overview(session, slug)
+    if result is None:
+        raise ApiError(404, "path_not_found", "This path is not open yet or does not exist.")
+    return result
+
+
+@router.get("/contributions/recent", dependencies=[Depends(public)])
+def recent_contributions(
+    session: SessionDep, limit: Annotated[int, Query(ge=1, le=6)] = 3
+) -> RecentContributions:
+    """The latest accepted contributions across live paths, for the Home section."""
+    return overview.recent_accepted(session, limit)
 
 
 @router.put("/contributions/{contribution_id}/useful")

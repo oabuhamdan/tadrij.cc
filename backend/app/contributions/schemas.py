@@ -179,3 +179,63 @@ class MyContributionsPage(Page[MyContribution]):
     """A page of the author's contributions plus the tab counts."""
 
     counts: ContributionCounts
+
+
+class OverviewStats(BaseModel):
+    """The three tiles: accepted contributions, distinct authors, mean days to a decision.
+
+    `review_days` is null while the path has no decided contribution.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    accepted: int
+    contributors: int
+    review_days: int | None
+
+
+class TopContributor(BaseModel):
+    """An author with accepted contributions in the last 30 days and the topics they helped."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str
+    count: int
+    topics: list[Localized]
+
+
+class PathOverview(BaseModel):
+    """What the path's contributions page shows beside the cards: owner, numbers, authors,
+    and the topics that have accepted contributions (the filter pills)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    owner_name: Localized | None
+    stats: OverviewStats
+    top_contributors: list[TopContributor]
+    topics: list[TopicRef]
+
+
+class RecentContribution(BaseModel):
+    """One of the latest accepted contributions, as the Home section words it."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    author_name: str
+    kind: Kind
+    title: str
+    topic: Localized
+    path_slug: str
+    path_title: Localized
+    depth: int
+    decided_at: datetime
+    owner_name: Localized | None
+
+
+class RecentContributions(BaseModel):
+    """The latest accepted contributions across live paths and how many there are in all."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    items: list[RecentContribution]
+    total_accepted: int

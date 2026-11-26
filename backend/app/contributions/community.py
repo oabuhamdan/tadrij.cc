@@ -31,7 +31,7 @@ def list_accepted(
     A stored link that no longer passes the https check is dropped and logged by id. Three
     queries (path, page and count, the viewer's votes) whatever the number of rows.
     """
-    path = _live_path(session, path_slug)
+    path = live_path(session, path_slug)
     if path is None:
         return None
     visible = [
@@ -66,17 +66,19 @@ def list_accepted(
         total=total or 0,
         limit=page.limit,
         offset=page.offset,
-        owner_name=_owner_name(path),
+        owner_name=owner_name(path),
     )
 
 
-def _live_path(session: Session, slug: str) -> Path | None:
+def live_path(session: Session, slug: str) -> Path | None:
+    """The live path with this slug and its owner, or None."""
     return session.scalars(
         select(Path).options(joinedload(Path.owner)).where(Path.slug == slug, Path.status == "live")
     ).one_or_none()
 
 
-def _owner_name(path: Path) -> Localized | None:
+def owner_name(path: Path) -> Localized | None:
+    """The path owner's name in both languages, or None without an owner."""
     if path.owner is None:
         return None
     return Localized(ar=path.owner.name_ar, en=path.owner.name_en)
