@@ -152,5 +152,64 @@
       "send": "Resend for review",
       "cancel": "Cancel"
     }
+  },
+  "page": {
+    "title": "Contributions to {{path}}",
+    "crumb": "Path contributions",
+    "backFallback": "Back to the map",
+    "intro": "Resources suggested by learners like you and reviewed by the path owner before they are published. Every contribution appears in its topic under its author's name.",
+    "suggest": "Suggest a resource",
+    "openMap": "Open the map",
+    "loading": "Loading the contributions page",
+    "error": {
+      "title": "The contributions page could not load",
+      "body": "Try again in a moment."
+    },
+    "stats": {
+      "accepted": "Accepted contributions",
+      "contributors": "Contributors",
+      "reviewDuration_one": "{{count}} day",
+      "reviewDuration_other": "{{count}} days",
+      "reviewLabel": "Average review time"
+    },
+    "how": {
+      "label": "How contributions work",
+      "suggest": {
+        "title": "You suggest a resource",
+        "body": "From inside any topic: an article, video, exercise or book, with a short reason."
+      },
+      "review": {
+        "title": "The path owner reviews it",
+        "body": "They accept it, ask for changes or decline with a reason."
+      },
+      "appear": {
+        "title": "It appears under your name",
+        "body": "Accepted ones show in the topic and on this page, with your name and picture."
+      }
+    },
+    "filter": "Filter by topic",
+    "all": "All",
+    "listLoading": "Loading accepted contributions",
+    "listError": {
+      "title": "Contributions could not load",
+      "body": "Try again."
+    },
+    "empty": {
+      "title": "No accepted contributions yet",
+      "body": "Be the first: open a topic and suggest a resource that helped you."
+    },
+    "accepted": "Accepted {{age}}",
+    "acceptedNow": "Accepted just now",
+    "top": {
+      "title": "Top contributors this month",
+      "empty": "No accepted contributions in the last 30 days."
+    },
+    "accepts": {
+      "title": "What does the owner accept?",
+      "free": "A free or easily available resource",
+      "level": "Fits the level of the topic you pick",
+      "language": "In Arabic or plain English",
+      "why": "A short sentence on why it helps"
+    }
   }
 }

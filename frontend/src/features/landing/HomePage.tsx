@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { SiteLayout } from "../../app/shell";
 import { ClosingCta } from "./ClosingCta";
+import { CommunitySection } from "./CommunitySection";
 import { Faq } from "./Faq";
 import { Hero } from "./Hero";
 import styles from "./HomePage.module.css";
@@ -28,6 +29,7 @@ export function HomePage() {
       <div className={styles.sections}>
         <RoutePicker query={paths} />
         <OpenPaths query={paths} />
+        <CommunitySection />
         <Faq />
         <ClosingCta />
       </div>

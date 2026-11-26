@@ -25,3 +25,9 @@ Community contributions: a learner suggests a resource for a topic level, the pa
 - `changes_requested` rows (`can_resend`) open `EditResendForm`, prefilled, same checks as the submit form; `POST /api/me/contributions/{id}/resend` (`useResend`) moves the row to In review, refreshes list and counts and shows a toast. 409 `not_editable` and other failures without a field show an `Alert`; field errors (including 409 duplicate link) sit on the field (`submitErrors.ts`, shared with `ContributeForm`).
 - "+ Suggest a new resource" opens `ContributeDialog`; sending invalidates the list.
 - Journeys: `frontend/e2e/my-contributions.spec.ts` (the resend is answered by a route stub over the real list because the shared e2e database has one changes-requested row; one real send per run because the account limit is five a minute on a frozen clock).
+
+## Path contributions page (feature `community-page`)
+- Route `/roadmaps/:slug/contributions` (public, `SiteLayout active="roadmaps"`, back to the path's map labelled with its title, crumb "Path contributions"); an unknown path shows the map's not-found state. `PathContributionsPage` loads `useRoadmapMap` (title) and `usePathOverview` (`GET /api/paths/{slug}/contributions/overview`).
+- `ContributionsHero`: counting stat tiles (Latin digits, final value for screen readers; the review-time tile is absent when `review_days` is null); "Suggest a resource" links a visitor to sign-in with `?next`, opens `ContributeDialog` (path preselected) for a student, and is absent for other signed-in viewers. `HowItWorks`, `TopicFilter` (`?topic=`, `aria-pressed`, unknown values fall back to All), `ContributionCard` grid via `useCommunity` with no topic or level (same "Show more" paging and `useUsefulVote`), `TopContributors` (rolling 30 days) and `OwnerAccepts` (`ContributionSidebar.tsx`).
+- Home: `CommunitySection` in `features/landing`.
+- Journeys: `frontend/e2e/contributions-page.spec.ts`.

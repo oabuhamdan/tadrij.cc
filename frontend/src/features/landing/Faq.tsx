@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { PUBLIC_PATHS } from "../../app/shell";
 import styles from "./Faq.module.css";
 
-const QUESTIONS = ["account", "depths", "free"] as const;
+const QUESTIONS = ["account", "depths", "free", "contribute"] as const;
 
 export function Faq() {
   const { t } = useTranslation("landing");

@@ -13,7 +13,7 @@ interface ContributionRowProps {
 }
 
 /** The title, a link only when the address passes the https check (opened in a new tab, never trusted further). */
-function Title({ title, url }: { title: string; url: string }) {
+export function Title({ title, url }: { title: string; url: string }) {
   const { t } = useTranslation("contributions");
   const href = safeHttpsUrl(url);
   if (!href) return <strong dir="auto">{title}</strong>;

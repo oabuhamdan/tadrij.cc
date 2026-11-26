@@ -16,8 +16,8 @@ export function depthNumber(depth: Depth): number {
 }
 
 /** Cache key of the list; `signedIn` is part of it because `voted` and `mine` depend on the viewer. */
-export function communityKey(pathSlug: string, topicSlug: string, depth: Depth, signedIn: boolean) {
-  return ["community", pathSlug, topicSlug, depthNumber(depth), signedIn] as const;
+export function communityKey(pathSlug: string, topicSlug: string | null, depth: Depth | null, signedIn: boolean) {
+  return ["community", pathSlug, topicSlug, depth === null ? null : depthNumber(depth), signedIn] as const;
 }
 
 /** The offset of the page after `last`, or undefined when there is nothing more to fetch. */
@@ -27,7 +27,8 @@ export function nextOffset(last: CommunityPageData): number | undefined {
   return next < last.total ? next : undefined;
 }
 
-export function useCommunity(pathSlug: string, topicSlug: string, depth: Depth, signedIn: boolean) {
+/** `topicSlug` and `depth` are null on the path's contributions page: every topic and level. */
+export function useCommunity(pathSlug: string, topicSlug: string | null, depth: Depth | null, signedIn: boolean) {
   return useInfiniteQuery({
     queryKey: communityKey(pathSlug, topicSlug, depth, signedIn),
     initialPageParam: 0,
@@ -36,7 +37,12 @@ export function useCommunity(pathSlug: string, topicSlug: string, depth: Depth, 
         api.GET("/api/paths/{slug}/contributions", {
           params: {
             path: { slug: pathSlug },
-            query: { topic: topicSlug, depth: depthNumber(depth), limit: PAGE_SIZE, offset: pageParam },
+            query: {
+              topic: topicSlug ?? undefined,
+              depth: depth === null ? undefined : depthNumber(depth),
+              limit: PAGE_SIZE,
+              offset: pageParam,
+            },
           },
         }),
       ),

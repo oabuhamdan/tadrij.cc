@@ -60,6 +60,10 @@
     "free": {
       "q": "Is the content free?",
       "a": "Yes, for now: lessons, live sessions and recordings."
+    },
+    "contribute": {
+      "q": "How do I contribute to a path?",
+      "a": "Open any topic and press Contribute to this topic. The path owner reviews your suggestion and, if accepted, it appears in the topic under your name."
     }
   },
   "closing": {
@@ -94,6 +98,22 @@
     "error": {
       "title": "The road broke for a moment",
       "body": "The routes could not be loaded. Try again."
+    }
+  },
+  "community": {
+    "heading": "The path grows with your contributions",
+    "intro": "Learners suggest resources and the path owner reviews them. These are the latest accepted contributions:",
+    "all": "All contributions and how to contribute",
+    "justNow": "just now",
+    "added": "added {{what}} to {{topic}}, {{level}}",
+    "acceptedBy": "Accepted by {{owner}}, {{age}}",
+    "acceptedAt": "Accepted {{age}}",
+    "kind": {
+      "article": "an article",
+      "video": "a video",
+      "exercise": "an exercise",
+      "book": "a book",
+      "cheatsheet": "a cheat sheet"
     }
   }
 }
