@@ -73,6 +73,17 @@ const PANEL_PATHS: Record<Panel, string> = { student: "/dashboard", owner: "/own
 const PHONE = { width: 390, height: 844 };
 const MIRRORED = "matrix(-1, 0, 0, 1, 0, 0)";
 
+const QUIET_KPI = { value: 0, change: null, change_is_percent: false, series: [0, 0] };
+const EMPTY_OVERVIEW = {
+  days: 30,
+  today: "2026-11-26",
+  daily: [],
+  paths: [],
+  attention: { courses_in_review: 0 },
+  people: { students: 0, trainers: 0, owners: 0, admins: 0 },
+  kpis: { accounts: QUIET_KPI, joined: QUIET_KPI, courses_tracked: QUIET_KPI, lessons_finished: QUIET_KPI },
+};
+
 /** Answers `GET /api/viewer` as if this person were signed in (same origin, so no foreign host). */
 async function signInAs(page: Page, displayName: string, panels: Panel[]): Promise<void> {
   await page.route("**/api/viewer", (route) =>
@@ -272,6 +283,8 @@ test.describe("signed in", () => {
     await expect(items.nth(3)).toBeFocused();
     await page.keyboard.press("ArrowUp");
     await expect(items.nth(2)).toBeFocused();
+    // The stubbed viewer has no session, so the admin page it lands on gets an empty overview instead of a 401.
+    await page.route("**/api/admin/overview*", (route) => route.fulfill({ json: EMPTY_OVERVIEW }));
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL("/admin");
     await expect(page.getByRole("menu")).toHaveCount(0);

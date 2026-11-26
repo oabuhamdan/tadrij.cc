@@ -1,0 +1,37 @@
+/* "Needs your decision": ink card with one row per waiting thing. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border-radius: var(--radius-panel);
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.title {
+  margin: 0;
+  color: var(--color-surface);
+  font-size: 19px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--color-on-ink-hover);
+  color: var(--color-surface);
+  text-decoration: none;
+}
+
+.action {
+  color: var(--color-amber);
+}
+
+.none {
+  margin: 0;
+  color: var(--color-mist-strong);
+}

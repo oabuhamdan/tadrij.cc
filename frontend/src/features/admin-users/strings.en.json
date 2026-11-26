@@ -120,5 +120,77 @@
       "body": "This invitation was sent to a different email address. Sign in with the email the invitation was sent to.",
       "signOut": "Sign out"
     }
+  },
+  "overview": {
+    "title": "Control panel",
+    "back": "Site",
+    "greeting": {
+      "morning": "Good morning, {{name}}",
+      "evening": "Good evening, {{name}}"
+    },
+    "lead": "Here is what is happening on the platform.",
+    "period": {
+      "label": "Period",
+      "d7": "7 days",
+      "d30": "30 days",
+      "d90": "90 days"
+    },
+    "kpi": {
+      "label": "Key numbers",
+      "accounts": "All accounts",
+      "joined": "New accounts",
+      "coursesTracked": "Courses tracked",
+      "lessonsFinished": "Lessons finished",
+      "changeAbs": "{{delta}} in this period",
+      "changePercent": "{{delta}} compared with the previous period"
+    },
+    "chart": {
+      "title": "Daily activity",
+      "aria": "New accounts and lessons finished per day over the last {{days}} days: new accounts from {{joinedFirst}} to {{joinedLast}}, lessons finished from {{lessonsFirst}} to {{lessonsLast}}",
+      "legendJoined": "New accounts",
+      "legendLessons": "Lessons finished",
+      "today": "Today",
+      "bubble": "Today: {{joined}} new, {{lessons}} lessons"
+    },
+    "people": {
+      "title": "Who is on Masar",
+      "students": "Students",
+      "trainers": "Trainers",
+      "owners": "Path owners",
+      "admins": "Admins"
+    },
+    "paths": {
+      "title": "Path health",
+      "manage": "Manage paths",
+      "empty": "No paths yet",
+      "noOwner": "No owner yet",
+      "columns": {
+        "path": "Path",
+        "owner": "Owner",
+        "status": "Status",
+        "topics": "Topics",
+        "courses": "Published courses"
+      },
+      "status": {
+        "live": "Live",
+        "coming_soon": "Coming soon",
+        "draft": "Draft"
+      }
+    },
+    "decision": {
+      "title": "Needs your decision",
+      "none": "Nothing needs your decision",
+      "review": "Review",
+      "headline_one": "{{count}} course needs your decision.",
+      "headline_other": "{{count}} courses need your decision.",
+      "courses_one": "{{count}} course waiting for approval",
+      "courses_other": "{{count}} courses waiting for approval",
+      "noneHeadline": "Nothing needs your decision right now."
+    },
+    "loading": "Loading the statistics…",
+    "error": {
+      "title": "The statistics did not load",
+      "body": "We could not load the platform numbers. Please try again."
+    }
   }
 }

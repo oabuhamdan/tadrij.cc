@@ -1,0 +1,134 @@
+/* A01 chart: grid, two lines drawn in once, a ping on the newest point, legend, "Today" bubble. */
+.section {
+  flex: 2 1 460px;
+}
+
+.legend {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-caption);
+  list-style: none;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  inline-size: 14px;
+  block-size: 4px;
+  border-radius: 2px;
+}
+
+.joined {
+  background: var(--color-brand);
+}
+
+.lessons {
+  background: var(--color-amber-strong);
+}
+
+.frame {
+  position: relative;
+}
+
+.svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.grid {
+  fill: none;
+  stroke: var(--color-neutral-100);
+  stroke-width: 1;
+}
+
+.axis {
+  fill: var(--color-text-muted);
+  font-family: var(--font-latin);
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+}
+
+.area {
+  fill: var(--color-brand);
+  opacity: 0.1;
+}
+
+.line {
+  fill: none;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 2000;
+  animation: draw 1.6s ease-out both;
+}
+
+.joinedLine {
+  stroke: var(--color-brand);
+}
+
+.lessonsLine {
+  stroke: var(--color-amber-strong);
+  animation-delay: 0.2s;
+}
+
+.dot {
+  fill: var(--color-brand);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ping {
+  animation: ping 1.6s ease-out infinite;
+}
+
+.bubble {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-start: 14px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-size: var(--font-size-caption);
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 2000;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line,
+  .ping {
+    animation: none;
+  }
+
+  .ping {
+    display: none;
+  }
+}

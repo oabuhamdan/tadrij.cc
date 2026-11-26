@@ -1,0 +1,19 @@
+/* Grey blocks shaped like the key-number cards; the wide one stands for the chart. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+
+.card {
+  block-size: 140px;
+  border-radius: var(--radius-card);
+  background: var(--color-neutral-200);
+}
+
+.wide {
+  grid-column: 1 / -1;
+  block-size: 220px;
+  border-radius: var(--radius-panel);
+  background: var(--color-neutral-100);
+}

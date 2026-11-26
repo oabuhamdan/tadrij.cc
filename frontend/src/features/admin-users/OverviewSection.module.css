@@ -1,0 +1,33 @@
+/* A01 white card (radius 24, padding 22) with its title row. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-inline-size: 0;
+  padding: 22px;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+
+.flush {
+  padding: 0;
+  overflow-inline: auto;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.headFlush {
+  padding: 20px 22px 6px;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 19px;
+}

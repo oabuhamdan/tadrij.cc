@@ -1,0 +1,67 @@
+/* "Path health": table scrolls inside its card under 720px. */
+.manage {
+  color: var(--color-brand);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+}
+
+.table {
+  inline-size: 100%;
+  min-inline-size: 720px;
+  border-collapse: collapse;
+  font-size: var(--font-size-small);
+}
+
+.table th,
+.table td {
+  padding: 12px 10px;
+  border-block-start: 1px solid var(--color-neutral-100);
+  text-align: start;
+  vertical-align: middle;
+  font-weight: var(--font-weight-regular);
+}
+
+.table thead th {
+  border-block-start: 0;
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-inline-start: 22px;
+}
+
+.path {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cover {
+  flex: none;
+  inline-size: 52px;
+  block-size: 36px;
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+}
+
+.owner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.none {
+  color: var(--color-text-muted);
+}
+
+.number {
+  font-family: var(--font-latin);
+}
+
+.empty {
+  margin: 0;
+  padding: 16px 22px 22px;
+  color: var(--color-text-muted);
+}
