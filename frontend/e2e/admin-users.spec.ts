@@ -157,6 +157,20 @@ function seededRowsOf(page: Page) {
   });
 }
 
+/**
+ * Load every page of the directory ("Show more" until it is gone). The order is newest first
+ * (spec: `created_at` desc), so accounts other specs sign up push the seeded ones past page one.
+ */
+async function showEveryAccount(page: Page, moreLabel: string): Promise<void> {
+  await expect(rowsOf(page).first()).toBeVisible();
+  const more = page.getByRole("button", { name: moreLabel });
+  while (await more.isVisible()) {
+    const before = await rowsOf(page).count();
+    await more.click();
+    await expect(rowsOf(page)).not.toHaveCount(before);
+  }
+}
+
 async function expectNoHorizontalScroll(page: Page): Promise<void> {
   const overflow = await page.evaluate(
     () =>
@@ -204,6 +218,7 @@ test.describe("as the seeded admin", () => {
   }) => {
     const copy = COPY[lang];
     await page.goto("/admin/users");
+    await showEveryAccount(page, copy.more);
     await expect(page).toHaveTitle(copy.title);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       copy.heading,
@@ -236,7 +251,7 @@ test.describe("as the seeded admin", () => {
     await expect(
       seededRowsOf(page).filter({ hasText: copy.nour }),
     ).toContainText("—");
-    await expect(page.getByRole("button", { name: copy.more })).toHaveCount(0);
+    await expect(rowsOf(page)).toHaveCount(counts.all);
     await expectNoSeriousA11yViolations(page);
   });
 
@@ -246,6 +261,7 @@ test.describe("as the seeded admin", () => {
   }) => {
     const copy = COPY[lang];
     await page.goto("/admin/users");
+    await showEveryAccount(page, copy.more);
     await expect(seededRowsOf(page)).toHaveCount(7);
 
     await page.getByRole("searchbox", { name: copy.search }).fill("layla@");
@@ -278,6 +294,7 @@ test.describe("as the seeded admin", () => {
       page.getByRole("heading", { name: copy.emptyTitle }),
     ).toBeVisible();
     await page.getByRole("button", { name: copy.clear }).click();
+    await showEveryAccount(page, copy.more);
     await expect(seededRowsOf(page)).toHaveCount(7);
     await expect(
       page.getByRole("searchbox", { name: copy.search }),
@@ -331,6 +348,7 @@ test.describe("as the seeded admin", () => {
     ).toBeVisible();
     fail = false;
     await page.getByRole("button", { name: copy.retry, exact: true }).click();
+    await showEveryAccount(page, copy.more);
     await expect(seededRowsOf(page)).toHaveCount(7);
   });
 
@@ -340,6 +358,7 @@ test.describe("as the seeded admin", () => {
   }) => {
     const copy = ROLES[lang];
     await page.goto("/admin/users");
+    await showEveryAccount(page, COPY[lang].more);
     await expect(seededRowsOf(page)).toHaveCount(7);
     const nour = seededRowsOf(page).filter({ hasText: COPY[lang].nour });
     const opener = nour.getByRole("button", {
@@ -385,6 +404,7 @@ test.describe("as the seeded admin", () => {
     }) => {
       const copy = ROLES[lang];
       await page.goto("/admin/users");
+      await showEveryAccount(page, COPY[lang].more);
       const layla = rowsOf(page).filter({ hasText: COPY[lang].layla });
       await layla
         .getByRole("button", { name: copy.editOf(COPY[lang].layla) })
@@ -408,6 +428,7 @@ test.describe("as the seeded admin", () => {
   }) => {
     const copy = ROLES[lang];
     await page.goto("/admin/users");
+    await showEveryAccount(page, COPY[lang].more);
     await rowsOf(page)
       .filter({ hasText: "muna@" })
       .getByRole("button", { name: /.+/ })
@@ -425,6 +446,7 @@ test.describe("as the seeded admin", () => {
   }) => {
     const copy = ROLES[lang];
     await page.goto("/admin/users");
+    await showEveryAccount(page, COPY[lang].more);
     const ahmad = rowsOf(page).filter({ hasText: "ahmad@" });
     const opener = ahmad.getByRole("button", { name: /.+/ });
     const dialog = page.getByRole("dialog", { name: copy.title });
@@ -446,9 +468,10 @@ test.describe("as the seeded admin", () => {
     await expect(ahmad).not.toContainText(copy.admin);
   });
 
-  test("a phone has no horizontal page scroll", async ({ page }) => {
+  test("a phone has no horizontal page scroll", async ({ page, lang }) => {
     await page.setViewportSize(PHONE);
     await page.goto("/admin/users");
+    await showEveryAccount(page, COPY[lang].more);
     await expect(seededRowsOf(page)).toHaveCount(7);
     await expectNoHorizontalScroll(page);
   });
