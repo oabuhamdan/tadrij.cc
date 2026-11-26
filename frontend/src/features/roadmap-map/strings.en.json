@@ -36,7 +36,8 @@
     "available": "Available",
     "locked": "Locked",
     "fork": "Fork",
-    "milestone": "Milestone"
+    "milestone": "Milestone",
+    "done": "Completed"
   },
   "startHere": "Start here",
   "hint": "Tap any topic to see what is in it",

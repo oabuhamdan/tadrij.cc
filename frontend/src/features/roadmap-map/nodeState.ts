@@ -6,7 +6,38 @@
  */
 import type { MapNodeData } from "./mapTypes";
 
-export type NodeState = "available" | "locked" | "fork" | "milestone";
+export type NodeState =
+  | "available"
+  | "locked"
+  | "fork"
+  | "milestone"
+  | "done"
+  | "forkOpen"
+  | "forkDone";
+
+/** What the server says about one node of a student's path (`NodeProgress.state`). */
+export type ProgressState = "locked" | "available" | "done";
+
+/** True for the three diamond-shaped states of a fork. */
+export function isForkState(state: NodeState): boolean {
+  return state === "fork" || state === "forkOpen" || state === "forkDone";
+}
+
+/** A student's state of one node: the server's word, drawn as a fork or milestone where the node is one (spec: "Node states"). */
+export function studentState(
+  node: MapNodeData,
+  progress: ProgressState,
+): NodeState {
+  if (node.kind === "milestone") return "milestone";
+  if (node.kind === "fork") {
+    return progress === "done"
+      ? "forkDone"
+      : progress === "available"
+        ? "forkOpen"
+        : "fork";
+  }
+  return progress;
+}
 
 /** The visitor's state of one node. */
 export function visitorState(node: MapNodeData): NodeState {
@@ -29,6 +60,8 @@ export interface RingSegment {
   length: number;
   /** True when the owner has written this level; false draws the thin empty track. */
   written: boolean;
+  /** True when the student completed this level; the arc is drawn amber over the track. */
+  completed: boolean;
 }
 
 export const RING_RADIUS = 40;
@@ -38,11 +71,15 @@ const SEGMENT = (RING_CIRCUMFERENCE - 3 * GAP) / 3;
 const VISIBLE = SEGMENT - 5;
 
 /** The three ring arcs of a node with `available` written levels (design: `ring()` of RoadmapMap). */
-export function ringSegments(available: number): RingSegment[] {
+export function ringSegments(
+  available: number,
+  completed: number = 0,
+): RingSegment[] {
   return [0, 1, 2].map((index) => ({
     offset: 4 + index * (SEGMENT + GAP) + 2.5,
     length: VISIBLE,
     written: index < available,
+    completed: index < completed,
   }));
 }
 
@@ -58,6 +95,16 @@ export function monogram(shortTitle: string): string {
 /** The state word a screen reader hears: a fork is still "locked" to a visitor (design: `aria` of RoadmapMap). */
 export function spokenState(
   state: NodeState,
-): "available" | "locked" | "milestone" {
-  return state === "fork" ? "locked" : state;
+): "available" | "locked" | "milestone" | "done" {
+  if (state === "fork") return "locked";
+  if (state === "forkOpen") return "available";
+  if (state === "forkDone") return "done";
+  return state;
+}
+
+/** The word shown in lists and chips: as spoken, except a visitor's fork keeps its own name. */
+export function stateWord(
+  state: NodeState,
+): "available" | "locked" | "milestone" | "done" | "fork" {
+  return state === "fork" ? "fork" : spokenState(state);
 }

@@ -1,0 +1,42 @@
+.block {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.percent {
+  font-family: var(--font-latin);
+  font-size: 26px;
+}
+
+.toward {
+  color: var(--color-text-soft);
+  font-size: var(--font-size-small);
+}
+
+.track {
+  display: flex;
+  overflow: hidden;
+  block-size: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-200);
+}
+
+.fill {
+  border-radius: var(--radius-pill);
+  background: var(--color-brand);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fill {
+    transition: inline-size var(--motion-base, 200ms) ease;
+  }
+}

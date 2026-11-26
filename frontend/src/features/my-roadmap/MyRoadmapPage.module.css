@@ -1,0 +1,57 @@
+/* S03 inside the panel layout: header, progress bar card, map card. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-inline-size: 0;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  padding-block: 14px;
+  padding-inline: 16px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+}
+
+.progress {
+  display: flex;
+  flex: 1 1 340px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.map {
+  overflow: hidden;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: 20px;
+  background: var(--color-surface);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 10px;
+  padding-inline: 14px;
+  border-block-end: 1px solid var(--color-neutral-100);
+}
+
+.stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.stage > .map {
+  flex: 1 1 360px;
+  min-inline-size: 0;
+}

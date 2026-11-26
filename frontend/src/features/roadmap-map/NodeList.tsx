@@ -5,26 +5,29 @@ import { useLocalized } from "../../i18n/localized";
 import { depthText } from "./depthText";
 import type { MapNodeData } from "./mapTypes";
 import styles from "./NodeList.module.css";
-import { visitorState } from "./nodeState";
+import { stateWord, visitorState, type NodeState } from "./nodeState";
 
 interface NodeListProps {
   nodes: readonly MapNodeData[];
   selected: string | null;
   onSelect: (slug: string) => void;
+  /** A student's state per node slug; leave out for the visitor's list. */
+  nodeStates?: ReadonlyMap<string, NodeState>;
 }
 
 function NodeRow({
   node,
+  state,
   selected,
   onSelect,
 }: {
   node: MapNodeData;
+  state: NodeState;
   selected: boolean;
   onSelect: (slug: string) => void;
 }) {
   const { t } = useTranslation();
   const title = useLocalized(node.title);
-  const state = visitorState(node);
   const depth = depthText(node);
   return (
     <li className={styles.row}>
@@ -45,7 +48,7 @@ function NodeRow({
           <strong className={styles.title}>{title}</strong>
           <span className={styles.meta}>
             {t("roadmap-map:listRow", {
-              state: t(`roadmap-map:state.${state}`),
+              state: t(`roadmap-map:state.${stateWord(state)}`),
               depth: t(`roadmap-map:depthText.${depth.key}`, {
                 count: depth.count,
               }),
@@ -58,7 +61,12 @@ function NodeRow({
   );
 }
 
-export function NodeList({ nodes, selected, onSelect }: NodeListProps) {
+export function NodeList({
+  nodes,
+  selected,
+  onSelect,
+  nodeStates,
+}: NodeListProps) {
   const { t } = useTranslation();
   return (
     <ol className={styles.list} aria-label={t("roadmap-map:listLabel")}>
@@ -66,6 +74,7 @@ export function NodeList({ nodes, selected, onSelect }: NodeListProps) {
         <NodeRow
           key={node.slug}
           node={node}
+          state={nodeStates?.get(node.slug) ?? visitorState(node)}
           selected={selected === node.slug}
           onSelect={onSelect}
         />

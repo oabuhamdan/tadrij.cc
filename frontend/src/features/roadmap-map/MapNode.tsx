@@ -4,7 +4,12 @@ import { useLocalized } from "../../i18n/localized";
 import type { MapNodeData } from "./mapTypes";
 import styles from "./MapNode.module.css";
 import { NodeRing } from "./NodeRing";
-import { monogram, spokenState, type NodeState } from "./nodeState";
+import {
+  isForkState,
+  monogram,
+  spokenState,
+  type NodeState,
+} from "./nodeState";
 
 interface MapNodeProps {
   node: MapNodeData;
@@ -14,6 +19,8 @@ interface MapNodeProps {
   y: number;
   selected: boolean;
   isStart: boolean;
+  /** Depths the student completed; leave out for a visitor. */
+  completedDepths?: readonly string[];
   mirrored: boolean;
   dir: "ltr" | "rtl";
   /** `pointerType` tells touch (which waits for a possible double tap) from mouse and keyboard. */
@@ -56,6 +63,25 @@ function ForkIcon() {
   );
 }
 
+function CheckBadge() {
+  return (
+    <span className={styles.check} aria-hidden="true">
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M5 12l5 5 9-10" />
+      </svg>
+    </span>
+  );
+}
+
 function FlagIcon() {
   return (
     <svg
@@ -76,7 +102,7 @@ function FlagIcon() {
 
 /** The sign inside the node's circle. */
 function Sign({ node, state }: { node: MapNodeData; state: NodeState }) {
-  if (state === "fork") return <ForkIcon />;
+  if (isForkState(state)) return <ForkIcon />;
   if (state === "milestone") return <FlagIcon />;
   if (state === "locked") return <LockIcon />;
   return (
@@ -93,6 +119,7 @@ export function MapNode({
   y,
   selected,
   isStart,
+  completedDepths,
   mirrored,
   dir,
   onSelect,
@@ -121,9 +148,10 @@ export function MapNode({
           onSelect(node.slug, (event.nativeEvent as PointerEvent).pointerType);
         }}
       >
-        {state === "fork" || state === "milestone" ? null : (
+        {isForkState(state) || state === "milestone" ? null : (
           <NodeRing
             availableLevels={node.available_levels}
+            completedDepths={completedDepths}
             mirrored={mirrored}
           />
         )}
@@ -136,6 +164,7 @@ export function MapNode({
         >
           <Sign node={node} state={state} />
         </span>
+        {state === "done" ? <CheckBadge /> : null}
         {selected ? (
           <span className={styles.selected} aria-hidden="true" />
         ) : null}

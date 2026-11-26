@@ -15,9 +15,10 @@ export function isPathNotFound(error: unknown): boolean {
 }
 
 /** Loads the map; a missing path is final, other failures are retried by the user, not silently. */
-export function useRoadmapMap(slug: string) {
+export function useRoadmapMap(slug: string, enabled = true) {
   return useQuery({
     queryKey: ["path-map", slug],
+    enabled,
     queryFn: () =>
       ok(api.GET("/api/paths/{slug}/map", { params: { path: { slug } } })),
     retry: (count, error) => !isPathNotFound(error) && count < 1,

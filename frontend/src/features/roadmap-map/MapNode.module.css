@@ -52,6 +52,46 @@
   transform: rotate(45deg);
 }
 
+.forkOpen {
+  inset: 18px;
+  border: 3px solid var(--color-amber);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  transform: rotate(45deg);
+}
+
+.forkDone {
+  inset: 18px;
+  border: 3px solid var(--color-brand);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-brand);
+  transform: rotate(45deg);
+}
+
+.done {
+  border: 3px solid var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-surface);
+}
+
+.check {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: 26px;
+  block-size: 26px;
+  border: 2px solid var(--color-brand);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-brand);
+}
+
 .milestone {
   inset: 8px;
   border: 2px dashed var(--color-amber-deep);

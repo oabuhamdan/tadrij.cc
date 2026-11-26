@@ -1,0 +1,29 @@
+{
+  "title": "My roadmap",
+  "back": "Dashboard",
+  "crumb": "My roadmap: {{title}}",
+  "loading": "Loading your roadmap",
+  "progress": {
+    "label": "Progress on this path",
+    "toward": "toward {{depth}}"
+  },
+  "continue": {
+    "label": "Continue: {{topic}}",
+    "fork": "Choose your direction",
+    "finished": "You finished this path at {{depth}}.",
+    "deeper": "Aim for {{depth}}"
+  },
+  "target": {
+    "changed": "Your target is now {{depth}}. You can change it anytime.",
+    "saveFailed": "We could not save your target. Your choice was not changed."
+  },
+  "empty": {
+    "title": "No live path yet",
+    "body": "Once a roadmap is open you can follow your progress here.",
+    "link": "Browse roadmaps"
+  },
+  "error": {
+    "title": "We could not load your roadmap",
+    "body": "Check your connection and try again."
+  }
+}

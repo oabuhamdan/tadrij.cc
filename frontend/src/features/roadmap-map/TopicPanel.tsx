@@ -15,7 +15,7 @@ import {
 } from "../../design-system";
 import { useLanguage } from "../../i18n/useLanguage";
 import type { MapNodeData, PathMapData } from "./mapTypes";
-import { visitorState, type NodeState } from "./nodeState";
+import { stateWord, visitorState, type NodeState } from "./nodeState";
 import styles from "./TopicPanel.module.css";
 import { TopicBody } from "./TopicBody";
 import { isTopicNotFound, useTopicDetail } from "./useTopicDetail";
@@ -29,6 +29,8 @@ interface TopicPanelProps {
   onSelect: (slug: string) => void;
   onLevel: (depth: Depth) => void;
   onClose: () => void;
+  /** A student's state of this node; leave out for a visitor's. */
+  state?: NodeState;
   /** The extension area after the owner row (item 13 puts "From the community" here). */
   children?: ReactNode;
 }
@@ -47,7 +49,7 @@ function StateChip({ state }: { state: NodeState }) {
   const { t } = useTranslation();
   return (
     <span className={`${styles.chip} ${styles[state] ?? ""}`}>
-      {t(`roadmap-map:state.${state}`)}
+      {t(`roadmap-map:state.${stateWord(state)}`)}
     </span>
   );
 }
@@ -99,7 +101,7 @@ export function TopicPanel(props: TopicPanelProps) {
 
   if (query.isError && isTopicNotFound(query.error)) return <TopicMissing />;
 
-  const state = visitorState(node);
+  const state = props.state ?? visitorState(node);
   const title = node.title[lang];
   const content = query.isPending ? (
     <Skeleton />
@@ -114,6 +116,7 @@ export function TopicPanel(props: TopicPanelProps) {
     <TopicBody
       path={path}
       node={node}
+      state={props.state}
       detail={query.data}
       tryOut={props.tryOut}
       level={props.level}

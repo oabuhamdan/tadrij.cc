@@ -64,13 +64,20 @@
   font-weight: var(--font-weight-semibold);
 }
 
-.available {
+.done {
+  background: var(--color-mist);
+  color: var(--color-brand-deep);
+}
+
+.available,
+.forkOpen {
   background: var(--color-amber-soft);
   color: var(--color-amber-text);
 }
 
 .locked,
-.fork {
+.fork,
+.forkDone {
   background: var(--color-neutral-100);
   color: var(--color-text-soft);
 }

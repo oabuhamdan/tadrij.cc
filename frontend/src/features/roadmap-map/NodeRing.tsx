@@ -4,18 +4,24 @@ import styles from "./NodeRing.module.css";
 
 interface NodeRingProps {
   availableLevels: number;
+  /** Levels the student completed (ascending depths); empty for a visitor. */
+  completedDepths?: readonly string[];
   /** Mirror the ring in a right-to-left page, as the design does. */
   mirrored: boolean;
 }
 
-export function NodeRing({ availableLevels, mirrored }: NodeRingProps) {
+export function NodeRing({
+  availableLevels,
+  completedDepths = [],
+  mirrored,
+}: NodeRingProps) {
   return (
     <svg
       viewBox="0 0 88 88"
       aria-hidden="true"
       className={`${styles.ring} ${mirrored ? styles.mirrored : ""}`}
     >
-      {ringSegments(availableLevels).map((segment) => (
+      {ringSegments(availableLevels, completedDepths.length).map((segment) => (
         <circle
           key={segment.offset}
           cx="44"
@@ -25,7 +31,13 @@ export function NodeRing({ availableLevels, mirrored }: NodeRingProps) {
           strokeLinecap="round"
           strokeDasharray={`${segment.length.toFixed(2)} ${(RING_CIRCUMFERENCE - segment.length).toFixed(2)}`}
           strokeDashoffset={(-segment.offset).toFixed(2)}
-          className={segment.written ? styles.written : styles.empty}
+          className={
+            segment.completed
+              ? styles.completed
+              : segment.written
+                ? styles.written
+                : styles.empty
+          }
         />
       ))}
     </svg>

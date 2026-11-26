@@ -18,6 +18,8 @@ export interface MapParams {
   setDepth: (depth: Depth) => void;
   setView: (view: MapView) => void;
   selectTopic: (slug: string) => void;
+  /** Selects a topic with one of its level tabs open (one history entry). */
+  openLevel: (slug: string, level: Depth) => void;
   /** Clears the selection and its level without adding a history entry. */
   closeTopic: () => void;
   /** The level tab asked for in the address (`?level=`), or null for "the try-out depth". */
@@ -50,6 +52,12 @@ export function useMapParams(): MapParams {
       change((next) => {
         next.set("topic", slug);
         next.delete("level");
+      }, false);
+    },
+    openLevel: (slug, level) => {
+      change((next) => {
+        next.set("topic", slug);
+        next.set("level", level);
       }, false);
     },
     closeTopic: () => {

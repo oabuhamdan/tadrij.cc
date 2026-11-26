@@ -19,3 +19,8 @@
   stroke: var(--color-ring-track-off);
   stroke-width: 2.5px;
 }
+
+.completed {
+  stroke: var(--color-amber-strong);
+  stroke-width: 5px;
+}

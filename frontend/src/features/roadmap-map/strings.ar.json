@@ -40,7 +40,8 @@
     "available": "متاح",
     "locked": "مقفل",
     "fork": "تفرّع",
-    "milestone": "محطة"
+    "milestone": "محطة",
+    "done": "مكتمل"
   },
   "startHere": "ابدأ من هنا",
   "hint": "اضغط على أي موضوع لترى ما فيه",

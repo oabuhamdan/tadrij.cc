@@ -43,6 +43,24 @@
   background: var(--color-surface);
 }
 
+.done,
+.forkDone {
+  border: 3px solid var(--color-brand);
+  background: var(--color-brand);
+}
+
+.forkOpen {
+  border: 3px solid var(--color-amber);
+  background: var(--color-surface);
+  border-radius: 5px;
+  rotate: 45deg;
+}
+
+.forkDone {
+  border-radius: 5px;
+  rotate: 45deg;
+}
+
 .locked,
 .fork {
   border: 2px dashed var(--color-neutral-500);

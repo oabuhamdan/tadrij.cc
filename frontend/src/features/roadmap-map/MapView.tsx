@@ -14,7 +14,7 @@ import { physicalX, positionsOf } from "./layout";
 import type { MapNodeData } from "./mapTypes";
 import styles from "./MapView.module.css";
 import { MapNode } from "./MapNode";
-import { startNodeSlug, visitorState } from "./nodeState";
+import { startNodeSlug, visitorState, type NodeState } from "./nodeState";
 import { useTouchSelect } from "./useTouchSelect";
 import { useViewport } from "./useViewport";
 import { ZoomControls } from "./ZoomControls";
@@ -25,6 +25,10 @@ interface MapViewProps {
   selected: string | null;
   phone: boolean;
   onSelect: (slug: string) => void;
+  /** A student's state per node slug; leave out for the visitor's map (with its "Start here" flag). */
+  nodeStates?: ReadonlyMap<string, NodeState>;
+  /** The depths a student completed per node slug, for the ring fill. */
+  completedDepths?: ReadonlyMap<string, readonly string[]>;
 }
 
 export function MapView({
@@ -33,6 +37,8 @@ export function MapView({
   selected,
   phone,
   onSelect,
+  nodeStates,
+  completedDepths,
 }: MapViewProps) {
   const { t } = useTranslation();
   const { dir } = useLanguage();
@@ -119,11 +125,12 @@ export function MapView({
               <MapNode
                 key={node.slug}
                 node={node}
-                state={visitorState(node)}
+                state={nodeStates?.get(node.slug) ?? visitorState(node)}
                 x={centre.x}
                 y={centre.y}
                 selected={selected === node.slug}
-                isStart={start === node.slug}
+                isStart={!nodeStates && start === node.slug}
+                completedDepths={completedDepths?.get(node.slug)}
                 mirrored={mirrored}
                 dir={dir}
                 onSelect={touch.select}
@@ -146,7 +153,7 @@ export function MapView({
         onZoomOut={viewport.zoomOut}
         onFit={viewport.fitAll}
       />
-      {phone && startNode ? (
+      {phone && startNode && !nodeStates ? (
         <div className={styles.startRow}>
           <Button
             variant="primary"

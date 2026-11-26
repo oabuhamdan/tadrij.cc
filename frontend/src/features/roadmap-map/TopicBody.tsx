@@ -14,7 +14,7 @@ import type {
   PathMapData,
   TopicDetailData,
 } from "./mapTypes";
-import { visitorState } from "./nodeState";
+import { visitorState, type NodeState } from "./nodeState";
 import styles from "./TopicPanel.module.css";
 import { useSignUpHref } from "./useSignUpHref";
 
@@ -22,6 +22,8 @@ interface TopicBodyProps {
   path: PathMapData;
   node: MapNodeData;
   detail: TopicDetailData;
+  /** The node's state for a student; a visitor's is worked out from the node. */
+  state?: NodeState;
   tryOut: Depth;
   level: Depth | null;
   onSelect: (slug: string) => void;
@@ -130,6 +132,7 @@ function Levels({
 export function TopicBody({
   path,
   node,
+  state: studentNodeState,
   detail,
   tryOut,
   level,
@@ -140,7 +143,7 @@ export function TopicBody({
   const { t } = useTranslation();
   const { lang } = useLanguage();
   const { viewer } = useViewer();
-  const state = visitorState(node);
+  const state = studentNodeState ?? visitorState(node);
   const isTopic = detail.kind === "topic";
 
   return (
@@ -159,7 +162,7 @@ export function TopicBody({
         items={detail.leads_to}
         onSelect={onSelect}
       />
-      {state === "locked" ? (
+      {state === "locked" && !studentNodeState ? (
         <div className={styles.lockedNote}>
           {t("roadmap-map:panel.lockedNote")}
         </div>
