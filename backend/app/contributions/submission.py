@@ -27,6 +27,7 @@ from app.core.i18n import Localized
 from app.core.pagination import PageParams
 from app.roadmap_map.models import TopicLevel
 from app.roadmaps.models import Path, Topic
+from app.trainers.models import Trainer
 
 MAX_OPEN_CONTRIBUTIONS = 20
 COUNTED_AS_OPEN = ("in_review", "changes_requested", "snoozed")
@@ -74,7 +75,7 @@ def submit(
         submitted_at=clock.now(),
     )
     _insert_unless_duplicate(session, contribution)
-    return my_contribution(contribution, path, topic)
+    return my_contribution(contribution, path, topic, _owner(session, path))
 
 
 def my_contributions(
@@ -88,9 +89,10 @@ def my_contributions(
     """
     counts = _counts(session, account_id)
     query = (
-        select(Contribution, Topic, Path)
+        select(Contribution, Topic, Path, Trainer)
         .join(Topic, Topic.id == Contribution.topic_id)
         .join(Path, Path.id == Topic.path_id)
+        .outerjoin(Trainer, Trainer.id == Path.owner_id)
         .where(Contribution.account_id == account_id)
     )
     if status != "all":
@@ -102,7 +104,7 @@ def my_contributions(
         .offset(page.offset)
     )
     return MyContributionsPage(
-        items=[my_contribution(c, path, topic) for c, topic, path in rows],
+        items=[my_contribution(c, path, topic, owner) for c, topic, path, owner in rows],
         total=getattr(counts, status),
         limit=page.limit,
         offset=page.offset,
@@ -143,7 +145,7 @@ def resend(
     _flush_unless_duplicate(session)
     topic = session.get_one(Topic, contribution.topic_id)
     path = session.get_one(Path, topic.path_id)
-    return my_contribution(contribution, path, topic)
+    return my_contribution(contribution, path, topic, _owner(session, path))
 
 
 def targets(session: Session) -> list[TargetPath]:
@@ -179,7 +181,14 @@ def targets(session: Session) -> list[TargetPath]:
     ]
 
 
-def my_contribution(contribution: Contribution, path: Path, topic: Topic) -> MyContribution:
+def _owner(session: Session, path: Path) -> Trainer | None:
+    """The path's owner (a trainer), if it has one."""
+    return None if path.owner_id is None else session.get(Trainer, path.owner_id)
+
+
+def my_contribution(
+    contribution: Contribution, path: Path, topic: Topic, owner: Trainer | None
+) -> MyContribution:
     """The author's view of a contribution; the note is shown only for a decision or request."""
     shown = contribution.status in NOTE_SHOWN_FOR
     return MyContribution(
@@ -190,7 +199,11 @@ def my_contribution(contribution: Contribution, path: Path, topic: Topic) -> MyC
         url=contribution.url,
         reason=contribution.reason,
         topic=TopicRef(slug=topic.slug, title=Localized(ar=topic.title_ar, en=topic.title_en)),
-        path=PathRef(slug=path.slug, title=Localized(ar=path.title_ar, en=path.title_en)),
+        path=PathRef(
+            slug=path.slug,
+            title=Localized(ar=path.title_ar, en=path.title_en),
+            owner_name=Localized(ar=owner.name_ar, en=owner.name_en) if owner else None,
+        ),
         depth=contribution.depth,
         note=contribution.reviewer_note if shown else None,
         submitted_at=contribution.submitted_at,

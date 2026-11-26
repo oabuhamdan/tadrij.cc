@@ -113,12 +113,13 @@ class ContributionEdit(BaseModel):
 
 
 class PathRef(BaseModel):
-    """The path a contribution belongs to."""
+    """The path a contribution belongs to, with its owner's name for the note (null if none)."""
 
     model_config = ConfigDict(extra="forbid")
 
     slug: str
     title: Localized
+    owner_name: Localized | None = None
 
 
 class MyContribution(BaseModel):

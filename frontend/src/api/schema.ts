@@ -563,9 +563,10 @@ export interface components {
         };
         /**
          * PathRef
-         * @description The path a contribution belongs to.
+         * @description The path a contribution belongs to, with its owner's name for the note (null if none).
          */
         app__contributions__schemas__PathRef: {
+            owner_name?: components["schemas"]["Localized"] | null;
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];

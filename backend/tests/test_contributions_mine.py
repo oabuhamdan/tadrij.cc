@@ -58,6 +58,7 @@ def test_nour_sees_her_four_rows_newest_first_with_counts(nour: TestClient) -> N
     assert changes["note"] and changes["can_resend"] is True
     assert accepted["note"] and declined["note"]
     assert {"topic", "path", "reason", "useful_count", "submitted_at"} <= review.keys()
+    assert review["path"]["owner_name"] and set(review["path"]["owner_name"]) == {"ar", "en"}
     assert not {"account_id", "email", "hidden_at", "reviewed_by_account_id"} & review.keys()
 
 

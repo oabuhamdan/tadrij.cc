@@ -133,7 +133,7 @@ def test_the_database_refuses_invalid_rows_and_a_second_vote(db_session: Session
         db_session.flush()
 
 
-def test_seeding_twice_changes_nothing_and_creates_the_ten_samples(db_session: Session) -> None:
+def test_seeding_twice_changes_nothing_and_creates_the_eleven_samples(db_session: Session) -> None:
     def counts() -> tuple[int, int, int]:
         return (
             db_session.scalar(select(func.count()).select_from(Contribution)) or 0,
@@ -146,7 +146,7 @@ def test_seeding_twice_changes_nothing_and_creates_the_ten_samples(db_session: S
         step.run(db_session)
     db_session.flush()
     assert counts() == before
-    assert before[0] == 10
+    assert before[0] == 11
     emails = set(db_session.scalars(select(Account.email)))
     assert {"ahmad@masar.example", "rana@masar.example"} <= emails
 

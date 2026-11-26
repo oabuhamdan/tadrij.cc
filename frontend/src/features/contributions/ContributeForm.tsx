@@ -5,14 +5,13 @@
  */
 import { useRef, useState, type ReactNode, type SubmitEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { ApiError } from "../../api/ApiError";
 import { Alert, Button, Field } from "../../design-system";
 import styles from "./ContributeForm.module.css";
+import { failureKey, serverFieldErrors } from "./submitErrors";
 import {
   REASON_MAX,
   TITLE_MAX,
   URL_MAX,
-  errorKeyForReason,
   validateSuggestion,
   type SuggestionErrors,
   type SuggestionField,
@@ -43,30 +42,6 @@ interface ContributeFormProps {
   picker?: ReactNode;
   onSent: () => void;
   onCancel: () => void;
-}
-
-/** The field errors a 422 or the 409 duplicate names; `null` when none belongs to a field. */
-function serverFieldErrors(error: unknown): SuggestionErrors | null {
-  if (
-    !(error instanceof ApiError) ||
-    (error.status !== 422 && error.status !== 409)
-  )
-    return null;
-  const errors: SuggestionErrors = {};
-  for (const field of FIELDS) {
-    const reason = error.fields[field];
-    const key = reason ? errorKeyForReason(field, reason) : undefined;
-    if (key) errors[field] = key;
-  }
-  return Object.keys(errors).length > 0 ? errors : null;
-}
-
-/** The alert a failure without a field shows: too many open, waiting, or a generic failure. */
-function failureKey(error: unknown): "tooManyOpen" | "rateLimited" | "generic" {
-  if (error instanceof ApiError && error.code === "too_many_open")
-    return "tooManyOpen";
-  if (error instanceof ApiError && error.status === 429) return "rateLimited";
-  return "generic";
 }
 
 export function ContributeForm(props: ContributeFormProps) {

@@ -67,6 +67,10 @@
       "generic": {
         "title": "The suggestion was not sent",
         "body": "Something went wrong. What you typed is kept; try again."
+      },
+      "notEditable": {
+        "title": "This suggestion can no longer be edited",
+        "body": "Its status changed. The list was refreshed."
       }
     }
   },
@@ -78,5 +82,75 @@
     "path": "Path",
     "topic": "Topic",
     "level": "Level"
+  },
+  "my": {
+    "title": "My contributions",
+    "intro": "What you suggested to paths, and where it is in review.",
+    "crumb": "My contributions",
+    "backLabel": "My dashboard",
+    "new": "+ Suggest a new resource",
+    "tabs": "Filter by status",
+    "tab": {
+      "all": "All",
+      "in_review": "In review",
+      "accepted": "Accepted",
+      "changes_requested": "Needs changes"
+    },
+    "chip": {
+      "in_review": "In review",
+      "accepted": "Accepted and published",
+      "changes_requested": "Changes requested",
+      "not_accepted": "Not accepted"
+    },
+    "where": "{{topic}}, {{level}}",
+    "when": {
+      "sent": "Sent {{age}}",
+      "sentNow": "Sent just now",
+      "resent": "Sent again {{age}}",
+      "resentNow": "Sent again just now",
+      "accepted": "Accepted {{age}}",
+      "acceptedNow": "Accepted just now",
+      "reviewed": "Reviewed {{age}}",
+      "reviewedNow": "Reviewed just now"
+    },
+    "noteBy": "{{owner}}:",
+    "ownerFallback": "Path owner",
+    "duplicateNote": "This link is already suggested for this topic level.",
+    "seeInTopic": "See it in the topic",
+    "useful_one": "{{count}} person found it useful",
+    "useful_other": "{{count}} people found it useful",
+    "resend": "I edited it, resend",
+    "opensNewTab": "(opens in a new tab)",
+    "loading": "Loading your contributions",
+    "error": {
+      "title": "Your contributions could not load",
+      "body": "Try again in a moment."
+    },
+    "empty": {
+      "all": {
+        "title": "You have not suggested anything yet",
+        "body": "Found a resource that helped you? Suggest it to a path."
+      },
+      "in_review": {
+        "title": "Nothing is waiting for review",
+        "body": "New suggestions appear here until the path owner decides."
+      },
+      "accepted": {
+        "title": "No accepted suggestions yet",
+        "body": "Accepted ones appear in their topic under your name."
+      },
+      "changes_requested": {
+        "title": "Nothing needs changes",
+        "body": "When a path owner asks for changes, you can edit and resend here."
+      }
+    },
+    "showMore": "Show more",
+    "loadingMore": "Loading",
+    "resendSent": "Sent again for review",
+    "edit": {
+      "heading": "Edit and resend",
+      "send": "Resend for review",
+      "cancel": "Cancel"
+    }
   }
 }

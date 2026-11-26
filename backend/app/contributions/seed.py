@@ -28,6 +28,7 @@ NEW_AUTHORS = {
     "hiba@masar.example": "هبة النجّار",
     "sameer@masar.example": "سامر عيسى",
     "rana@masar.example": "رنا القاسم",
+    "salma@masar.example": "سلمى الخطيب",
 }
 
 
@@ -182,6 +183,19 @@ SAMPLES = (
         "declined",
         _days(14),
         "نفضّل المصادر المجانية حتى يصل إليها الجميع.",
+    ),
+    # a second student with one open request, so the resend journey runs against the real API
+    Sample(
+        "git-branching",
+        "salma@masar.example",
+        "git",
+        1,
+        "article",
+        "شرح الفروع في Git بالرسوم",
+        "رسوم توضّح كيف تنفصل الفروع وتندمج.",
+        "changes_requested",
+        _days(3),
+        "الشرح جيد، أضيفي مثالاً عن حلّ التعارض.",
     ),
 )
 

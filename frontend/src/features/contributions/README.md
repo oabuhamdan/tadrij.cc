@@ -16,3 +16,12 @@ Community contributions: a learner suggests a resource for a topic level, the pa
 - `POST /api/paths/{slug}/topics/{topic}/contributions` (`useSubmitContribution`); the new row is in review, so the public list is not refetched.
 - Strings: namespace `contributions` (EN and AR).
 - Journeys: `frontend/e2e/contributions.spec.ts`.
+
+## My contributions (feature `my-contributions`)
+- Route `/my/contributions` (`routes.tsx`, lazy `MyContributionsPage`) in the student `PanelLayout` (side item `contrib`, back to `/dashboard`). A visitor sees the panel sign-in prompt from the layout guard.
+- Data: `GET /api/me/contributions?status&limit&offset` (`useMyContributions`, 20 per page, "Show more"); the four tab counts come with every page. The tab is `?status=all|in_review|accepted|changes_requested` (`ContributionTabs`, `aria-pressed`); "Not accepted" rows (declined, duplicate) show under All.
+- `statusGroup.ts` maps the raw status to chip, the "when" stamp and the default note of a duplicate; `relativeAge.ts` turns a timestamp into "2 hours ago" from `useNow` (Vitest for both).
+- The owner note names the path owner from the row's `path.owner_name` (`GET /api/me/contributions`); it falls back to "Path owner".
+- `changes_requested` rows (`can_resend`) open `EditResendForm`, prefilled, same checks as the submit form; `POST /api/me/contributions/{id}/resend` (`useResend`) moves the row to In review, refreshes list and counts and shows a toast. 409 `not_editable` and other failures without a field show an `Alert`; field errors (including 409 duplicate link) sit on the field (`submitErrors.ts`, shared with `ContributeForm`).
+- "+ Suggest a new resource" opens `ContributeDialog`; sending invalidates the list.
+- Journeys: `frontend/e2e/my-contributions.spec.ts` (the resend is answered by a route stub over the real list because the shared e2e database has one changes-requested row; one real send per run because the account limit is five a minute on a frozen clock).
