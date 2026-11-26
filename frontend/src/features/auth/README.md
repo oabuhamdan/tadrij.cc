@@ -30,7 +30,7 @@ The sign-in and sign-up screen P12 (roadmap item 3, spec `.scratch/auth/spec.md`
 ## Rules
 
 - design note `n_P12`: Sign up goes to onboarding (`ONBOARDING_PATH`, item 6); "Keep browsing without an account" goes to the roadmaps.
-- A signed-in viewer never sees the page: they go (replace) to a safe `next`, else `/dashboard`. Straight after sign-up they go to onboarding.
+- A signed-in viewer never sees the page: they go (replace) to a safe `next`, else `/dashboard`. Straight after sign-up they go to onboarding, except when `next` is an `/invite/<token>` path (`signUpArrival`): then back to the invitation so the invitee can accept it.
 - `next` is used only when it is an in-app path: one leading `/`, no `//`, no backslash, no control characters, at most 512 characters, not `/sign-in` or `/sign-up`.
 - The browser checks the server's rules so each field says what is wrong at once; the server stays the authority and its 422 reasons show the same texts. 409 shows "An account with this email already exists." with "Sign in instead"; 429 and anything else show their alerts.
 - Sign in checks only that both fields are filled (the server does not reveal its rules). A 401, whichever was wrong, shows "Email or password is incorrect.", clears the password and focuses the email; 429 and anything else show their alerts. Success goes to a safe `next`, else `/dashboard` (design note `n_P12`: sign in → S02).

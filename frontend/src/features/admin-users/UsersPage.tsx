@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { PanelLayout, usePageTitle } from "../../app/shell";
 import { Alert, Button, EmptyState, ErrorState, LoadingState } from "../../design-system";
+import { InviteTrainerModal } from "./InviteTrainerModal";
 import { UsersTable } from "./UsersTable";
 import { UsersToolbar } from "./UsersToolbar";
 import styles from "./UsersPage.module.css";
@@ -38,6 +39,7 @@ function Directory() {
   const q = params.get("q") ?? "";
   const role = roleParam(params.get("role"));
   const [typed, setTyped] = useState(q);
+  const [inviting, setInviting] = useState(false);
 
   // A search typed in the box is applied to the address after a short pause.
   useEffect(() => {
@@ -77,10 +79,16 @@ function Directory() {
 
   return (
     <div className={styles.page}>
-      <div>
-        <h1 className={styles.title}>{t("admin-users:users.title")}</h1>
-        <p className={styles.lead}>{t("admin-users:users.subtitle")}</p>
+      <div className={styles.head}>
+        <div>
+          <h1 className={styles.title}>{t("admin-users:users.title")}</h1>
+          <p className={styles.lead}>{t("admin-users:users.subtitle")}</p>
+        </div>
+        <Button size="md" onClick={() => setInviting(true)}>
+          {t("admin-users:invite.open")}
+        </Button>
       </div>
+      <InviteTrainerModal open={inviting} onClose={() => setInviting(false)} />
       <UsersToolbar search={typed} onSearch={setTyped} role={role} onRole={chooseRole} counts={counts} />
       <Results query={query} onClear={clearFilters} />
       <span className={styles.hint}>{t("admin-users:users.hint")}</span>

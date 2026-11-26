@@ -125,6 +125,38 @@ function rowsOf(page: Page) {
     .filter({ has: page.getByRole("rowheader") });
 }
 
+type RoleCountsBody = Record<
+  "all" | "student" | "trainer" | "owner" | "admin",
+  number
+>;
+
+/** The pill totals the API reports for each role, read as the signed-in admin through the page. */
+async function roleCounts(page: Page): Promise<RoleCountsBody> {
+  const response = await page.request.get("/api/admin/users?limit=1");
+  expect(response.ok()).toBe(true);
+  const body = (await response.json()) as { counts: RoleCountsBody };
+  return body.counts;
+}
+
+const PILL_ORDER = ["all", "student", "trainer", "owner", "admin"] as const;
+
+/** The exact label of pill `index`: its fixed words from the copy plus that role's API total. */
+function pillLabel(
+  label: string,
+  index: number,
+  counts: RoleCountsBody,
+): string {
+  const words = label.replace(/\s*\(\d+\)$/, "");
+  return `${words} (${counts[PILL_ORDER[index] ?? "all"]})`;
+}
+
+/** The seven seeded accounts only: other specs sign people up in the same database. */
+function seededRowsOf(page: Page) {
+  return rowsOf(page).filter({
+    hasText: /(ahmad|khaled|layla|muna|nour|omar|sara)@masar\.example/,
+  });
+}
+
 async function expectNoHorizontalScroll(page: Page): Promise<void> {
   const overflow = await page.evaluate(
     () =>
@@ -187,10 +219,13 @@ test.describe("as the seeded admin", () => {
     const pills = page
       .getByRole("group", { name: copy.filter })
       .getByRole("button");
-    await expect(pills).toHaveText([...copy.pills]);
+    const counts = await roleCounts(page);
+    await expect(pills).toHaveText(
+      copy.pills.map((label, i) => pillLabel(label, i, counts)),
+    );
     await expect(pills.first()).toHaveAttribute("aria-pressed", "true");
 
-    await expect(rowsOf(page)).toHaveCount(7);
+    await expect(seededRowsOf(page)).toHaveCount(7);
     const layla = rowsOf(page).filter({ hasText: copy.layla });
     await expect(layla).toContainText(copy.ownerTag);
     await expect(layla).toContainText(copy.webPath);
@@ -198,9 +233,9 @@ test.describe("as the seeded admin", () => {
     await expect(layla.locator("[dir='ltr']")).toHaveText(
       "layla@masar.example",
     );
-    await expect(rowsOf(page).filter({ hasText: copy.nour })).toContainText(
-      "—",
-    );
+    await expect(
+      seededRowsOf(page).filter({ hasText: copy.nour }),
+    ).toContainText("—");
     await expect(page.getByRole("button", { name: copy.more })).toHaveCount(0);
     await expectNoSeriousA11yViolations(page);
   });
@@ -211,13 +246,16 @@ test.describe("as the seeded admin", () => {
   }) => {
     const copy = COPY[lang];
     await page.goto("/admin/users");
-    await expect(rowsOf(page)).toHaveCount(7);
+    await expect(seededRowsOf(page)).toHaveCount(7);
 
     await page.getByRole("searchbox", { name: copy.search }).fill("layla@");
     await expect(page).toHaveURL(/[?&]q=layla%40/);
     await expect(rowsOf(page)).toHaveCount(1);
     await expect(
-      page.getByRole("button", { name: copy.pills[0] ?? "" }),
+      page.getByRole("button", {
+        name: pillLabel(copy.pills[0] ?? "", 0, await roleCounts(page)),
+        exact: true,
+      }),
     ).toBeVisible();
 
     await page.getByRole("button", { name: copy.owners }).click();
@@ -240,7 +278,7 @@ test.describe("as the seeded admin", () => {
       page.getByRole("heading", { name: copy.emptyTitle }),
     ).toBeVisible();
     await page.getByRole("button", { name: copy.clear }).click();
-    await expect(rowsOf(page)).toHaveCount(7);
+    await expect(seededRowsOf(page)).toHaveCount(7);
     await expect(
       page.getByRole("searchbox", { name: copy.search }),
     ).toHaveValue("");
@@ -293,7 +331,7 @@ test.describe("as the seeded admin", () => {
     ).toBeVisible();
     fail = false;
     await page.getByRole("button", { name: copy.retry, exact: true }).click();
-    await expect(rowsOf(page)).toHaveCount(7);
+    await expect(seededRowsOf(page)).toHaveCount(7);
   });
 
   test("Edit roles grants and revokes trainer, shows each guard's reason, and keeps focus", async ({
@@ -302,8 +340,8 @@ test.describe("as the seeded admin", () => {
   }) => {
     const copy = ROLES[lang];
     await page.goto("/admin/users");
-    await expect(rowsOf(page)).toHaveCount(7);
-    const nour = rowsOf(page).filter({ hasText: COPY[lang].nour });
+    await expect(seededRowsOf(page)).toHaveCount(7);
+    const nour = seededRowsOf(page).filter({ hasText: COPY[lang].nour });
     const opener = nour.getByRole("button", {
       name: copy.editOf("نور سليمان"),
     });
@@ -411,7 +449,7 @@ test.describe("as the seeded admin", () => {
   test("a phone has no horizontal page scroll", async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto("/admin/users");
-    await expect(rowsOf(page)).toHaveCount(7);
+    await expect(seededRowsOf(page)).toHaveCount(7);
     await expectNoHorizontalScroll(page);
   });
 });

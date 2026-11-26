@@ -36,3 +36,11 @@ export function withNext(path: string, next: string | null): string {
   const safe = safeNext(next);
   return safe ? `${path}?${new URLSearchParams({ next: safe }).toString()}` : path;
 }
+
+const INVITATION_PATH = /^\/invite\/[^/?#]+$/;
+
+/** Where a new account lands after sign-up: a safe `next` only when it is an `/invite/<token>` path, else `null` (onboarding). */
+export function signUpArrival(next: string | null | undefined): string | null {
+  const safe = safeNext(next);
+  return safe && INVITATION_PATH.test(pathnameOf(safe)) ? safe : null;
+}

@@ -63,5 +63,62 @@
       "owns_paths": "Reassign this person's paths before removing the trainer role.",
       "user_not_found": "This account no longer exists."
     }
+  },
+  "invite": {
+    "open": "+ Invite a trainer",
+    "title": "Invite a trainer",
+    "email": "Email address",
+    "emailHint": "We email a link that works once and expires after 14 days.",
+    "profile": "Link to a trainer profile (optional)",
+    "profileHint": "The person becomes this trainer when they accept.",
+    "noProfile": "No profile yet",
+    "profilesError": "The profiles did not load. You can still invite by email.",
+    "send": "Send invitation",
+    "sending": "Sending…",
+    "sent": "Invitation sent to {{email}}",
+    "error": {
+      "already_trainer": "This person is already a trainer.",
+      "trainer_profile_taken": "This trainer profile already belongs to an account.",
+      "mail_unavailable": "The email could not be sent right now. Nothing was saved; please try again.",
+      "trainer_not_found": "This trainer profile no longer exists."
+    }
+  },
+  "accept": {
+    "title": "Trainer invitation",
+    "crumb": "Invitation",
+    "loading": "Checking the invitation…",
+    "accept": "Accept the invitation",
+    "accepting": "Accepting…",
+    "home": "Back to Home",
+    "visitor": {
+      "title": "You are invited to teach on Masar",
+      "body": "Sign in, or create an account with the email address the invitation was sent to, then come back here to accept.",
+      "signIn": "Sign in",
+      "signUp": "Sign up"
+    },
+    "signedIn": {
+      "title": "You are invited to become a trainer on Masar",
+      "body": "Press Accept to join as a trainer."
+    },
+    "success": {
+      "title": "You are now a trainer",
+      "body": "Your account has the trainer role. Welcome to the team.",
+      "ownerNote": "The owner panel appears once a path is assigned to you.",
+      "panel": "Open the student panel",
+      "trainers": "See the trainers page"
+    },
+    "notFound": {
+      "title": "This invitation is not available",
+      "body": "The link is wrong or it has already been used."
+    },
+    "expired": {
+      "title": "This invitation has expired",
+      "body": "Invitations last 14 days. Ask an admin to send you a new one."
+    },
+    "wrongAccount": {
+      "title": "This invitation is for a different account",
+      "body": "This invitation was sent to a different email address. Sign in with the email the invitation was sent to.",
+      "signOut": "Sign out"
+    }
   }
 }

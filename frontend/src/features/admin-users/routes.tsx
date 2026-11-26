@@ -8,4 +8,10 @@ export const routes: RouteObject[] = [
       Component: (await import("./UsersPage")).UsersPage,
     }),
   },
+  {
+    path: "invite/:token",
+    lazy: async () => ({
+      Component: (await import("./AcceptInvitationPage")).AcceptInvitationPage,
+    }),
+  },
 ];

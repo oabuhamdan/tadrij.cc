@@ -1,0 +1,25 @@
+/* Invite a trainer dialog body: email, optional profile select, errors, actions. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.email {
+  text-align: start;
+}
+
+.retry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-small);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}

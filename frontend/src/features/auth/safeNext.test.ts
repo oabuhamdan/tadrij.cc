@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NEXT_MAX_LENGTH, safeNext, withNext } from "./safeNext";
+import { NEXT_MAX_LENGTH, safeNext, signUpArrival, withNext } from "./safeNext";
 
 describe("safeNext", () => {
   it.each(["/", "/roadmaps", "/courses/web?tab=lessons#l3", "/my/roadmap"])("accepts the in-app path %s", (path) => {
@@ -37,5 +37,16 @@ describe("withNext", () => {
     expect(withNext("/sign-in", "/courses/web?x=1")).toBe("/sign-in?next=%2Fcourses%2Fweb%3Fx%3D1");
     expect(withNext("/sign-in", "//evil.example")).toBe("/sign-in");
     expect(withNext("/sign-in", null)).toBe("/sign-in");
+  });
+});
+
+describe("signUpArrival", () => {
+  it("returns only an invitation path", () => {
+    expect(signUpArrival("/invite/abc123")).toBe("/invite/abc123");
+    expect(signUpArrival("/courses/web")).toBeNull();
+    expect(signUpArrival("/invite/")).toBeNull();
+    expect(signUpArrival("/invite/a/b")).toBeNull();
+    expect(signUpArrival("//invite/abc")).toBeNull();
+    expect(signUpArrival(null)).toBeNull();
   });
 });
