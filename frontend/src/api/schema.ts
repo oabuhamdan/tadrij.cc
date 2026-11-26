@@ -256,6 +256,130 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/live/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Calendar
+         * @description Sessions starting in the instant window [from, to), at most 62 days; no private URLs.
+         */
+        get: operations["calendar_api_live_calendar_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/live/paths": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Session Paths
+         * @description The live paths that have sessions, for the path filter chips.
+         */
+        get: operations["list_session_paths_api_live_paths_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/live/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Sessions
+         * @description Upcoming (not yet ended) or past sessions with a recording; filter by path or trainer.
+         */
+        get: operations["list_sessions_api_live_sessions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/live/sessions/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Session
+         * @description One session page; the join link only for the registered viewer inside the window.
+         */
+        get: operations["get_session_api_live_sessions__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/live/sessions/{slug}/calendar.ics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Session Calendar File
+         * @description Download one session as a calendar file; an unknown or malformed slug is 404.
+         */
+        get: operations["session_calendar_file_api_live_sessions__slug__calendar_ics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/live/sessions/{slug}/registration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Register
+         * @description Register the signed-in student: 201 the first time, 200 after; 409 once ended.
+         */
+        put: operations["register_api_live_sessions__slug__registration_put"];
+        post?: never;
+        /**
+         * Unregister
+         * @description Cancel the signed-in student's own registration (idempotent); 409 once ended.
+         */
+        delete: operations["unregister_api_live_sessions__slug__registration_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/paths/{slug}/target": {
         parameters: {
             query?: never;
@@ -483,6 +607,14 @@ export interface components {
             message: string;
         };
         /**
+         * CalendarWindow
+         * @description The calendar response: every session whose start falls inside the requested window.
+         */
+        CalendarWindow: {
+            /** Items */
+            items: components["schemas"]["LiveSessionCard"][];
+        };
+        /**
          * ContactMessageIn
          * @description A contact message as typed on the page (strings are stripped before length checks).
          */
@@ -707,6 +839,103 @@ export interface components {
             summary: components["schemas"]["Localized"];
         };
         /**
+         * LinkedTopic
+         * @description The topic a session is about, by slug and title.
+         */
+        LinkedTopic: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * LivePathRef
+         * @description The path a session belongs to, by slug and title.
+         */
+        LivePathRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * LiveSessionCard
+         * @description One session in a list or on the calendar; `status` is as of the request.
+         */
+        LiveSessionCard: {
+            /** Duration Minutes */
+            duration_minutes: number;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** Has Recording */
+            has_recording: boolean;
+            path: components["schemas"]["LivePathRef"];
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "zoom" | "teams";
+            /** Slug */
+            slug: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "upcoming" | "starting_soon" | "live" | "ended";
+            title: components["schemas"]["Localized"];
+            trainer: components["schemas"]["SessionTrainer"];
+        };
+        /**
+         * LiveSessionDetail
+         * @description One session page (P07); `viewer` is null for a visitor.
+         */
+        LiveSessionDetail: {
+            description: components["schemas"]["Localized"] | null;
+            /** Duration Minutes */
+            duration_minutes: number;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** Has Recording */
+            has_recording: boolean;
+            linked: components["schemas"]["SessionLinked"];
+            path: components["schemas"]["LivePathRef"];
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "zoom" | "teams";
+            /** Prepare */
+            prepare: components["schemas"]["Localized"][];
+            /** Recording Embed Url */
+            recording_embed_url: string | null;
+            /** Recording Url */
+            recording_url: string | null;
+            /** Slug */
+            slug: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "upcoming" | "starting_soon" | "live" | "ended";
+            title: components["schemas"]["Localized"];
+            trainer: components["schemas"]["SessionTrainerDetail"];
+            viewer: components["schemas"]["RegistrationState"] | null;
+        };
+        /**
          * Localized
          * @description A text in both site languages; the frontend picks the reader's language.
          */
@@ -836,6 +1065,17 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[LiveSessionCard] */
+        Page_LiveSessionCard_: {
+            /** Items */
+            items: components["schemas"]["LiveSessionCard"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
         /** Page[PathCard] */
         Page_PathCard_: {
             /** Items */
@@ -951,6 +1191,18 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
+         * RegistrationState
+         * @description A student's registration; `join_url` and `can_join` only inside the join window.
+         */
+        RegistrationState: {
+            /** Can Join */
+            can_join: boolean;
+            /** Join Url */
+            join_url: string | null;
+            /** Registered */
+            registered: boolean;
+        };
+        /**
          * ResourceLinkOut
          * @description An extra labelled https link in a resource's details.
          */
@@ -980,6 +1232,45 @@ export interface components {
             title: components["schemas"]["Localized"];
             /** Url */
             url: string | null;
+        };
+        /**
+         * SessionLinked
+         * @description What a session is linked to: its path and, optionally, a topic and a level.
+         */
+        SessionLinked: {
+            /** Level */
+            level: ("essentials" | "practitioner" | "mastery") | null;
+            path: components["schemas"]["LivePathRef"];
+            topic: components["schemas"]["LinkedTopic"] | null;
+        };
+        /**
+         * SessionTrainer
+         * @description The trainer who teaches a session, as the card shows them.
+         */
+        SessionTrainer: {
+            name: components["schemas"]["Localized"];
+            /** Photo Url */
+            photo_url: string | null;
+            /** Portrait */
+            portrait: ("p01" | "p02" | "p03" | "p04" | "p05" | "p06" | "p07" | "p08" | "p09" | "p10" | "p11" | "p12") | null;
+            /** Slug */
+            slug: string;
+        };
+        /**
+         * SessionTrainerDetail
+         * @description The trainer on the detail page: the card fields plus role and the live paths owned.
+         */
+        SessionTrainerDetail: {
+            name: components["schemas"]["Localized"];
+            /** Owner Of */
+            owner_of: components["schemas"]["LivePathRef"][];
+            /** Photo Url */
+            photo_url: string | null;
+            /** Portrait */
+            portrait: ("p01" | "p02" | "p03" | "p04" | "p05" | "p06" | "p07" | "p08" | "p09" | "p10" | "p11" | "p12") | null;
+            role: components["schemas"]["Localized"];
+            /** Slug */
+            slug: string;
         };
         /**
          * SignInForm
@@ -1625,6 +1916,235 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["LandingStats"];
                 };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    calendar_api_live_calendar_get: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarWindow"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_session_paths_api_live_paths_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LivePathRef"][];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_sessions_api_live_sessions_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                path?: string | null;
+                trainer?: string | null;
+                when?: "upcoming" | "past";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_LiveSessionCard_"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_session_api_live_sessions__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveSessionDetail"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    session_calendar_file_api_live_sessions__slug__calendar_ics_get: {
+        parameters: {
+            query?: {
+                lang?: "ar" | "en";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/calendar": unknown;
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    register_api_live_sessions__slug__registration_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistrationState"];
+                };
+            };
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistrationState"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    unregister_api_live_sessions__slug__registration_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error envelope */
             default: {
