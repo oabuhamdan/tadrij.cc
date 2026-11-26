@@ -56,3 +56,11 @@ class ChoiceForm(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     topic: str = Field(min_length=1, max_length=64, pattern=SLUG_PATTERN)
+
+
+class CurrentPath(BaseModel):
+    """The path "My roadmap" opens; `slug` is null when no path is live."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    slug: str | None

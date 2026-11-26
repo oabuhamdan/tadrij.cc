@@ -468,6 +468,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/roadmap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Current Path
+         * @description The slug of the path the student's page opens (latest saved target, else first live).
+         */
+        get: operations["get_current_path_api_me_roadmap_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/onboarding": {
         parameters: {
             query?: never;
@@ -815,6 +835,14 @@ export interface components {
         CsrfTokenOut: {
             /** Token */
             token: string;
+        };
+        /**
+         * CurrentPath
+         * @description The path "My roadmap" opens; `slug` is null when no path is live.
+         */
+        CurrentPath: {
+            /** Slug */
+            slug: string | null;
         };
         /**
          * Depth
@@ -2468,6 +2496,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Progress"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_current_path_api_me_roadmap_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentPath"];
                 };
             };
             /** @description Error envelope */

@@ -8,7 +8,8 @@ from app.auth.policies import CurrentAccountDep
 from app.core.db import SessionDep
 from app.core.errors import ApiError
 from app.my_roadmap import service
-from app.my_roadmap.schemas import ChoiceForm, Progress
+from app.my_roadmap.current_path import current_path_slug
+from app.my_roadmap.schemas import ChoiceForm, CurrentPath, Progress
 from app.onboarding.schemas import Depth
 from app.onboarding.service import live_path_by_slug
 from app.roadmaps.models import Path
@@ -53,6 +54,12 @@ def _answer(result: Progress | service.Refusal) -> Progress:
         )
     status, message = _REFUSALS[result]
     raise ApiError(status, result.value, message)
+
+
+@router.get("/me/roadmap")
+def get_current_path(session: SessionDep, account: CurrentAccountDep) -> CurrentPath:
+    """The slug of the path the student's page opens (latest saved target, else first live)."""
+    return CurrentPath(slug=current_path_slug(session, account.id))
 
 
 @router.get("/me/paths/{slug}/progress")

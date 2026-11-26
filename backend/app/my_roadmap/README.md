@@ -9,6 +9,8 @@ A student's progress on one path (roadmap item 7, feature `level-progress`): com
 - `PUT /api/me/paths/{slug}/forks/{fork}/choice` body `{topic}`: choose or change the branch. 404 `topic_not_found` (not a fork), 409 `fork_locked`, 422 `fields.topic = invalid_choice`.
 - All answer the new `Progress`. `depth` is `essentials|practitioner|mastery` (422 otherwise). 401 `not_signed_in`, 403 `csrf_failed` on writes, 404 `path_not_found` for a malformed, unknown, draft or coming-soon path.
 
+- `GET /api/me/roadmap` -> `{slug: string | null}` (feature `my-map`, `current_path.py`): the live path of the account's latest `path_target.updated_at`, else the first live path by `(display_order, slug)`, else null. Targets on paths no longer live are skipped. 401 `not_signed_in`. Two queries at most.
+
 ## Tables
 - `level_completion`: PK `(account_id, topic_id, depth 1..3)`, `completed_at`; index on `topic_id`.
 - `fork_choice`: PK `(account_id, fork_topic_id)`, `chosen_topic_id`, `updated_at`; indexes on both topic columns; chosen differs from fork.
