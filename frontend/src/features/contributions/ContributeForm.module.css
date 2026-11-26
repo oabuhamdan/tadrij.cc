@@ -1,0 +1,68 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+}
+
+.link {
+  direction: ltr;
+  text-align: start;
+}
+
+.counter {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-small);
+  text-align: end;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.send {
+  flex: 1;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-small);
+}
+
+.sent {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--color-mist);
+  color: var(--color-brand-deep);
+  font-size: var(--font-size-body);
+}
+
+.sent:focus {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.picker > * {
+  flex: 1 1 160px;
+}

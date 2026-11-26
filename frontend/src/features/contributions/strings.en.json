@@ -26,5 +26,57 @@
     "label": "Useful",
     "ownTitle": "You cannot mark your own contribution",
     "failed": "Your vote could not be saved. Try again."
+  },
+  "form": {
+    "open": "+ Contribute to this topic",
+    "heading": "Suggest a resource for {{topic}} · {{level}}",
+    "kind": "Type",
+    "title": "Title",
+    "url": "Link",
+    "reason": "Why does it help learners?",
+    "counter": "{{count}} / {{max}}",
+    "send": "Send for review",
+    "sending": "Sending",
+    "cancel": "Cancel",
+    "note": "{{owner}} usually reviews within two days. If accepted it appears here under your name.",
+    "sent": "Your suggestion was sent for review",
+    "followIt": "Follow it in My contributions",
+    "errors": {
+      "titleMissing": "Enter a title.",
+      "titleTooShort": "The title needs at least 3 characters.",
+      "titleTooLong": "The title can be at most 160 characters.",
+      "titleInvalid": "The title contains characters that are not allowed.",
+      "urlMissing": "Enter a link.",
+      "urlTooLong": "The link is too long.",
+      "urlInvalid": "Enter a valid https link, for example https://example.org/guide.",
+      "urlDuplicate": "This link was already suggested for this topic level.",
+      "reasonMissing": "Tell learners why it helps.",
+      "reasonTooShort": "Write at least 5 characters.",
+      "reasonTooLong": "The text can be at most 300 characters.",
+      "reasonInvalid": "The text contains characters that are not allowed."
+    },
+    "failure": {
+      "tooManyOpen": {
+        "title": "Too many suggestions waiting",
+        "body": "You have 20 suggestions waiting for review. Wait for some to be decided, then send this one."
+      },
+      "rateLimited": {
+        "title": "Slow down a little",
+        "body": "You sent several suggestions in a short time. Wait a minute and try again."
+      },
+      "generic": {
+        "title": "The suggestion was not sent",
+        "body": "Something went wrong. What you typed is kept; try again."
+      }
+    }
+  },
+  "dialog": {
+    "title": "Suggest a resource",
+    "loading": "Loading topics",
+    "error": "Topics could not load",
+    "empty": "There are no topics to suggest for yet.",
+    "path": "Path",
+    "topic": "Topic",
+    "level": "Level"
   }
 }
