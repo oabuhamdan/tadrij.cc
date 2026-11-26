@@ -110,6 +110,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/contributions/targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Targets
+         * @description The live paths and topics a suggestion can be made for (the form's selects).
+         */
+        get: operations["list_targets_api_contributions_targets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/courses": {
         parameters: {
             query?: never;
@@ -361,6 +381,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/paths/{slug}/topics/{topic_slug}/contributions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Contribution
+         * @description Send a suggestion for one level of a topic; it starts `in_review`. A malformed slug is
+         *     simply an unknown path or topic (404).
+         */
+        post: operations["create_contribution_api_paths__slug__topics__topic_slug__contributions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/site": {
         parameters: {
             query?: never;
@@ -480,10 +521,28 @@ export interface components {
             message: string;
         };
         /**
+         * PathRef
+         * @description The path a contribution belongs to.
+         */
+        app__contributions__schemas__PathRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * TopicRef
          * @description The topic a contribution belongs to.
          */
         app__contributions__schemas__TopicRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * PathRef
+         * @description A path named by its slug and title.
+         */
+        app__courses__schemas__PathRef: {
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
@@ -593,6 +652,28 @@ export interface components {
          */
         ContactSubject: "course_question" | "become_trainer" | "technical" | "suggestion";
         /**
+         * ContributionIn
+         * @description The form of a new suggestion; text is sanitised, the link is an https URL.
+         */
+        ContributionIn: {
+            /** Depth */
+            depth: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "article" | "video" | "exercise" | "book";
+            /** Reason */
+            reason: string;
+            /** Title */
+            title: string;
+            /**
+             * Url
+             * Format: uri
+             */
+            url: string;
+        };
+        /**
          * CourseCard
          * @description One course in the catalogue; `path` is the first path the course feeds, if any.
          */
@@ -606,7 +687,7 @@ export interface components {
             duration_minutes: number;
             /** Lesson Count */
             lesson_count: number;
-            path: components["schemas"]["PathRef"] | null;
+            path: components["schemas"]["app__courses__schemas__PathRef"] | null;
             /** Slug */
             slug: string;
             summary: components["schemas"]["Localized"];
@@ -632,7 +713,7 @@ export interface components {
             lessons: components["schemas"]["LessonItem"][];
             /** Parts */
             parts: components["schemas"]["Part"][];
-            path: components["schemas"]["PathRef"] | null;
+            path: components["schemas"]["app__courses__schemas__PathRef"] | null;
             /** Slug */
             slug: string;
             summary: components["schemas"]["Localized"];
@@ -682,7 +763,7 @@ export interface components {
          */
         DetailTrainer: {
             name: components["schemas"]["Localized"];
-            owns_path: components["schemas"]["PathRef"] | null;
+            owns_path: components["schemas"]["app__courses__schemas__PathRef"] | null;
             /** Photo Url */
             photo_url: string | null;
             /** Portrait */
@@ -799,6 +880,46 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
+         * MyContribution
+         * @description A contribution as its author sees it: with `reason` and the raw status.
+         */
+        MyContribution: {
+            /** Can Resend */
+            can_resend: boolean;
+            /** Decided At */
+            decided_at: string | null;
+            /** Depth */
+            depth: number;
+            /** Id */
+            id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "article" | "video" | "exercise" | "book" | "cheatsheet";
+            /** Note */
+            note: string | null;
+            path: components["schemas"]["app__contributions__schemas__PathRef"];
+            /** Reason */
+            reason: string;
+            /** Resubmitted At */
+            resubmitted_at: string | null;
+            /** Status */
+            status: string;
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+            /** Title */
+            title: string;
+            topic: components["schemas"]["app__contributions__schemas__TopicRef"];
+            /** Url */
+            url: string;
+            /** Useful Count */
+            useful_count: number;
+        };
+        /**
          * Neighbour
          * @description A node next to the topic on the route ("comes after" or "leads to").
          */
@@ -889,8 +1010,8 @@ export interface components {
         Part: {
             /** Levels */
             levels: ("essentials" | "practitioner" | "mastery")[];
-            path: components["schemas"]["PathRef"];
-            topic: components["schemas"]["PathRef"];
+            path: components["schemas"]["app__courses__schemas__PathRef"];
+            topic: components["schemas"]["app__courses__schemas__PathRef"];
         };
         /**
          * PathCard
@@ -958,15 +1079,6 @@ export interface components {
             title: components["schemas"]["Localized"];
             /** Topic Count */
             topic_count: number;
-        };
-        /**
-         * PathRef
-         * @description A path named by its slug and title.
-         */
-        PathRef: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
         };
         /**
          * ResourceLinkOut
@@ -1045,6 +1157,28 @@ export interface components {
             short_title: components["schemas"]["Localized"];
             /** Slug */
             slug: string;
+        };
+        /**
+         * TargetPath
+         * @description A live path with its suggestable topics, in route order.
+         */
+        TargetPath: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+            /** Topics */
+            topics: components["schemas"]["TargetTopic"][];
+        };
+        /**
+         * TargetTopic
+         * @description A topic a suggestion can be made for, with the levels it has.
+         */
+        TargetTopic: {
+            /** Available Levels */
+            available_levels: number[];
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
         };
         /**
          * TimeOut
@@ -1363,6 +1497,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VoteState"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_targets_api_contributions_targets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetPath"][];
                 };
             };
             /** @description Error envelope */
@@ -1811,6 +1974,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TopicDetail"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    create_contribution_api_paths__slug__topics__topic_slug__contributions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                topic_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContributionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyContribution"];
                 };
             };
             /** @description Error envelope */

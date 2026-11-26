@@ -3,13 +3,21 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.contributions.text import clean_text
 from app.core.i18n import Localized
+from app.core.media import HttpsUrl
 from app.core.pagination import Page
 from app.roadmaps.schemas import CoverKind
 
 Kind = Literal["article", "video", "exercise", "book", "cheatsheet"]
+FormKind = Literal["article", "video", "exercise", "book"]
+"""The kinds the form offers; `cheatsheet` exists only for owner-accepted and seeded rows."""
+
+MIN_TITLE, MAX_TITLE = 3, 160
+MIN_REASON, MAX_REASON = 5, 300
+RAW_TEXT_LIMIT = 2000  # bounds the work done on a hostile body before the real limits apply
 
 
 class TopicRef(BaseModel):
@@ -58,3 +66,76 @@ class VoteState(BaseModel):
 
     useful_count: int
     voted: bool
+
+
+class ContributionIn(BaseModel):
+    """The form of a new suggestion; text is sanitised, the link is an https URL."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: FormKind
+    depth: int = Field(ge=1, le=3)
+    title: str = Field(max_length=RAW_TEXT_LIMIT)
+    url: HttpsUrl
+    reason: str = Field(max_length=RAW_TEXT_LIMIT)
+
+    @field_validator("title")
+    @classmethod
+    def _clean_title(cls, value: str) -> str:
+        return clean_text(value, MIN_TITLE, MAX_TITLE, one_line=True)
+
+    @field_validator("reason")
+    @classmethod
+    def _clean_reason(cls, value: str) -> str:
+        return clean_text(value, MIN_REASON, MAX_REASON, one_line=False)
+
+
+class PathRef(BaseModel):
+    """The path a contribution belongs to."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    slug: str
+    title: Localized
+
+
+class MyContribution(BaseModel):
+    """A contribution as its author sees it: with `reason` and the raw status."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: int
+    status: str
+    kind: Kind
+    title: str
+    url: str
+    reason: str
+    topic: TopicRef
+    path: PathRef
+    depth: int
+    note: str | None
+    submitted_at: datetime
+    decided_at: datetime | None
+    resubmitted_at: datetime | None
+    useful_count: int
+    can_resend: bool
+
+
+class TargetTopic(BaseModel):
+    """A topic a suggestion can be made for, with the levels it has."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    slug: str
+    title: Localized
+    available_levels: list[int]
+
+
+class TargetPath(BaseModel):
+    """A live path with its suggestable topics, in route order."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    slug: str
+    title: Localized
+    topics: list[TargetTopic]
