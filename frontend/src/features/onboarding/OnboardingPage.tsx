@@ -6,7 +6,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useReducer, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate } from "react-router";
+import { Navigate, useSearchParams } from "react-router";
 import {
   ACCOUNT_PATHS,
   HOME_PATH,
@@ -19,6 +19,7 @@ import {
 import { ApiError } from "../../api/ApiError";
 import { Alert, Button, ButtonLink, LoadingState } from "../../design-system";
 import { withNext } from "../auth/safeNext";
+import { goalOfPath, parseCarriedRoute } from "./carriedRoute";
 import { DepthStep } from "./DepthStep";
 import { ExperienceStep } from "./ExperienceStep";
 import { GoalStep } from "./GoalStep";
@@ -66,19 +67,34 @@ export function OnboardingPage() {
 /** Starts the flow from the saved answers (only asked for a signed-in account). */
 function SavedAnswers({ onSessionEnded }: { onSessionEnded: () => void }) {
   const saved = useOnboardingState();
+  const [searchParams] = useSearchParams();
   if (saved.isPending) return <LoadingState />;
-  const answers: Answers = saved.data
+  // A carried route (spec feature 4) beats the saved answers; the first question still shows.
+  const carried = parseCarriedRoute(searchParams);
+  const base: Answers = saved.data
     ? {
         goal: saved.data.goal,
         experience: saved.data.experience,
         depth: saved.data.depth,
       }
     : EMPTY_ANSWERS;
-  return <Flow initialAnswers={answers} onSessionEnded={onSessionEnded} />;
+  const answers: Answers = {
+    ...base,
+    goal: goalOfPath(carried.path) ?? base.goal,
+    depth: carried.depth ?? base.depth,
+  };
+  return (
+    <Flow
+      initialAnswers={answers}
+      carriedPath={carried.path}
+      onSessionEnded={onSessionEnded}
+    />
+  );
 }
 
-function formOf(answers: Answers): OnboardingForm {
+function formOf(answers: Answers, path: string | null): OnboardingForm {
   return {
+    path,
     goal: answers.goal,
     experience: answers.experience,
     depth: answers.depth,
@@ -87,9 +103,11 @@ function formOf(answers: Answers): OnboardingForm {
 
 function Flow({
   initialAnswers,
+  carriedPath,
   onSessionEnded,
 }: {
   initialAnswers: Answers;
+  carriedPath: string | null;
   onSessionEnded: () => void;
 }) {
   const { t } = useTranslation("onboarding");
@@ -117,11 +135,11 @@ function Flow({
   };
 
   const onNext = () => {
-    if (step === "depth") submit(formOf(answers));
+    if (step === "depth") submit(formOf(answers, carriedPath));
     else dispatch({ type: "next" });
   };
   const onSkip = () => {
-    submit(formOf(answers));
+    submit(formOf(answers, carriedPath));
   };
 
   const questionStep = step !== "suggestion";

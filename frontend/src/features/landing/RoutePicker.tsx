@@ -1,7 +1,7 @@
 /** "Try your route" (P01): choose a live path and a depth, watch the route drawn, press a stop. A visitor try-out: no request, nothing saved (note `n_depth`). */
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { ACCOUNT_PATHS, roadmapPath } from "../../app/shell";
+import { roadmapPath, signUpHref } from "../../app/shell";
 import { ButtonLink, DEPTHS, DepthSwitch, ErrorState, LoadingState } from "../../design-system";
 import { useLanguage } from "../../i18n/useLanguage";
 import { DestinationPills } from "./DestinationPills";
@@ -37,7 +37,7 @@ function Picker({ destinations }: { destinations: PathCardData[] }) {
   const number = new Intl.NumberFormat(lang, { numberingSystem: "latn" });
   const hours = path.hours?.[depth] ?? 0;
   const steps = path.steps.length;
-  const target = signedIn ? `${roadmapPath(path.slug)}?depth=${depth}` : ACCOUNT_PATHS.signUp;
+  const target = signedIn ? `${roadmapPath(path.slug)}?depth=${depth}` : signUpHref({ path: path.slug, depth });
 
   return (
     <section className={styles.section} aria-labelledby="picker-title">

@@ -36,6 +36,31 @@ export const ACCOUNT_PATHS = { signIn: "/sign-in", signUp: "/sign-up" } as const
 /** Where a new account lands after sign-up (design note `n_P12`, S01); served by item 6. */
 export const ONBOARDING_PATH = "/onboarding";
 
+/** A route a visitor tried (path slug and depth name), carried through sign-up (note `n_depth`). */
+export interface TriedRoute {
+  path?: string | null;
+  depth?: string | null;
+}
+
+/** `base` plus `?path=&depth=` for the parts of `route` that are present. */
+function withRoute(base: string, route: TriedRoute): string {
+  const params = new URLSearchParams();
+  if (route.path) params.set("path", route.path);
+  if (route.depth) params.set("depth", route.depth);
+  const query = params.toString();
+  return query ? `${base}?${query}` : base;
+}
+
+/** `/onboarding`, carrying the tried path and depth when given (spec feature 4). */
+export function onboardingHref(route: TriedRoute = {}): string {
+  return withRoute(ONBOARDING_PATH, route);
+}
+
+/** `/sign-up`, carrying the tried path and depth when given (spec feature 4). */
+export function signUpHref(route: TriedRoute = {}): string {
+  return withRoute(ACCOUNT_PATHS.signUp, route);
+}
+
 /** Each panel's side-menu items and their addresses; the first item is the panel's home. */
 export const PANEL_PATHS = {
   student: {

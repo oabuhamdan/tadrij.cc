@@ -45,10 +45,12 @@ interface AuthTabsProps {
   selected: AuthTab;
   /** The raw `?next` of this page, carried to the other tab when safe. */
   next: string | null;
+  /** The raw query of the carried route (`path`, `depth`), kept when switching tabs. */
+  carried?: string;
 }
 
 /** The tablist; choosing a tab navigates to its address. */
-export function AuthTabs({ selected, next }: AuthTabsProps) {
+export function AuthTabs({ selected, next, carried = "" }: AuthTabsProps) {
   const { t } = useTranslation();
   const { dir } = useLanguage();
   const navigate = useNavigate();
@@ -63,7 +65,9 @@ export function AuthTabs({ selected, next }: AuthTabsProps) {
   const choose = (tab: AuthTab, byKey: boolean): void => {
     if (tab === selected) return;
     const state: TabNavigationState = { focusTab: byKey };
-    void navigate(withNext(ACCOUNT_PATHS[tab], next), { replace: true, state });
+    const base = withNext(ACCOUNT_PATHS[tab], next);
+    const to = carried ? `${base}${base.includes("?") ? "&" : "?"}${carried}` : base;
+    void navigate(to, { replace: true, state });
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>): void => {

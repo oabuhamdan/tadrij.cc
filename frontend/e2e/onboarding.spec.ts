@@ -63,16 +63,16 @@ const COPY = {
 } as const;
 
 /** Creates a fresh account through the sign-up page, which lands on onboarding. */
-async function signUp(page: Page, lang: Language): Promise<void> {
+async function signUp(page: Page, lang: Language, from = "/sign-up"): Promise<void> {
   const copy = COPY[lang];
-  await page.goto("/sign-up");
+  await page.goto(from);
   await page.getByLabel(copy.name).fill("Nour");
   await page
     .getByLabel(copy.email)
     .fill(`learner-${randomUUID()}@mail.example`);
   await page.getByLabel(copy.password).fill(`pw-${randomUUID()}`);
   await page.getByRole("button", { name: copy.signUp }).click();
-  await expect(page).toHaveURL("/onboarding");
+  await expect(page).toHaveURL(/\/onboarding/);
 }
 
 test("the three questions: Next waits for a pick, Back keeps answers, the language stays accessible", async ({
@@ -332,4 +332,69 @@ test("a goal without a live path says it is on its way and suggests the first pa
   await expect(page.getByText(extra.soon)).toBeVisible();
   await expect(page.getByRole("link", { name: copy.start })).toBeVisible();
   await expectNoSeriousA11yViolations(page);
+});
+
+/** Feature 4 (carry-route): the tried path and depth survive sign-up. */
+const CARRY = {
+  ar: { picker: "جرّب: إلى أين تريد أن تصل؟", data: "تحليل البيانات", mastery: "الإتقان", start: "ابدأ هذا الطريق", dataGoal: /محلّل بيانات/, masteryRe: /الإتقان/, webGoal: /مطوّر ويب/ },
+  en: { picker: "Try it: where do you want to get to?", data: "Data Analysis", mastery: "Mastery", start: "Start this route", dataGoal: /Data analyst/, masteryRe: /Mastery/, webGoal: /Web developer/ },
+} as const;
+
+test("a route tried on the landing picker is preselected after sign-up and saved as the target", async ({
+  page,
+  lang,
+}) => {
+  const copy = COPY[lang];
+  const carry = CARRY[lang];
+  await page.goto("/");
+  const section = page.getByRole("region", { name: carry.picker });
+  await section.getByRole("radio", { name: carry.data }).click();
+  await section.getByRole("radio", { name: carry.mastery }).click();
+  await section.getByRole("link", { name: carry.start }).click();
+  await expect(page).toHaveURL("/sign-up?path=data-analysis&depth=mastery");
+  await page.getByLabel(copy.name).fill("Nour");
+  await page.getByLabel(copy.email).fill(`learner-${randomUUID()}@mail.example`);
+  await page.getByLabel(copy.password).fill(`pw-${randomUUID()}`);
+  await page.getByRole("button", { name: copy.signUp }).click();
+  await expect(page).toHaveURL("/onboarding?path=data-analysis&depth=mastery");
+  await expect(page.getByText(copy.goal)).toBeVisible();
+  await expect(page.getByRole("radio", { name: carry.dataGoal, checked: true })).toBeVisible();
+  await page.getByRole("button", { name: copy.next }).click();
+  await page.getByRole("radio", { name: new RegExp(copy.beginner) }).click();
+  await page.getByRole("button", { name: copy.next }).click();
+  await expect(page.getByRole("radio", { name: carry.masteryRe, checked: true })).toBeVisible();
+  await page.getByRole("button", { name: copy.next }).click();
+  await expect(page.getByText(copy.suggested)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(lang === "ar" ? "تحليل البيانات" : "Data Analysis");
+  const target = await page.request.get("/api/me/paths/data-analysis/target");
+  expect(await target.json()).toEqual({ depth: "mastery" });
+  await expectNoSeriousA11yViolations(page);
+});
+
+test("a map's sign-up link carries its path and tried depth through sign-up", async ({ page, lang }) => {
+  const copy = COPY[lang];
+  const carry = CARRY[lang];
+  await page.goto("/roadmaps/web-development?depth=practitioner");
+  const link = page.getByRole("link", { name: lang === "ar" ? "ابدأ هذا المسار" : "Start this path" }).first();
+  await expect(link).toHaveAttribute("href", /^\/sign-up\?path=web-development&depth=practitioner&next=/);
+  await link.click();
+  await expect(page).toHaveURL(/path=web-development&depth=practitioner/);
+  await page.getByRole("tab", { name: lang === "ar" ? "تسجيل الدخول" : "Sign in" }).click();
+  await expect(page).toHaveURL(/\/sign-in\?.*path=web-development&depth=practitioner/);
+  await page.getByRole("tab", { name: lang === "ar" ? "إنشاء حساب" : "Create account" }).click();
+  await expect(page).toHaveURL(/\/sign-up\?.*path=web-development&depth=practitioner/);
+  await page.getByLabel(copy.name).fill("Nour");
+  await page.getByLabel(copy.email).fill(`learner-${randomUUID()}@mail.example`);
+  await page.getByLabel(copy.password).fill(`pw-${randomUUID()}`);
+  await page.getByRole("button", { name: copy.signUp }).click();
+  await expect(page).toHaveURL("/onboarding?path=web-development&depth=practitioner");
+  await expect(page.getByRole("radio", { name: carry.webGoal, checked: true })).toBeVisible();
+});
+
+test("invalid carried values are ignored", async ({ page, lang }) => {
+  const copy = COPY[lang];
+  await signUp(page, lang, "/sign-up?path=%3Cscript%3E&depth=expert");
+  await expect(page).toHaveURL("/onboarding");
+  await expect(page.getByText(copy.goal)).toBeVisible();
+  await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
 });

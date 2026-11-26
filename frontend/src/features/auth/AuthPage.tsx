@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate, useSearchParams } from "react-router";
 import {
   HOME_PATH,
-  ONBOARDING_PATH,
+  onboardingHref,
   PUBLIC_PATHS,
   SiteLayout,
   panelHomePath,
@@ -19,6 +19,7 @@ import {
 import { LoadingState } from "../../design-system";
 import styles from "./AuthPage.module.css";
 import { AUTH_PANEL_ID, AuthTabs, authTabId, type AuthTab } from "./AuthTabs";
+import { parseCarriedRoute } from "../onboarding/carriedRoute";
 import { safeNext } from "./safeNext";
 import { SignInForm } from "./SignInForm";
 import { SignUpForm } from "./SignUpForm";
@@ -35,6 +36,11 @@ export function AuthPage({ tab }: AuthPageProps) {
   const viewerState = useViewer();
   const [searchParams] = useSearchParams();
   const next = searchParams.get("next");
+  // A route tried before sign-up (`?path&depth`), validated; kept on the tabs and carried to onboarding.
+  const route = parseCarriedRoute(searchParams);
+  const carried = new URLSearchParams(
+    Object.entries(route).filter((entry): entry is [string, string] => entry[1] !== null),
+  ).toString();
   // Set by the form that just created the session, so the redirect below goes there.
   const [arrival, setArrival] = useState<string | null>(null);
   usePageTitle(t(`auth:tab.${tab}`));
@@ -51,13 +57,13 @@ export function AuthPage({ tab }: AuthPageProps) {
             <LoadingState />
           ) : (
             <>
-              <AuthTabs selected={tab} next={next} />
+              <AuthTabs selected={tab} next={next} carried={carried} />
               <div id={AUTH_PANEL_ID} role="tabpanel" aria-labelledby={authTabId(tab)} className={styles.panel}>
                 {tab === "signUp" ? (
                   <SignUpForm
                     next={next}
                     onSignedUp={() => {
-                      setArrival(ONBOARDING_PATH);
+                      setArrival(onboardingHref(route));
                     }}
                   />
                 ) : (

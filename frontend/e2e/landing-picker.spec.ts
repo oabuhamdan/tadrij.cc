@@ -88,7 +88,7 @@ test("arrow keys move the selection in reading direction and the visitor starts 
   await expect(web).toBeChecked();
   await page.keyboard.press("End");
   await expect(section.getByRole("radio", { name: copy.data })).toBeChecked();
-  await expect(section.getByRole("link", { name: copy.start })).toHaveAttribute("href", "/sign-up");
+  await expect(section.getByRole("link", { name: copy.start })).toHaveAttribute("href", "/sign-up?path=data-analysis&depth=essentials");
 });
 
 test("a signed-in student opens the route on its map at the chosen depth", async ({ page, lang }) => {
