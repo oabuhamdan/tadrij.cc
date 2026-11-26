@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useLanguage } from "../../i18n/useLanguage";
 import type { MapNodeData, NeighbourData } from "./mapTypes";
 import styles from "./ForkPanel.module.css";
+import type { ForkExtras } from "./studentExtras";
 
 interface ForkPanelProps {
   branches: readonly NeighbourData[];
@@ -10,6 +11,8 @@ interface ForkPanelProps {
   nodes: readonly MapNodeData[];
   isVisitor: boolean;
   onSelect: (slug: string) => void;
+  /** A student chooses a branch here instead of just opening it. */
+  student?: ForkExtras;
 }
 
 export function ForkPanel({
@@ -17,6 +20,7 @@ export function ForkPanel({
   nodes,
   isVisitor,
   onSelect,
+  student,
 }: ForkPanelProps) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
@@ -32,12 +36,20 @@ export function ForkPanel({
             <li key={branch.slug}>
               <button
                 type="button"
-                className={styles.branch}
+                className={`${styles.branch} ${student?.chosen === branch.slug ? styles.chosen : ""}`}
+                disabled={student?.disabled}
+                aria-pressed={student ? student.chosen === branch.slug : undefined}
                 onClick={() => {
-                  onSelect(branch.slug);
+                  if (student) student.onChoose(branch.slug);
+                  else onSelect(branch.slug);
                 }}
               >
-                <strong>{branch.title[lang]}</strong>
+                <strong>
+                  {branch.title[lang]}
+                  {student?.chosen === branch.slug ? (
+                    <span className={styles.chosenTag}>{student.chosenLabel}</span>
+                  ) : null}
+                </strong>
                 {description ? <span>{description[lang]}</span> : null}
               </button>
             </li>
@@ -47,6 +59,7 @@ export function ForkPanel({
       {isVisitor ? (
         <p className={styles.note}>{t("roadmap-map:panel.fork.note")}</p>
       ) : null}
+      {student ? <p className={styles.note}>{student.note}</p> : null}
     </div>
   );
 }

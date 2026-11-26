@@ -15,6 +15,7 @@ import type {
   TopicDetailData,
 } from "./mapTypes";
 import { visitorState, type NodeState } from "./nodeState";
+import type { StudentExtras } from "./studentExtras";
 import styles from "./TopicPanel.module.css";
 import { useSignUpHref } from "./useSignUpHref";
 
@@ -28,6 +29,8 @@ interface TopicBodyProps {
   level: Depth | null;
   onSelect: (slug: string) => void;
   onLevel: (depth: Depth) => void;
+  /** What a student's page adds: locked note, fork choice, level actions, checklist status. */
+  student?: StudentExtras;
   /** The extension area after the owner row ("From the community", item 13). */
   children?: ReactNode;
 }
@@ -106,7 +109,8 @@ function Levels({
   tryOut,
   level,
   onLevel,
-}: Pick<TopicBodyProps, "detail" | "tryOut" | "level" | "onLevel">) {
+  student,
+}: Pick<TopicBodyProps, "detail" | "tryOut" | "level" | "onLevel" | "student">) {
   const available = detail.levels.length;
   const chosen = chosenDepth(level, tryOut, available);
   const open = detail.levels.find((item) => item.depth === chosen);
@@ -123,7 +127,14 @@ function Levels({
         role="tabpanel"
         aria-labelledby={`level-tab-${chosen}`}
       >
-        {open ? <LevelView level={open} /> : <DeeperComingSoon />}
+        {open ? (
+          <LevelView level={open} checklist={student?.checklist?.(open)} />
+        ) : (
+          <DeeperComingSoon />
+        )}
+        {open
+          ? student?.levelFooter?.({ level: open, available, onLevel })
+          : null}
       </div>
     </>
   );
@@ -138,6 +149,7 @@ export function TopicBody({
   level,
   onSelect,
   onLevel,
+  student,
   children,
 }: TopicBodyProps) {
   const { t } = useTranslation();
@@ -167,12 +179,16 @@ export function TopicBody({
           {t("roadmap-map:panel.lockedNote")}
         </div>
       ) : null}
+      {student?.lockedNote ? (
+        <div className={styles.lockedNote}>{student.lockedNote}</div>
+      ) : null}
       {detail.kind === "fork" ? (
         <ForkPanel
           branches={detail.leads_to}
           nodes={path.nodes}
           isVisitor={!viewer}
           onSelect={onSelect}
+          student={student?.fork}
         />
       ) : null}
       {isTopic ? (
@@ -181,6 +197,7 @@ export function TopicBody({
           tryOut={tryOut}
           level={level}
           onLevel={onLevel}
+          student={student}
         />
       ) : null}
       {isTopic && !viewer ? <VisitorPrompt /> : null}

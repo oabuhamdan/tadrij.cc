@@ -2,6 +2,7 @@
 import { useTranslation } from "react-i18next";
 import { useLanguage } from "../../i18n/useLanguage";
 import type { LevelData } from "./mapTypes";
+import type { ChecklistExtras } from "./studentExtras";
 import styles from "./LevelView.module.css";
 import { ResourceCard } from "./ResourceCard";
 
@@ -15,7 +16,14 @@ export function DeeperComingSoon() {
   );
 }
 
-export function LevelView({ level }: { level: LevelData }) {
+export function LevelView({
+  level,
+  checklist,
+}: {
+  level: LevelData;
+  /** A student sees each row as done or not done; a visitor sees empty boxes. */
+  checklist?: ChecklistExtras;
+}) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
   return (
@@ -49,8 +57,16 @@ export function LevelView({ level }: { level: LevelData }) {
         <ul className={styles.items}>
           {level.checklist.map((item) => (
             <li key={item.en} className={styles.item}>
-              <span className={styles.box} aria-hidden="true" />
+              <span
+                className={`${styles.box} ${checklist?.done ? styles.boxDone : ""}`}
+                aria-hidden="true"
+              />
               {item[lang]}
+              {checklist ? (
+                <span className={styles.status}>
+                  {checklist.done ? checklist.doneLabel : checklist.notDoneLabel}
+                </span>
+              ) : null}
             </li>
           ))}
         </ul>

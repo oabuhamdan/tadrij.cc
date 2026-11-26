@@ -1,0 +1,46 @@
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-block-start: 14px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.done {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 10px;
+  padding-inline: 14px;
+  border-radius: var(--radius-lg);
+  background: var(--color-mist);
+  color: var(--color-brand-deep);
+}
+
+.undo {
+  min-block-size: 40px;
+  padding-inline: 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.deeper {
+  min-block-size: 46px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-amber-soft);
+  color: var(--color-amber-text);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}

@@ -4,6 +4,7 @@
  * the student's node states and rings. States: skeleton, error with retry, empty ("no live path").
  */
 import { useTranslation } from "react-i18next";
+import { useLanguage } from "../../i18n/useLanguage";
 import {
   PanelLayout,
   PANEL_PATHS,
@@ -32,9 +33,11 @@ import { ContinueButton } from "./ContinueButton";
 import styles from "./MyRoadmapPage.module.css";
 import { ProgressBar } from "./ProgressBar";
 import { studentMaps } from "./studentMaps";
+import { studentPanel } from "./studentPanel";
 import type { ProgressData } from "./types";
 import { useMyRoadmap, type MyRoadmapState } from "./useMyRoadmap";
 import { useSaveTarget } from "./useSaveTarget";
+import { useUnlocking } from "./useUnlocking";
 
 export function MyRoadmapPage() {
   const { t } = useTranslation();
@@ -105,9 +108,11 @@ function LoadedRoadmap({
   progress: ProgressData;
 }) {
   const { t } = useTranslation();
+  const { lang } = useLanguage();
   const params = useMapParams();
   const phone = usePhone();
   const saveTarget = useSaveTarget(path.slug);
+  const unlocking = useUnlocking(path.slug, path.nodes);
   const { states, completedDepths } = studentMaps(path.nodes, progress);
   const selectedNode = path.nodes.find((node) => node.slug === params.topic);
   const selected = selectedNode?.slug ?? null;
@@ -191,6 +196,21 @@ function LoadedRoadmap({
               onSelect={params.selectTopic}
               onLevel={params.setLevel}
               onClose={params.closeTopic}
+              student={(detail) =>
+                studentPanel(
+                  {
+                    node: selectedNode,
+                    progress,
+                    unlocking,
+                    t,
+                    lang,
+                    onChosen: (slug) => {
+                      params.openLevel(slug, "essentials");
+                    },
+                  },
+                  detail,
+                )
+              }
             />
           ) : null}
         </div>

@@ -51,3 +51,20 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-caption);
 }
+
+.branch:disabled {
+  border-style: dashed;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.chosen {
+  border-color: var(--color-brand);
+  background: var(--color-mist);
+}
+
+.chosenTag {
+  margin-inline-start: 8px;
+  color: var(--color-brand-deep);
+  font-size: var(--font-size-caption);
+}

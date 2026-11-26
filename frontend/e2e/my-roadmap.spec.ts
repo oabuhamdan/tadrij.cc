@@ -30,6 +30,17 @@ const COPY = {
     emptyTitle: "لا يوجد مسار مفتوح بعد",
     browse: "تصفّح المسارات",
     name: "طالب",
+    complete: "علّم هذا المستوى كمكتمل",
+    undo: "تراجع",
+    levelDone: "أكملت هذا المستوى",
+    wellDone: "أحسنت!",
+    deeper: /^تعمّق أكثر: «?التمكّن»? \(اختياري\)$/,
+    lockedNote: /يُفتح بعد أن تكمل/,
+    forkLocked: /يُفتح الاختيار بعد إكمال/,
+    forkOpen: "يمكنك تجربة الفرع الآخر لاحقاً دون أن تفقد تقدّمك.",
+    notDone: "لم يكتمل",
+    backend: /Node\.js/,
+    frontend: /React/,
   },
   en: {
     title: "Web Development · Masar",
@@ -52,6 +63,17 @@ const COPY = {
     emptyTitle: "No live path yet",
     browse: "Browse roadmaps",
     name: "Student",
+    complete: "Mark this level complete",
+    undo: "Undo",
+    levelDone: "You completed this level",
+    wellDone: "Well done!",
+    deeper: /^Go deeper: Practitioner \(optional\)$/,
+    lockedNote: /Unlocks after you complete/,
+    forkLocked: /The choice opens after you finish/,
+    forkOpen: "You can try the other branch later without losing progress.",
+    notDone: "Not done",
+    backend: /Node\.js/,
+    frontend: /React/,
   },
 } as const;
 
@@ -250,4 +272,108 @@ test.describe("server errors", () => {
       "/roadmaps",
     );
   });
+});
+
+/** Completes Essentials of the given topics through the API for the signed-in account. */
+async function completeEssentials(page: Page, topics: string[]): Promise<void> {
+  for (const topic of topics) {
+    const response = await page.request.put(
+      `/api/me/paths/web-development/topics/${topic}/levels/essentials`,
+      { headers: { "X-CSRF-Token": await csrf(page) } },
+    );
+    expect(response.status()).toBe(200);
+  }
+}
+
+/** A branch button inside the fork panel (not the map node or the neighbour link of the same name). */
+function branch(page: Page, name: RegExp) {
+  return page.locator("aside button[aria-pressed]").filter({ hasText: name });
+}
+
+async function nodeState(page: Page, slug: string): Promise<string> {
+  return (await page.locator(`[data-node="${slug}"]`).textContent()) ?? "";
+}
+
+test("complete a level, see the toast, undo from the toast", async ({
+  page,
+  lang,
+}) => {
+  const copy = COPY[lang];
+  await signUpWithHtmlDone(page, lang);
+  await page.goto("/my/roadmap?topic=javascript&level=essentials");
+  await expect(page.locator('[data-node="git"]')).toContainText(copy.locked);
+  const before = await serverPercent(page);
+
+  const button = page.getByRole("button", { name: copy.complete });
+  await button.dblclick();
+  await expect(page.getByText(copy.levelDone)).toBeVisible();
+  await expect(page.getByText(copy.wellDone)).toBeVisible();
+  await expect(page.locator('[data-node="javascript"]')).toContainText(
+    copy.done,
+  );
+  await expect(page.locator('[data-node="git"]')).toContainText(copy.available);
+  await expect(
+    page.getByRole("progressbar", { name: copy.progress }),
+  ).toHaveAttribute("aria-valuenow", String(await serverPercent(page)));
+  expect(await serverPercent(page)).toBeGreaterThan(before);
+  await expectNoSeriousA11yViolations(page);
+
+  await page
+    .getByRole("status")
+    .getByRole("button", { name: copy.undo })
+    .click();
+  await expect(page.locator('[data-node="git"]')).toContainText(copy.locked);
+  await expect(page.getByRole("button", { name: copy.complete })).toBeVisible();
+});
+
+test("a completed level offers Undo and Go deeper; a locked topic only a note", async ({
+  page,
+  lang,
+}) => {
+  const copy = COPY[lang];
+  await signUpWithHtmlDone(page, lang);
+  await page.goto("/my/roadmap?topic=html&level=essentials");
+  await expect(page.getByText(copy.levelDone)).toBeVisible();
+  await page.getByRole("button", { name: copy.deeper }).click();
+  await expect(page).toHaveURL(/level=practitioner/);
+  await expect(page.getByRole("button", { name: copy.complete })).toBeVisible();
+
+  await page.goto("/my/roadmap?topic=git&level=essentials");
+  await expect(page.getByText(copy.lockedNote)).toBeVisible();
+  await expect(page.getByRole("button", { name: copy.complete })).toHaveCount(
+    0,
+  );
+  await expect(page.getByText(copy.notDone).first()).toBeVisible();
+});
+
+test("the fork is disabled until Git is done, then a branch can be chosen and changed", async ({
+  page,
+  lang,
+}) => {
+  const copy = COPY[lang];
+  await signUpWithHtmlDone(page, lang);
+  await page.goto("/my/roadmap?topic=fork");
+  await expect(page.getByText(copy.forkLocked)).toBeVisible();
+  await expect(branch(page, copy.backend)).toBeDisabled();
+
+  await completeEssentials(page, ["javascript", "git"]);
+  await page.reload();
+  await expect(page.getByText(copy.forkOpen)).toBeVisible();
+  await branch(page, copy.frontend).click();
+  await expect(page).toHaveURL(/topic=react&level=essentials/);
+  await expect(page.locator('[data-node="react"]')).toContainText(
+    copy.available,
+  );
+  expect(await nodeState(page, "node")).toContain(copy.locked);
+
+  await page.goto("/my/roadmap?topic=fork");
+  await expect(branch(page, copy.frontend)).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await branch(page, copy.backend).click();
+  await expect(page.locator('[data-node="node"]')).toContainText(
+    copy.available,
+  );
+  await expectNoSeriousA11yViolations(page);
 });

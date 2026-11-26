@@ -99,3 +99,14 @@
   color: var(--color-text);
   font-size: var(--font-size-body);
 }
+
+.boxDone {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+}
+
+.status {
+  margin-inline-start: auto;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}

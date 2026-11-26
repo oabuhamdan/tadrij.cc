@@ -25,5 +25,34 @@
   "error": {
     "title": "We could not load your roadmap",
     "body": "Check your connection and try again."
+  },
+  "complete": {
+    "button": "Mark this level complete",
+    "previous": "Complete the earlier level first.",
+    "toast": {
+      "title": "Well done! You completed {{topic}} at {{depth}}.",
+      "next": "Next: {{topic}}. Deeper levels are optional.",
+      "optional": "Deeper levels are optional."
+    }
+  },
+  "undo": {
+    "label": "Undo",
+    "failed": "We could not undo that. Try again."
+  },
+  "levelDone": "You completed this level",
+  "deeper": "Go deeper: {{depth}} (optional)",
+  "locked": {
+    "note": "Unlocks after you complete {{topics}} at Essentials. You can browse the content now."
+  },
+  "fork": {
+    "note": {
+      "locked": "The choice opens after you finish {{topics}}.",
+      "open": "You can try the other branch later without losing progress."
+    },
+    "chosen": "Your branch"
+  },
+  "checklist": {
+    "done": "Done",
+    "notDone": "Not done"
   }
 }

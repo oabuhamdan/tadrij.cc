@@ -23,3 +23,18 @@ export function studentMaps(
   }
   return { states, completedDepths };
 }
+
+/** The first node (map order) that was locked before and is open now: what completing a level unlocked. */
+export function newlyAvailable(
+  nodes: readonly MapNodeData[],
+  before: ProgressData,
+  after: ProgressData,
+): MapNodeData | null {
+  const stateBefore = new Map(before.nodes.map((n) => [n.slug, n.state]));
+  const opened = new Set(
+    after.nodes
+      .filter((n) => n.state === "available" && stateBefore.get(n.slug) === "locked")
+      .map((n) => n.slug),
+  );
+  return nodes.find((node) => opened.has(node.slug)) ?? null;
+}
