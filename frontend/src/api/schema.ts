@@ -4,6 +4,106 @@
  */
 
 export interface paths {
+    "/api/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Overview
+         * @description Platform statistics for the last `days` days (A01); no account names or emails.
+         */
+        get: operations["get_overview_api_admin_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/trainer-invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Invite Trainer
+         * @description Email a single-use link that makes the person a trainer; the token is never returned.
+         */
+        post: operations["invite_trainer_api_admin_trainer_invitations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/trainer-profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Trainer Profiles
+         * @description Trainer profiles no account runs yet, for the invite form.
+         */
+        get: operations["list_trainer_profiles_api_admin_trainer_profiles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Users
+         * @description Accounts newest first with their roles and owned paths, plus the pill counts.
+         */
+        get: operations["list_users_api_admin_users_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users/{account_id}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Roles
+         * @description Set the account's trainer and admin roles to the body; 409 when a guard refuses.
+         */
+        put: operations["set_roles_api_admin_users__account_id__roles_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/sign-in": {
         parameters: {
             query?: never;
@@ -612,6 +712,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trainer-invitations/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Invitation
+         * @description Accept the invitation as the signed-in invitee: grants the trainer role, once.
+         */
+        post: operations["accept_invitation_api_trainer_invitations_accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trainers": {
         parameters: {
             query?: never;
@@ -677,6 +797,52 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * Accepted
+         * @description The invitation was accepted; `profile_linked` is false when it named no profile or the
+         *     profile was taken meanwhile.
+         */
+        Accepted: {
+            /** Profile Linked */
+            profile_linked: boolean;
+            /**
+             * Status
+             * @default accepted
+             * @constant
+             */
+            status: "accepted";
+        };
+        /**
+         * AcceptForm
+         * @description The token from the invitation link, url-safe characters only.
+         */
+        AcceptForm: {
+            /** Token */
+            token: string;
+        };
+        /**
+         * AdminUser
+         * @description One account as an admin sees it; the only place an email leaves the API besides sign-in.
+         */
+        AdminUser: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Display Name */
+            display_name: string;
+            /** Email */
+            email: string;
+            /** Id */
+            id: number;
+            /** Is Self */
+            is_self: boolean;
+            /** Paths */
+            paths: components["schemas"]["app__admin_users__schemas__OwnedPath"][];
+            /** Roles */
+            roles: ("admin" | "trainer" | "owner" | "student")[];
+        };
+        /**
          * ApiErrorBody
          * @description The JSON body of every error response.
          */
@@ -689,6 +855,37 @@ export interface components {
             };
             /** Message */
             message: string;
+        };
+        /**
+         * OwnedPath
+         * @description A path an account owns, through its trainer profile.
+         */
+        app__admin_users__schemas__OwnedPath: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * OwnedPath
+         * @description A live path a trainer owns, as the profile's "path she owns" card shows it.
+         */
+        app__trainers__schemas__OwnedPath: {
+            /** Slug */
+            slug: string;
+            summary: components["schemas"]["Localized"];
+            title: components["schemas"]["Localized"];
+            /** Topic Count */
+            topic_count: number;
+            /** Topics */
+            topics: components["schemas"]["TopicRef"][];
+        };
+        /**
+         * Attention
+         * @description What waits for an admin decision.
+         */
+        Attention: {
+            /** Courses In Review */
+            courses_in_review: number;
         };
         /**
          * CalendarWindow
@@ -845,6 +1042,21 @@ export interface components {
             slug: string | null;
         };
         /**
+         * DailyPoint
+         * @description One calendar day (platform time zone) of the daily chart.
+         */
+        DailyPoint: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Joined */
+            joined: number;
+            /** Lessons Finished */
+            lessons_finished: number;
+        };
+        /**
          * Depth
          * @description How deep a learner goes in each topic (CONTEXT.md "Level and Depth"), as numbered in
          *     `topic_levels.depth`.
@@ -911,6 +1123,47 @@ export interface components {
             mastery: number;
             /** Practitioner */
             practitioner: number;
+        };
+        /**
+         * InvitationSent
+         * @description The created invitation as the admin sees it; the token only ever travels by email.
+         */
+        InvitationSent: {
+            /** Email */
+            email: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            trainer: components["schemas"]["ProfileOption"] | null;
+        };
+        /**
+         * InviteForm
+         * @description What "Invite a trainer" sends: the invitee's email and optionally a profile to link.
+         */
+        InviteForm: {
+            /** Email */
+            email: string;
+            /** Trainer Slug */
+            trainer_slug?: string | null;
+        };
+        /**
+         * Kpi
+         * @description One overview card: the headline `value`, its `change` and the per-day `series`.
+         *
+         *     `change` is an absolute count when `change_is_percent` is false (accounts), else an integer
+         *     percent against the previous period, or None when that period had nothing to compare with.
+         */
+        Kpi: {
+            /** Change */
+            change: number | null;
+            /** Change Is Percent */
+            change_is_percent: boolean;
+            /** Series */
+            series: number[];
+            /** Value */
+            value: number;
         };
         /**
          * LandingStats
@@ -1157,18 +1410,40 @@ export interface components {
             skipped: boolean;
         };
         /**
-         * OwnedPath
-         * @description A live path a trainer owns, as the profile's "path she owns" card shows it.
+         * Overview
+         * @description Platform statistics for the last `days` days ending `today` (spec feature 4).
          */
-        OwnedPath: {
-            /** Slug */
-            slug: string;
-            summary: components["schemas"]["Localized"];
-            title: components["schemas"]["Localized"];
-            /** Topic Count */
-            topic_count: number;
-            /** Topics */
-            topics: components["schemas"]["TopicRef"][];
+        Overview: {
+            attention: components["schemas"]["Attention"];
+            /** Daily */
+            daily: components["schemas"]["DailyPoint"][];
+            /** Days */
+            days: number;
+            kpis: components["schemas"]["OverviewKpis"];
+            /** Paths */
+            paths: components["schemas"]["PathHealth"][];
+            people: components["schemas"]["People"];
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+        };
+        /**
+         * OverviewDays
+         * @description The overview's period buttons: 7, 30 or 90 days.
+         * @enum {integer}
+         */
+        OverviewDays: 7 | 30 | 90;
+        /**
+         * OverviewKpis
+         * @description The four overview cards.
+         */
+        OverviewKpis: {
+            accounts: components["schemas"]["Kpi"];
+            courses_tracked: components["schemas"]["Kpi"];
+            joined: components["schemas"]["Kpi"];
+            lessons_finished: components["schemas"]["Kpi"];
         };
         /**
          * OwnedPathRef
@@ -1218,6 +1493,17 @@ export interface components {
         Page_PathCard_: {
             /** Items */
             items: components["schemas"]["PathCard"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[ProfileOption] */
+        Page_ProfileOption_: {
+            /** Items */
+            items: components["schemas"]["ProfileOption"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -1281,6 +1567,24 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
+         * PathHealth
+         * @description One row of the path-health table.
+         */
+        PathHealth: {
+            /** Cover Kind */
+            cover_kind: string;
+            owner: components["schemas"]["PathOwner"] | null;
+            /** Published Course Count */
+            published_course_count: number;
+            /** Slug */
+            slug: string;
+            /** Status */
+            status: string;
+            title: components["schemas"]["Localized"];
+            /** Topic Count */
+            topic_count: number;
+        };
+        /**
          * PathLinkOut
          * @description One community link of the path's owner, opened in a new tab.
          */
@@ -1320,6 +1624,13 @@ export interface components {
             topic_count: number;
         };
         /**
+         * PathOwner
+         * @description A path's owner by public trainer-profile name (never an account name).
+         */
+        PathOwner: {
+            name: components["schemas"]["Localized"];
+        };
+        /**
          * PathRef
          * @description A path named by its slug and title.
          */
@@ -1327,6 +1638,29 @@ export interface components {
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
+        };
+        /**
+         * People
+         * @description "Who is on Masar": the directory's role counts under their overview names.
+         */
+        People: {
+            /** Admins */
+            admins: number;
+            /** Owners */
+            owners: number;
+            /** Students */
+            students: number;
+            /** Trainers */
+            trainers: number;
+        };
+        /**
+         * ProfileOption
+         * @description A trainer profile no account runs yet: an option of the invite form's select.
+         */
+        ProfileOption: {
+            name: components["schemas"]["Localized"];
+            /** Slug */
+            slug: string;
         };
         /**
          * Progress
@@ -1385,6 +1719,41 @@ export interface components {
             title: components["schemas"]["Localized"];
             /** Url */
             url: string | null;
+        };
+        /**
+         * RoleCounts
+         * @description Accounts per filter pill, over every account whatever the search.
+         */
+        RoleCounts: {
+            /** Admin */
+            admin: number;
+            /** All */
+            all: number;
+            /** Owner */
+            owner: number;
+            /** Student */
+            student: number;
+            /** Trainer */
+            trainer: number;
+        };
+        /**
+         * RoleFilter
+         * @description The `role` query of the directory; `all` is no filter.
+         * @enum {string}
+         */
+        RoleFilter: "all" | "student" | "trainer" | "owner" | "admin";
+        /**
+         * RolesForm
+         * @description The full desired set of stored roles of an account (spec feature 2 `role-management`).
+         *
+         *     `owner` is derived from path ownership and `student` is every account (ADR 0006), so
+         *     neither can be set here.
+         */
+        RolesForm: {
+            /** Admin */
+            admin: boolean;
+            /** Trainer */
+            trainer: boolean;
         };
         /**
          * SessionLinked
@@ -1587,7 +1956,7 @@ export interface components {
             links: components["schemas"]["TrainerLinkOut"][];
             name: components["schemas"]["Localized"];
             /** Owned Paths */
-            owned_paths: components["schemas"]["OwnedPath"][];
+            owned_paths: components["schemas"]["app__trainers__schemas__OwnedPath"][];
             /** Photo Url */
             photo_url: string | null;
             /** Portrait */
@@ -1602,6 +1971,21 @@ export interface components {
             specialty: "frontend" | "backend" | "data" | "devops";
             /** Years Experience */
             years_experience: number | null;
+        };
+        /**
+         * UserPage
+         * @description A page of accounts plus the pill counts.
+         */
+        UserPage: {
+            counts: components["schemas"]["RoleCounts"];
+            /** Items */
+            items: components["schemas"]["AdminUser"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
         };
         /**
          * Viewer
@@ -1629,6 +2013,200 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_overview_api_admin_overview_get: {
+        parameters: {
+            query?: {
+                /** @description Window length in days */
+                days?: components["schemas"]["OverviewDays"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Overview"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    invite_trainer_api_admin_trainer_invitations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationSent"];
+                };
+            };
+            /** @description trainer_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description already_trainer, trainer_profile_taken */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description mail_unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_trainer_profiles_api_admin_trainer_profiles_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ProfileOption_"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_users_api_admin_users_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                /** @description Name or email */
+                q?: string | null;
+                role?: components["schemas"]["RoleFilter"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserPage"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    set_roles_api_admin_users__account_id__roles_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RolesForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUser"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     sign_in_api_auth_sign_in_post: {
         parameters: {
             query?: never;
@@ -2740,6 +3318,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimeOut"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    accept_invitation_api_trainer_invitations_accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accepted"];
+                };
+            };
+            /** @description invitation_wrong_account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description invitation_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description invitation_expired */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
             /** @description Error envelope */
