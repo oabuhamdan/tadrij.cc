@@ -4,6 +4,46 @@
  */
 
 export interface paths {
+    "/api/admin/trainer-invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Invite Trainer
+         * @description Email a single-use link that makes the person a trainer; the token is never returned.
+         */
+        post: operations["invite_trainer_api_admin_trainer_invitations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/trainer-profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Trainer Profiles
+         * @description Trainer profiles no account runs yet, for the invite form.
+         */
+        get: operations["list_trainer_profiles_api_admin_trainer_profiles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/users": {
         parameters: {
             query?: never;
@@ -336,6 +376,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trainer-invitations/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Invitation
+         * @description Accept the invitation as the signed-in invitee: grants the trainer role, once.
+         */
+        post: operations["accept_invitation_api_trainer_invitations_accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trainers": {
         parameters: {
             query?: never;
@@ -400,6 +460,29 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * Accepted
+         * @description The invitation was accepted; `profile_linked` is false when it named no profile or the
+         *     profile was taken meanwhile.
+         */
+        Accepted: {
+            /** Profile Linked */
+            profile_linked: boolean;
+            /**
+             * Status
+             * @default accepted
+             * @constant
+             */
+            status: "accepted";
+        };
+        /**
+         * AcceptForm
+         * @description The token from the invitation link, url-safe characters only.
+         */
+        AcceptForm: {
+            /** Token */
+            token: string;
+        };
         /**
          * AdminUser
          * @description One account as an admin sees it; the only place an email leaves the API besides sign-in.
@@ -619,6 +702,30 @@ export interface components {
             practitioner: number;
         };
         /**
+         * InvitationSent
+         * @description The created invitation as the admin sees it; the token only ever travels by email.
+         */
+        InvitationSent: {
+            /** Email */
+            email: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            trainer: components["schemas"]["ProfileOption"] | null;
+        };
+        /**
+         * InviteForm
+         * @description What "Invite a trainer" sends: the invitee's email and optionally a profile to link.
+         */
+        InviteForm: {
+            /** Email */
+            email: string;
+            /** Trainer Slug */
+            trainer_slug?: string | null;
+        };
+        /**
          * LessonItem
          * @description One lesson; `video_url` is null when the stored link is missing or not embeddable.
          */
@@ -678,6 +785,17 @@ export interface components {
         Page_PathCard_: {
             /** Items */
             items: components["schemas"]["PathCard"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[ProfileOption] */
+        Page_ProfileOption_: {
+            /** Items */
+            items: components["schemas"]["ProfileOption"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -748,6 +866,15 @@ export interface components {
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
+        };
+        /**
+         * ProfileOption
+         * @description A trainer profile no account runs yet: an option of the invite form's select.
+         */
+        ProfileOption: {
+            name: components["schemas"]["Localized"];
+            /** Slug */
+            slug: string;
         };
         /**
          * RoleCounts
@@ -957,6 +1084,98 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    invite_trainer_api_admin_trainer_invitations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationSent"];
+                };
+            };
+            /** @description trainer_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description already_trainer, trainer_profile_taken */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description mail_unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_trainer_profiles_api_admin_trainer_profiles_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ProfileOption_"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     list_users_api_admin_users_get: {
         parameters: {
             query?: {
@@ -1527,6 +1746,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimeOut"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    accept_invitation_api_trainer_invitations_accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accepted"];
+                };
+            };
+            /** @description invitation_wrong_account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description invitation_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description invitation_expired */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
             /** @description Error envelope */

@@ -21,6 +21,8 @@ PRODUCTION: dict[str, Any] = {
     "mail_backend": "smtp",
     "smtp_host": "smtp.masar.org",
     "mail_from": "no-reply@masar.org",
+    "public_base_url": "https://masar.org",
+    "demo_invitation_token": "",
 }
 
 
@@ -46,6 +48,14 @@ def production(**overrides: Any) -> dict[str, Any]:
         ("CORS_ORIGINS", {"cors_origins": "https://masar.example.org/app"}, "/app"),
         ("CORS_ORIGINS", {"cors_origins": "https://admin@masar.example.org"}, "admin@"),
         ("CORS_ORIGINS", {"cors_origins": "https://masar.example.org:99999"}, "99999"),
+        ("PUBLIC_BASE_URL", {"public_base_url": "http://masar.org"}, "http://masar.org"),
+        ("PUBLIC_BASE_URL", {"public_base_url": "https://localhost"}, "localhost"),
+        ("PUBLIC_BASE_URL", {"public_base_url": "https://app.masar.example"}, "app.masar"),
+        (
+            "DEMO_INVITATION_TOKEN",
+            {"demo_invitation_token": "t" * 40},
+            "t" * 40,
+        ),
         (
             "DATABASE_URL",
             {"database_url": "postgresql+psycopg://masar:masar-dev@db:5432/masar"},

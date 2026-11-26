@@ -61,6 +61,8 @@ def test_hsts_is_sent_in_production_only(app_factory: AppFactory) -> None:
         mail_backend="smtp",
         smtp_host="smtp.masar.org",
         mail_from="no-reply@masar.org",
+        public_base_url="https://masar.org",
+        demo_invitation_token="",
     )
     response = client_for(production).get("/api/nowhere")
     _assert_baseline(response)

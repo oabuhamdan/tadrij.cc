@@ -14,6 +14,8 @@ x-api-env: &api-env
   MEDIA_BASE_URL: ${MEDIA_BASE_URL:?set MEDIA_BASE_URL in deploy/.env}
   MEDIA_ALLOWED_HOSTS: ${MEDIA_ALLOWED_HOSTS:-}
   CONTACT_EMAIL: ${CONTACT_EMAIL:?set CONTACT_EMAIL in deploy/.env}
+  PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL in deploy/.env}
+  DEMO_INVITATION_TOKEN: ""
   MAIL_BACKEND: smtp
   MAIL_FROM: ${MAIL_FROM:?set MAIL_FROM in deploy/.env}
   SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST in deploy/.env}

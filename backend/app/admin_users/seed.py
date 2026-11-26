@@ -8,12 +8,15 @@ from dataclasses import dataclass
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
+from app.admin_users import invitations_service
+from app.admin_users.models import TrainerInvitation
 from app.auth import service
 from app.auth.models import Account
 from app.auth.schemas import Role, SignUpForm
+from app.core import clock
 from app.core.settings import get_settings
 from app.trainers.models import Trainer
 
@@ -60,6 +63,8 @@ def seed(session: Session) -> None:
         )
         if person.trainer_slug is not None:
             _link_profile(session, person.trainer_slug, account_id)
+    if settings.demo_invitation_token:
+        _seed_demo_invitation(session, settings.demo_invitation_token)
 
 
 def _account_id(session: Session, person: SamplePerson, password: str) -> int:
@@ -78,3 +83,32 @@ def _link_profile(session: Session, slug: str, account_id: int) -> None:
     """Point the trainer profile `slug` at the account (one profile per account)."""
     session.execute(update(Trainer).where(Trainer.user_id == account_id).values(user_id=None))
     session.execute(update(Trainer).where(Trainer.slug == slug).values(user_id=account_id))
+
+
+DEMO_INVITEE_EMAIL = "invitee@masar.example"
+
+
+def _seed_demo_invitation(session: Session, token: str) -> None:
+    """One pending invitation for the e2e accept journey; stored hashed, created only once.
+
+    Created and expiring on the app clock (frozen in tests and e2e, so 14 days after the
+    frozen instant; real in `make dev`). A changed `DEMO_INVITATION_TOKEN` replaces a pending one.
+    """
+    digest = invitations_service.hash_token(token)
+    if session.scalar(select(TrainerInvitation.id).where(TrainerInvitation.token_hash == digest)):
+        return
+    session.execute(
+        delete(TrainerInvitation).where(
+            TrainerInvitation.email == DEMO_INVITEE_EMAIL,
+            TrainerInvitation.accepted_at.is_(None),
+        )
+    )
+    now = clock.now()
+    session.add(
+        TrainerInvitation(
+            email=DEMO_INVITEE_EMAIL,
+            token_hash=digest,
+            created_at=now,
+            expires_at=now + invitations_service.INVITATION_LIFETIME,
+        )
+    )

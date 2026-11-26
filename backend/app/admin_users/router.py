@@ -1,22 +1,36 @@
-"""Admin endpoints (A01, A02); every route requires the admin role."""
+"""Admin endpoints (A01, A02) and invitation acceptance; each route names its own policy."""
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Query
+from fastapi import APIRouter, Depends, Path, Query, Request
 
-from app.admin_users import roles_service, users_service
-from app.admin_users.schemas import AdminUser, RoleFilter, RolesForm, UserPage
-from app.auth.policies import CurrentAccount, require_admin
+from app.admin_users import invitations_service, roles_service, users_service
+from app.admin_users.schemas import (
+    Accepted,
+    AcceptForm,
+    AdminUser,
+    InvitationSent,
+    InviteForm,
+    ProfileOption,
+    RoleFilter,
+    RolesForm,
+    UserPage,
+)
+from app.auth.policies import CurrentAccount, CurrentAccountDep, require_admin
+from app.contact.mailer import Mailer, mailer_for
 from app.core.db import SessionDep
-from app.core.pagination import PageParams
+from app.core.errors import ApiErrorBody
+from app.core.pagination import Page, PageParams
 from app.core.rate_limit import rate_limit
+from app.core.settings import Settings
 
-router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_admin)])
+router = APIRouter(tags=["admin"])
+admin_only = [Depends(require_admin)]
 
 SEARCH_MAX = 80
 
 
-@router.get("/users")
+@router.get("/admin/users", dependencies=admin_only)
 def list_users(
     session: SessionDep,
     viewer: Annotated[CurrentAccount, Depends(require_admin)],
@@ -33,7 +47,10 @@ def list_users(
 AccountId = Annotated[int, Path(ge=1, le=9223372036854775807)]
 
 
-@router.put("/users/{account_id}/roles", dependencies=[Depends(rate_limit("admin-write"))])
+@router.put(
+    "/admin/users/{account_id}/roles",
+    dependencies=[*admin_only, Depends(rate_limit("admin-write"))],
+)
 def set_roles(
     account_id: AccountId,
     form: RolesForm,
@@ -42,3 +59,63 @@ def set_roles(
 ) -> AdminUser:
     """Set the account's trainer and admin roles to the body; 409 when a guard refuses."""
     return roles_service.set_roles(session, actor.id, account_id, form)
+
+
+def _settings(request: Request) -> Settings:
+    settings: Settings = request.app.state.settings
+    return settings
+
+
+def _mailer(request: Request) -> Mailer:
+    """The app's mailer, built on first use and kept on `app.state` like the contact feature."""
+    state = request.app.state
+    if not hasattr(state, "mailer"):
+        state.mailer = mailer_for(state.settings)
+    mailer: Mailer = state.mailer
+    return mailer
+
+
+@router.post(
+    "/admin/trainer-invitations",
+    status_code=201,
+    dependencies=[*admin_only, Depends(rate_limit("admin-invite", per_minute=10))],
+    responses={
+        404: {"model": ApiErrorBody, "description": "trainer_not_found"},
+        409: {"model": ApiErrorBody, "description": "already_trainer, trainer_profile_taken"},
+        503: {"model": ApiErrorBody, "description": "mail_unavailable"},
+    },
+)
+def invite_trainer(
+    form: InviteForm,
+    session: SessionDep,
+    actor: Annotated[CurrentAccount, Depends(require_admin)],
+    settings: Annotated[Settings, Depends(_settings)],
+    mailer: Annotated[Mailer, Depends(_mailer)],
+) -> InvitationSent:
+    """Email a single-use link that makes the person a trainer; the token is never returned."""
+    return invitations_service.invite(session, actor, form, mailer, settings)
+
+
+@router.get("/admin/trainer-profiles", dependencies=admin_only)
+def list_trainer_profiles(
+    session: SessionDep,
+    page: Annotated[PageParams, Depends()],
+) -> Page[ProfileOption]:
+    """Trainer profiles no account runs yet, for the invite form."""
+    return invitations_service.unlinked_profiles(session, page)
+
+
+@router.post(
+    "/trainer-invitations/accept",
+    dependencies=[Depends(rate_limit("invite-accept", per_minute=10))],
+    responses={
+        403: {"model": ApiErrorBody, "description": "invitation_wrong_account"},
+        404: {"model": ApiErrorBody, "description": "invitation_not_found"},
+        410: {"model": ApiErrorBody, "description": "invitation_expired"},
+    },
+)
+def accept_invitation(
+    form: AcceptForm, session: SessionDep, account: CurrentAccountDep
+) -> Accepted:
+    """Accept the invitation as the signed-in invitee: grants the trainer role, once."""
+    return invitations_service.accept(session, account, form.token)

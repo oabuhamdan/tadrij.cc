@@ -21,6 +21,9 @@ MIN_SECRET_KEY_LENGTH = 32
 DEV_CONTACT_EMAIL = "contact@masar.example"  # dev default, refused in production
 DEV_MAIL_FROM = "no-reply@masar.example"  # dev default, refused in production
 DEV_DEMO_ACCOUNT_PASSWORD = "masar-demo-password"  # noqa: S105 - dev default, seeded outside production only
+DEV_PUBLIC_BASE_URL = "http://localhost:5273"  # dev default, refused in production
+DEV_DEMO_INVITATION_TOKEN = "dev-demo-invitation-token-0123456789abcdef"  # noqa: S105 - seeded outside production only
+DEMO_INVITATION_TOKEN_PATTERN = re.compile(r"^[A-Za-z0-9_-]{32,128}$")
 # Reserved for documentation (RFC 2606): never a real inbox, so refused in production.
 _PLACEHOLDER_MAIL_DOMAINS = ("example.com", "example.net", "example.org")
 
@@ -114,6 +117,10 @@ class Settings(BaseSettings):
     smtp_password: str = Field(default="", max_length=1024)
     smtp_timeout_seconds: int = Field(default=10, ge=1, le=30)
     mail_outbox_dir: str = ".mail-outbox"
+    # Origin of the public site: the host of the links in invitation mail (ADR 0007).
+    public_base_url: str = DEV_PUBLIC_BASE_URL
+    # Token of the seeded pending invitation for invitee@masar.example (e2e); empty seeds none.
+    demo_invitation_token: str = DEV_DEMO_INVITATION_TOKEN
 
     @field_validator("masar_now")
     @classmethod
@@ -169,6 +176,33 @@ class Settings(BaseSettings):
     def _require_mail_from_address(cls, value: str) -> str:
         if not _is_mail_address(value):
             raise ValueError("MAIL_FROM must be one address: local part @ dotted domain")
+        return value
+
+    @field_validator("public_base_url")
+    @classmethod
+    def _require_origin(cls, value: str) -> str:
+        parts = urlsplit(value)
+        try:
+            parts.port  # noqa: B018 - raises on a malformed port
+        except ValueError:
+            raise ValueError("PUBLIC_BASE_URL must be an http or https origin") from None
+        is_origin = (
+            parts.scheme in ("http", "https")
+            and bool(parts.hostname)
+            and "@" not in parts.netloc
+            and parts.path in ("", "/")
+            and "?" not in value
+            and "#" not in value
+        )
+        if not is_origin:
+            raise ValueError("PUBLIC_BASE_URL must be an http or https origin without a path")
+        return value.rstrip("/")
+
+    @field_validator("demo_invitation_token")
+    @classmethod
+    def _require_url_safe_token(cls, value: str) -> str:
+        if value and not DEMO_INVITATION_TOKEN_PATTERN.match(value):
+            raise ValueError("DEMO_INVITATION_TOKEN must be 32 to 128 URL-safe characters")
         return value
 
     @field_validator("smtp_host")
@@ -241,6 +275,7 @@ def ensure_safe_for_production(settings: Settings) -> None:
     if _is_placeholder_mail(settings.contact_email):
         raise UnsafeConfigurationError("CONTACT_EMAIL", "must be a real inbox of the site")
     _ensure_mail_is_safe(settings)
+    _ensure_invitations_are_safe(settings)
 
 
 def _ensure_mail_is_safe(settings: Settings) -> None:
@@ -255,6 +290,19 @@ def _ensure_mail_is_safe(settings: Settings) -> None:
         raise UnsafeConfigurationError("MAIL_FROM", "must be a real sender address")
     if settings.smtp_username and not settings.smtp_password:
         raise UnsafeConfigurationError("SMTP_PASSWORD", "must be set when SMTP_USERNAME is")
+
+
+def _ensure_invitations_are_safe(settings: Settings) -> None:
+    """Invitation links use the real https site; the demo invitation token is never set."""
+    host = urlsplit(settings.public_base_url).hostname or ""
+    if (
+        _is_unsafe_origin(settings.public_base_url)
+        or host.endswith(".example")
+        or settings.public_base_url == DEV_PUBLIC_BASE_URL
+    ):
+        raise UnsafeConfigurationError("PUBLIC_BASE_URL", "must be the https origin of the site")
+    if settings.demo_invitation_token:
+        raise UnsafeConfigurationError("DEMO_INVITATION_TOKEN", "must be empty")
 
 
 @lru_cache

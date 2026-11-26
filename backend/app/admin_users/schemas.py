@@ -2,12 +2,16 @@
 
 from datetime import datetime
 from enum import StrEnum
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, StrictBool
+from pydantic import BaseModel, ConfigDict, StrictBool, StringConstraints
 
+from app.auth.schemas import Email
 from app.core.i18n import Localized
 from app.core.pagination import Page
+from app.trainers.models import SLUG_PATTERN
+
+TOKEN_PATTERN = "^[A-Za-z0-9_-]+$"  # noqa: S105 - a URL-safe alphabet, not a secret
 
 
 class RoleFilter(StrEnum):
@@ -77,3 +81,51 @@ class RolesForm(BaseModel):
 
     trainer: StrictBool
     admin: StrictBool
+
+
+class ProfileOption(BaseModel):
+    """A trainer profile no account runs yet: an option of the invite form's select."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    slug: str
+    name: Localized
+
+
+class InviteForm(BaseModel):
+    """What "Invite a trainer" sends: the invitee's email and optionally a profile to link."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    email: Email
+    trainer_slug: Annotated[
+        str | None, StringConstraints(min_length=1, max_length=64, pattern=SLUG_PATTERN)
+    ] = None
+
+
+class InvitationSent(BaseModel):
+    """The created invitation as the admin sees it; the token only ever travels by email."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    email: str
+    expires_at: datetime
+    trainer: ProfileOption | None
+
+
+class AcceptForm(BaseModel):
+    """The token from the invitation link, url-safe characters only."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    token: Annotated[str, StringConstraints(min_length=1, max_length=128, pattern=TOKEN_PATTERN)]
+
+
+class Accepted(BaseModel):
+    """The invitation was accepted; `profile_linked` is false when it named no profile or the
+    profile was taken meanwhile."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    status: Literal["accepted"] = "accepted"
+    profile_linked: bool
