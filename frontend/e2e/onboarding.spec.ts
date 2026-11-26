@@ -253,3 +253,83 @@ test("a visitor is sent to sign-up and the phone layout does not scroll sideways
   );
   expect(overflow).toBe(false);
 });
+
+/** Suggestion step (feature 3): the real map, owner and hours of the suggested path. */
+const SUGGESTION_COPY = {
+  ar: {
+    mobile: /مطوّر تطبيقات/,
+    soon: "هدفك في الطريق إليك.",
+    preview: /معاينة الخريطة/,
+    curated: "من تنسيق",
+    hours: (n: number) => `${n} ساعة`,
+    startHere: "ابدأ من هنا",
+  },
+  en: {
+    mobile: /Mobile app developer/,
+    soon: "Your goal is on its way.",
+    preview: /Map preview/,
+    curated: "Curated by",
+    hours: (n: number) => `${n} hours`,
+    startHere: "Start here",
+  },
+} as const;
+
+test("the suggestion shows the real title, hours, preview and owner; Back returns to the depth question", async ({
+  page,
+  lang,
+}) => {
+  const copy = COPY[lang];
+  const extra = SUGGESTION_COPY[lang];
+  await signUp(page, lang);
+  await page.getByRole("radio", { name: new RegExp(copy.web) }).click();
+  await page.getByRole("button", { name: copy.next }).click();
+  await page.getByRole("radio", { name: new RegExp(copy.beginner) }).click();
+  await page.getByRole("button", { name: copy.next }).click();
+  await page.getByRole("radio", { name: new RegExp(copy.mastery) }).click();
+  await page.getByRole("button", { name: copy.next }).click();
+  const map = await (
+    await page.request.get("/api/paths/web-development/map")
+  ).json();
+  await expect(page.getByText(copy.suggested)).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: map.title[lang] }),
+  ).toBeVisible();
+  await expect(page.getByText(extra.hours(map.hours.mastery))).toBeVisible();
+  const preview = page.getByRole("img", { name: extra.preview });
+  await expect(preview).toHaveAttribute(
+    "aria-label",
+    new RegExp(String(map.topic_count)),
+  );
+  await expect(preview).toContainText(extra.startHere);
+  await expect(
+    page.getByText(`${extra.curated}`, { exact: false }),
+  ).toContainText(map.owner.name[lang]);
+  await expect(page.getByText(extra.soon)).toHaveCount(0);
+  await expectNoSeriousA11yViolations(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth >
+        document.documentElement.clientWidth,
+    ),
+  ).toBe(false);
+  await page.getByRole("button", { name: copy.back }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: copy.depth }),
+  ).toBeVisible();
+});
+
+test("a goal without a live path says it is on its way and suggests the first path", async ({
+  page,
+  lang,
+}) => {
+  const copy = COPY[lang];
+  const extra = SUGGESTION_COPY[lang];
+  await signUp(page, lang);
+  await page.getByRole("radio", { name: extra.mobile }).click();
+  await page.getByRole("button", { name: copy.skip }).click();
+  await expect(page.getByText(extra.soon)).toBeVisible();
+  await expect(page.getByRole("link", { name: copy.start })).toBeVisible();
+  await expectNoSeriousA11yViolations(page);
+});

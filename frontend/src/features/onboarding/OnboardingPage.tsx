@@ -191,7 +191,10 @@ function Flow({
         />
       ) : null}
       {step === "suggestion" ? (
-        <SuggestionStep suggestion={save.data?.suggestion ?? null} />
+        <SuggestionStep
+          suggestion={save.data?.suggestion ?? null}
+          depth={save.data?.depth ?? "essentials"}
+        />
       ) : null}
     </OnboardingLayout>
   );

@@ -1,0 +1,36 @@
+/* Layout of the suggestion step (S01 step 5). */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.line {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-lead);
+  line-height: 1.7;
+}
+
+.soon {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-amber-soft);
+  color: var(--color-amber-text);
+  font-size: var(--font-size-small);
+  line-height: 1.6;
+}
+
+.owner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ownerText {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-small);
+  line-height: 1.6;
+}

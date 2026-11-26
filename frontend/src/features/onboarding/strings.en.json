@@ -53,7 +53,22 @@
     "start": "Start path",
     "noneTitle": "No path is open yet",
     "noneBody": "Paths open soon. Browse the roadmaps meanwhile.",
-    "browse": "Browse roadmaps"
+    "browse": "Browse roadmaps",
+    "startHere": "Start here",
+    "preview_one": "Map preview: {{count}} topic",
+    "preview_other": "Map preview: {{count}} topics",
+    "audience": {
+      "beginner": "Suited to beginners.",
+      "intermediate": "Suited to those who know the basics.",
+      "advanced": "Suited to experienced learners."
+    },
+    "goalLine": "Your goal: {{depth}}, about {{hours}}.",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "curated": "Curated by {{name}}, your guide on this path",
+    "soon": "Your goal is on its way. Start with {{title}} meanwhile.",
+    "errorTitle": "We could not load the path",
+    "errorBody": "Check your connection and try again."
   },
   "saveError": {
     "title": "We could not save your answers",
