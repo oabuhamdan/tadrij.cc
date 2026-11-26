@@ -1,7 +1,7 @@
 """Responses of the admin users directory (spec feature 1 `users-list`)."""
 
-from datetime import datetime
-from enum import StrEnum
+from datetime import date, datetime
+from enum import IntEnum, StrEnum
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, StrictBool, StringConstraints
@@ -129,3 +129,102 @@ class Accepted(BaseModel):
 
     status: Literal["accepted"] = "accepted"
     profile_linked: bool
+
+
+class OverviewDays(IntEnum):
+    """The overview's period buttons: 7, 30 or 90 days."""
+
+    week = 7
+    month = 30
+    quarter = 90
+
+
+class Kpi(BaseModel):
+    """One overview card: the headline `value`, its `change` and the per-day `series`.
+
+    `change` is an absolute count when `change_is_percent` is false (accounts), else an integer
+    percent against the previous period, or None when that period had nothing to compare with.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    value: int
+    change: int | None
+    change_is_percent: bool
+    series: list[int]
+
+
+class OverviewKpis(BaseModel):
+    """The four overview cards."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    accounts: Kpi
+    joined: Kpi
+    courses_tracked: Kpi
+    lessons_finished: Kpi
+
+
+class DailyPoint(BaseModel):
+    """One calendar day (platform time zone) of the daily chart."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    date: date
+    joined: int
+    lessons_finished: int
+
+
+class People(BaseModel):
+    """ "Who is on Masar": the directory's role counts under their overview names."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    students: int
+    trainers: int
+    owners: int
+    admins: int
+
+
+class PathOwner(BaseModel):
+    """A path's owner by public trainer-profile name (never an account name)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: Localized
+
+
+class PathHealth(BaseModel):
+    """One row of the path-health table."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    slug: str
+    title: Localized
+    cover_kind: str
+    status: str
+    owner: PathOwner | None
+    topic_count: int
+    published_course_count: int
+
+
+class Attention(BaseModel):
+    """What waits for an admin decision."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    courses_in_review: int
+
+
+class Overview(BaseModel):
+    """Platform statistics for the last `days` days ending `today` (spec feature 4)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    days: int
+    today: date
+    kpis: OverviewKpis
+    daily: list[DailyPoint]
+    people: People
+    paths: list[PathHealth]
+    attention: Attention

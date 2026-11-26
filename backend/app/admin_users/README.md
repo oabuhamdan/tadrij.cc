@@ -1,9 +1,16 @@
 # admin_users
 
 Admin panel backend (roadmap item 19). This part: the users directory (A02), role management and trainer invitations. The overview
-is added by a later feature of the item.
+statistics (A01) are in `overview_service.py`.
 
 ## Endpoints
+- `GET /api/admin/overview?days=7|30|90` (admin only, default 30, else 422): `Overview` with `kpis`
+  (`accounts`, `joined`, `courses_tracked`, `lessons_finished`, each `{value, change,
+  change_is_percent, series}`), `daily`, `people`, `paths` (at most 20, `display_order, slug`) and
+  `attention.courses_in_review`. Days are Amman calendar days, the window ends today inclusive;
+  `change` is the integer percent against the previous `days` days (null when that had 0), except
+  accounts, whose `change` is the number joined in the window. Seven selects whatever the data;
+  no account names or emails (owners are trainer-profile names).
 - `GET /api/admin/users?q=&role=&limit=&offset=` (admin only: 401 `not_signed_in`, 403 `forbidden`):
   `UserPage` = `Page[AdminUser]` plus `counts {all, student, trainer, owner, admin}`. `q` is
   stripped, at most 80 characters, matched as a case-insensitive substring of name or email

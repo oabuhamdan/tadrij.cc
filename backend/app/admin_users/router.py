@@ -4,13 +4,15 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query, Request
 
-from app.admin_users import invitations_service, roles_service, users_service
+from app.admin_users import invitations_service, overview_service, roles_service, users_service
 from app.admin_users.schemas import (
     Accepted,
     AcceptForm,
     AdminUser,
     InvitationSent,
     InviteForm,
+    Overview,
+    OverviewDays,
     ProfileOption,
     RoleFilter,
     RolesForm,
@@ -18,6 +20,7 @@ from app.admin_users.schemas import (
 )
 from app.auth.policies import CurrentAccount, CurrentAccountDep, require_admin
 from app.contact.mailer import Mailer, mailer_for
+from app.core import clock
 from app.core.db import SessionDep
 from app.core.errors import ApiErrorBody
 from app.core.pagination import Page, PageParams
@@ -42,6 +45,15 @@ def list_users(
     text = q.strip() if q else None
     query = users_service.UserQuery(q=text or None, role=role, page=page)
     return users_service.list_users(session, viewer.id, query)
+
+
+@router.get("/admin/overview", dependencies=admin_only)
+def get_overview(
+    session: SessionDep,
+    days: Annotated[OverviewDays, Query(description="Window length in days")] = OverviewDays.month,
+) -> Overview:
+    """Platform statistics for the last `days` days (A01); no account names or emails."""
+    return overview_service.overview(session, int(days), clock.now(), clock.zone())
 
 
 AccountId = Annotated[int, Path(ge=1, le=9223372036854775807)]

@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Overview
+         * @description Platform statistics for the last `days` days (A01); no account names or emails.
+         */
+        get: operations["get_overview_api_admin_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/trainer-invitations": {
         parameters: {
             query?: never;
@@ -544,6 +564,14 @@ export interface components {
             topics: components["schemas"]["TopicRef"][];
         };
         /**
+         * Attention
+         * @description What waits for an admin decision.
+         */
+        Attention: {
+            /** Courses In Review */
+            courses_in_review: number;
+        };
+        /**
          * ContactMessageIn
          * @description A contact message as typed on the page (strings are stripped before length checks).
          */
@@ -665,6 +693,21 @@ export interface components {
             token: string;
         };
         /**
+         * DailyPoint
+         * @description One calendar day (platform time zone) of the daily chart.
+         */
+        DailyPoint: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Joined */
+            joined: number;
+            /** Lessons Finished */
+            lessons_finished: number;
+        };
+        /**
          * DetailTrainer
          * @description The trainer of a course page, plus the live path they own, if any.
          */
@@ -726,6 +769,23 @@ export interface components {
             trainer_slug?: string | null;
         };
         /**
+         * Kpi
+         * @description One overview card: the headline `value`, its `change` and the per-day `series`.
+         *
+         *     `change` is an absolute count when `change_is_percent` is false (accounts), else an integer
+         *     percent against the previous period, or None when that period had nothing to compare with.
+         */
+        Kpi: {
+            /** Change */
+            change: number | null;
+            /** Change Is Percent */
+            change_is_percent: boolean;
+            /** Series */
+            series: number[];
+            /** Value */
+            value: number;
+        };
+        /**
          * LessonItem
          * @description One lesson; `video_url` is null when the stored link is missing or not embeddable.
          */
@@ -747,6 +807,42 @@ export interface components {
             ar: string;
             /** En */
             en: string;
+        };
+        /**
+         * Overview
+         * @description Platform statistics for the last `days` days ending `today` (spec feature 4).
+         */
+        Overview: {
+            attention: components["schemas"]["Attention"];
+            /** Daily */
+            daily: components["schemas"]["DailyPoint"][];
+            /** Days */
+            days: number;
+            kpis: components["schemas"]["OverviewKpis"];
+            /** Paths */
+            paths: components["schemas"]["PathHealth"][];
+            people: components["schemas"]["People"];
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+        };
+        /**
+         * OverviewDays
+         * @description The overview's period buttons: 7, 30 or 90 days.
+         * @enum {integer}
+         */
+        OverviewDays: 7 | 30 | 90;
+        /**
+         * OverviewKpis
+         * @description The four overview cards.
+         */
+        OverviewKpis: {
+            accounts: components["schemas"]["Kpi"];
+            courses_tracked: components["schemas"]["Kpi"];
+            joined: components["schemas"]["Kpi"];
+            lessons_finished: components["schemas"]["Kpi"];
         };
         /**
          * OwnedPathRef
@@ -859,6 +955,31 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
+         * PathHealth
+         * @description One row of the path-health table.
+         */
+        PathHealth: {
+            /** Cover Kind */
+            cover_kind: string;
+            owner: components["schemas"]["PathOwner"] | null;
+            /** Published Course Count */
+            published_course_count: number;
+            /** Slug */
+            slug: string;
+            /** Status */
+            status: string;
+            title: components["schemas"]["Localized"];
+            /** Topic Count */
+            topic_count: number;
+        };
+        /**
+         * PathOwner
+         * @description A path's owner by public trainer-profile name (never an account name).
+         */
+        PathOwner: {
+            name: components["schemas"]["Localized"];
+        };
+        /**
          * PathRef
          * @description A path named by its slug and title.
          */
@@ -866,6 +987,20 @@ export interface components {
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
+        };
+        /**
+         * People
+         * @description "Who is on Masar": the directory's role counts under their overview names.
+         */
+        People: {
+            /** Admins */
+            admins: number;
+            /** Owners */
+            owners: number;
+            /** Students */
+            students: number;
+            /** Trainers */
+            trainers: number;
         };
         /**
          * ProfileOption
@@ -1084,6 +1219,38 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_overview_api_admin_overview_get: {
+        parameters: {
+            query?: {
+                /** @description Window length in days */
+                days?: components["schemas"]["OverviewDays"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Overview"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     invite_trainer_api_admin_trainer_invitations_post: {
         parameters: {
             query?: never;
