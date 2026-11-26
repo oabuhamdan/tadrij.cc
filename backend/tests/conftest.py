@@ -15,7 +15,7 @@ from alembic import command
 from alembic.config import Config
 from fastapi import APIRouter, FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import Connection, Engine, create_engine
+from sqlalchemy import Connection, Engine, create_engine, delete
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
@@ -25,6 +25,7 @@ from app.core.db_admin import recreate_database
 from app.core.discovery import discover_models
 from app.core.seeding import run_seeds
 from app.core.settings import Settings
+from app.onboarding.models import PathTarget
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 TEST_DB_ENV = "MASAR_TEST_DATABASE_URL"
@@ -115,6 +116,13 @@ def db_session(connection: Connection) -> Iterator[Session]:
     session = Session(connection, join_transaction_mode="create_savepoint", expire_on_commit=False)
     yield session
     session.close()
+
+
+@pytest.fixture
+def no_seeded_targets(db_session: Session) -> None:
+    """Start from accounts with no saved target (the demo seed of item 7 adds one)."""
+    db_session.execute(delete(PathTarget))
+    db_session.flush()
 
 
 @pytest.fixture

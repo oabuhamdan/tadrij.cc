@@ -1,0 +1,253 @@
+"""My roadmap rules: load a learner's state, check an action against the unlocking rules,
+write it and answer with the new progress. Reads use a fixed number of queries."""
+
+import logging
+from dataclasses import dataclass, replace
+from enum import StrEnum
+
+from sqlalchemy import delete, func, select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session
+
+from app.core import clock
+from app.my_roadmap import unlocking
+from app.my_roadmap.models import ForkChoice, LevelCompletion
+from app.my_roadmap.schemas import ContinueTarget, ForkProgress, NodeProgress, Progress
+from app.onboarding import targets
+from app.onboarding.schemas import Depth
+from app.roadmap_map.models import TopicLevel, TopicLink
+from app.roadmaps.models import Path, Topic
+
+logger = logging.getLogger(__name__)
+
+
+class Refusal(StrEnum):
+    """Why an action was refused; the router turns each into its HTTP error."""
+
+    topic_not_found = "topic_not_found"
+    level_not_found = "level_not_found"
+    topic_locked = "topic_locked"
+    previous_level_missing = "previous_level_missing"
+    later_level_done = "later_level_done"
+    next_topic_started = "next_topic_started"
+    fork_locked = "fork_locked"
+    invalid_choice = "invalid_choice"
+
+
+@dataclass(frozen=True)
+class Loaded:
+    """One learner's view of one path: graph, learner state, saved target and topic ids."""
+
+    path: Path
+    graph: unlocking.PathGraph
+    learner: unlocking.LearnerState
+    target: Depth | None
+    topic_ids: dict[str, int]
+
+
+def load(session: Session, account_id: int, path: Path) -> Loaded:
+    """Read the path, the learner's completions, choices and target in six queries."""
+    topics = session.execute(
+        select(Topic.id, Topic.slug, Topic.kind)
+        .where(Topic.path_id == path.id)
+        .order_by(Topic.step, Topic.step_position)
+    ).all()
+    slug_of = {row.id: row.slug for row in topics}
+    after: dict[str, list[str]] = {row.slug: [] for row in topics}
+    for topic_id, after_id in session.execute(
+        select(TopicLink.topic_id, TopicLink.after_topic_id)
+        .join(Topic, Topic.id == TopicLink.topic_id)
+        .where(Topic.path_id == path.id)
+    ):
+        after[slug_of[topic_id]].append(slug_of[after_id])
+    level_counts = {
+        topic_id: count
+        for topic_id, count in session.execute(
+            select(TopicLevel.topic_id, func.count())
+            .join(Topic, Topic.id == TopicLevel.topic_id)
+            .where(Topic.path_id == path.id)
+            .group_by(TopicLevel.topic_id)
+        )
+    }
+    completed: dict[str, set[int]] = {}
+    for topic_id, depth in session.execute(
+        select(LevelCompletion.topic_id, LevelCompletion.depth)
+        .join(Topic, Topic.id == LevelCompletion.topic_id)
+        .where(LevelCompletion.account_id == account_id, Topic.path_id == path.id)
+    ):
+        completed.setdefault(slug_of[topic_id], set()).add(depth)
+    choices = {
+        slug_of[fork_id]: slug_of[chosen_id]
+        for fork_id, chosen_id in session.execute(
+            select(ForkChoice.fork_topic_id, ForkChoice.chosen_topic_id)
+            .join(Topic, Topic.id == ForkChoice.fork_topic_id)
+            .where(ForkChoice.account_id == account_id, Topic.path_id == path.id)
+        )
+    }
+    target = targets.get_target(session, account_id, path.id)
+    graph = unlocking.PathGraph(
+        tuple(
+            unlocking.GraphNode(
+                row.slug, row.kind, level_counts.get(row.id, 0), tuple(after[row.slug])
+            )
+            for row in topics
+        )
+    )
+    learner = unlocking.LearnerState(
+        {slug: frozenset(depths) for slug, depths in completed.items()},
+        choices,
+        (target or Depth.essentials).number,
+    )
+    return Loaded(path, graph, learner, target, {row.slug: row.id for row in topics})
+
+
+def progress_of(loaded: Loaded) -> Progress:
+    """The progress answer for a loaded state."""
+    graph, learner = loaded.graph, loaded.learner
+    states = unlocking.node_states(graph, learner)
+    counted = unlocking.counted_slugs(graph, learner.choices)
+    heads = graph.successors()
+    following = unlocking.continue_target(graph, learner)
+    return Progress(
+        target=loaded.target,
+        effective_target=Depth.from_number(learner.target),
+        percent=unlocking.percent(graph, learner),
+        nodes=[
+            NodeProgress(
+                slug=node.slug,
+                state=states[node.slug],
+                completed_depths=[
+                    Depth.from_number(d) for d in sorted(learner.completed.get(node.slug, ()))
+                ],
+                counted=node.slug in counted,
+            )
+            for node in graph.nodes
+        ],
+        forks=[
+            ForkProgress(
+                fork=node.slug, chosen=learner.choices.get(node.slug), branches=heads[node.slug]
+            )
+            for node in graph.nodes
+            if node.kind == "fork"
+        ],
+        next=None
+        if following is None
+        else ContinueTarget(
+            slug=following.slug,
+            depth=None if following.depth is None else Depth.from_number(following.depth),
+        ),
+    )
+
+
+def progress(session: Session, account_id: int, path: Path) -> Progress:
+    """The learner's progress on a live path."""
+    return progress_of(load(session, account_id, path))
+
+
+def _topic(loaded: Loaded, slug: str, depth: Depth) -> Refusal | unlocking.GraphNode:
+    """The topic node of a level address, or why it does not exist."""
+    node = loaded.graph.node(slug)
+    if node is None or node.kind != "topic":
+        return Refusal.topic_not_found
+    if depth.number > node.available_levels:
+        return Refusal.level_not_found
+    return node
+
+
+def _with_completed(loaded: Loaded, slug: str, depths: frozenset[int]) -> Loaded:
+    completed = {**loaded.learner.completed, slug: depths}
+    return replace(loaded, learner=replace(loaded.learner, completed=completed))
+
+
+def complete_level(
+    session: Session, account_id: int, path: Path, slug: str, depth: Depth
+) -> Progress | Refusal:
+    """Complete a level: in order, only in an unlocked topic, only if written. Repeating keeps
+    the first `completed_at`."""
+    loaded = load(session, account_id, path)
+    node = _topic(loaded, slug, depth)
+    if isinstance(node, Refusal):
+        return node
+    done = loaded.learner.completed.get(slug, frozenset())
+    if depth.number in done:
+        return progress_of(loaded)
+    if unlocking.node_states(loaded.graph, loaded.learner)[slug] == "locked":
+        return Refusal.topic_locked
+    if depth.number > 1 and depth.number - 1 not in done:
+        return Refusal.previous_level_missing
+    session.execute(
+        insert(LevelCompletion)
+        .values(
+            account_id=account_id,
+            topic_id=loaded.topic_ids[slug],
+            depth=depth.number,
+            completed_at=clock.now(),
+        )
+        .on_conflict_do_nothing()
+    )
+    logger.info("my_roadmap.level_completed path=%s topic=%s depth=%s", path.slug, slug, depth)
+    return progress_of(_with_completed(loaded, slug, done | {depth.number}))
+
+
+def _started_after(loaded: Loaded, slug: str) -> bool:
+    """True when a node after `slug` has a completion or a fork choice."""
+    later = loaded.graph.descendants(slug)
+    return any(loaded.learner.completed.get(s) or s in loaded.learner.choices for s in later)
+
+
+def undo_level(
+    session: Session, account_id: int, path: Path, slug: str, depth: Depth
+) -> Progress | Refusal:
+    """Undo a level; a no-op when it is not completed, refused when a deeper level of the
+    topic is completed or (for Essentials) a later node was started."""
+    loaded = load(session, account_id, path)
+    node = _topic(loaded, slug, depth)
+    if isinstance(node, Refusal):
+        return node
+    done = loaded.learner.completed.get(slug, frozenset())
+    if depth.number not in done:
+        return progress_of(loaded)
+    if any(d > depth.number for d in done):
+        return Refusal.later_level_done
+    if depth.number == 1 and _started_after(loaded, slug):
+        return Refusal.next_topic_started
+    session.execute(
+        delete(LevelCompletion).where(
+            LevelCompletion.account_id == account_id,
+            LevelCompletion.topic_id == loaded.topic_ids[slug],
+            LevelCompletion.depth == depth.number,
+        )
+    )
+    logger.info("my_roadmap.level_undone path=%s topic=%s depth=%s", path.slug, slug, depth)
+    return progress_of(_with_completed(loaded, slug, done - {depth.number}))
+
+
+def choose_branch(
+    session: Session, account_id: int, path: Path, fork: str, chosen: str
+) -> Progress | Refusal:
+    """Choose (or change) the branch at a fork; completions are never deleted."""
+    loaded = load(session, account_id, path)
+    node = loaded.graph.node(fork)
+    if node is None or node.kind != "fork":
+        return Refusal.topic_not_found
+    if chosen not in loaded.graph.successors()[fork]:
+        return Refusal.invalid_choice
+    if unlocking.node_states(loaded.graph, loaded.learner)[fork] == "locked":
+        return Refusal.fork_locked
+    now = clock.now()
+    session.execute(
+        insert(ForkChoice)
+        .values(
+            account_id=account_id,
+            fork_topic_id=loaded.topic_ids[fork],
+            chosen_topic_id=loaded.topic_ids[chosen],
+            updated_at=now,
+        )
+        .on_conflict_do_update(
+            index_elements=["account_id", "fork_topic_id"],
+            set_={"chosen_topic_id": loaded.topic_ids[chosen], "updated_at": now},
+        )
+    )
+    logger.info("my_roadmap.fork_chosen path=%s fork=%s chosen=%s", path.slug, fork, chosen)
+    choices = {**loaded.learner.choices, fork: chosen}
+    return progress_of(replace(loaded, learner=replace(loaded.learner, choices=choices)))

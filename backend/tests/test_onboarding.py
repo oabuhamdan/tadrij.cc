@@ -12,6 +12,8 @@ from tests.test_path_target import fresh_auth_buckets as fresh_auth_buckets
 from tests.test_path_target import other_student as other_student
 from tests.test_path_target import student as student
 
+pytestmark = pytest.mark.usefixtures("no_seeded_targets")
+
 ROUTE = "/api/onboarding"
 NOT_SIGNED_IN = {"code": "not_signed_in", "message": "Sign in to continue.", "fields": {}}
 

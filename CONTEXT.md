@@ -52,6 +52,13 @@ _Avoid_: score
 Completing a level (button, or a video at 90% watched plus its checklist done) fills the node, lights the way to the next topic and unlocks it. Undo is available for 8 seconds.
 _Avoid_: passing, grading
 
+**Level completion**:
+The stored fact that a learner finished one level of a topic. Never derived from the target depth.
+_Avoid_: pass, grade
+
+**Branch**:
+The alternative a learner chose at a fork. Only the chosen branch counts toward progress; changing it deletes nothing.
+
 **Resource**:
 A link, video or article attached to a topic level by the owner or by an accepted contribution.
 

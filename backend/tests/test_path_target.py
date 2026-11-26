@@ -21,6 +21,8 @@ from app.roadmaps.models import Path
 from tests.conftest import AppFactory, client_for, with_csrf
 from tests.test_roadmaps import _insert_path
 
+pytestmark = pytest.mark.usefixtures("no_seeded_targets")
+
 SLUG = "web-development"
 TARGET = f"/api/me/paths/{SLUG}/target"
 NOT_SIGNED_IN = {"code": "not_signed_in", "message": "Sign in to continue.", "fields": {}}
