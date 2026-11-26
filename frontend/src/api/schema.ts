@@ -300,6 +300,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/contributions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List My Contributions
+         * @description The signed-in student's own contributions, newest first, with the tab counts.
+         */
+        get: operations["list_my_contributions_api_me_contributions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/contributions/{contribution_id}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resend Contribution
+         * @description Edit (optionally) and resend one of my contributions that needs changes; it shares the
+         *     send rate limit.
+         */
+        post: operations["resend_contribution_api_me_contributions__contribution_id__resend_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/paths": {
         parameters: {
             query?: never;
@@ -652,6 +693,35 @@ export interface components {
          */
         ContactSubject: "course_question" | "become_trainer" | "technical" | "suggestion";
         /**
+         * ContributionCounts
+         * @description The author's tab counts; `in_review` includes snoozed rows. They ignore the status filter.
+         */
+        ContributionCounts: {
+            /** Accepted */
+            accepted: number;
+            /** All */
+            all: number;
+            /** Changes Requested */
+            changes_requested: number;
+            /** In Review */
+            in_review: number;
+        };
+        /**
+         * ContributionEdit
+         * @description The fields an author may change when resending; a field left out stays as it is, and
+         *     an empty body just resends. The level cannot change.
+         */
+        ContributionEdit: {
+            /** Kind */
+            kind?: ("article" | "video" | "exercise" | "book") | null;
+            /** Reason */
+            reason?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Url */
+            url?: string | null;
+        };
+        /**
          * ContributionIn
          * @description The form of a new suggestion; text is sanitised, the link is an https URL.
          */
@@ -918,6 +988,21 @@ export interface components {
             url: string;
             /** Useful Count */
             useful_count: number;
+        };
+        /**
+         * MyContributionsPage
+         * @description A page of the author's contributions plus the tab counts.
+         */
+        MyContributionsPage: {
+            counts: components["schemas"]["ContributionCounts"];
+            /** Items */
+            items: components["schemas"]["MyContribution"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
         };
         /**
          * Neighbour
@@ -1843,6 +1928,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LandingStats"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_my_contributions_api_me_contributions_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                status?: "all" | "in_review" | "accepted" | "changes_requested";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyContributionsPage"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    resend_contribution_api_me_contributions__contribution_id__resend_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contribution_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ContributionEdit"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyContribution"];
                 };
             };
             /** @description Error envelope */

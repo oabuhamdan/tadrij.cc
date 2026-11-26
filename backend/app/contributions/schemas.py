@@ -90,6 +90,28 @@ class ContributionIn(BaseModel):
         return clean_text(value, MIN_REASON, MAX_REASON, one_line=False)
 
 
+class ContributionEdit(BaseModel):
+    """The fields an author may change when resending; a field left out stays as it is, and
+    an empty body just resends. The level cannot change."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: FormKind | None = None
+    title: str | None = Field(default=None, max_length=RAW_TEXT_LIMIT)
+    url: HttpsUrl | None = None
+    reason: str | None = Field(default=None, max_length=RAW_TEXT_LIMIT)
+
+    @field_validator("title")
+    @classmethod
+    def _clean_title(cls, value: str | None) -> str | None:
+        return None if value is None else clean_text(value, MIN_TITLE, MAX_TITLE, one_line=True)
+
+    @field_validator("reason")
+    @classmethod
+    def _clean_reason(cls, value: str | None) -> str | None:
+        return None if value is None else clean_text(value, MIN_REASON, MAX_REASON, one_line=False)
+
+
 class PathRef(BaseModel):
     """The path a contribution belongs to."""
 
@@ -139,3 +161,20 @@ class TargetPath(BaseModel):
     slug: str
     title: Localized
     topics: list[TargetTopic]
+
+
+class ContributionCounts(BaseModel):
+    """The author's tab counts; `in_review` includes snoozed rows. They ignore the status filter."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    all: int
+    in_review: int
+    accepted: int
+    changes_requested: int
+
+
+class MyContributionsPage(Page[MyContribution]):
+    """A page of the author's contributions plus the tab counts."""
+
+    counts: ContributionCounts

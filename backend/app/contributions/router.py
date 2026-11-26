@@ -10,8 +10,10 @@ from app.auth.policies import CurrentAccountDep
 from app.contributions import community, submission, voting
 from app.contributions.schemas import (
     CommunityPage,
+    ContributionEdit,
     ContributionIn,
     MyContribution,
+    MyContributionsPage,
     TargetPath,
     VoteState,
 )
@@ -117,3 +119,32 @@ def create_contribution(
 def list_targets(session: SessionDep, account: CurrentAccountDep) -> list[TargetPath]:
     """The live paths and topics a suggestion can be made for (the form's selects)."""
     return submission.targets(session)
+
+
+@router.get("/me/contributions")
+def list_my_contributions(
+    session: SessionDep,
+    account: CurrentAccountDep,
+    page: Annotated[PageParams, Depends()],
+    status: Annotated[submission.StatusFilter, Query()] = "all",
+) -> MyContributionsPage:
+    """The signed-in student's own contributions, newest first, with the tab counts."""
+    return submission.my_contributions(session, account.id, status, page)
+
+
+@router.post(
+    "/me/contributions/{contribution_id}/resend",
+    dependencies=[
+        Depends(rate_limit("contribute", per_minute=IP_SENDS_PER_MINUTE)),
+        Depends(limit_account_sends),
+    ],
+)
+def resend_contribution(
+    session: SessionDep,
+    account: CurrentAccountDep,
+    contribution_id: ContributionId,
+    body: ContributionEdit | None = None,
+) -> MyContribution:
+    """Edit (optionally) and resend one of my contributions that needs changes; it shares the
+    send rate limit."""
+    return submission.resend(session, account.id, contribution_id, body)

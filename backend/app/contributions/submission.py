@@ -1,5 +1,9 @@
 """Sending a suggestion: the rules a new contribution must pass, and the form's target lists."""
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+from typing import Literal
+
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -7,8 +11,11 @@ from sqlalchemy.orm import Session
 from app.auth.models import Account
 from app.contributions.models import Contribution
 from app.contributions.schemas import (
+    ContributionCounts,
+    ContributionEdit,
     ContributionIn,
     MyContribution,
+    MyContributionsPage,
     PathRef,
     TargetPath,
     TargetTopic,
@@ -17,12 +24,15 @@ from app.contributions.schemas import (
 from app.core import clock
 from app.core.errors import ApiError
 from app.core.i18n import Localized
+from app.core.pagination import PageParams
 from app.roadmap_map.models import TopicLevel
 from app.roadmaps.models import Path, Topic
 
 MAX_OPEN_CONTRIBUTIONS = 20
 COUNTED_AS_OPEN = ("in_review", "changes_requested", "snoozed")
 OPEN_LINK_INDEX = "uq_contributions_open_url"
+StatusFilter = Literal["all", "in_review", "accepted", "changes_requested"]
+IN_REVIEW_GROUP = ("in_review", "snoozed")  # the author is not told about a snooze
 NOTE_SHOWN_FOR = frozenset({"accepted", "changes_requested", "declined", "duplicate"})
 
 
@@ -64,6 +74,75 @@ def submit(
         submitted_at=clock.now(),
     )
     _insert_unless_duplicate(session, contribution)
+    return my_contribution(contribution, path, topic)
+
+
+def my_contributions(
+    session: Session, account_id: int, status: StatusFilter, page: PageParams
+) -> MyContributionsPage:
+    """The account's own contributions, newest first, in a fixed number of queries.
+
+    Visible states: every one, hidden rows included (hiding only removes a row from the public
+    pages) with the raw status; the reviewer note only where `NOTE_SHOWN_FOR` says. `counts`
+    ignore the `status` filter. Editable state: `changes_requested` and not hidden (`can_resend`).
+    """
+    counts = _counts(session, account_id)
+    query = (
+        select(Contribution, Topic, Path)
+        .join(Topic, Topic.id == Contribution.topic_id)
+        .join(Path, Path.id == Topic.path_id)
+        .where(Contribution.account_id == account_id)
+    )
+    if status != "all":
+        statuses = IN_REVIEW_GROUP if status == "in_review" else (status,)
+        query = query.where(Contribution.status.in_(statuses))
+    rows = session.execute(
+        query.order_by(Contribution.submitted_at.desc(), Contribution.id.desc())
+        .limit(page.limit)
+        .offset(page.offset)
+    )
+    return MyContributionsPage(
+        items=[my_contribution(c, path, topic) for c, topic, path in rows],
+        total=getattr(counts, status),
+        limit=page.limit,
+        offset=page.offset,
+        counts=counts,
+    )
+
+
+def resend(
+    session: Session, account_id: int, contribution_id: int, edit: ContributionEdit | None
+) -> MyContribution:
+    """Send a `changes_requested` contribution of the account back to `in_review`.
+
+    Only the author's own row is found (else 404 `contribution_not_found`, so another
+    account's id is not revealed) and only in `changes_requested`, not hidden (else 409
+    `not_editable`); the row is locked while it is checked so two resends cannot both
+    pass. Edited fields are stored (they passed the submit rules in `ContributionEdit`; a
+    link already open for the topic level is 409 `duplicate_contribution`, the row itself
+    excluded by the index); the reviewer note and decision date are cleared and
+    `resubmitted_at` is set.
+    """
+    contribution = session.scalars(
+        select(Contribution)
+        .where(Contribution.id == contribution_id, Contribution.account_id == account_id)
+        .with_for_update()
+    ).one_or_none()
+    if contribution is None:
+        raise ApiError(404, "contribution_not_found", "This contribution does not exist.")
+    if not _is_editable(contribution):
+        raise ApiError(
+            409, "not_editable", "Only a suggestion with requested changes can be sent again."
+        )
+    for field, value in (edit.model_dump(exclude_none=True) if edit else {}).items():
+        setattr(contribution, field, value)
+    contribution.status = "in_review"
+    contribution.reviewer_note = None
+    contribution.decided_at = None
+    contribution.resubmitted_at = clock.now()
+    _flush_unless_duplicate(session)
+    topic = session.get_one(Topic, contribution.topic_id)
+    path = session.get_one(Path, topic.path_id)
     return my_contribution(contribution, path, topic)
 
 
@@ -118,8 +197,13 @@ def my_contribution(contribution: Contribution, path: Path, topic: Topic) -> MyC
         decided_at=contribution.decided_at,
         resubmitted_at=contribution.resubmitted_at,
         useful_count=contribution.useful_count,
-        can_resend=contribution.status == "changes_requested",
+        can_resend=_is_editable(contribution),
     )
+
+
+def _is_editable(contribution: Contribution) -> bool:
+    """Only a `changes_requested` row an admin has not hidden can be edited and resent."""
+    return contribution.status == "changes_requested" and contribution.hidden_at is None
 
 
 def _live_topic(session: Session, path_slug: str, topic_slug: str) -> tuple[Path, Topic]:
@@ -154,11 +238,39 @@ def _open_count(session: Session, account_id: int) -> int:
     )
 
 
+def _counts(session: Session, account_id: int) -> ContributionCounts:
+    rows = session.execute(
+        select(Contribution.status, func.count())
+        .where(Contribution.account_id == account_id)
+        .group_by(Contribution.status)
+    )
+    by_status = {status: count for status, count in rows}
+    return ContributionCounts(
+        all=sum(by_status.values()),
+        in_review=sum(by_status.get(s, 0) for s in IN_REVIEW_GROUP),
+        accepted=by_status.get("accepted", 0),
+        changes_requested=by_status.get("changes_requested", 0),
+    )
+
+
 def _insert_unless_duplicate(session: Session, contribution: Contribution) -> None:
     """Insert in a savepoint; the open-link unique index turns a duplicate into a 409."""
+    with _duplicate_link_is_409(session):
+        session.add(contribution)
+
+
+def _flush_unless_duplicate(session: Session) -> None:
+    """Write pending edits in a savepoint; a link already open for the level is a 409."""
+    with _duplicate_link_is_409(session):
+        pass
+
+
+@contextmanager
+def _duplicate_link_is_409(session: Session) -> Iterator[None]:
+    """Run a write in a savepoint, flushing at the end; the open-link index becomes a 409."""
     try:
         with session.begin_nested():
-            session.add(contribution)
+            yield
             session.flush()
     except IntegrityError as error:
         if OPEN_LINK_INDEX not in str(error.orig):
