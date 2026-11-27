@@ -25,6 +25,7 @@ from app.core.db_admin import recreate_database
 from app.core.discovery import discover_models
 from app.core.seeding import run_seeds
 from app.core.settings import Settings
+from app.courses.models import CourseEnrollment, LessonCompletion
 from app.onboarding.models import PathTarget
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -122,6 +123,14 @@ def db_session(connection: Connection) -> Iterator[Session]:
 def no_seeded_targets(db_session: Session) -> None:
     """Start from accounts with no saved target (the demo seed of item 7 adds one)."""
     db_session.execute(delete(PathTarget))
+    db_session.flush()
+
+
+@pytest.fixture
+def no_seeded_tracking(db_session: Session) -> None:
+    """Start from accounts tracking nothing (the demo seed of `my_courses` adds some)."""
+    db_session.execute(delete(LessonCompletion))
+    db_session.execute(delete(CourseEnrollment))
     db_session.flush()
 
 

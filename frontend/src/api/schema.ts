@@ -186,70 +186,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/contributions/{contribution_id}/useful": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Mark Useful
-         * @description Mark an accepted contribution useful; repeating it changes nothing.
-         */
-        put: operations["mark_useful_api_contributions__contribution_id__useful_put"];
-        post?: never;
-        /**
-         * Unmark Useful
-         * @description Remove your useful mark; repeating it changes nothing.
-         */
-        delete: operations["unmark_useful_api_contributions__contribution_id__useful_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/contributions/recent": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Recent Contributions
-         * @description The latest accepted contributions across live paths, for the Home section.
-         */
-        get: operations["recent_contributions_api_contributions_recent_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/contributions/targets": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Targets
-         * @description The live paths and topics a suggestion can be made for (the form's selects).
-         */
-        get: operations["list_targets_api_contributions_targets_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/courses": {
         parameters: {
             query?: never;
@@ -544,7 +480,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/me/contributions": {
+    "/api/me/courses": {
         parameters: {
             query?: never;
             header?: never;
@@ -552,33 +488,12 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List My Contributions
-         * @description The signed-in student's own contributions, newest first, with the tab counts.
+         * My Courses
+         * @description One tab (`in_progress` or `completed`) of the account's courses and both counts.
          */
-        get: operations["list_my_contributions_api_me_contributions_get"];
+        get: operations["my_courses_api_me_courses_get"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/me/contributions/{contribution_id}/resend": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Resend Contribution
-         * @description Edit (optionally) and resend one of my contributions that needs changes; it shares the
-         *     send rate limit.
-         */
-        post: operations["resend_contribution_api_me_contributions__contribution_id__resend_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -717,66 +632,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/owner/paths": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Owned Paths
-         * @description The paths the signed-in account owns, for the editor's path picker.
-         */
-        get: operations["list_owned_paths_api_owner_paths_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/owner/paths/{slug}/editor": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Editor
-         * @description Header numbers, stats, links and nodes of the path being edited.
-         */
-        get: operations["get_editor_api_owner_paths__slug__editor_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/owner/paths/{slug}/publish": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Publish Path
-         * @description Stamp the publish instant and today's review date (ADR 0008); idempotent.
-         */
-        post: operations["publish_path_api_owner_paths__slug__publish_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/paths": {
         parameters: {
             query?: never;
@@ -789,48 +644,6 @@ export interface paths {
          * @description The live and coming-soon paths, live first, paginated.
          */
         get: operations["list_paths_api_paths_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/paths/{slug}/contributions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Contributions
-         * @description Accepted contributions of a live path, optionally of one topic and level; a visitor
-         *     sees `voted` false, a signed-in viewer their own votes.
-         */
-        get: operations["list_contributions_api_paths__slug__contributions_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/paths/{slug}/contributions/overview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Path Overview
-         * @description Owner, numbers, top contributors of the last 30 days and the topics with accepted
-         *     contributions for a live path; one 404 for a malformed, unknown or not live path.
-         */
-        get: operations["path_overview_api_paths__slug__contributions_overview_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -873,27 +686,6 @@ export interface paths {
         get: operations["get_topic_api_paths__slug__topics__topic_slug__get"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/paths/{slug}/topics/{topic_slug}/contributions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Create Contribution
-         * @description Send a suggestion for one level of a topic; it starts `in_review`. A malformed slug is
-         *     simply an unknown path or topic (404).
-         */
-        post: operations["create_contribution_api_paths__slug__topics__topic_slug__contributions_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1094,48 +886,6 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
-         * PathRef
-         * @description The path a contribution belongs to, with its owner's name for the note (null if none).
-         */
-        app__contributions__schemas__PathRef: {
-            owner_name?: components["schemas"]["Localized"] | null;
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * TopicRef
-         * @description The topic a contribution belongs to.
-         */
-        app__contributions__schemas__TopicRef: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * PathRef
-         * @description A path named by its slug and title.
-         */
-        app__courses__schemas__PathRef: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * OwnedPath
-         * @description One path of the owner's picker.
-         */
-        app__path_editor__schemas__OwnedPath: {
-            /** Slug */
-            slug: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "draft" | "coming_soon" | "live";
-            title: components["schemas"]["Localized"];
-        };
-        /**
          * OwnedPath
          * @description A live path a trainer owns, as the profile's "path she owns" card shows it.
          */
@@ -1147,16 +897,7 @@ export interface components {
             /** Topic Count */
             topic_count: number;
             /** Topics */
-            topics: components["schemas"]["app__trainers__schemas__TopicRef"][];
-        };
-        /**
-         * TopicRef
-         * @description A topic stop of an owned path, by title only.
-         */
-        app__trainers__schemas__TopicRef: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
+            topics: components["schemas"]["TopicRef"][];
         };
         /**
          * Attention
@@ -1181,64 +922,6 @@ export interface components {
         ChoiceForm: {
             /** Topic */
             topic: string;
-        };
-        /**
-         * CommunityContribution
-         * @description An accepted contribution as the topic panel and the path's contributions page show it.
-         *
-         *     `note` is the path owner's reviewer note; `mine` is true for the viewer's own (the useful
-         *     button is disabled) and `voted` is false for a visitor.
-         */
-        CommunityContribution: {
-            /** Author Name */
-            author_name: string;
-            /**
-             * Cover Kind
-             * @enum {string}
-             */
-            cover_kind: "web" | "js" | "git" | "react" | "node" | "sql" | "python" | "bi" | "mobile" | "deploy";
-            /**
-             * Decided At
-             * Format: date-time
-             */
-            decided_at: string;
-            /** Depth */
-            depth: number;
-            /** Id */
-            id: number;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "article" | "video" | "exercise" | "book" | "cheatsheet";
-            /** Mine */
-            mine: boolean;
-            /** Note */
-            note: string | null;
-            /** Title */
-            title: string;
-            topic: components["schemas"]["app__contributions__schemas__TopicRef"];
-            /** Url */
-            url: string;
-            /** Useful Count */
-            useful_count: number;
-            /** Voted */
-            voted: boolean;
-        };
-        /**
-         * CommunityPage
-         * @description A page of accepted contributions plus the path owner who accepted them.
-         */
-        CommunityPage: {
-            /** Items */
-            items: components["schemas"]["CommunityContribution"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            owner_name: components["schemas"]["Localized"] | null;
-            /** Total */
-            total: number;
         };
         /**
          * ContactMessageIn
@@ -1287,57 +970,6 @@ export interface components {
             slug: string;
         };
         /**
-         * ContributionCounts
-         * @description The author's tab counts; `in_review` includes snoozed rows. They ignore the status filter.
-         */
-        ContributionCounts: {
-            /** Accepted */
-            accepted: number;
-            /** All */
-            all: number;
-            /** Changes Requested */
-            changes_requested: number;
-            /** In Review */
-            in_review: number;
-        };
-        /**
-         * ContributionEdit
-         * @description The fields an author may change when resending; a field left out stays as it is, and
-         *     an empty body just resends. The level cannot change.
-         */
-        ContributionEdit: {
-            /** Kind */
-            kind?: ("article" | "video" | "exercise" | "book") | null;
-            /** Reason */
-            reason?: string | null;
-            /** Title */
-            title?: string | null;
-            /** Url */
-            url?: string | null;
-        };
-        /**
-         * ContributionIn
-         * @description The form of a new suggestion; text is sanitised, the link is an https URL.
-         */
-        ContributionIn: {
-            /** Depth */
-            depth: number;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "article" | "video" | "exercise" | "book";
-            /** Reason */
-            reason: string;
-            /** Title */
-            title: string;
-            /**
-             * Url
-             * Format: uri
-             */
-            url: string;
-        };
-        /**
          * CourseCard
          * @description One course in the catalogue; `path` is the first path the course feeds, if any.
          */
@@ -1351,7 +983,7 @@ export interface components {
             duration_minutes: number;
             /** Lesson Count */
             lesson_count: number;
-            path: components["schemas"]["app__courses__schemas__PathRef"] | null;
+            path: components["schemas"]["PathRef"] | null;
             /** Slug */
             slug: string;
             summary: components["schemas"]["Localized"];
@@ -1377,7 +1009,7 @@ export interface components {
             lessons: components["schemas"]["LessonItem"][];
             /** Parts */
             parts: components["schemas"]["Part"][];
-            path: components["schemas"]["app__courses__schemas__PathRef"] | null;
+            path: components["schemas"]["PathRef"] | null;
             /** Slug */
             slug: string;
             summary: components["schemas"]["Localized"];
@@ -1412,6 +1044,15 @@ export interface components {
             next_position: number | null;
             /** Tracking */
             tracking: boolean;
+        };
+        /**
+         * CourseTrainer
+         * @description The trainer named under a course title.
+         */
+        CourseTrainer: {
+            name: components["schemas"]["Localized"];
+            /** Slug */
+            slug: string;
         };
         /**
          * CsrfTokenOut
@@ -1457,74 +1098,13 @@ export interface components {
          */
         DetailTrainer: {
             name: components["schemas"]["Localized"];
-            owns_path: components["schemas"]["app__courses__schemas__PathRef"] | null;
+            owns_path: components["schemas"]["PathRef"] | null;
             /** Photo Url */
             photo_url: string | null;
             /** Portrait */
             portrait: ("p01" | "p02" | "p03" | "p04" | "p05" | "p06" | "p07" | "p08" | "p09" | "p10" | "p11" | "p12") | null;
             /** Slug */
             slug: string;
-        };
-        /**
-         * EditorNode
-         * @description A topic, fork or milestone as the editor's map and "comes after" select show it.
-         */
-        EditorNode: {
-            /** Comes After */
-            comes_after: components["schemas"]["ParentRef"][];
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "topic" | "fork" | "milestone";
-            /** Levels Available */
-            levels_available: number;
-            /** Map X */
-            map_x: number | null;
-            /** Map Y */
-            map_y: number | null;
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * EditorOverview
-         * @description Everything the editor header, stats, tabs and map need in one response.
-         */
-        EditorOverview: {
-            /** Has Unpublished Changes */
-            has_unpublished_changes: boolean;
-            /** Last Published On */
-            last_published_on: string | null;
-            /** Links */
-            links: components["schemas"]["PathLinkOut"][];
-            /** Readiness Percent */
-            readiness_percent: number;
-            /** Slug */
-            slug: string;
-            stats: components["schemas"]["EditorStats"];
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "draft" | "coming_soon" | "live";
-            title: components["schemas"]["Localized"];
-            /** Topics */
-            topics: components["schemas"]["EditorNode"][];
-        };
-        /**
-         * EditorStats
-         * @description The four stat chips (counts over `topic` nodes).
-         */
-        EditorStats: {
-            /** Resources */
-            resources: number;
-            /** Resources Missing Details */
-            resources_missing_details: number;
-            /** Topics */
-            topics: number;
-            /** Unavailable Levels */
-            unavailable_levels: number;
         };
         /**
          * Experience
@@ -1797,53 +1377,42 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
-         * MyContribution
-         * @description A contribution as its author sees it: with `reason` and the raw status.
+         * MyCourse
+         * @description One tracked course with the student's progress (design S04 row).
          */
-        MyContribution: {
-            /** Can Resend */
-            can_resend: boolean;
-            /** Decided At */
-            decided_at: string | null;
-            /** Depth */
-            depth: number;
-            /** Id */
-            id: number;
+        MyCourse: {
+            /** Completed At */
+            completed_at: string | null;
             /**
-             * Kind
+             * Cover Kind
              * @enum {string}
              */
-            kind: "article" | "video" | "exercise" | "book" | "cheatsheet";
-            /** Note */
-            note: string | null;
-            path: components["schemas"]["app__contributions__schemas__PathRef"];
-            /** Reason */
-            reason: string;
-            /** Resubmitted At */
-            resubmitted_at: string | null;
-            /** Status */
-            status: string;
+            cover_kind: "web" | "js" | "git" | "react" | "node" | "sql" | "python" | "bi" | "mobile" | "deploy";
+            /** Finished Count */
+            finished_count: number;
+            /** Lesson Count */
+            lesson_count: number;
+            next_lesson: components["schemas"]["NextLesson"] | null;
+            /** Percent */
+            percent: number;
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
             /**
-             * Submitted At
+             * Tracked At
              * Format: date-time
              */
-            submitted_at: string;
-            /** Title */
-            title: string;
-            topic: components["schemas"]["app__contributions__schemas__TopicRef"];
-            /** Url */
-            url: string;
-            /** Useful Count */
-            useful_count: number;
+            tracked_at: string;
+            trainer: components["schemas"]["CourseTrainer"];
         };
         /**
-         * MyContributionsPage
-         * @description A page of the author's contributions plus the tab counts.
+         * MyCoursesPage
+         * @description A page of one tab plus the counts of both tabs.
          */
-        MyContributionsPage: {
-            counts: components["schemas"]["ContributionCounts"];
+        MyCoursesPage: {
+            counts: components["schemas"]["TabCounts"];
             /** Items */
-            items: components["schemas"]["MyContribution"][];
+            items: components["schemas"]["MyCourse"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -1858,6 +1427,17 @@ export interface components {
         Neighbour: {
             /** Slug */
             slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * NextLesson
+         * @description The first lesson the student has not finished.
+         */
+        NextLesson: {
+            /** Minutes */
+            minutes: number;
+            /** Position */
+            position: number;
             title: components["schemas"]["Localized"];
         };
         /**
@@ -1950,20 +1530,6 @@ export interface components {
             lessons_finished: components["schemas"]["Kpi"];
         };
         /**
-         * OverviewStats
-         * @description The three tiles: accepted contributions, distinct authors, mean days to a decision.
-         *
-         *     `review_days` is null while the path has no decided contribution.
-         */
-        OverviewStats: {
-            /** Accepted */
-            accepted: number;
-            /** Contributors */
-            contributors: number;
-            /** Review Days */
-            review_days: number | null;
-        };
-        /**
          * OwnedPathRef
          * @description A live path a trainer owns, as the card's owner badge names it.
          */
@@ -2000,17 +1566,6 @@ export interface components {
         Page_LiveSessionCard_: {
             /** Items */
             items: components["schemas"]["LiveSessionCard"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** Page[OwnedPath] */
-        Page_OwnedPath_: {
-            /** Items */
-            items: components["schemas"]["app__path_editor__schemas__OwnedPath"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -2058,23 +1613,14 @@ export interface components {
          */
         Panel: "student" | "owner" | "admin";
         /**
-         * ParentRef
-         * @description A node another node comes after.
-         */
-        ParentRef: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
          * Part
          * @description A topic of a path that the course feeds, at which levels ("part of" chip).
          */
         Part: {
             /** Levels */
             levels: ("essentials" | "practitioner" | "mastery")[];
-            path: components["schemas"]["app__courses__schemas__PathRef"];
-            topic: components["schemas"]["app__courses__schemas__PathRef"];
+            path: components["schemas"]["PathRef"];
+            topic: components["schemas"]["PathRef"];
         };
         /**
          * PathCard
@@ -2162,24 +1708,20 @@ export interface components {
             topic_count: number;
         };
         /**
-         * PathOverview
-         * @description What the path's contributions page shows beside the cards: owner, numbers, authors,
-         *     and the topics that have accepted contributions (the filter pills).
-         */
-        PathOverview: {
-            owner_name: components["schemas"]["Localized"] | null;
-            stats: components["schemas"]["OverviewStats"];
-            /** Top Contributors */
-            top_contributors: components["schemas"]["TopContributor"][];
-            /** Topics */
-            topics: components["schemas"]["app__contributions__schemas__TopicRef"][];
-        };
-        /**
          * PathOwner
          * @description A path's owner by public trainer-profile name (never an account name).
          */
         PathOwner: {
             name: components["schemas"]["Localized"];
+        };
+        /**
+         * PathRef
+         * @description A path named by its slug and title.
+         */
+        PathRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
         };
         /**
          * People
@@ -2218,60 +1760,6 @@ export interface components {
             /** Percent */
             percent: number;
             target: components["schemas"]["Depth"] | null;
-        };
-        /**
-         * PublishResult
-         * @description What the page shows after a publish.
-         */
-        PublishResult: {
-            /**
-             * Has Unpublished Changes
-             * @default false
-             * @constant
-             */
-            has_unpublished_changes: false;
-            /**
-             * Last Published On
-             * Format: date
-             */
-            last_published_on: string;
-        };
-        /**
-         * RecentContribution
-         * @description One of the latest accepted contributions, as the Home section words it.
-         */
-        RecentContribution: {
-            /** Author Name */
-            author_name: string;
-            /**
-             * Decided At
-             * Format: date-time
-             */
-            decided_at: string;
-            /** Depth */
-            depth: number;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "article" | "video" | "exercise" | "book" | "cheatsheet";
-            owner_name: components["schemas"]["Localized"] | null;
-            /** Path Slug */
-            path_slug: string;
-            path_title: components["schemas"]["Localized"];
-            /** Title */
-            title: string;
-            topic: components["schemas"]["Localized"];
-        };
-        /**
-         * RecentContributions
-         * @description The latest accepted contributions across live paths and how many there are in all.
-         */
-        RecentContributions: {
-            /** Items */
-            items: components["schemas"]["RecentContribution"][];
-            /** Total Accepted */
-            total_accepted: number;
         };
         /**
          * RegistrationState
@@ -2449,6 +1937,16 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
+         * TabCounts
+         * @description Both tab numbers, whichever tab is shown.
+         */
+        TabCounts: {
+            /** Completed */
+            completed: number;
+            /** In Progress */
+            in_progress: number;
+        };
+        /**
          * TargetForm
          * @description Body of `PUT /api/me/paths/{slug}/target`: the depth is required and a closed enum.
          */
@@ -2463,28 +1961,6 @@ export interface components {
             depth: components["schemas"]["Depth"] | null;
         };
         /**
-         * TargetPath
-         * @description A live path with its suggestable topics, in route order.
-         */
-        TargetPath: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-            /** Topics */
-            topics: components["schemas"]["TargetTopic"][];
-        };
-        /**
-         * TargetTopic
-         * @description A topic a suggestion can be made for, with the levels it has.
-         */
-        TargetTopic: {
-            /** Available Levels */
-            available_levels: number[];
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
          * TimeOut
          * @description The app clock: now (UTC, second precision), the platform zone, and whether it is frozen.
          */
@@ -2495,18 +1971,6 @@ export interface components {
             now: string;
             /** Timezone */
             timezone: string;
-        };
-        /**
-         * TopContributor
-         * @description An author with accepted contributions in the last 30 days and the topics they helped.
-         */
-        TopContributor: {
-            /** Count */
-            count: number;
-            /** Name */
-            name: string;
-            /** Topics */
-            topics: components["schemas"]["Localized"][];
         };
         /**
          * TopicDetail
@@ -2525,6 +1989,15 @@ export interface components {
             leads_to: components["schemas"]["Neighbour"][];
             /** Levels */
             levels: components["schemas"]["LevelOut"][];
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * TopicRef
+         * @description A topic stop of an owned path, by title only.
+         */
+        TopicRef: {
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
@@ -2624,16 +2097,6 @@ export interface components {
          */
         ViewerOut: {
             viewer: components["schemas"]["Viewer"] | null;
-        };
-        /**
-         * VoteState
-         * @description A contribution's useful count after a vote change, and whether the viewer's vote stands.
-         */
-        VoteState: {
-            /** Useful Count */
-            useful_count: number;
-            /** Voted */
-            voted: boolean;
         };
     };
     responses: never;
@@ -2960,128 +2423,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    mark_useful_api_contributions__contribution_id__useful_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                contribution_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VoteState"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    unmark_useful_api_contributions__contribution_id__useful_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                contribution_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VoteState"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    recent_contributions_api_contributions_recent_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RecentContributions"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    list_targets_api_contributions_targets_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TargetPath"][];
                 };
             };
             /** @description Error envelope */
@@ -3641,12 +2982,12 @@ export interface operations {
             };
         };
     };
-    list_my_contributions_api_me_contributions_get: {
+    my_courses_api_me_courses_get: {
         parameters: {
             query?: {
                 limit?: number;
                 offset?: number;
-                status?: "all" | "in_review" | "accepted" | "changes_requested";
+                status?: "in_progress" | "completed";
             };
             header?: never;
             path?: never;
@@ -3660,42 +3001,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MyContributionsPage"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    resend_contribution_api_me_contributions__contribution_id__resend_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                contribution_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ContributionEdit"] | null;
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MyContribution"];
+                    "application/json": components["schemas"]["MyCoursesPage"];
                 };
             };
             /** @description Error envelope */
@@ -3999,154 +3305,6 @@ export interface operations {
             };
         };
     };
-    list_owned_paths_api_owner_paths_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Page_OwnedPath_"];
-                };
-            };
-            /** @description forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    get_editor_api_owner_paths__slug__editor_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EditorOverview"];
-                };
-            };
-            /** @description forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description path_not_found (admin only) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    publish_path_api_owner_paths__slug__publish_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PublishResult"];
-                };
-            };
-            /** @description forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description path_not_found (admin only) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description path_not_live */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
     list_paths_api_paths_get: {
         parameters: {
             query?: {
@@ -4166,73 +3324,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_PathCard_"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    list_contributions_api_paths__slug__contributions_get: {
-        parameters: {
-            query?: {
-                depth?: number | null;
-                limit?: number;
-                offset?: number;
-                topic?: string | null;
-            };
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CommunityPage"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    path_overview_api_paths__slug__contributions_overview_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PathOverview"];
                 };
             };
             /** @description Error envelope */
@@ -4296,42 +3387,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TopicDetail"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    create_contribution_api_paths__slug__topics__topic_slug__contributions_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-                topic_slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ContributionIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MyContribution"];
                 };
             };
             /** @description Error envelope */

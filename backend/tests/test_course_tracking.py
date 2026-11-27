@@ -24,6 +24,8 @@ TRACKING = f"/api/courses/{SLUG}/tracking"
 NOT_SIGNED_IN = {"code": "not_signed_in", "message": "Sign in to continue.", "fields": {}}
 AUTH_BUCKETS = ("sign-up", "sign-in", "sign-in-email")
 
+pytestmark = pytest.mark.usefixtures("no_seeded_tracking")
+
 
 def _delete_auth_buckets(engine: Engine) -> None:
     with engine.begin() as connection:
