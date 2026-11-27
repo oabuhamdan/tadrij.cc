@@ -92,7 +92,7 @@ def _sign_in(browser: TestClient, email: str, password: str | None = None) -> No
 
 @pytest.mark.parametrize(
     ("demo", "panels"),
-    [("admin", ["student", "admin"]), ("student", ["student"]), ("trainer", ["student"])],
+    [("admin", ["student", "admin"]), ("student", ["student"]), ("trainer", ["student", "owner"])],
 )
 def test_a_demo_account_signs_in_and_sees_its_panels(
     browser: TestClient, demo: str, panels: list[str]

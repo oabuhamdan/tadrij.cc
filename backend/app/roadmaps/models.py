@@ -94,7 +94,10 @@ class Topic(Base):
         CheckConstraint("step BETWEEN 1 AND 200", name="step_in_range"),
         CheckConstraint("step_position BETWEEN 1 AND 20", name="step_position_in_range"),
         UniqueConstraint("path_id", "slug"),
-        UniqueConstraint("path_id", "step", "step_position"),
+        # Deferrable so one transaction can renumber a path's steps (path editor, `layout`).
+        UniqueConstraint(
+            "path_id", "step", "step_position", deferrable=True, initially="IMMEDIATE"
+        ),
         Index(
             "ix_topics_path_id_kind_step_step_position", "path_id", "kind", "step", "step_position"
         ),

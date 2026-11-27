@@ -91,6 +91,10 @@ _Avoid_: teacher, instructor, user
 A trainer who owns a path (and may have a backup owner). Edits only their path, reviews its contributions, schedules its live sessions. Keeps the student panel.
 _Avoid_: admin, author
 
+**Publish** (path editor):
+The owner's "these changes are ready" action. Edits are live as they are saved (ADR 0008); publishing stamps the path's last-published instant and its review date, and clears the "unpublished changes" chip.
+_Avoid_: save as draft, deploy
+
 **Admin**:
 Platform staff. Sees everything: users and roles, paths and owners, courses to approve, reported contributions.
 

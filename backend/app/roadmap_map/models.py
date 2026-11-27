@@ -1,10 +1,11 @@
 """Tables that extend `paths` and `topics` for the map (one-to-one or child tables)."""
 
-from datetime import date
+from datetime import date, datetime
 
 from sqlalchemy import (
     CheckConstraint,
     Date,
+    DateTime,
     ForeignKey,
     Identity,
     Index,
@@ -22,7 +23,8 @@ MAX_COORDINATE = 2000
 
 
 class PathProfile(Base):
-    """What the map header adds to a path: when it was last reviewed."""
+    """What the map header adds to a path: when it was last reviewed, and when its owner
+    last published (the path editor, ADR 0008)."""
 
     __tablename__ = "path_profile"
 
@@ -30,6 +32,7 @@ class PathProfile(Base):
         ForeignKey("paths.id", ondelete="CASCADE"), primary_key=True
     )
     last_reviewed_on: Mapped[date | None] = mapped_column(Date)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class PathLink(Base):

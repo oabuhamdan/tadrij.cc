@@ -16,21 +16,28 @@ from app.core import clock
 from app.core.errors import ApiError
 from app.core.rate_limit import client_address, enforce_limit
 from app.core.settings import Settings
+from app.roadmaps import ownership
 from app.site.schemas import Panel, Viewer
 
 logger = logging.getLogger("masar.auth")
 
 
-def panels_for(account: Account) -> list[Panel]:
+def panels_for(account: Account, owns_path: bool) -> list[Panel]:
     """The panels the account may open (design note `s_panels`): student for every account,
-    admin with the `admin` role. Owner waits for path ownership (spec Deferred, ADR 0006)."""
+    owner when it owns a path (`roadmaps.ownership`, ADR 0006), admin with the `admin` role."""
+    panels = [Panel.student]
+    if owns_path:
+        panels.append(Panel.owner)
     if Role.admin in account.roles:
-        return [Panel.student, Panel.admin]
-    return [Panel.student]
+        panels.append(Panel.admin)
+    return panels
 
 
-def _viewer(account: Account) -> Viewer:
-    return Viewer(display_name=account.display_name, panels=panels_for(account))
+def _viewer(db: Session, account: Account) -> Viewer:
+    return Viewer(
+        display_name=account.display_name,
+        panels=panels_for(account, ownership.owns_any_path(db, account.id)),
+    )
 
 
 def create_account(db: Session, form: SignUpForm) -> Account | None:
@@ -76,13 +83,13 @@ def sign_up(
         raise ApiError(409, "account_exists", "An account with this email already exists.")
     sessions.start(db, account.id, request, response, settings)
     logger.info("auth.sign_up outcome=created account_id=%s", account.id)
-    return _viewer(account)
+    return _viewer(db, account)
 
 
 def viewer_for(request: Request, db: Session) -> Viewer | None:
     """The shell's viewer for the request's session cookie; None for a visitor."""
     account = sessions.account_for(db, request)
-    return _viewer(account) if account is not None else None
+    return _viewer(db, account) if account is not None else None
 
 
 def limit_sign_in_by_address(request: Request, settings: Settings) -> None:
@@ -138,7 +145,7 @@ def sign_in(
     sessions.end_expired(db, account.id)
     sessions.start(db, account.id, request, response, settings)
     logger.info("auth.sign_in outcome=succeeded account_id=%s", account.id)
-    return _viewer(account)
+    return _viewer(db, account)
 
 
 def sign_out(db: Session, request: Request, response: Response) -> None:
