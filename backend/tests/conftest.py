@@ -26,6 +26,7 @@ from app.core.discovery import discover_models
 from app.core.seeding import run_seeds
 from app.core.settings import Settings
 from app.courses.models import CourseEnrollment, LessonCompletion
+from app.live.models import LiveRegistration
 from app.onboarding.models import PathTarget
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -131,6 +132,13 @@ def no_seeded_tracking(db_session: Session) -> None:
     """Start from accounts tracking nothing (the demo seed of `my_courses` adds some)."""
     db_session.execute(delete(LessonCompletion))
     db_session.execute(delete(CourseEnrollment))
+    db_session.flush()
+
+
+@pytest.fixture
+def no_seeded_registrations(db_session: Session) -> None:
+    """Start from no live registrations (the demo seed of `my_live` registers the demo student)."""
+    db_session.execute(delete(LiveRegistration))
     db_session.flush()
 
 

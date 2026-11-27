@@ -25,6 +25,8 @@ NOT_SIGNED_IN = {"code": "not_signed_in", "message": "Sign in to continue.", "fi
 AUTH_BUCKETS = ("sign-up", "sign-in", "sign-in-email")
 HOUR = timedelta(minutes=60)
 
+pytestmark = pytest.mark.usefixtures("no_seeded_registrations")
+
 
 @pytest.fixture(autouse=True)
 def fresh_auth_buckets(engine: Engine) -> Iterator[None]:

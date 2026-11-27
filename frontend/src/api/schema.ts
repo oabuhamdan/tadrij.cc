@@ -480,6 +480,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/badges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Badges
+         * @description The number shown on the side menu's "My live sessions".
+         */
+        get: operations["badges_api_me_badges_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/courses": {
         parameters: {
             query?: never;
@@ -492,6 +512,46 @@ export interface paths {
          * @description One tab (`in_progress` or `completed`) of the account's courses and both counts.
          */
         get: operations["my_courses_api_me_courses_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/live/recordings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recordings
+         * @description Ended registered sessions that have a recording, newest first.
+         */
+        get: operations["recordings_api_me_live_recordings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/live/registrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Registrations
+         * @description Registered sessions that have not ended, soonest first.
+         */
+        get: operations["registrations_api_me_live_registrations_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1421,6 +1481,71 @@ export interface components {
             total: number;
         };
         /**
+         * MyLiveSession
+         * @description One registered session (design S05 card); `join_url` only inside the join window.
+         */
+        MyLiveSession: {
+            /** Duration Minutes */
+            duration_minutes: number;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** Has Recording */
+            has_recording: boolean;
+            /**
+             * Join Opens At
+             * Format: date-time
+             */
+            join_opens_at: string;
+            /** Join Url */
+            join_url: string | null;
+            path: components["schemas"]["LivePathRef"];
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "zoom" | "teams";
+            /** Slug */
+            slug: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "upcoming" | "starting_soon" | "live" | "ended";
+            title: components["schemas"]["Localized"];
+            trainer: components["schemas"]["MyLiveTrainer"];
+        };
+        /**
+         * MyLiveSessionsPage
+         * @description One page of the student's registered sessions or recordings.
+         */
+        MyLiveSessionsPage: {
+            /** Items */
+            items: components["schemas"]["MyLiveSession"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /**
+         * MyLiveTrainer
+         * @description The trainer named on a session card.
+         */
+        MyLiveTrainer: {
+            name: components["schemas"]["Localized"];
+            /** Slug */
+            slug: string;
+        };
+        /**
          * Neighbour
          * @description A node next to the topic on the route ("comes after" or "leads to").
          */
@@ -1924,6 +2049,14 @@ export interface components {
             short_title: components["schemas"]["Localized"];
             /** Slug */
             slug: string;
+        };
+        /**
+         * StudentBadges
+         * @description Numbers on the student panel's side menu (design `PanelSide`).
+         */
+        StudentBadges: {
+            /** Live */
+            live: number;
         };
         /**
          * Suggestion
@@ -2982,6 +3115,35 @@ export interface operations {
             };
         };
     };
+    badges_api_me_badges_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentBadges"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     my_courses_api_me_courses_get: {
         parameters: {
             query?: {
@@ -3002,6 +3164,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyCoursesPage"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    recordings_api_me_live_recordings_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyLiveSessionsPage"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    registrations_api_me_live_registrations_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyLiveSessionsPage"];
                 };
             };
             /** @description Error envelope */
