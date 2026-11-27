@@ -1,4 +1,4 @@
-/** Journeys of the Path editor page frame (path-editor feature editor-shell) in Arabic and English, as the seeded path owner Layla. */
+/** Journeys of the Path editor page frame (path-editor feature editor-shell) in Arabic and English, as the seeded path owners Layla and Sara. */
 import type { Page } from "@playwright/test";
 import { expect, expectNoSeriousA11yViolations, test, type Language } from "./fixtures";
 
@@ -19,6 +19,7 @@ const COPY = {
     linksTitle: "روابط المسار",
     tablist: "أقسام المحرّر",
     title: "تطوير الويب",
+    publishedPathTitle: "تحليل البيانات",
   },
   en: {
     email: "Email",
@@ -36,6 +37,7 @@ const COPY = {
     linksTitle: "Path links",
     tablist: "Editor sections",
     title: "Web Development",
+    publishedPathTitle: "Data Analysis",
   },
 } as const;
 
@@ -58,15 +60,16 @@ test("a visitor and a student see the panel guard, not the editor", async ({ pag
   await expect(page.getByRole("tablist")).toHaveCount(0);
 });
 
+// Publishes Sara's path: roadmap-map.spec asserts the review date of web-development, which a publish would change.
 test("the owner sees the real numbers, switches tabs and publishes", async ({ page, lang }) => {
   const copy = COPY[lang];
-  await signIn(page, lang, "layla@masar.example");
-  const overview = await (await page.request.get("/api/owner/paths/web-development/editor")).json();
+  await signIn(page, lang, "sara@masar.example");
+  const overview = await (await page.request.get("/api/owner/paths/data-analysis/editor")).json();
   await page.goto("/owner/editor");
-  await expect(page.getByRole("heading", { level: 1, name: copy.title })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: copy.publishedPathTitle })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("dir", lang === "ar" ? "rtl" : "ltr");
 
-  const header = page.getByRole("region", { name: copy.title });
+  const header = page.getByRole("region", { name: copy.publishedPathTitle });
   await expect(header.getByRole("img", { name: new RegExp(String(overview.readiness_percent)) })).toBeVisible();
   const stats = header.getByRole("list");
   for (const value of Object.values(overview.stats) as number[]) {
