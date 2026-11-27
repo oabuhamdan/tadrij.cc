@@ -1,0 +1,30 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-inline-size: 240px;
+}
+
+.button {
+  block-size: 48px;
+  padding-inline: 20px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-amber);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.button:disabled {
+  background: var(--color-on-ink-rule);
+  color: var(--color-mist-strong);
+  cursor: not-allowed;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-mist-strong);
+  font-size: var(--font-size-caption);
+}

@@ -1,0 +1,52 @@
+{
+  "editor": {
+    "title": "Path editor",
+    "back": "Overview",
+    "loading": "Loading the path editor",
+    "error": {
+      "title": "The editor could not load",
+      "body": "Your changes are safe. Try again."
+    }
+  },
+  "header": {
+    "ready": "Ready",
+    "readyAria": "{{percent}} percent ready",
+    "lead": "Order the topics, and write for each resource what a student needs to finish it alone.",
+    "publish": "Publish changes",
+    "notLive": "Only a live path can be published. An admin sets the path live.",
+    "published": "Changes published, students see them now",
+    "publishFailed": "Could not publish. Try again."
+  },
+  "save": {
+    "unpublished": "Unpublished changes",
+    "published": "Published",
+    "lastPublished": "Last published: {{date}}",
+    "neverPublished": "Not published yet"
+  },
+  "stats": {
+    "label": "Path numbers",
+    "topics_one": "topic",
+    "topics_other": "topics",
+    "resources_one": "resource",
+    "resources_other": "resources",
+    "unavailableLevels_one": "level not available",
+    "unavailableLevels_other": "levels not available",
+    "missingDetails_one": "resource needs details",
+    "missingDetails_other": "resources need details"
+  },
+  "tabs": {
+    "label": "Editor sections",
+    "content": "Topics and content",
+    "links": "Path links",
+    "contentTitle": "Topics",
+    "linksTitle": "Path links",
+    "contentEmpty": "No topics yet.",
+    "linksEmpty": "No links yet.",
+    "levelsOf_one": "{{count}} of 3 levels",
+    "levelsOf_other": "{{count}} of 3 levels",
+    "kind": {
+      "fork": "Fork",
+      "milestone": "Milestone"
+    }
+  }
+}

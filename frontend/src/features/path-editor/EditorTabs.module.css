@@ -1,0 +1,51 @@
+.tabs {
+  display: flex;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 5px;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-segment);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  block-size: 42px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition: background-color var(--motion-duration);
+}
+
+.tab[aria-selected="true"] {
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 22px;
+  block-size: 22px;
+  padding-inline: 6px;
+  border-radius: var(--radius-xs);
+  background: var(--color-neutral-100);
+  color: var(--color-text);
+  font-family: var(--font-latin);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+}
+
+.tab[aria-selected="true"] .count {
+  background: var(--color-amber);
+  color: var(--color-ink);
+}

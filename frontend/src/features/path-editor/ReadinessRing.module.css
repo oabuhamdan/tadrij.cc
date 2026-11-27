@@ -1,0 +1,47 @@
+.ring {
+  position: relative;
+  flex: none;
+  inline-size: 84px;
+  block-size: 84px;
+}
+
+.svg {
+  inline-size: 84px;
+  block-size: 84px;
+  transform: rotate(-90deg);
+}
+
+/* design: the ring is drawn left-to-right turning clockwise; mirrored in RTL it keeps the same sweep. */
+.track,
+.arc {
+  fill: none;
+  stroke-width: 6;
+}
+
+.track {
+  stroke: var(--color-on-ink-rule);
+}
+
+.arc {
+  stroke: var(--color-amber);
+  stroke-linecap: round;
+}
+
+.label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.percent {
+  font-family: var(--font-latin);
+  font-size: 20px;
+}
+
+.caption {
+  color: var(--color-mist-strong);
+  font-size: var(--font-size-micro);
+}

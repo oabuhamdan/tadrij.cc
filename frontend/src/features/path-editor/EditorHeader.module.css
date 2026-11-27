@@ -1,0 +1,36 @@
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px 26px;
+  border-radius: var(--radius-panel-lg);
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.text {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-surface);
+  font-size: 30px;
+}
+
+.lead {
+  margin: 0;
+  color: var(--color-mist-strong);
+  font-size: var(--font-size-small);
+}

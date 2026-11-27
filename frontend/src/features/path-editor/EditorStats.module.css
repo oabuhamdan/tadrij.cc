@@ -1,0 +1,44 @@
+.stats {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (width <= 640px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.chip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-on-ink-rule);
+  border-radius: var(--radius-lg);
+  background: var(--color-on-ink-hover);
+}
+
+.value,
+.warn {
+  font-family: var(--font-latin);
+  font-size: 22px;
+}
+
+.value {
+  color: var(--color-surface);
+}
+
+.warn {
+  color: var(--color-amber);
+}
+
+.caption {
+  color: var(--color-mist-strong);
+  font-size: var(--font-size-caption);
+}

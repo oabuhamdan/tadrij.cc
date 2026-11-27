@@ -1,0 +1,72 @@
+{
+  "editor": {
+    "title": "محرّر المسار",
+    "back": "نظرة عامة",
+    "loading": "نحمّل محرّر المسار",
+    "error": {
+      "title": "تعذّر تحميل المحرّر",
+      "body": "تغييراتك محفوظة. حاول مرة أخرى."
+    }
+  },
+  "header": {
+    "ready": "جاهزية",
+    "readyAria": "الجاهزية {{percent}} بالمئة",
+    "lead": "رتّب المواضيع، واكتب لكل مصدر ما يحتاجه الطالب لينجزه وحده.",
+    "publish": "انشر التغييرات",
+    "notLive": "لا يُنشر إلا مسار مباشر. المشرف هو من يجعل المسار مباشراً.",
+    "published": "نُشرت التغييرات، ويراها الطلاب الآن",
+    "publishFailed": "تعذّر النشر. حاول مرة أخرى."
+  },
+  "save": {
+    "unpublished": "تغييرات غير منشورة",
+    "published": "منشور",
+    "lastPublished": "آخر نشر: {{date}}",
+    "neverPublished": "لم يُنشر بعد"
+  },
+  "stats": {
+    "label": "أرقام المسار",
+    "topics_zero": "مواضيع",
+    "topics_one": "موضوع",
+    "topics_two": "موضوعان",
+    "topics_few": "مواضيع",
+    "topics_many": "موضوعاً",
+    "topics_other": "موضوع",
+    "resources_zero": "مصادر",
+    "resources_one": "مصدر",
+    "resources_two": "مصدران",
+    "resources_few": "مصادر",
+    "resources_many": "مصدراً",
+    "resources_other": "مصدر",
+    "unavailableLevels_zero": "مستويات غير متاحة",
+    "unavailableLevels_one": "مستوى غير متاح",
+    "unavailableLevels_two": "مستويان غير متاحين",
+    "unavailableLevels_few": "مستويات غير متاحة",
+    "unavailableLevels_many": "مستوى غير متاح",
+    "unavailableLevels_other": "مستوى غير متاح",
+    "missingDetails_zero": "مصادر تنقصها تفاصيل",
+    "missingDetails_one": "مصدر تنقصه تفاصيل",
+    "missingDetails_two": "مصدران تنقصهما تفاصيل",
+    "missingDetails_few": "مصادر تنقصها تفاصيل",
+    "missingDetails_many": "مصدراً تنقصه تفاصيل",
+    "missingDetails_other": "مصدر تنقصه تفاصيل"
+  },
+  "tabs": {
+    "label": "أقسام المحرّر",
+    "content": "المواضيع والمحتوى",
+    "links": "روابط المسار",
+    "contentTitle": "المواضيع",
+    "linksTitle": "روابط المسار",
+    "contentEmpty": "لا مواضيع بعد.",
+    "linksEmpty": "لا روابط بعد.",
+    "levelsOf_zero": "{{count}} من 3 مستويات",
+    "levelsOf_one": "{{count}} من 3 مستويات",
+    "levelsOf_two": "{{count}} من 3 مستويات",
+    "levelsOf_few": "{{count}} من 3 مستويات",
+    "levelsOf_many": "{{count}} من 3 مستويات",
+    "levelsOf_other": "{{count}} من 3 مستويات",
+    "kind": {
+      "fork": "تفرّع",
+      "milestone": "محطة"
+    }
+  }
+}

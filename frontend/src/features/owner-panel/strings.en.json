@@ -1,0 +1,12 @@
+{
+  "loading": "Loading your paths",
+  "picker": { "label": "Path" },
+  "none": {
+    "title": "You do not own a path yet",
+    "body": "Once an admin makes you the owner of a path, you can manage it here."
+  },
+  "error": {
+    "title": "Your paths could not load",
+    "body": "Check your connection and try again."
+  }
+}

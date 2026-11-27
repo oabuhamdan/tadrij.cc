@@ -1,0 +1,49 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+  border-radius: var(--radius-card-lg);
+  background: var(--color-surface);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--font-size-h3);
+}
+
+.empty {
+  margin: 0;
+  padding: 22px;
+  border: 1.5px dashed var(--color-neutral-500);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-soft);
+  text-align: center;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--color-neutral-300);
+  border-radius: var(--radius-lg);
+}
+
+.meta {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-small);
+}
