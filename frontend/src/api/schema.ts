@@ -4,6 +4,106 @@
  */
 
 export interface paths {
+    "/api/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Overview
+         * @description Platform statistics for the last `days` days (A01); no account names or emails.
+         */
+        get: operations["get_overview_api_admin_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/trainer-invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Invite Trainer
+         * @description Email a single-use link that makes the person a trainer; the token is never returned.
+         */
+        post: operations["invite_trainer_api_admin_trainer_invitations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/trainer-profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Trainer Profiles
+         * @description Trainer profiles no account runs yet, for the invite form.
+         */
+        get: operations["list_trainer_profiles_api_admin_trainer_profiles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Users
+         * @description Accounts newest first with their roles and owned paths, plus the pill counts.
+         */
+        get: operations["list_users_api_admin_users_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users/{account_id}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Roles
+         * @description Set the account's trainer and admin roles to the body; 409 when a guard refuses.
+         */
+        put: operations["set_roles_api_admin_users__account_id__roles_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/sign-in": {
         parameters: {
             query?: never;
@@ -320,6 +420,130 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/live/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Calendar
+         * @description Sessions starting in the instant window [from, to), at most 62 days; no private URLs.
+         */
+        get: operations["calendar_api_live_calendar_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/live/paths": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Session Paths
+         * @description The live paths that have sessions, for the path filter chips.
+         */
+        get: operations["list_session_paths_api_live_paths_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/live/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Sessions
+         * @description Upcoming (not yet ended) or past sessions with a recording; filter by path or trainer.
+         */
+        get: operations["list_sessions_api_live_sessions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/live/sessions/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Session
+         * @description One session page; the join link only for the registered viewer inside the window.
+         */
+        get: operations["get_session_api_live_sessions__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/live/sessions/{slug}/calendar.ics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Session Calendar File
+         * @description Download one session as a calendar file; an unknown or malformed slug is 404.
+         */
+        get: operations["session_calendar_file_api_live_sessions__slug__calendar_ics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/live/sessions/{slug}/registration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Register
+         * @description Register the signed-in student: 201 the first time, 200 after; 409 once ended.
+         */
+        put: operations["register_api_live_sessions__slug__registration_put"];
+        post?: never;
+        /**
+         * Unregister
+         * @description Cancel the signed-in student's own registration (idempotent); 409 once ended.
+         */
+        delete: operations["unregister_api_live_sessions__slug__registration_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/contributions": {
         parameters: {
             query?: never;
@@ -355,6 +579,138 @@ export interface paths {
          *     send rate limit.
          */
         post: operations["resend_contribution_api_me_contributions__contribution_id__resend_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/paths/{slug}/forks/{fork}/choice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Choice
+         * @description Choose or change the branch at a fork.
+         */
+        put: operations["put_choice_api_me_paths__slug__forks__fork__choice_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/paths/{slug}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Progress
+         * @description The signed-in account's progress on a live path.
+         */
+        get: operations["get_progress_api_me_paths__slug__progress_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/paths/{slug}/target": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Target
+         * @description The signed-in account's target depth for a live path (null when none saved).
+         */
+        get: operations["get_target_api_me_paths__slug__target_get"];
+        /**
+         * Put Target
+         * @description Save the account's target depth for a live path; repeating it changes nothing.
+         */
+        put: operations["put_target_api_me_paths__slug__target_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/paths/{slug}/topics/{topic}/levels/{depth}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Level
+         * @description Mark a level complete (idempotent).
+         */
+        put: operations["put_level_api_me_paths__slug__topics__topic__levels__depth__put"];
+        post?: never;
+        /**
+         * Delete Level
+         * @description Undo a completed level (idempotent) unless later work depends on it.
+         */
+        delete: operations["delete_level_api_me_paths__slug__topics__topic__levels__depth__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/roadmap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Current Path
+         * @description The slug of the path the student's page opens (latest saved target, else first live).
+         */
+        get: operations["get_current_path_api_me_roadmap_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/onboarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Onboarding
+         * @description The signed-in account's saved answers (all null before the first save).
+         */
+        get: operations["get_onboarding_api_onboarding_get"];
+        /**
+         * Put Onboarding
+         * @description Save the three answers and the target for the suggested path in one transaction.
+         */
+        put: operations["put_onboarding_api_onboarding_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -524,6 +880,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trainer-invitations/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Invitation
+         * @description Accept the invitation as the signed-in invitee: grants the trainer role, once.
+         */
+        post: operations["accept_invitation_api_trainer_invitations_accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trainers": {
         parameters: {
             query?: never;
@@ -589,6 +965,52 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * Accepted
+         * @description The invitation was accepted; `profile_linked` is false when it named no profile or the
+         *     profile was taken meanwhile.
+         */
+        Accepted: {
+            /** Profile Linked */
+            profile_linked: boolean;
+            /**
+             * Status
+             * @default accepted
+             * @constant
+             */
+            status: "accepted";
+        };
+        /**
+         * AcceptForm
+         * @description The token from the invitation link, url-safe characters only.
+         */
+        AcceptForm: {
+            /** Token */
+            token: string;
+        };
+        /**
+         * AdminUser
+         * @description One account as an admin sees it; the only place an email leaves the API besides sign-in.
+         */
+        AdminUser: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Display Name */
+            display_name: string;
+            /** Email */
+            email: string;
+            /** Id */
+            id: number;
+            /** Is Self */
+            is_self: boolean;
+            /** Paths */
+            paths: components["schemas"]["app__admin_users__schemas__OwnedPath"][];
+            /** Roles */
+            roles: ("admin" | "trainer" | "owner" | "student")[];
+        };
+        /**
          * ApiErrorBody
          * @description The JSON body of every error response.
          */
@@ -601,6 +1023,15 @@ export interface components {
             };
             /** Message */
             message: string;
+        };
+        /**
+         * OwnedPath
+         * @description A path an account owns, through its trainer profile.
+         */
+        app__admin_users__schemas__OwnedPath: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
         };
         /**
          * PathRef
@@ -631,6 +1062,20 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
+         * OwnedPath
+         * @description A live path a trainer owns, as the profile's "path she owns" card shows it.
+         */
+        app__trainers__schemas__OwnedPath: {
+            /** Slug */
+            slug: string;
+            summary: components["schemas"]["Localized"];
+            title: components["schemas"]["Localized"];
+            /** Topic Count */
+            topic_count: number;
+            /** Topics */
+            topics: components["schemas"]["app__trainers__schemas__TopicRef"][];
+        };
+        /**
          * TopicRef
          * @description A topic stop of an owned path, by title only.
          */
@@ -638,6 +1083,30 @@ export interface components {
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
+        };
+        /**
+         * Attention
+         * @description What waits for an admin decision.
+         */
+        Attention: {
+            /** Courses In Review */
+            courses_in_review: number;
+        };
+        /**
+         * CalendarWindow
+         * @description The calendar response: every session whose start falls inside the requested window.
+         */
+        CalendarWindow: {
+            /** Items */
+            items: components["schemas"]["LiveSessionCard"][];
+        };
+        /**
+         * ChoiceForm
+         * @description Body of the fork choice: the slug of the branch head.
+         */
+        ChoiceForm: {
+            /** Topic */
+            topic: string;
         };
         /**
          * CommunityContribution
@@ -734,6 +1203,15 @@ export interface components {
          * @enum {string}
          */
         ContactSubject: "course_question" | "become_trainer" | "technical" | "suggestion";
+        /**
+         * ContinueTarget
+         * @description Where "Continue" leads; `depth` is null for a fork.
+         */
+        ContinueTarget: {
+            depth: components["schemas"]["Depth"] | null;
+            /** Slug */
+            slug: string;
+        };
         /**
          * ContributionCounts
          * @description The author's tab counts; `in_review` includes snoozed rows. They ignore the status filter.
@@ -870,6 +1348,36 @@ export interface components {
             token: string;
         };
         /**
+         * CurrentPath
+         * @description The path "My roadmap" opens; `slug` is null when no path is live.
+         */
+        CurrentPath: {
+            /** Slug */
+            slug: string | null;
+        };
+        /**
+         * DailyPoint
+         * @description One calendar day (platform time zone) of the daily chart.
+         */
+        DailyPoint: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Joined */
+            joined: number;
+            /** Lessons Finished */
+            lessons_finished: number;
+        };
+        /**
+         * Depth
+         * @description How deep a learner goes in each topic (CONTEXT.md "Level and Depth"), as numbered in
+         *     `topic_levels.depth`.
+         * @enum {string}
+         */
+        Depth: "essentials" | "practitioner" | "mastery";
+        /**
          * DetailTrainer
          * @description The trainer of a course page, plus the live path they own, if any.
          */
@@ -883,6 +1391,30 @@ export interface components {
             /** Slug */
             slug: string;
         };
+        /**
+         * Experience
+         * @description How experienced the person is now (design screen S01, second question).
+         * @enum {string}
+         */
+        Experience: "beginner" | "some" | "intermediate";
+        /**
+         * ForkProgress
+         * @description A fork, the branch heads (map order) and the head chosen (null before a choice).
+         */
+        ForkProgress: {
+            /** Branches */
+            branches: string[];
+            /** Chosen */
+            chosen: string | null;
+            /** Fork */
+            fork: string;
+        };
+        /**
+         * Goal
+         * @description What the person wants to become or learn (design screen S01, first question).
+         * @enum {string}
+         */
+        Goal: "web" | "data" | "mobile" | "ui" | "cloud" | "unsure";
         /**
          * HealthOut
          * @description The API is up and the database answers.
@@ -905,6 +1437,47 @@ export interface components {
             mastery: number;
             /** Practitioner */
             practitioner: number;
+        };
+        /**
+         * InvitationSent
+         * @description The created invitation as the admin sees it; the token only ever travels by email.
+         */
+        InvitationSent: {
+            /** Email */
+            email: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            trainer: components["schemas"]["ProfileOption"] | null;
+        };
+        /**
+         * InviteForm
+         * @description What "Invite a trainer" sends: the invitee's email and optionally a profile to link.
+         */
+        InviteForm: {
+            /** Email */
+            email: string;
+            /** Trainer Slug */
+            trainer_slug?: string | null;
+        };
+        /**
+         * Kpi
+         * @description One overview card: the headline `value`, its `change` and the per-day `series`.
+         *
+         *     `change` is an absolute count when `change_is_percent` is false (accounts), else an integer
+         *     percent against the previous period, or None when that period had nothing to compare with.
+         */
+        Kpi: {
+            /** Change */
+            change: number | null;
+            /** Change Is Percent */
+            change_is_percent: boolean;
+            /** Series */
+            series: number[];
+            /** Value */
+            value: number;
         };
         /**
          * LandingStats
@@ -952,6 +1525,103 @@ export interface components {
             /** Resources */
             resources: components["schemas"]["ResourceOut"][];
             summary: components["schemas"]["Localized"];
+        };
+        /**
+         * LinkedTopic
+         * @description The topic a session is about, by slug and title.
+         */
+        LinkedTopic: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * LivePathRef
+         * @description The path a session belongs to, by slug and title.
+         */
+        LivePathRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * LiveSessionCard
+         * @description One session in a list or on the calendar; `status` is as of the request.
+         */
+        LiveSessionCard: {
+            /** Duration Minutes */
+            duration_minutes: number;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** Has Recording */
+            has_recording: boolean;
+            path: components["schemas"]["LivePathRef"];
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "zoom" | "teams";
+            /** Slug */
+            slug: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "upcoming" | "starting_soon" | "live" | "ended";
+            title: components["schemas"]["Localized"];
+            trainer: components["schemas"]["SessionTrainer"];
+        };
+        /**
+         * LiveSessionDetail
+         * @description One session page (P07); `viewer` is null for a visitor.
+         */
+        LiveSessionDetail: {
+            description: components["schemas"]["Localized"] | null;
+            /** Duration Minutes */
+            duration_minutes: number;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** Has Recording */
+            has_recording: boolean;
+            linked: components["schemas"]["SessionLinked"];
+            path: components["schemas"]["LivePathRef"];
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "zoom" | "teams";
+            /** Prepare */
+            prepare: components["schemas"]["Localized"][];
+            /** Recording Embed Url */
+            recording_embed_url: string | null;
+            /** Recording Url */
+            recording_url: string | null;
+            /** Slug */
+            slug: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "upcoming" | "starting_soon" | "live" | "ended";
+            title: components["schemas"]["Localized"];
+            trainer: components["schemas"]["SessionTrainerDetail"];
+            viewer: components["schemas"]["RegistrationState"] | null;
         };
         /**
          * Localized
@@ -1056,6 +1726,95 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
+         * NodeProgress
+         * @description One node as this learner sees it; `counted` says it counts toward the percent.
+         */
+        NodeProgress: {
+            /** Completed Depths */
+            completed_depths: components["schemas"]["Depth"][];
+            /** Counted */
+            counted: boolean;
+            /** Slug */
+            slug: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "locked" | "available" | "done";
+        };
+        /**
+         * OnboardingForm
+         * @description Body of `PUT /api/onboarding`; every answer is optional because each question can be
+         *     skipped (note `n_S01`). `depth` null means skipped; `path` is a carried path slug.
+         */
+        OnboardingForm: {
+            depth?: components["schemas"]["Depth"] | null;
+            experience?: components["schemas"]["Experience"] | null;
+            goal?: components["schemas"]["Goal"] | null;
+            /** Path */
+            path?: string | null;
+        };
+        /**
+         * OnboardingResult
+         * @description Answer of `PUT /api/onboarding`: the effective depth and the suggestion (null when no
+         *     path is live).
+         */
+        OnboardingResult: {
+            depth: components["schemas"]["Depth"];
+            suggestion: components["schemas"]["Suggestion"] | null;
+        };
+        /**
+         * OnboardingState
+         * @description Answer of `GET /api/onboarding`, used to prefill a revisit; no ids or timestamps.
+         */
+        OnboardingState: {
+            /** Completed */
+            completed: boolean;
+            depth: components["schemas"]["Depth"] | null;
+            experience: components["schemas"]["Experience"] | null;
+            goal: components["schemas"]["Goal"] | null;
+            /** Path */
+            path: string | null;
+            /** Skipped */
+            skipped: boolean;
+        };
+        /**
+         * Overview
+         * @description Platform statistics for the last `days` days ending `today` (spec feature 4).
+         */
+        Overview: {
+            attention: components["schemas"]["Attention"];
+            /** Daily */
+            daily: components["schemas"]["DailyPoint"][];
+            /** Days */
+            days: number;
+            kpis: components["schemas"]["OverviewKpis"];
+            /** Paths */
+            paths: components["schemas"]["PathHealth"][];
+            people: components["schemas"]["People"];
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+        };
+        /**
+         * OverviewDays
+         * @description The overview's period buttons: 7, 30 or 90 days.
+         * @enum {integer}
+         */
+        OverviewDays: 7 | 30 | 90;
+        /**
+         * OverviewKpis
+         * @description The four overview cards.
+         */
+        OverviewKpis: {
+            accounts: components["schemas"]["Kpi"];
+            courses_tracked: components["schemas"]["Kpi"];
+            joined: components["schemas"]["Kpi"];
+            lessons_finished: components["schemas"]["Kpi"];
+        };
+        /**
          * OverviewStats
          * @description The three tiles: accepted contributions, distinct authors, mean days to a decision.
          *
@@ -1068,20 +1827,6 @@ export interface components {
             contributors: number;
             /** Review Days */
             review_days: number | null;
-        };
-        /**
-         * OwnedPath
-         * @description A live path a trainer owns, as the profile's "path she owns" card shows it.
-         */
-        OwnedPath: {
-            /** Slug */
-            slug: string;
-            summary: components["schemas"]["Localized"];
-            title: components["schemas"]["Localized"];
-            /** Topic Count */
-            topic_count: number;
-            /** Topics */
-            topics: components["schemas"]["app__trainers__schemas__TopicRef"][];
         };
         /**
          * OwnedPathRef
@@ -1116,10 +1861,32 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[LiveSessionCard] */
+        Page_LiveSessionCard_: {
+            /** Items */
+            items: components["schemas"]["LiveSessionCard"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
         /** Page[PathCard] */
         Page_PathCard_: {
             /** Items */
             items: components["schemas"]["PathCard"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[ProfileOption] */
+        Page_ProfileOption_: {
+            /** Items */
+            items: components["schemas"]["ProfileOption"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -1183,6 +1950,24 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
+         * PathHealth
+         * @description One row of the path-health table.
+         */
+        PathHealth: {
+            /** Cover Kind */
+            cover_kind: string;
+            owner: components["schemas"]["PathOwner"] | null;
+            /** Published Course Count */
+            published_course_count: number;
+            /** Slug */
+            slug: string;
+            /** Status */
+            status: string;
+            title: components["schemas"]["Localized"];
+            /** Topic Count */
+            topic_count: number;
+        };
+        /**
          * PathLinkOut
          * @description One community link of the path's owner, opened in a new tab.
          */
@@ -1235,6 +2020,51 @@ export interface components {
             topics: components["schemas"]["app__contributions__schemas__TopicRef"][];
         };
         /**
+         * PathOwner
+         * @description A path's owner by public trainer-profile name (never an account name).
+         */
+        PathOwner: {
+            name: components["schemas"]["Localized"];
+        };
+        /**
+         * People
+         * @description "Who is on Masar": the directory's role counts under their overview names.
+         */
+        People: {
+            /** Admins */
+            admins: number;
+            /** Owners */
+            owners: number;
+            /** Students */
+            students: number;
+            /** Trainers */
+            trainers: number;
+        };
+        /**
+         * ProfileOption
+         * @description A trainer profile no account runs yet: an option of the invite form's select.
+         */
+        ProfileOption: {
+            name: components["schemas"]["Localized"];
+            /** Slug */
+            slug: string;
+        };
+        /**
+         * Progress
+         * @description A learner's progress on one path (design notes `n_depth`, `n_unlock`).
+         */
+        Progress: {
+            effective_target: components["schemas"]["Depth"];
+            /** Forks */
+            forks: components["schemas"]["ForkProgress"][];
+            next: components["schemas"]["ContinueTarget"] | null;
+            /** Nodes */
+            nodes: components["schemas"]["NodeProgress"][];
+            /** Percent */
+            percent: number;
+            target: components["schemas"]["Depth"] | null;
+        };
+        /**
          * RecentContribution
          * @description One of the latest accepted contributions, as the Home section words it.
          */
@@ -1272,6 +2102,18 @@ export interface components {
             total_accepted: number;
         };
         /**
+         * RegistrationState
+         * @description A student's registration; `join_url` and `can_join` only inside the join window.
+         */
+        RegistrationState: {
+            /** Can Join */
+            can_join: boolean;
+            /** Join Url */
+            join_url: string | null;
+            /** Registered */
+            registered: boolean;
+        };
+        /**
          * ResourceLinkOut
          * @description An extra labelled https link in a resource's details.
          */
@@ -1301,6 +2143,80 @@ export interface components {
             title: components["schemas"]["Localized"];
             /** Url */
             url: string | null;
+        };
+        /**
+         * RoleCounts
+         * @description Accounts per filter pill, over every account whatever the search.
+         */
+        RoleCounts: {
+            /** Admin */
+            admin: number;
+            /** All */
+            all: number;
+            /** Owner */
+            owner: number;
+            /** Student */
+            student: number;
+            /** Trainer */
+            trainer: number;
+        };
+        /**
+         * RoleFilter
+         * @description The `role` query of the directory; `all` is no filter.
+         * @enum {string}
+         */
+        RoleFilter: "all" | "student" | "trainer" | "owner" | "admin";
+        /**
+         * RolesForm
+         * @description The full desired set of stored roles of an account (spec feature 2 `role-management`).
+         *
+         *     `owner` is derived from path ownership and `student` is every account (ADR 0006), so
+         *     neither can be set here.
+         */
+        RolesForm: {
+            /** Admin */
+            admin: boolean;
+            /** Trainer */
+            trainer: boolean;
+        };
+        /**
+         * SessionLinked
+         * @description What a session is linked to: its path and, optionally, a topic and a level.
+         */
+        SessionLinked: {
+            /** Level */
+            level: ("essentials" | "practitioner" | "mastery") | null;
+            path: components["schemas"]["LivePathRef"];
+            topic: components["schemas"]["LinkedTopic"] | null;
+        };
+        /**
+         * SessionTrainer
+         * @description The trainer who teaches a session, as the card shows them.
+         */
+        SessionTrainer: {
+            name: components["schemas"]["Localized"];
+            /** Photo Url */
+            photo_url: string | null;
+            /** Portrait */
+            portrait: ("p01" | "p02" | "p03" | "p04" | "p05" | "p06" | "p07" | "p08" | "p09" | "p10" | "p11" | "p12") | null;
+            /** Slug */
+            slug: string;
+        };
+        /**
+         * SessionTrainerDetail
+         * @description The trainer on the detail page: the card fields plus role and the live paths owned.
+         */
+        SessionTrainerDetail: {
+            name: components["schemas"]["Localized"];
+            /** Owner Of */
+            owner_of: components["schemas"]["LivePathRef"][];
+            /** Photo Url */
+            photo_url: string | null;
+            /** Portrait */
+            portrait: ("p01" | "p02" | "p03" | "p04" | "p05" | "p06" | "p07" | "p08" | "p09" | "p10" | "p11" | "p12") | null;
+            role: components["schemas"]["Localized"];
+            /** Slug */
+            slug: string;
         };
         /**
          * SignInForm
@@ -1348,6 +2264,31 @@ export interface components {
             short_title: components["schemas"]["Localized"];
             /** Slug */
             slug: string;
+        };
+        /**
+         * Suggestion
+         * @description The path onboarding suggests; `matched` is false when the goal has no live path yet.
+         */
+        Suggestion: {
+            /** Matched */
+            matched: boolean;
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * TargetForm
+         * @description Body of `PUT /api/me/paths/{slug}/target`: the depth is required and a closed enum.
+         */
+        TargetForm: {
+            depth: components["schemas"]["Depth"];
+        };
+        /**
+         * TargetOut
+         * @description The saved target depth, null when the account never chose one for the path.
+         */
+        TargetOut: {
+            depth: components["schemas"]["Depth"] | null;
         };
         /**
          * TargetPath
@@ -1464,7 +2405,7 @@ export interface components {
             links: components["schemas"]["TrainerLinkOut"][];
             name: components["schemas"]["Localized"];
             /** Owned Paths */
-            owned_paths: components["schemas"]["OwnedPath"][];
+            owned_paths: components["schemas"]["app__trainers__schemas__OwnedPath"][];
             /** Photo Url */
             photo_url: string | null;
             /** Portrait */
@@ -1479,6 +2420,21 @@ export interface components {
             specialty: "frontend" | "backend" | "data" | "devops";
             /** Years Experience */
             years_experience: number | null;
+        };
+        /**
+         * UserPage
+         * @description A page of accounts plus the pill counts.
+         */
+        UserPage: {
+            counts: components["schemas"]["RoleCounts"];
+            /** Items */
+            items: components["schemas"]["AdminUser"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
         };
         /**
          * Viewer
@@ -1516,6 +2472,200 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_overview_api_admin_overview_get: {
+        parameters: {
+            query?: {
+                /** @description Window length in days */
+                days?: components["schemas"]["OverviewDays"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Overview"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    invite_trainer_api_admin_trainer_invitations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationSent"];
+                };
+            };
+            /** @description trainer_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description already_trainer, trainer_profile_taken */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description mail_unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_trainer_profiles_api_admin_trainer_profiles_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ProfileOption_"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_users_api_admin_users_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                /** @description Name or email */
+                q?: string | null;
+                role?: components["schemas"]["RoleFilter"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserPage"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    set_roles_api_admin_users__account_id__roles_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RolesForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUser"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     sign_in_api_auth_sign_in_post: {
         parameters: {
             query?: never;
@@ -2090,6 +3240,235 @@ export interface operations {
             };
         };
     };
+    calendar_api_live_calendar_get: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarWindow"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_session_paths_api_live_paths_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LivePathRef"][];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_sessions_api_live_sessions_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                path?: string | null;
+                trainer?: string | null;
+                when?: "upcoming" | "past";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_LiveSessionCard_"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_session_api_live_sessions__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveSessionDetail"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    session_calendar_file_api_live_sessions__slug__calendar_ics_get: {
+        parameters: {
+            query?: {
+                lang?: "ar" | "en";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/calendar": unknown;
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    register_api_live_sessions__slug__registration_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistrationState"];
+                };
+            };
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistrationState"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    unregister_api_live_sessions__slug__registration_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     list_my_contributions_api_me_contributions_get: {
         parameters: {
             query?: {
@@ -2145,6 +3524,296 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyContribution"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    put_choice_api_me_paths__slug__forks__fork__choice_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fork: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChoiceForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Progress"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_progress_api_me_paths__slug__progress_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Progress"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_target_api_me_paths__slug__target_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetOut"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    put_target_api_me_paths__slug__target_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TargetForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetOut"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    put_level_api_me_paths__slug__topics__topic__levels__depth__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                depth: components["schemas"]["Depth"];
+                slug: string;
+                topic: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Progress"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    delete_level_api_me_paths__slug__topics__topic__levels__depth__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                depth: components["schemas"]["Depth"];
+                slug: string;
+                topic: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Progress"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_current_path_api_me_roadmap_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentPath"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_onboarding_api_onboarding_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingState"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    put_onboarding_api_onboarding_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnboardingForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingResult"];
                 };
             };
             /** @description Error envelope */
@@ -2401,6 +4070,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimeOut"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    accept_invitation_api_trainer_invitations_accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accepted"];
+                };
+            };
+            /** @description invitation_wrong_account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description invitation_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description invitation_expired */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
             /** @description Error envelope */

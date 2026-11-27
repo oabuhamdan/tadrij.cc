@@ -148,7 +148,7 @@ def test_seeding_twice_changes_nothing_and_creates_the_eleven_samples(db_session
     assert counts() == before
     assert before[0] == 11
     emails = set(db_session.scalars(select(Account.email)))
-    assert {"ahmad@masar.example", "rana@masar.example"} <= emails
+    assert {"ahmad@masar.example", "khaled@masar.example"} <= emails
 
 
 def test_the_list_has_only_accepted_rows_newest_decision_first(client: TestClient) -> None:

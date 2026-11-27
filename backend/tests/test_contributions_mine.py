@@ -147,7 +147,7 @@ def test_a_resend_stores_edited_fields_under_the_submit_rules(
     clash = db_session.scalars(
         select(Contribution.url)
         .join(Account, Account.id == Contribution.account_id)
-        .where(Account.email == "sameer@masar.example")  # accepted, react level 1 like Nour's
+        .where(Account.email == "omar@masar.example")  # accepted, react level 1 like Nour's
     ).one()
     refused = _resend(nour, contribution_id, {"url": clash})
     assert (refused.status_code, refused.json()["code"]) == (409, "duplicate_contribution")

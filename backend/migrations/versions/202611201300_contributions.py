@@ -1,7 +1,7 @@
 """contributions: community contributions and their useful votes (item `contributions`).
 
 Revision ID: 202611201300_contributions
-Revises: 202611201100_roadmap_map_topic
+Revises: 202611261211_my_roadmap
 """
 
 from collections.abc import Sequence
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "202611201300_contributions"
-down_revision: str | None = "202611201100_roadmap_map_topic"
+down_revision: str | None = "202611261211_my_roadmap"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

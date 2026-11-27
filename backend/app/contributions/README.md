@@ -27,4 +27,4 @@ Resources the community suggests for a topic level (P13, S06, the "From the comm
 - The author is always the session's account; the text of a suggestion is never logged.
 
 ## Seed
-Demo authors `ahmad@`, `hiba@`, `sameer@`, `rana@`, `salma@` `masar.example` (password from the demo setting) and the eleven sample rows of `web-development` (six on P13, Nour's four on S06 and one open request of Salma's for the real resend journey; none in production). Rows are inserted only when missing, so decision dates stay offsets from the first seed. Each uses a depth its topic has (git has one level, react two).
+Demo authors are existing accounts `ahmad@`, `sara@`, `omar@`, `khaled@`, `muna@`, `nour@` `masar.example` (none created here, so the account counts stay seven) and the eleven sample rows of `web-development` (six on P13, Nour's four on S06 and one open request of Ahmad's for the real resend journey; none in production). Rows are inserted only when missing, so decision dates stay offsets from the first seed. Each uses a depth its topic has (git has one level, react two).

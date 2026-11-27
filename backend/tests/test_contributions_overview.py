@@ -42,7 +42,7 @@ def test_the_seeded_overview_has_the_design_numbers(client: TestClient) -> None:
     assert body["stats"]["contributors"] == 6
     assert body["stats"]["review_days"] == 1
     top = body["top_contributors"]
-    assert top[0]["name"] == "رنا القاسم"
+    assert top[0]["name"] == "خالد ناصر"
     assert top[0]["count"] == 2
     assert len(top[0]["topics"]) == 2
     assert [c["count"] for c in top] == sorted((c["count"] for c in top), reverse=True)
@@ -55,12 +55,15 @@ def test_the_thirty_day_window_includes_the_boundary_and_not_day_thirty_one(
     client: TestClient, db_session: Session
 ) -> None:
     now = clock.now()
+    # a recent row lifts Nour into the top five (ties sort by name), so her count can be read
+    _make(db_session, url="https://example.org/b1", decided_at=now - timedelta(days=1))
     count_before = _nour_count(client, db_session)
+    assert count_before > 0
     _make(db_session, url="https://example.org/b30", decided_at=now - timedelta(days=30))
     assert _nour_count(client, db_session) == count_before + 1
     _make(db_session, url="https://example.org/b31", decided_at=now - timedelta(days=31))
     assert _nour_count(client, db_session) == count_before + 1
-    assert _overview(client)["stats"]["accepted"] == 9
+    assert _overview(client)["stats"]["accepted"] == 10
 
 
 def test_review_days_is_the_rounded_mean_over_decided_rows(

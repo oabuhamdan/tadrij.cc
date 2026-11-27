@@ -1,4 +1,4 @@
-"""Seed the design's sample contributions (P13, S06) and the demo authors; idempotent.
+"""Seed the design's sample contributions (P13, S06) by existing demo authors; idempotent.
 
 Rows are inserted only when missing (key `(account, topic, depth, url)`), so a dev vote or a
 later review is never overwritten and decision dates stay offsets from the clock at first seed.
@@ -13,23 +13,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth import service
-from app.auth.schemas import SignUpForm
 from app.contributions.models import Contribution
 from app.core import clock
 from app.core.settings import get_settings
 from app.roadmaps.models import Path, Topic
 
-DEPENDS_ON = ("auth", "roadmaps", "roadmap_map", "trainers")
+DEPENDS_ON = ("auth", "roadmaps", "roadmap_map", "trainers", "admin_users")
 PATH_SLUG = "web-development"
 SAMPLE_URL = "https://example.org/masar/community/{key}"
-
-NEW_AUTHORS = {
-    "ahmad@masar.example": "أحمد يوسف",
-    "hiba@masar.example": "هبة النجّار",
-    "sameer@masar.example": "سامر عيسى",
-    "rana@masar.example": "رنا القاسم",
-    "salma@masar.example": "سلمى الخطيب",
-}
 
 
 @dataclass(frozen=True)
@@ -73,7 +64,7 @@ SAMPLES = (
     ),
     Sample(
         "merge-conflicts",
-        "hiba@masar.example",
+        "sara@masar.example",
         "git",
         1,
         "exercise",
@@ -86,7 +77,7 @@ SAMPLES = (
     ),
     Sample(
         "react-todo",
-        "sameer@masar.example",
+        "omar@masar.example",
         "react",
         1,
         "video",
@@ -99,7 +90,7 @@ SAMPLES = (
     ),
     Sample(
         "flexbox-guide",
-        "rana@masar.example",
+        "khaled@masar.example",
         "html",
         1,
         "article",
@@ -125,7 +116,7 @@ SAMPLES = (
     ),
     Sample(
         "js-cheatsheet",
-        "rana@masar.example",
+        "khaled@masar.example",
         "javascript",
         1,
         "cheatsheet",
@@ -187,7 +178,7 @@ SAMPLES = (
     # a second student with one open request, so the resend journey runs against the real API
     Sample(
         "git-branching",
-        "salma@masar.example",
+        "ahmad@masar.example",
         "git",
         1,
         "article",
@@ -201,31 +192,22 @@ SAMPLES = (
 
 
 def seed(session: Session) -> None:
-    """Create the demo authors and the sample contributions of `web-development`."""
+    """Create the sample contributions of `web-development`."""
     settings = get_settings()
     if settings.is_production:
         return
-    accounts = {
-        email: _author_id(session, email, settings.demo_account_password)
-        for email in {sample.email for sample in SAMPLES}
-    }
+    accounts = {email: _author_id(session, email) for email in {sample.email for sample in SAMPLES}}
     topics = _topic_ids(session)
     for sample in SAMPLES:
         _insert_missing(session, sample, accounts[sample.email], topics[sample.topic])
 
 
-def _author_id(session: Session, email: str, password: str) -> int:
-    """The account id of a demo author, created (password hashed) only when missing."""
+def _author_id(session: Session, email: str) -> int:
+    """The account id of a demo author; the authors are accounts seeded by earlier items."""
     existing = service.account_with_email(session, email)
-    if existing is not None:
-        return existing.id
-    name = NEW_AUTHORS[email]
-    created = service.create_account(
-        session, SignUpForm(display_name=name, email=email, password=password)
-    )
-    if created is None:
-        raise RuntimeError("demo author appeared while seeding")
-    return created.id
+    if existing is None:
+        raise RuntimeError(f"demo author {email} is not seeded")
+    return existing.id
 
 
 def _topic_ids(session: Session) -> dict[str, int]:

@@ -166,7 +166,7 @@ test("a student edits and resends a suggestion that needed changes", async ({ pa
 test("a student resends an edited suggestion for real and sees it in review", async ({ page, lang }) => {
   test.skip(lang !== "en", "one real resend per run: the seeded row for this account moves to review for good");
   const copy = COPY[lang];
-  await signInAsNour(page, lang, "salma@masar.example");
+  await signInAsNour(page, lang, "ahmad@masar.example");
   await page.goto("/my/contributions");
   const changes = page.getByRole("button", { name: new RegExp(copy.tabs.changes) });
   await expect(changes.locator("strong")).toHaveText("1");

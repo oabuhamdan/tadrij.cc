@@ -152,11 +152,14 @@ test.describe("a failed vote", () => {
     await page.goto(`${TOPIC}&level=practitioner`);
     const vote = block(page, lang)
       .getByRole("button", { name: new RegExp(copy.useful) })
-      .first();
+      .last();
+    // The other vote journey toggles the first contribution on the same seeded database, so this one
+    // votes on the last and checks the state is unchanged rather than assuming it starts unpressed.
+    const pressed = await vote.getAttribute("aria-pressed");
     const before = (await vote.textContent()) ?? "";
     await vote.click();
     await expect(block(page, lang).getByRole("alert")).toBeVisible();
-    await expect(vote).toHaveAttribute("aria-pressed", "false");
+    await expect(vote).toHaveAttribute("aria-pressed", pressed ?? "false");
     await expect(vote).toHaveText(before);
   });
 });
