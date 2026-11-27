@@ -63,7 +63,13 @@ def test_nour_sees_her_four_rows_newest_first_with_counts(nour: TestClient) -> N
 
 
 def test_the_status_filter_and_boundaries(nour: TestClient, db_session: Session) -> None:
-    _make(db_session, status="snoozed", decided_at=None, url="https://example.org/snz")
+    _make(
+        db_session,
+        status="snoozed",
+        decided_at=None,
+        snoozed_until=clock.now(),
+        url="https://example.org/snz",
+    )
     snoozed_group = nour.get(f"{MINE}?status=in_review").json()
     assert {i["status"] for i in snoozed_group["items"]} == {"in_review", "snoozed"}
     assert snoozed_group["total"] == 2
@@ -147,7 +153,9 @@ def test_a_resend_stores_edited_fields_under_the_submit_rules(
     clash = db_session.scalars(
         select(Contribution.url)
         .join(Account, Account.id == Contribution.account_id)
-        .where(Account.email == "omar@masar.example")  # accepted, react level 1 like Nour's
+        .where(
+            Account.email == "omar@masar.example", Contribution.status == "accepted"
+        )  # accepted, react level 1 like Nour's
     ).one()
     refused = _resend(nour, contribution_id, {"url": clash})
     assert (refused.status_code, refused.json()["code"]) == (409, "duplicate_contribution")

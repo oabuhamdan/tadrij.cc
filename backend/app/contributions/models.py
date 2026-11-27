@@ -31,7 +31,7 @@ class Contribution(Base):
     """A resource a signed-in learner suggests for one level of a topic.
 
     `hidden_at` is set by an admin (item 20); `reviewer_note`, `decided_at` and
-    `reviewed_by_account_id` are written by the path owner's review (item 17).
+    `reviewed_by_account_id` and `snoozed_until` are written by the path owner's review (item 17).
     """
 
     __tablename__ = "contributions"
@@ -53,6 +53,10 @@ class Contribution(Base):
             "status NOT IN ('accepted', 'declined', 'duplicate') OR decided_at IS NOT NULL",
             name="decided_has_date",
         ),
+        CheckConstraint(
+            "status <> 'snoozed' OR snoozed_until IS NOT NULL", name="snoozed_has_until"
+        ),
+        Index("ix_contributions_topic_id_status", "topic_id", "status"),
         Index("ix_contributions_account_id_submitted_at", "account_id", "submitted_at"),
         Index(
             "ix_contributions_topic_id_depth_status_decided_at",
@@ -91,6 +95,7 @@ class Contribution(Base):
     )
     submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    snoozed_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     resubmitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     hidden_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     useful_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")

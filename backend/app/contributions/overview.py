@@ -50,7 +50,7 @@ def path_overview(session: Session, path_slug: str) -> PathOverview | None:
         stats=OverviewStats(
             accepted=_accepted_count(session, accepted_here),
             contributors=_contributor_count(session, accepted_here),
-            review_days=_review_days(session, path.id),
+            review_days=review_days(session, path.id),
         ),
         top_contributors=_top_contributors(session, accepted_here),
         topics=_topics_with_contributions(session, accepted_here),
@@ -72,7 +72,8 @@ def _contributor_count(session: Session, accepted_here: Conditions) -> int:
     return session.scalar(query) or 0
 
 
-def _review_days(session: Session, path_id: int) -> int | None:
+def review_days(session: Session, path_id: int) -> int | None:
+    """The path's average days from sending to deciding (rounded half up), None with none."""
     seconds = func.avg(
         cast(extract("epoch", Contribution.decided_at - Contribution.submitted_at), Float)
     )

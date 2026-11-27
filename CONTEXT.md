@@ -141,6 +141,12 @@ A signed-in person's mark that an accepted contribution helped; one per person, 
 **Reviewer note**:
 The path owner's text shown with a decision on a contribution (thanks, or why changes or a refusal).
 
+**Snooze**:
+The path owner's postponement of a contribution for a week; it returns to the owner's queue by itself and the author still sees "in review".
+
+**Trusted contributor**:
+An author with at least 2 accepted contributions and at least 75% accepted of those decided; shown to the owner while reviewing.
+
 **Community link**:
 A link the path owner adds to the path (Discord, Telegram, WhatsApp, GitHub, YouTube or any URL); the only place follow-up with students happens. Shown at the top of that path's map.
 

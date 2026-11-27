@@ -133,7 +133,7 @@ def test_the_database_refuses_invalid_rows_and_a_second_vote(db_session: Session
         db_session.flush()
 
 
-def test_seeding_twice_changes_nothing_and_creates_the_eleven_samples(db_session: Session) -> None:
+def test_seeding_twice_changes_nothing_and_creates_the_samples(db_session: Session) -> None:
     def counts() -> tuple[int, int, int]:
         return (
             db_session.scalar(select(func.count()).select_from(Contribution)) or 0,
@@ -146,7 +146,7 @@ def test_seeding_twice_changes_nothing_and_creates_the_eleven_samples(db_session
         step.run(db_session)
     db_session.flush()
     assert counts() == before
-    assert before[0] == 11
+    assert before[0] == 15  # eleven samples plus four waiting rows (review seed)
     emails = set(db_session.scalars(select(Account.email)))
     assert {"ahmad@masar.example", "khaled@masar.example"} <= emails
 
@@ -301,7 +301,8 @@ def test_voting_needs_an_account_a_csrf_token_and_someone_elses_accepted_row(
     assert (own.status_code, own.json()["code"]) == (403, "forbidden")
     in_review = db_session.scalars(
         select(Contribution.id).where(Contribution.status == "in_review")
-    ).one()
+    ).first()
+    assert in_review is not None
     hidden = _make(db_session, url="https://example.org/h2")
     hidden.hidden_at = clock.now()
     db_session.flush()
