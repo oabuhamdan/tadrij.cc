@@ -9,6 +9,7 @@ import { Button, ButtonLink, EmptyState, ErrorState, LoadingState } from "../../
 import { CourseRow } from "./CourseRow";
 import { CourseTabs, PANEL_ID } from "./CourseTabs";
 import styles from "./MyCoursesPage.module.css";
+import { useStudentBadges } from "../my-live/useStudentBadges";
 import { useMyCourses, type CourseStatus } from "./useMyCourses";
 
 /** The tab the address names; an unknown value reads as "in progress". */
@@ -22,6 +23,7 @@ export function MyCoursesPage() {
   const [params, setParams] = useSearchParams();
   const tab = tabOf(params.get("tab"));
   const query = useMyCourses(tab, viewer?.panels.includes("student") ?? false);
+  const badges = useStudentBadges();
   const first = query.data?.pages[0];
   usePageTitle(t("my-courses:title"));
 
@@ -31,6 +33,7 @@ export function MyCoursesPage() {
       active="courses"
       back={{ to: PANEL_PATHS.student.overview, label: t("my-courses:back") }}
       crumb={t("my-courses:title")}
+      badges={badges}
     >
       <div className={styles.page}>
         <div className={styles.head}>

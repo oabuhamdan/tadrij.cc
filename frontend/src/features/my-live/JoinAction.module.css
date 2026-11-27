@@ -1,0 +1,30 @@
+.join,
+.waiting {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  block-size: 46px;
+  padding-inline: 16px;
+  border-radius: var(--radius-lg);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.join {
+  background: var(--color-brand);
+  color: var(--color-surface);
+  text-decoration: none;
+}
+
+.join:hover {
+  background: var(--color-brand-deep);
+  color: var(--color-surface);
+}
+
+.waiting {
+  border: 2px solid var(--color-neutral-300);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}

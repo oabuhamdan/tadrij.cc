@@ -1,0 +1,63 @@
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+  list-style: none;
+}
+
+.today {
+  border: 2px solid var(--color-amber);
+}
+
+.chip {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  inline-size: 64px;
+  padding-block: 8px;
+  border-radius: 14px;
+  background: var(--color-amber-soft);
+  color: var(--color-amber-text);
+}
+
+.chipToday {
+  background: var(--color-amber);
+  color: var(--color-ink);
+}
+
+.chipLabel {
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.chipDay {
+  font-size: 24px;
+}
+
+.body {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.title {
+  font-size: var(--font-size-h3);
+}
+
+.meta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.details {
+  font-size: 15px;
+  font-weight: var(--font-weight-semibold);
+}

@@ -1,0 +1,38 @@
+{
+  "title": "My live sessions",
+  "back": "My dashboard",
+  "intro": "Sessions you registered for, and recordings you missed.",
+  "calendar": "View calendar",
+  "browse": "See live training",
+  "more": "Load more",
+  "join": "Join",
+  "joinOpens": "Join · opens {{time}}",
+  "details": "Details",
+  "liveNow": "Live now",
+  "startsInHM": "starts in {{hours}}h {{minutes}}m",
+  "startsInM": "starts in {{minutes}}m",
+  "meta": "{{time}} · {{platform}} · {{trainer}} · {{left}}",
+  "recordingMeta": "{{date}} · {{minutes}} min · {{trainer}}",
+  "partOf": "Part of {{path}}",
+  "watch": "Watch recording",
+  "error": {
+    "title": "We could not load your sessions",
+    "body": "Check your connection and try again."
+  },
+  "registered": {
+    "title": "Registered",
+    "loading": "Loading your sessions",
+    "empty": {
+      "title": "No upcoming sessions",
+      "body": "Register for a live session and it shows up here."
+    }
+  },
+  "recordings": {
+    "title": "Recordings you missed",
+    "loading": "Loading your recordings",
+    "empty": {
+      "title": "No recordings to catch up on",
+      "body": "Recordings of sessions you registered for appear here after they end."
+    }
+  }
+}
