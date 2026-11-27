@@ -1,0 +1,38 @@
+{
+  "title": "My courses",
+  "back": "My dashboard",
+  "intro": "The courses you started or finished.",
+  "browse": "Browse other courses",
+  "loading": "Loading your courses",
+  "more": "Load more",
+  "tabs": {
+    "label": "Course status",
+    "in_progress": "In progress",
+    "completed": "Completed",
+    "withCount": "{{label}} ({{count}})"
+  },
+  "row": {
+    "inProgress": "{{trainer}} · Lesson {{position}} of {{count}}",
+    "completed": "{{trainer}} · {{finished}} of {{count}} lessons",
+    "next": "Next: {{title}} ({{minutes}} min)",
+    "finishedOn": "Finished on {{date}}",
+    "allDone": "All lessons finished",
+    "continue": "Continue lesson",
+    "review": "Review course"
+  },
+  "error": {
+    "title": "We could not load your courses",
+    "body": "Check your connection and try again."
+  },
+  "empty": {
+    "action": "Browse courses",
+    "in_progress": {
+      "title": "You are not tracking any course yet",
+      "body": "Pick a course and track it to see your progress here."
+    },
+    "completed": {
+      "title": "You have not finished any course yet",
+      "body": "Courses you finish appear here."
+    }
+  }
+}

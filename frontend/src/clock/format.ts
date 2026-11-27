@@ -17,6 +17,13 @@ export function formatDate(instant: Date, lang: Language, zone: string, override
   return new Intl.DateTimeFormat(intlLocale(lang), options).format(instant);
 }
 
+/** "16 أكتوبر 2026" / "16 October 2026": day, month and year, day first in both languages. */
+export function formatDayMonthYear(instant: Date, lang: Language, zone: string) {
+  const locale = lang === "ar" ? intlLocale(lang) : "en-GB";
+  const options: Overrides = { day: "numeric", month: "long", year: "numeric", timeZone: zone };
+  return new Intl.DateTimeFormat(locale, options).format(instant);
+}
+
 /** "5:00 م" / "5:00 PM"; pass `{ hourCycle: "h23" }` for "17:00". */
 export function formatTime(instant: Date, lang: Language, zone: string, overrides?: Overrides) {
   const options: Overrides = { hour: "numeric", minute: "2-digit", timeZone: zone, ...overrides };

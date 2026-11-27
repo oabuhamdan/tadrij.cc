@@ -1,0 +1,38 @@
+{
+  "title": "دوراتي",
+  "back": "لوحتي",
+  "intro": "الدورات التي بدأتها أو أنهيتها.",
+  "browse": "تصفّح دورات أخرى",
+  "loading": "جارٍ تحميل دوراتك",
+  "more": "عرض المزيد",
+  "tabs": {
+    "label": "حالة الدورة",
+    "in_progress": "قيد التعلّم",
+    "completed": "مكتملة",
+    "withCount": "{{label}} ({{count}})"
+  },
+  "row": {
+    "inProgress": "{{trainer}} · الدرس {{position}} من {{count}}",
+    "completed": "{{trainer}} · {{finished}} من {{count}} درساً",
+    "next": "التالي: {{title}} ({{minutes}} د)",
+    "finishedOn": "أنهيتها في {{date}}",
+    "allDone": "أنهيت كل الدروس",
+    "continue": "تابع الدرس",
+    "review": "راجع الدورة"
+  },
+  "error": {
+    "title": "تعذّر تحميل دوراتك",
+    "body": "تحقّق من اتصالك وحاول مرة أخرى."
+  },
+  "empty": {
+    "action": "تصفّح الدورات",
+    "in_progress": {
+      "title": "لا تتابع أي دورة بعد",
+      "body": "اختر دورة وتابعها لترى تقدّمك هنا."
+    },
+    "completed": {
+      "title": "لم تُنهِ أي دورة بعد",
+      "body": "الدورات التي تنهيها تظهر هنا."
+    }
+  }
+}
