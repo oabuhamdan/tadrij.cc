@@ -41,12 +41,50 @@
     "contentTitle": "Topics",
     "linksTitle": "Path links",
     "contentEmpty": "No topics yet.",
-    "linksEmpty": "No links yet.",
     "levelsOf_one": "{{count}} of 3 levels",
     "levelsOf_other": "{{count}} of 3 levels",
     "kind": {
       "fork": "Fork",
       "milestone": "Milestone"
     }
+  },
+  "links": {
+    "lead": "These appear at the top of the path map, for anyone who opens this path. Add your community on Discord or any other link. The first button is the prominent one.",
+    "add": "+ Add a link or button",
+    "full": "A path can have at most {{max}} links.",
+    "preview": "Preview: the top of the path map as a student sees it",
+    "previewList": "Preview buttons",
+    "noLabel": "Button without text",
+    "empty": "No links yet. The first button shows in a bold colour.",
+    "listLabel": "Path links",
+    "rowLabel": "Link {{n}}",
+    "kind": "Type",
+    "labelAr": "Button text (Arabic)",
+    "labelEn": "Button text (English)",
+    "url": "Link",
+    "moveUp": "Move link {{n}} up",
+    "moveDown": "Move link {{n}} down",
+    "remove": "Remove link {{n}}",
+    "kinds": {
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "whatsapp": "WhatsApp",
+      "github": "GitHub",
+      "youtube": "YouTube",
+      "link": "Any link"
+    },
+    "errors": {
+      "required": "Write the button text.",
+      "too_long": "At most 80 characters.",
+      "invalid_url": "Enter a full https link, such as https://example.com.",
+      "link_host_mismatch": "This link does not belong to the chosen type. Pick another type or another link."
+    }
+  },
+  "autosave": {
+    "saving": "Saving...",
+    "saved": "Saved",
+    "failed": "Could not save, try again",
+    "pending": "Saving soon...",
+    "blocked": "Not saved yet: fix the marked fields first."
   }
 }

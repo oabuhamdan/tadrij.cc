@@ -46,7 +46,7 @@ function EditorFor({ slug }: { slug: string }) {
         counts={{ content: overview.stats.topics, links: overview.links.length }}
         onSelect={selectTab}
       />
-      <TabPanel tab={tab} overview={overview} />
+      <TabPanel tab={tab} slug={slug} overview={overview} />
     </div>
   );
 }

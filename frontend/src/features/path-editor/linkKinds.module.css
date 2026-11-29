@@ -1,0 +1,24 @@
+/* The colour of each link kind, shared by the row swatch and the preview button. */
+.discord {
+  --kind-color: var(--color-link-discord);
+}
+
+.telegram {
+  --kind-color: var(--color-link-telegram);
+}
+
+.whatsapp {
+  --kind-color: var(--color-link-whatsapp);
+}
+
+.github {
+  --kind-color: var(--color-text);
+}
+
+.youtube {
+  --kind-color: var(--color-link-youtube);
+}
+
+.link {
+  --kind-color: var(--color-brand);
+}

@@ -1,0 +1,15 @@
+.status,
+.failed {
+  min-block-size: 1.6em;
+  margin: 0;
+  font-size: var(--font-size-caption);
+}
+
+.status {
+  color: var(--color-text-muted);
+}
+
+.failed {
+  color: var(--color-error-text);
+  font-weight: var(--font-weight-semibold);
+}
