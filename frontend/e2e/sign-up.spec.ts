@@ -251,13 +251,15 @@ test("Keep browsing without an account goes to the roadmaps", async ({ page, lan
 });
 
 test.describe("signed in", () => {
-  // The viewer is faked, so the dashboard's own requests have no session behind them.
-  test.use({ expectedConsoleErrors: [/status of 401/] });
-
   test("opening sign-up goes to a safe next or the dashboard", async ({ page }) => {
     await page.route("**/api/viewer", (route) =>
       route.fulfill({ json: { viewer: { display_name: "Nour", panels: ["student"] } } }),
     );
+    // The viewer is faked, so the panel's own requests have no session behind them: answer them too.
+    await page.route("**/api/me/dashboard", (route) =>
+      route.fulfill({ json: { deeper: null, focus: null, next_session: null, paths: [] } }),
+    );
+    await page.route("**/api/me/badges", (route) => route.fulfill({ json: { live: 0 } }));
     await page.goto("/sign-up");
     await expect(page).toHaveURL("/dashboard");
     await page.goto("/sign-up?next=/courses");
