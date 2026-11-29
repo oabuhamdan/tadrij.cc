@@ -1,0 +1,49 @@
+{
+  "crumb": "My dashboard",
+  "back": "Home",
+  "loading": "Loading your dashboard",
+  "error": {
+    "title": "We could not load your dashboard",
+    "body": "Check your connection and try again."
+  },
+  "empty": {
+    "title": "Pick your first path",
+    "body": "Choose a roadmap and your next steps show up here.",
+    "action": "Browse roadmaps"
+  },
+  "greeting": {
+    "morning": "Good morning {{name}}",
+    "afternoon": "Good afternoon {{name}}",
+    "evening": "Good evening {{name}}",
+    "next": "your next step is {{topic}}",
+    "finished": "you finished {{path}} at {{depth}}",
+    "noPath": "pick your first path"
+  },
+  "continue": {
+    "label": "Continue learning",
+    "target": "{{path}}, your target is {{depth}}",
+    "button": "Continue from where you left off",
+    "stops": "Your stops",
+    "state": {
+      "done": "You finished this stop.",
+      "current": "You are here.",
+      "next": "Your next stop.",
+      "later": "A stop further ahead."
+    }
+  },
+  "paths": {
+    "title": "My paths",
+    "add": "Add a path",
+    "meta": "Your target is {{depth}}, {{count}} topics started"
+  },
+  "session": {
+    "title": "Your next session",
+    "meta": "{{time}} on {{platform}}",
+    "empty": "You have no registered sessions.",
+    "browse": "See live training"
+  },
+  "deeper": {
+    "title": "Go deeper in {{topic}}?",
+    "start": "Start {{depth}}"
+  }
+}

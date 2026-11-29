@@ -1,0 +1,88 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 320px;
+  gap: 12px;
+  padding: 22px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.heading {
+  margin: 0;
+  color: var(--color-brand-deep);
+  font-size: var(--font-size-h3);
+}
+
+.add {
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: var(--radius-xl);
+  background: var(--color-ground);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.stripes {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  inline-size: 30px;
+}
+
+.stripe {
+  display: block;
+  block-size: 5px;
+  border-radius: 3px;
+  background: var(--color-neutral-300);
+}
+
+.stripeOn {
+  background: var(--color-amber);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.name {
+  font-size: 16px;
+}
+
+.meta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.percent {
+  color: var(--color-brand-deep);
+  font: var(--font-weight-semibold) 22px var(--font-latin);
+}

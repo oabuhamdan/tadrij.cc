@@ -1,0 +1,152 @@
+/** Journeys of the student's dashboard `/dashboard` (dashboard feature, screen S02) in Arabic and English; frozen clock Tue 20 Oct 2026 17:00 Amman. */
+import { randomUUID } from "node:crypto";
+import type { Page } from "@playwright/test";
+import { expect, expectNoSeriousA11yViolations, test } from "./fixtures";
+
+const COPY = {
+  ar: {
+    signInTitle: "سجّل الدخول لتفتح لوحتك",
+    greeting: /^نهارك سعيد يا (Nour|نور)/,
+    continue: "تابع من حيث توقفت",
+    stops: "محطّاتك",
+    paths: "مساراتي",
+    session: "جلستك القادمة",
+    add: "أضف مساراً",
+    complete: "علّم هذا المستوى كمكتمل",
+    levelDone: "أكملت هذا المستوى",
+    name: "طالب",
+    emptyTitle: "اختر مسارك الأول",
+    browse: "تصفّح المسارات",
+    live: "شاهد التدريب المباشر",
+    errorTitle: "تعذّر تحميل لوحتك",
+  },
+  en: {
+    signInTitle: "Sign in to open your panel",
+    greeting: /^Good afternoon (Nour|نور)/,
+    continue: "Continue from where you left off",
+    stops: "Your stops",
+    paths: "My paths",
+    session: "Your next session",
+    add: "Add a path",
+    complete: "Mark this level complete",
+    levelDone: "You completed this level",
+    name: "Student",
+    emptyTitle: "Pick your first path",
+    browse: "Browse roadmaps",
+    live: "See live training",
+    errorTitle: "We could not load your dashboard",
+  },
+} as const;
+
+const DEMO_PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password";
+
+async function csrf(page: Page): Promise<string> {
+  return ((await (await page.request.get("/api/csrf")).json()) as { token: string }).token;
+}
+
+async function signInAsDemo(page: Page): Promise<void> {
+  const response = await page.request.post("/api/auth/sign-in", {
+    headers: { "X-CSRF-Token": await csrf(page) },
+    data: { email: "nour@masar.example", password: DEMO_PASSWORD },
+  });
+  expect(response.status()).toBe(200);
+}
+
+/** A fresh learner (own progress) aiming for Essentials of web development, with HTML done. */
+async function signUpLearner(page: Page, name: string): Promise<void> {
+  const created = await page.request.post("/api/auth/sign-up", {
+    headers: { "X-CSRF-Token": await csrf(page) },
+    data: { display_name: name, email: `learner-${randomUUID()}@mail.example`, password: `pw-${randomUUID()}` },
+  });
+  expect(created.status()).toBe(201);
+  const target = await page.request.put("/api/me/paths/web-development/target", {
+    headers: { "X-CSRF-Token": await csrf(page) },
+    data: { depth: "essentials" },
+  });
+  expect(target.status()).toBe(200);
+  const done = await page.request.put("/api/me/paths/web-development/topics/html/levels/essentials", {
+    headers: { "X-CSRF-Token": await csrf(page) },
+  });
+  expect(done.status()).toBe(200);
+}
+
+/** The first number in the text of the "My paths" row of web development. */
+async function webPercent(page: Page): Promise<number> {
+  const text = (await page.locator('li a[href="/my/roadmap?path=web-development"]').first().textContent()) ?? "";
+  return Number(/(\d+)%/.exec(text)?.[1]);
+}
+
+test("a visitor at /dashboard is asked to sign in", async ({ page, lang }) => {
+  await page.goto("/dashboard");
+  await expect(page.getByRole("heading", { name: COPY[lang].signInTitle })).toBeVisible();
+});
+
+test("the seeded student sees the greeting, selects a stop and continues to the right topic", async ({ page, lang }) => {
+  const copy = COPY[lang];
+  await signInAsDemo(page);
+  await page.goto("/dashboard");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(copy.greeting);
+  await expect(page.getByRole("heading", { name: copy.paths })).toBeVisible();
+  await expect(page.getByText(copy.session, { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: copy.add })).toHaveAttribute("href", "/roadmaps");
+
+  const stops = page.getByRole("list", { name: copy.stops }).getByRole("button");
+  await expect(stops).toHaveCount(5);
+  const pressed = page.locator('ol button[aria-pressed="true"]');
+  await expect(pressed).toHaveCount(1);
+  const first = stops.first();
+  const heading = page.locator("section strong").first();
+  const before = await heading.textContent();
+  await first.click();
+  await expect(first).toHaveAttribute("aria-pressed", "true");
+  await expect(heading).not.toHaveText(before ?? "");
+  await expectNoSeriousA11yViolations(page);
+
+  await page.getByRole("link", { name: copy.continue }).click();
+  await expect(page).toHaveURL(/\/my\/roadmap\?path=web-development&topic=javascript&level=practitioner/);
+  await expect(page.getByRole("complementary").first()).toBeVisible();
+});
+
+test("completing a level in My roadmap raises the percent on the dashboard", async ({ page, lang }) => {
+  const copy = COPY[lang];
+  await signUpLearner(page, copy.name);
+  await page.goto("/dashboard");
+  await expect(page.getByRole("heading", { name: copy.paths })).toBeVisible();
+  const before = await webPercent(page);
+  await page.goto("/my/roadmap?topic=javascript&level=essentials");
+  await page.getByRole("button", { name: copy.complete }).click();
+  await expect(page.getByText(copy.levelDone)).toBeVisible();
+  await page.getByRole("navigation", { name: /^(لوحة الطالب|Student panel)$/ }).getByRole("link", { name: /^(نظرة عامة|Overview)$/ }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByRole("heading", { name: copy.paths })).toBeVisible();
+  await expect.poll(() => webPercent(page)).toBeGreaterThan(before);
+});
+
+test("a learner with no path sees the empty state with links to roadmaps and live training", async ({ page, lang }) => {
+  const copy = COPY[lang];
+  await signInAsDemo(page);
+  await page.route("**/api/me/dashboard", (route) =>
+    route.fulfill({ json: { focus: null, paths: [], next_session: null, deeper: null } }),
+  );
+  await page.goto("/dashboard");
+  await expect(page.getByText(copy.emptyTitle, { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: copy.browse })).toHaveAttribute("href", "/roadmaps");
+  await expect(page.getByRole("link", { name: copy.live })).toHaveAttribute("href", "/live");
+});
+
+test.use({ expectedConsoleErrors: [/status of 500/] });
+
+test("a failed dashboard load shows an error and Retry loads it", async ({ page, lang }) => {
+  const copy = COPY[lang];
+  await signInAsDemo(page);
+  let failing = true;
+  await page.route("**/api/me/dashboard", (route) => {
+    if (!failing) return route.continue();
+    return route.fulfill({ status: 500, json: { code: "server_error", message: "boom", fields: {} } });
+  });
+  await page.goto("/dashboard");
+  await expect(page.getByText(copy.errorTitle)).toBeVisible();
+  failing = false;
+  await page.getByRole("alert").getByRole("button").click();
+  await expect(page.getByRole("heading", { name: copy.paths })).toBeVisible();
+});

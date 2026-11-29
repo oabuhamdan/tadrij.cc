@@ -1,0 +1,38 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 26px 26px 22px;
+  border-radius: var(--radius-card-lg);
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.target {
+  color: var(--color-mist-strong);
+  font-size: var(--font-size-small);
+}
+
+.stopTitle {
+  font-size: 28px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.stopText {
+  color: var(--color-mist);
+  font-size: var(--font-size-lead);
+}
