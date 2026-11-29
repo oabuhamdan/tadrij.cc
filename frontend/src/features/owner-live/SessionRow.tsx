@@ -8,6 +8,7 @@ import { useLocalized } from "../../i18n/localized";
 import { useLanguage } from "../../i18n/useLanguage";
 import { CancelSessionDialog } from "./CancelSessionDialog";
 import { EditSessionDialog } from "./EditSessionDialog";
+import { RecordingDialog } from "./RecordingDialog";
 import styles from "./SessionRow.module.css";
 import type { OwnerSession, TopicOption } from "./useOwnerLive";
 
@@ -17,7 +18,7 @@ interface SessionRowProps {
   topics: readonly TopicOption[];
 }
 
-type Dialog = "edit" | "cancel" | null;
+type Dialog = "edit" | "cancel" | "recording" | null;
 
 /** The status chip: its string key and colour. */
 function chipFor(session: OwnerSession): {
@@ -72,7 +73,23 @@ export function SessionRow({ slug, session, topics }: SessionRowProps) {
         <span className={styles.meta}>{meta}</span>
       </span>
       <span className={`${styles.chip} ${chip.tone}`}>{t(chip.key)}</span>
-      {ended ? null : (
+      {ended ? (
+        <Button
+          size="md"
+          variant={session.has_recording ? "secondary" : "primary"}
+          aria-label={t(
+            session.has_recording
+              ? "recording.replaceLabel"
+              : "recording.addLabel",
+            { title },
+          )}
+          onClick={() => {
+            setDialog("recording");
+          }}
+        >
+          {t(session.has_recording ? "recording.replace" : "recording.add")}
+        </Button>
+      ) : (
         <Button
           size="md"
           variant="secondary"
@@ -84,6 +101,15 @@ export function SessionRow({ slug, session, topics }: SessionRowProps) {
           {t("edit.action")}
         </Button>
       )}
+      {dialog === "recording" ? (
+        <RecordingDialog
+          slug={slug}
+          session={session}
+          onClose={() => {
+            setDialog(null);
+          }}
+        />
+      ) : null}
       {dialog === "edit" ? (
         <EditSessionDialog
           slug={slug}

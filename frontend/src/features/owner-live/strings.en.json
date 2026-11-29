@@ -24,7 +24,10 @@
     "scheduled": "Session scheduled and added to the calendar. Students of the topic see it in their panels.",
     "noOwner": "This path has no owner profile yet, so sessions cannot be scheduled for it."
   },
-  "platform": { "zoom": "Zoom", "teams": "Teams" },
+  "platform": {
+    "zoom": "Zoom",
+    "teams": "Teams"
+  },
   "list": {
     "heading": "Your sessions",
     "loading": "Loading your sessions",
@@ -74,5 +77,30 @@
     "session_ended": "This session has ended, so it can no longer be changed.",
     "path_has_no_owner": "This path has no owner profile yet, so sessions cannot be scheduled for it.",
     "session_not_found": "This session no longer exists."
+  },
+  "recording": {
+    "add": "Add recording",
+    "replace": "Replace recording",
+    "addLabel": "Add recording · {{title}}",
+    "replaceLabel": "Replace recording · {{title}}",
+    "addTitle": "Add the recording",
+    "replaceTitle": "Replace the recording",
+    "field": "Recording link",
+    "hint": "A YouTube or Vimeo link. Students watch it on the session page.",
+    "required": "Enter the recording link.",
+    "save": "Save recording",
+    "saving": "Saving",
+    "saved": "Recording saved. It now shows in Live training.",
+    "remove": "Remove recording",
+    "removeTitle": "Remove this recording?",
+    "removeBody": "The recording of “{{title}}” will no longer show to students. You can add it again later.",
+    "keep": "Keep it",
+    "removeConfirm": "Yes, remove it",
+    "removing": "Removing",
+    "removed": "Recording removed",
+    "errors": {
+      "invalid_url": "Enter a valid https link from YouTube or Vimeo.",
+      "session_not_ended": "This session has not ended yet, so it cannot have a recording."
+    }
   }
 }

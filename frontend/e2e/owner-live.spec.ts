@@ -396,3 +396,161 @@ test.describe("as the seeded owner Layla", () => {
     });
   });
 });
+
+const RECORDING = {
+  ar: {
+    replace: "استبدل التسجيل",
+    replaceTitle: "استبدال التسجيل",
+    field: "رابط التسجيل",
+    save: "احفظ التسجيل",
+    saved: "حُفظ التسجيل",
+    remove: "احذف التسجيل",
+    removeTitle: "حذف هذا التسجيل؟",
+    removeConfirm: "نعم، احذفه",
+    keep: "أبقِه",
+    removed: "حُذف التسجيل",
+    add: "أضف التسجيل",
+    noRecording: "بلا تسجيل",
+    recorded: "مسجّلة",
+    invalid: "أدخل رابط https صحيحاً من YouTube أو Vimeo.",
+    required: "أدخل رابط التسجيل.",
+    recordings: "التسجيلات",
+  },
+  en: {
+    replace: "Replace recording",
+    replaceTitle: "Replace the recording",
+    field: "Recording link",
+    save: "Save recording",
+    saved: "Recording saved",
+    remove: "Remove recording",
+    removeTitle: "Remove this recording?",
+    removeConfirm: "Yes, remove it",
+    keep: "Keep it",
+    removed: "Recording removed",
+    add: "Add recording",
+    noRecording: "No recording",
+    recorded: "Recorded",
+    invalid: "Enter a valid https link from YouTube or Vimeo.",
+    required: "Enter the recording link.",
+    recordings: "Recordings",
+  },
+} as const;
+
+/** The seeded ended session of Layla's path; the journey puts its recording back afterwards. */
+const ENDED = "html-css-intro";
+
+test.describe("recording of an ended session, as the seeded owner Layla", () => {
+  let original = "";
+  test.beforeEach(async ({ page }) => {
+    await signInAs(page, "layla@masar.example");
+    const list = await page.request.get(`${SESSIONS}?limit=50`);
+    const body = (await list.json()) as {
+      items: { slug: string; recording_url: string | null }[];
+    };
+    original =
+      body.items.find((item) => item.slug === ENDED)?.recording_url ?? "";
+  });
+  test.afterEach(async ({ page }) => {
+    if (original === "") return;
+    await page.request.put(`${SESSIONS}/${ENDED}/recording`, {
+      headers: { "X-CSRF-Token": await csrfToken(page) },
+      data: { recording_url: original },
+    });
+  });
+
+  test.use({ expectedConsoleErrors: [/status of 422/] });
+
+  test("the link is replaced in a dialog with field errors and a toast, shows in /live past, and removing asks first", async ({
+    page,
+    lang,
+  }) => {
+    const copy = RECORDING[lang];
+    await page.goto("/owner/live");
+    const row = page
+      .getByRole("listitem")
+      .filter({ has: page.getByText(copy.recorded, { exact: true }) })
+      .first();
+    await expect(row).toBeVisible();
+    await row.getByRole("button", { name: copy.replace }).click();
+
+    const dialog = page.getByRole("dialog", { name: copy.replaceTitle });
+    const link = dialog.getByLabel(copy.field);
+    await expect(link).toHaveValue(original);
+    await expectNoSeriousA11yViolations(page);
+    for (const bad of [
+      "",
+      "http://youtu.be/abc12345678",
+      "https://example.com/v",
+    ]) {
+      await link.fill(bad);
+      await dialog.getByRole("button", { name: copy.save }).click();
+      await expect(link).toHaveAttribute("aria-invalid", "true");
+      await expect(
+        dialog.getByText(bad === "" ? copy.required : copy.invalid),
+      ).toBeVisible();
+    }
+    await link.fill("https://youtu.be/replaced12345");
+    await dialog.getByRole("button", { name: copy.save }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(
+      page.getByRole("status").filter({ hasText: copy.saved }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: copy.replace }).first(),
+    ).toBeFocused();
+
+    await page.goto("/live?tab=past");
+    await expect(
+      page.getByRole("tab", { name: copy.recordings }),
+    ).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tabpanel").getByRole("listitem")).toHaveCount(
+      2,
+    );
+
+    // Removing is confirmed first; the request is answered locally so the seeded recording stays in place for the other specs.
+    let removed = false;
+    await page.route(`**${SESSIONS}**`, async (route) => {
+      const request = route.request();
+      if (request.method() === "DELETE") {
+        removed = true;
+        return route.fulfill({ status: 200, json: {} });
+      }
+      if (request.method() !== "GET" || !removed) return route.continue();
+      const response = await route.fetch();
+      const json = (await response.json()) as {
+        items: { slug: string; has_recording: boolean }[];
+      };
+      for (const item of json.items)
+        if (item.slug === ENDED) item.has_recording = false;
+      return route.fulfill({ response, json });
+    });
+    await page.goto("/owner/live");
+    await page.getByRole("button", { name: copy.replace }).first().click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: copy.remove })
+      .click();
+    const confirm = page.getByRole("dialog", { name: copy.removeTitle });
+    await expect(confirm).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(
+      page.getByRole("dialog", { name: copy.replaceTitle }),
+    ).toBeVisible();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: copy.remove })
+      .click();
+    await page
+      .getByRole("dialog", { name: copy.removeTitle })
+      .getByRole("button", { name: copy.removeConfirm })
+      .click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(
+      page.getByRole("status").filter({ hasText: copy.removed }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(copy.noRecording, { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: copy.add })).toBeVisible();
+  });
+});

@@ -108,3 +108,36 @@ export function useCancelSession(slug: string, sessionSlug: string) {
     onSuccess: () => refreshEverywhere(client, slug),
   });
 }
+
+/** Adds or replaces the recording link of an ended session. */
+export function useSetRecording(slug: string, sessionSlug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (recordingUrl: string) =>
+      ok(
+        api.PUT(
+          "/api/owner/paths/{slug}/live/sessions/{session_slug}/recording",
+          {
+            params: { path: { slug, session_slug: sessionSlug } },
+            body: { recording_url: recordingUrl },
+          },
+        ),
+      ),
+    onSuccess: () => refreshEverywhere(client, slug),
+  });
+}
+
+/** Removes the recording link of a session. */
+export function useClearRecording(slug: string, sessionSlug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      ok(
+        api.DELETE(
+          "/api/owner/paths/{slug}/live/sessions/{session_slug}/recording",
+          { params: { path: { slug, session_slug: sessionSlug } } },
+        ),
+      ),
+    onSuccess: () => refreshEverywhere(client, slug),
+  });
+}
