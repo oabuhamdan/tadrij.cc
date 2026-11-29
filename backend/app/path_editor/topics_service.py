@@ -16,12 +16,13 @@ from app.core.errors import ApiError
 from app.live.models import LiveSession
 from app.my_roadmap.models import ForkChoice, LevelCompletion
 from app.path_editor import layout
+from app.path_editor.lookup import find_topic, lock_path
 from app.path_editor.overview_service import editor_nodes
 from app.path_editor.schemas import EditorNode
 from app.path_editor.topics_schemas import CreateTopicBody, TopicTitle, UpdateTopicBody
 from app.path_editor.touch import touch_path
 from app.roadmap_map.models import TopicLink, TopicProfile
-from app.roadmaps.models import Path, Topic
+from app.roadmaps.models import Topic
 
 STEP_CONSTRAINT = "uq_topics_path_id_step_step_position"
 MAX_SHORT_TITLE = 60
@@ -63,25 +64,13 @@ def short_title(title: str) -> str:
     return cut.strip()
 
 
-def _lock_path(session: Session, path_id: int) -> None:
-    session.execute(select(Path.id).where(Path.id == path_id).with_for_update())
-
-
-def _find(session: Session, path_id: int, slug: str) -> Topic:
-    """The node `slug` of this path; 404 `topic_not_found` (never one of another path)."""
-    topic = session.scalar(select(Topic).where(Topic.path_id == path_id, Topic.slug == slug))
-    if topic is None:
-        raise ApiError(404, "topic_not_found", "This topic does not exist.")
-    return topic
-
-
 def _node(session: Session, path_id: int, slug: str) -> EditorNode:
     return next(node for node in editor_nodes(session, path_id) if node.slug == slug)
 
 
 def create_topic(session: Session, path_id: int, body: CreateTopicBody) -> EditorNode:
     """Add a node under its parent with the layout rules; existing nodes never move."""
-    _lock_path(session, path_id)
+    lock_path(session, path_id)
     rows = session.execute(
         select(Topic.id, Topic.slug, Topic.kind, Topic.step, Topic.step_position).where(
             Topic.path_id == path_id
@@ -90,7 +79,7 @@ def create_topic(session: Session, path_id: int, body: CreateTopicBody) -> Edito
     if len(rows) >= layout.MAX_NODES:
         raise ApiError(422, "too_many_topics", _MESSAGES["too_many_topics"])
     special = body.kind != "topic"
-    parent = _find(session, path_id, body.comes_after) if body.comes_after else None
+    parent = find_topic(session, path_id, body.comes_after) if body.comes_after else None
     if parent is None and (special or rows):
         raise ApiError(422, "needs_parent", _MESSAGES["needs_parent"])
     if parent is not None and special and parent.kind != "topic":
@@ -152,8 +141,8 @@ def rename_or_move(
     session: Session, path_id: int, topic_slug: str, body: UpdateTopicBody
 ) -> list[EditorNode]:
     """Change the title (the slug stays) and/or replace all parents, then renumber the path."""
-    _lock_path(session, path_id)
-    topic = _find(session, path_id, topic_slug)
+    lock_path(session, path_id)
+    topic = find_topic(session, path_id, topic_slug)
     if body.title is not None:
         _rename(topic, body.title)
     if "comes_after" in body.model_fields_set:
@@ -173,7 +162,7 @@ def _move(session: Session, path_id: int, topic: Topic, parent_slug: str | None)
         _check_can_be_root(session, path_id, topic)
         new_parents: list[int] = []
     else:
-        parent = _find(session, path_id, parent_slug)
+        parent = find_topic(session, path_id, parent_slug)
         _check_parent(session, path_id, topic, parent)
         new_parents = [parent.id]
     session.execute(delete(TopicLink).where(TopicLink.topic_id == topic.id))
@@ -254,8 +243,8 @@ def delete_topic(session: Session, path_id: int, topic_slug: str) -> None:
 
     Levels, resources and `course_topics` rows (a course drops the topic) cascade; see the README.
     """
-    _lock_path(session, path_id)
-    topic = _find(session, path_id, topic_slug)
+    lock_path(session, path_id)
+    topic = find_topic(session, path_id, topic_slug)
     if session.scalar(select(exists().where(TopicLink.after_topic_id == topic.id))):
         raise ApiError(409, "topic_has_followers", "Remove the topics that come after it first.")
     if _has_learner_progress(session, topic.id):

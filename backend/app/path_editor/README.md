@@ -76,3 +76,30 @@ Reads `paths`, `topics`, `topic_profile`, `topic_links`, `topic_levels`, `resour
   course keeps its other topics).
 - Every write locks the path row, runs in one transaction and calls `touch_path`.
 - Modules: `topics_service.py`, `topics_schemas.py`, `layout.py` (pure).
+
+## Level editor (feature `level-editor`)
+- `GET /owner/paths/{slug}/topics/{topic_slug}/editor` (`require_path_editor`): `{slug, kind, title, comes_after,
+  levels}`; always three `LevelEdit` (depth 1..3, `offered`, `state` unavailable|complete|needs_details,
+  summary, hours, checklist, resources with `complete` and `detail_count`), none for a fork or milestone.
+  A fixed number of statements whatever the number of resources.
+- `PUT .../levels/{depth}` (depth 1..3, else 422): `{summary 1..300, hours 1..500, checklist 0..10 x 1..200}`
+  offers or updates the level and replaces the checklist; outcomes and resources stay. 409 `level_order`
+  when depth d-1 is not offered; 422 `no_levels` for a fork or milestone.
+- `DELETE .../levels/{depth}`: 204, cascades checklist, outcomes, resources. 409 `level_order` while a deeper
+  level exists, 409 `level_has_progress` while a learner completed it (`level_completion`, same guard as a
+  topic delete; see the spec's Deviations), 409 `level_has_contributions` while an in-review, accepted,
+  changes-requested or snoozed contribution targets that topic and depth, 404 `level_not_found`. Live
+  sessions on that level keep their topic and lose the level.
+- `POST .../levels/{depth}/resources` (201), `PUT .../resources/{id}`, `DELETE .../resources/{id}` (204).
+  Body: kind video|article|book|project, title 1..160, optional meta 1..160, url, optional about 1..500, steps
+  0..10 x 1..200, links 0..5 (label 1..80, url), optional done_when and tip 1..300 (per language).
+- Rules: `url` required unless `project` (422 `validation_error`, `fields.url = missing`); a project with a
+  url is 422 `url_not_allowed`; every url passes `validate_user_url` (https, normalised, 2048) else 422
+  `invalid_url` naming the field (`links.1.url`); an optional text is filled in both languages or neither (422
+  `both_languages`); 409 `level_not_offered`, 409 `too_many_resources` (20); 404 `resource_not_found` for an id
+  not on that topic and level of that path. New resources take position max+1; a delete moves later ones up;
+  untouched resources keep their ids. Every write locks the path, is one transaction and calls `touch_path`.
+- Level `state`: not offered = unavailable; offered with every resource complete (4 of 5 details, see
+  Readiness) and at least one resource = complete; else needs_details (design `levelState`).
+- Modules: `levels_service.py` (read, put, delete), `resources_service.py`, `levels_schemas.py`, `lookup.py`
+  (lock path, find topic, shared with `topics_service`). Resource urls are links, never embeds, so no media allowlist applies.
