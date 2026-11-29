@@ -12,7 +12,7 @@ from app.core.media import InvalidUserUrlError, validate_user_url
 from app.roadmaps.models import Path, Topic
 from app.trainers import service
 from app.trainers.models import LINK_KINDS, SLUG_PATTERN, Trainer, TrainerLink
-from app.trainers.schemas import OwnedPath, TopicRef, TrainerLinkOut, TrainerProfile
+from app.trainers.schemas import TrainerLinkOut, TrainerOwnedPath, TrainerProfile, TrainerTopicRef
 
 logger = logging.getLogger(__name__)
 
@@ -70,7 +70,7 @@ def _links(session: Session, trainer: Trainer) -> list[TrainerLinkOut]:
     return links
 
 
-def _owned_paths(session: Session, trainer_id: int) -> list[OwnedPath]:
+def _owned_paths(session: Session, trainer_id: int) -> list[TrainerOwnedPath]:
     """The trainer's live paths in catalogue order, each with its topic stops, in two queries."""
     paths = session.execute(
         select(Path.id, Path.slug, Path.title_ar, Path.title_en, Path.summary_ar, Path.summary_en)
@@ -79,7 +79,7 @@ def _owned_paths(session: Session, trainer_id: int) -> list[OwnedPath]:
     ).all()
     topics = _topics_by_path(session, [row.id for row in paths])
     return [
-        OwnedPath(
+        TrainerOwnedPath(
             slug=row.slug,
             title=Localized(ar=row.title_ar, en=row.title_en),
             summary=Localized(ar=row.summary_ar, en=row.summary_en),
@@ -90,16 +90,16 @@ def _owned_paths(session: Session, trainer_id: int) -> list[OwnedPath]:
     ]
 
 
-def _topics_by_path(session: Session, path_ids: list[int]) -> dict[int, list[TopicRef]]:
+def _topics_by_path(session: Session, path_ids: list[int]) -> dict[int, list[TrainerTopicRef]]:
     """The `topic` stops of the given paths in route order (step, then position)."""
     rows = session.execute(
         select(Topic.path_id, Topic.slug, Topic.title_ar, Topic.title_en)
         .where(Topic.path_id.in_(path_ids), Topic.kind == "topic")
         .order_by(Topic.path_id, Topic.step, Topic.step_position)
     ).all()
-    by_path: dict[int, list[TopicRef]] = {}
+    by_path: dict[int, list[TrainerTopicRef]] = {}
     for path_id, slug, title_ar, title_en in rows:
         by_path.setdefault(path_id, []).append(
-            TopicRef(slug=slug, title=Localized(ar=title_ar, en=title_en))
+            TrainerTopicRef(slug=slug, title=Localized(ar=title_ar, en=title_en))
         )
     return by_path

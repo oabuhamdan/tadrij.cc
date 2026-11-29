@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.auth.models import Account
 from app.contributions.models import Contribution, ContributionVote
-from app.contributions.schemas import CommunityContribution, CommunityPage, TopicRef
+from app.contributions.schemas import CommunityContribution, CommunityPage, ContributionTopicRef
 from app.core.i18n import Localized
 from app.core.media import InvalidUserUrlError, validate_user_url
 from app.core.pagination import PageParams
@@ -121,7 +121,9 @@ def _item(
         url=url,
         note=contribution.reviewer_note,
         depth=contribution.depth,
-        topic=TopicRef(slug=topic.slug, title=Localized(ar=topic.title_ar, en=topic.title_en)),
+        topic=ContributionTopicRef(
+            slug=topic.slug, title=Localized(ar=topic.title_ar, en=topic.title_en)
+        ),
         author_name=author_name,
         decided_at=contribution.decided_at,
         useful_count=contribution.useful_count,

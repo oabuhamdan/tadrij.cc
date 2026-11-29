@@ -12,12 +12,12 @@ from app.core.i18n import Localized
 from app.dashboard import deeper, stops, weekly
 from app.dashboard.schemas import (
     Dashboard,
+    DashboardTopicRef,
     Deeper,
     Focus,
     NextStep,
     PathRow,
     Stop,
-    TopicRef,
 )
 from app.live.schemas import LivePathRef
 from app.my_live.service import next_registered_session
@@ -246,7 +246,7 @@ def _deeper(
     slug, depth = chosen
     return Deeper(
         path=_path_ref(state.path),
-        topic=TopicRef(slug=slug, title=infos[slug].title),
+        topic=DashboardTopicRef(slug=slug, title=infos[slug].title),
         depth=Depth.from_number(depth),
         summary=levels[chosen].summary,
     )

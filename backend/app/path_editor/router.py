@@ -10,7 +10,7 @@ from app.core.errors import ApiErrorBody
 from app.core.pagination import MAX_OFFSET, Page
 from app.path_editor import overview_service, picker_service
 from app.path_editor.policy import EditablePathDep, require_owner
-from app.path_editor.schemas import EditorOverview, OwnedPath, PublishResult
+from app.path_editor.schemas import EditorOverview, EditorOwnedPath, PublishResult
 
 router = APIRouter(tags=["path-editor"])
 
@@ -28,7 +28,7 @@ def list_owned_paths(
     owner: OwnerDep,
     limit: Annotated[int, Query(ge=1, le=MAX_PICKER_LIMIT)] = MAX_PICKER_LIMIT,
     offset: Annotated[int, Query(ge=0, le=MAX_OFFSET)] = 0,
-) -> Page[OwnedPath]:
+) -> Page[EditorOwnedPath]:
     """The paths the signed-in account owns, for the editor's path picker."""
     return picker_service.owned_paths_page(session, owner.id, limit, offset)
 

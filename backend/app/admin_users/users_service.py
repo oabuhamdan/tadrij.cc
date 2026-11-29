@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.admin_users.schemas import (
     AdminUser,
-    OwnedPath,
+    AdminUserOwnedPath,
     RoleCounts,
     RoleFilter,
     UserPage,
@@ -94,7 +94,7 @@ def _roles(is_admin: bool, is_trainer: bool, is_owner: bool) -> list[UserRole]:
     return roles or ["student"]
 
 
-def _owned_paths(db: Session, account_ids: list[int]) -> dict[int, list[OwnedPath]]:
+def _owned_paths(db: Session, account_ids: list[int]) -> dict[int, list[AdminUserOwnedPath]]:
     """The paths each account owns, by `display_order, slug`, in one query."""
     statement = (
         select(Trainer.user_id, Path.slug, Path.title_ar, Path.title_en)
@@ -102,11 +102,13 @@ def _owned_paths(db: Session, account_ids: list[int]) -> dict[int, list[OwnedPat
         .where(Trainer.user_id.in_(account_ids))
         .order_by(Path.display_order, Path.slug)
     )
-    owned: dict[int, list[OwnedPath]] = defaultdict(list)
+    owned: dict[int, list[AdminUserOwnedPath]] = defaultdict(list)
     for user_id, slug, title_ar, title_en in db.execute(statement):
         if user_id is None:
             continue
-        owned[user_id].append(OwnedPath(slug=slug, title=Localized(ar=title_ar, en=title_en)))
+        owned[user_id].append(
+            AdminUserOwnedPath(slug=slug, title=Localized(ar=title_ar, en=title_en))
+        )
     return owned
 
 

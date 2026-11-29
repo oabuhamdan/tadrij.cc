@@ -66,7 +66,7 @@ class PathRow(BaseModel):
     next_title: Localized | None
 
 
-class TopicRef(BaseModel):
+class DashboardTopicRef(BaseModel):
     """A topic named by slug and title."""
 
     model_config = ConfigDict(extra="forbid")
@@ -81,7 +81,7 @@ class Deeper(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     path: LivePathRef
-    topic: TopicRef
+    topic: DashboardTopicRef
     depth: Depth
     summary: Localized
 

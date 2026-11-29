@@ -17,12 +17,12 @@ from app.auth.models import Account
 from app.contributions.community import live_path, owner_name
 from app.contributions.models import Contribution
 from app.contributions.schemas import (
+    ContributionTopicRef,
     OverviewStats,
     PathOverview,
     RecentContribution,
     RecentContributions,
     TopContributor,
-    TopicRef,
 )
 from app.core import clock
 from app.core.i18n import Localized
@@ -125,13 +125,15 @@ def _top_contributors(session: Session, accepted_here: Conditions) -> list[TopCo
     ]
 
 
-def _topics_with_contributions(session: Session, accepted_here: Conditions) -> list[TopicRef]:
+def _topics_with_contributions(
+    session: Session, accepted_here: Conditions
+) -> list[ContributionTopicRef]:
     rows = session.execute(
         select(Topic.slug, Topic.title_ar, Topic.title_en)
         .where(Topic.id.in_(select(Contribution.topic_id).join(Topic).where(*accepted_here)))
         .order_by(Topic.step, Topic.step_position)
     ).all()
-    return [TopicRef(slug=slug, title=Localized(ar=ar, en=en)) for slug, ar, en in rows]
+    return [ContributionTopicRef(slug=slug, title=Localized(ar=ar, en=en)) for slug, ar, en in rows]
 
 
 def recent_accepted(session: Session, limit: int) -> RecentContributions:

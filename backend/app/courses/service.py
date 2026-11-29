@@ -15,11 +15,11 @@ from app.courses.schemas import (
     CourseCard,
     CourseDetail,
     CoursePath,
+    CoursePathRef,
     DetailTrainer,
     LessonItem,
     Level,
     Part,
-    PathRef,
 )
 from app.roadmaps.models import Path, Topic
 from app.roadmaps.schemas import Owner
@@ -124,7 +124,7 @@ def published_course(session: Session, slug: str) -> Course:
     return course
 
 
-def _owned_path(session: Session, trainer_id: int) -> PathRef | None:
+def _owned_path(session: Session, trainer_id: int) -> CoursePathRef | None:
     """The first live path the trainer owns."""
     row = session.execute(
         select(Path.slug, Path.title_ar, Path.title_en)
@@ -132,7 +132,9 @@ def _owned_path(session: Session, trainer_id: int) -> PathRef | None:
         .order_by(Path.display_order, Path.slug)
         .limit(1)
     ).first()
-    return None if row is None else PathRef(slug=row[0], title=Localized(ar=row[1], en=row[2]))
+    return (
+        None if row is None else CoursePathRef(slug=row[0], title=Localized(ar=row[1], en=row[2]))
+    )
 
 
 def _parts(session: Session, course_id: int) -> list[Part]:
@@ -157,8 +159,8 @@ def _parts(session: Session, course_id: int) -> list[Part]:
         key = (path_slug, topic_slug)
         if key not in parts:
             parts[key] = Part(
-                path=PathRef(slug=path_slug, title=Localized(ar=path_ar, en=path_en)),
-                topic=PathRef(slug=topic_slug, title=Localized(ar=topic_ar, en=topic_en)),
+                path=CoursePathRef(slug=path_slug, title=Localized(ar=path_ar, en=path_en)),
+                topic=CoursePathRef(slug=topic_slug, title=Localized(ar=topic_ar, en=topic_en)),
                 levels=[],
             )
         parts[key].levels.append(cast(Level, level))
@@ -196,7 +198,7 @@ def _sizes(session: Session, course_ids: list[int]) -> dict[int, tuple[int, int]
     return {course_id: (count, int(seconds)) for course_id, count, seconds in rows}
 
 
-def _primary_paths(session: Session, course_ids: list[int]) -> dict[int, PathRef]:
+def _primary_paths(session: Session, course_ids: list[int]) -> dict[int, CoursePathRef]:
     """The first path each course feeds: by path order, then the topic's place on the route."""
     rows = session.execute(
         select(CourseTopic.course_id, Path.slug, Path.title_ar, Path.title_en)
@@ -205,14 +207,14 @@ def _primary_paths(session: Session, course_ids: list[int]) -> dict[int, PathRef
         .where(CourseTopic.course_id.in_(course_ids), Path.status.in_(SHOWN_PATH_STATUSES))
         .order_by(Path.display_order, Path.slug, Topic.step, Topic.step_position)
     ).all()
-    found: dict[int, PathRef] = {}
+    found: dict[int, CoursePathRef] = {}
     for course_id, slug, ar, en in rows:
-        found.setdefault(course_id, PathRef(slug=slug, title=Localized(ar=ar, en=en)))
+        found.setdefault(course_id, CoursePathRef(slug=slug, title=Localized(ar=ar, en=en)))
     return found
 
 
 def _card(
-    course: Course, trainer: Owner, size: tuple[int, int], path: PathRef | None
+    course: Course, trainer: Owner, size: tuple[int, int], path: CoursePathRef | None
 ) -> CourseCard:
     lesson_count, seconds = size
     return CourseCard(

@@ -4,15 +4,17 @@ from sqlalchemy.orm import Session
 
 from app.core.i18n import Localized
 from app.core.pagination import Page
-from app.path_editor.schemas import OwnedPath
+from app.path_editor.schemas import EditorOwnedPath
 from app.roadmaps import ownership
 
 
-def owned_paths_page(session: Session, account_id: int, limit: int, offset: int) -> Page[OwnedPath]:
+def owned_paths_page(
+    session: Session, account_id: int, limit: int, offset: int
+) -> Page[EditorOwnedPath]:
     """One page of the account's paths in catalogue order."""
     paths = ownership.owned_paths(session, account_id, limit=limit, offset=offset)
     items = [
-        OwnedPath(
+        EditorOwnedPath(
             slug=path.slug,
             title=Localized(ar=path.title_ar, en=path.title_en),
             status=path.status,

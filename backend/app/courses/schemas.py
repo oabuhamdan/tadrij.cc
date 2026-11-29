@@ -11,7 +11,7 @@ from app.roadmaps.schemas import CoverKind, Owner
 Level = Literal["essentials", "practitioner", "mastery"]
 
 
-class PathRef(BaseModel):
+class CoursePathRef(BaseModel):
     """A path named by its slug and title."""
 
     model_config = ConfigDict(extra="forbid")
@@ -32,7 +32,7 @@ class CourseCard(BaseModel):
     lesson_count: int
     duration_minutes: int
     trainer: Owner
-    path: PathRef | None
+    path: CoursePathRef | None
 
 
 class CoursePath(BaseModel):
@@ -48,7 +48,7 @@ class CoursePath(BaseModel):
 class DetailTrainer(Owner):
     """The trainer of a course page, plus the live path they own, if any."""
 
-    owns_path: PathRef | None
+    owns_path: CoursePathRef | None
 
 
 class Part(BaseModel):
@@ -56,8 +56,8 @@ class Part(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    path: PathRef
-    topic: PathRef
+    path: CoursePathRef
+    topic: CoursePathRef
     levels: list[Level]
 
 
@@ -85,7 +85,7 @@ class CourseDetail(BaseModel):
     lesson_count: int
     duration_minutes: int
     trainer: DetailTrainer
-    path: PathRef | None
+    path: CoursePathRef | None
     parts: list[Part]
     lessons: list[LessonItem]
 

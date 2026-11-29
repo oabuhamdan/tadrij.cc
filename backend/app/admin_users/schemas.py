@@ -28,7 +28,7 @@ UserRole = Literal["admin", "trainer", "owner", "student"]
 """A role as the table shows it, in display order (ADR 0006)."""
 
 
-class OwnedPath(BaseModel):
+class AdminUserOwnedPath(BaseModel):
     """A path an account owns, through its trainer profile."""
 
     model_config = ConfigDict(extra="forbid")
@@ -46,7 +46,7 @@ class AdminUser(BaseModel):
     display_name: str
     email: str
     roles: list[UserRole]
-    paths: list[OwnedPath]
+    paths: list[AdminUserOwnedPath]
     created_at: datetime
     is_self: bool
     """True only on the signed-in admin's own row; the viewer elsewhere stays idless."""

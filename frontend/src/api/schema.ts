@@ -1246,9 +1246,18 @@ export interface components {
             /** Is Self */
             is_self: boolean;
             /** Paths */
-            paths: components["schemas"]["app__admin_users__schemas__OwnedPath"][];
+            paths: components["schemas"]["AdminUserOwnedPath"][];
             /** Roles */
             roles: ("admin" | "trainer" | "owner" | "student")[];
+        };
+        /**
+         * AdminUserOwnedPath
+         * @description A path an account owns, through its trainer profile.
+         */
+        AdminUserOwnedPath: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
         };
         /**
          * ApiErrorBody
@@ -1263,89 +1272,6 @@ export interface components {
             };
             /** Message */
             message: string;
-        };
-        /**
-         * OwnedPath
-         * @description A path an account owns, through its trainer profile.
-         */
-        app__admin_users__schemas__OwnedPath: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * PathRef
-         * @description The path a contribution belongs to, with its owner's name for the note (null if none).
-         */
-        app__contributions__schemas__PathRef: {
-            owner_name?: components["schemas"]["Localized"] | null;
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * TopicRef
-         * @description The topic a contribution belongs to.
-         */
-        app__contributions__schemas__TopicRef: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * PathRef
-         * @description A path named by its slug and title.
-         */
-        app__courses__schemas__PathRef: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * TopicRef
-         * @description A topic named by slug and title.
-         */
-        app__dashboard__schemas__TopicRef: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * OwnedPath
-         * @description One path of the owner's picker.
-         */
-        app__path_editor__schemas__OwnedPath: {
-            /** Slug */
-            slug: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "draft" | "coming_soon" | "live";
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * OwnedPath
-         * @description A live path a trainer owns, as the profile's "path she owns" card shows it.
-         */
-        app__trainers__schemas__OwnedPath: {
-            /** Slug */
-            slug: string;
-            summary: components["schemas"]["Localized"];
-            title: components["schemas"]["Localized"];
-            /** Topic Count */
-            topic_count: number;
-            /** Topics */
-            topics: components["schemas"]["app__trainers__schemas__TopicRef"][];
-        };
-        /**
-         * TopicRef
-         * @description A topic stop of an owned path, by title only.
-         */
-        app__trainers__schemas__TopicRef: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
         };
         /**
          * AtRisk
@@ -1443,7 +1369,7 @@ export interface components {
             note: string | null;
             /** Title */
             title: string;
-            topic: components["schemas"]["app__contributions__schemas__TopicRef"];
+            topic: components["schemas"]["ContributionTopicRef"];
             /** Url */
             url: string;
             /** Useful Count */
@@ -1564,6 +1490,25 @@ export interface components {
             url: string;
         };
         /**
+         * ContributionPathRef
+         * @description The path a contribution belongs to, with its owner's name for the note (null if none).
+         */
+        ContributionPathRef: {
+            owner_name?: components["schemas"]["Localized"] | null;
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * ContributionTopicRef
+         * @description The topic a contribution belongs to.
+         */
+        ContributionTopicRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * CourseCard
          * @description One course in the catalogue; `path` is the first path the course feeds, if any.
          */
@@ -1577,7 +1522,7 @@ export interface components {
             duration_minutes: number;
             /** Lesson Count */
             lesson_count: number;
-            path: components["schemas"]["app__courses__schemas__PathRef"] | null;
+            path: components["schemas"]["CoursePathRef"] | null;
             /** Slug */
             slug: string;
             summary: components["schemas"]["Localized"];
@@ -1603,7 +1548,7 @@ export interface components {
             lessons: components["schemas"]["LessonItem"][];
             /** Parts */
             parts: components["schemas"]["Part"][];
-            path: components["schemas"]["app__courses__schemas__PathRef"] | null;
+            path: components["schemas"]["CoursePathRef"] | null;
             /** Slug */
             slug: string;
             summary: components["schemas"]["Localized"];
@@ -1617,6 +1562,15 @@ export interface components {
         CoursePath: {
             /** Course Count */
             course_count: number;
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * CoursePathRef
+         * @description A path named by its slug and title.
+         */
+        CoursePathRef: {
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
@@ -1692,6 +1646,15 @@ export interface components {
             weekly: components["schemas"]["Weekly"];
         };
         /**
+         * DashboardTopicRef
+         * @description A topic named by slug and title.
+         */
+        DashboardTopicRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * Deeper
          * @description The "Go deeper?" suggestion: a written level beyond the effective target.
          */
@@ -1699,7 +1662,7 @@ export interface components {
             depth: components["schemas"]["Depth"];
             path: components["schemas"]["LivePathRef"];
             summary: components["schemas"]["Localized"];
-            topic: components["schemas"]["app__dashboard__schemas__TopicRef"];
+            topic: components["schemas"]["DashboardTopicRef"];
         };
         /**
          * Depth
@@ -1714,7 +1677,7 @@ export interface components {
          */
         DetailTrainer: {
             name: components["schemas"]["Localized"];
-            owns_path: components["schemas"]["app__courses__schemas__PathRef"] | null;
+            owns_path: components["schemas"]["CoursePathRef"] | null;
             /** Photo Url */
             photo_url: string | null;
             /** Portrait */
@@ -1768,6 +1731,20 @@ export interface components {
             title: components["schemas"]["Localized"];
             /** Topics */
             topics: components["schemas"]["EditorNode"][];
+        };
+        /**
+         * EditorOwnedPath
+         * @description One path of the owner's picker.
+         */
+        EditorOwnedPath: {
+            /** Slug */
+            slug: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "coming_soon" | "live";
+            title: components["schemas"]["Localized"];
         };
         /**
          * EditorStats
@@ -2160,7 +2137,7 @@ export interface components {
             kind: "article" | "video" | "exercise" | "book" | "cheatsheet";
             /** Note */
             note: string | null;
-            path: components["schemas"]["app__contributions__schemas__PathRef"];
+            path: components["schemas"]["ContributionPathRef"];
             /** Reason */
             reason: string;
             /** Resubmitted At */
@@ -2174,7 +2151,7 @@ export interface components {
             submitted_at: string;
             /** Title */
             title: string;
-            topic: components["schemas"]["app__contributions__schemas__TopicRef"];
+            topic: components["schemas"]["ContributionTopicRef"];
             /** Url */
             url: string;
             /** Useful Count */
@@ -2655,10 +2632,10 @@ export interface components {
             /** Total */
             total: number;
         };
-        /** Page[LiveSessionCard] */
-        Page_LiveSessionCard_: {
+        /** Page[EditorOwnedPath] */
+        Page_EditorOwnedPath_: {
             /** Items */
-            items: components["schemas"]["LiveSessionCard"][];
+            items: components["schemas"]["EditorOwnedPath"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -2666,10 +2643,10 @@ export interface components {
             /** Total */
             total: number;
         };
-        /** Page[OwnedPath] */
-        Page_OwnedPath_: {
+        /** Page[LiveSessionCard] */
+        Page_LiveSessionCard_: {
             /** Items */
-            items: components["schemas"]["app__path_editor__schemas__OwnedPath"][];
+            items: components["schemas"]["LiveSessionCard"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -2732,8 +2709,8 @@ export interface components {
         Part: {
             /** Levels */
             levels: ("essentials" | "practitioner" | "mastery")[];
-            path: components["schemas"]["app__courses__schemas__PathRef"];
-            topic: components["schemas"]["app__courses__schemas__PathRef"];
+            path: components["schemas"]["CoursePathRef"];
+            topic: components["schemas"]["CoursePathRef"];
         };
         /**
          * PathCard
@@ -2847,7 +2824,7 @@ export interface components {
             /** Top Contributors */
             top_contributors: components["schemas"]["TopContributor"][];
             /** Topics */
-            topics: components["schemas"]["app__contributions__schemas__TopicRef"][];
+            topics: components["schemas"]["ContributionTopicRef"][];
         };
         /**
          * PathOwner
@@ -3339,6 +3316,20 @@ export interface components {
             url: string;
         };
         /**
+         * TrainerOwnedPath
+         * @description A live path a trainer owns, as the profile's "path she owns" card shows it.
+         */
+        TrainerOwnedPath: {
+            /** Slug */
+            slug: string;
+            summary: components["schemas"]["Localized"];
+            title: components["schemas"]["Localized"];
+            /** Topic Count */
+            topic_count: number;
+            /** Topics */
+            topics: components["schemas"]["TrainerTopicRef"][];
+        };
+        /**
          * TrainerProfile
          * @description One trainer's public profile (P10).
          */
@@ -3350,7 +3341,7 @@ export interface components {
             links: components["schemas"]["TrainerLinkOut"][];
             name: components["schemas"]["Localized"];
             /** Owned Paths */
-            owned_paths: components["schemas"]["app__trainers__schemas__OwnedPath"][];
+            owned_paths: components["schemas"]["TrainerOwnedPath"][];
             /** Photo Url */
             photo_url: string | null;
             /** Portrait */
@@ -3365,6 +3356,15 @@ export interface components {
             specialty: "frontend" | "backend" | "data" | "devops";
             /** Years Experience */
             years_experience: number | null;
+        };
+        /**
+         * TrainerTopicRef
+         * @description A topic stop of an owned path, by title only.
+         */
+        TrainerTopicRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
         };
         /**
          * UserPage
@@ -5009,7 +5009,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Page_OwnedPath_"];
+                    "application/json": components["schemas"]["Page_EditorOwnedPath_"];
                 };
             };
             /** @description forbidden */

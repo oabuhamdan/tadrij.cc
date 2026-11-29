@@ -11,7 +11,7 @@ from app.roadmap_map.schemas import NodeKind, PathLinkOut
 PathStatus = Literal["draft", "coming_soon", "live"]
 
 
-class OwnedPath(BaseModel):
+class EditorOwnedPath(BaseModel):
     """One path of the owner's picker."""
 
     model_config = ConfigDict(extra="forbid")

@@ -20,7 +20,7 @@ MIN_REASON, MAX_REASON = 5, 300
 RAW_TEXT_LIMIT = 2000  # bounds the work done on a hostile body before the real limits apply
 
 
-class TopicRef(BaseModel):
+class ContributionTopicRef(BaseModel):
     """The topic a contribution belongs to."""
 
     model_config = ConfigDict(extra="forbid")
@@ -44,7 +44,7 @@ class CommunityContribution(BaseModel):
     url: str
     note: str | None
     depth: int
-    topic: TopicRef
+    topic: ContributionTopicRef
     author_name: str
     decided_at: datetime
     useful_count: int
@@ -112,7 +112,7 @@ class ContributionEdit(BaseModel):
         return None if value is None else clean_text(value, MIN_REASON, MAX_REASON, one_line=False)
 
 
-class PathRef(BaseModel):
+class ContributionPathRef(BaseModel):
     """The path a contribution belongs to, with its owner's name for the note (null if none)."""
 
     model_config = ConfigDict(extra="forbid")
@@ -133,8 +133,8 @@ class MyContribution(BaseModel):
     title: str
     url: str
     reason: str
-    topic: TopicRef
-    path: PathRef
+    topic: ContributionTopicRef
+    path: ContributionPathRef
     depth: int
     note: str | None
     submitted_at: datetime
@@ -213,7 +213,7 @@ class PathOverview(BaseModel):
     owner_name: Localized | None
     stats: OverviewStats
     top_contributors: list[TopContributor]
-    topics: list[TopicRef]
+    topics: list[ContributionTopicRef]
 
 
 class RecentContribution(BaseModel):

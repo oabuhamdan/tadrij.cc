@@ -42,7 +42,7 @@ class TrainerCard(_TrainerBase):
     owned_paths: list[OwnedPathRef]
 
 
-class TopicRef(BaseModel):
+class TrainerTopicRef(BaseModel):
     """A topic stop of an owned path, by title only."""
 
     model_config = ConfigDict(extra="forbid")
@@ -51,7 +51,7 @@ class TopicRef(BaseModel):
     title: Localized
 
 
-class OwnedPath(BaseModel):
+class TrainerOwnedPath(BaseModel):
     """A live path a trainer owns, as the profile's "path she owns" card shows it."""
 
     model_config = ConfigDict(extra="forbid")
@@ -60,7 +60,7 @@ class OwnedPath(BaseModel):
     title: Localized
     summary: Localized
     topic_count: int
-    topics: list[TopicRef]
+    topics: list[TrainerTopicRef]
 
 
 class TrainerLinkOut(BaseModel):
@@ -78,4 +78,4 @@ class TrainerProfile(_TrainerBase):
     years_experience: int | None
     bio: Localized | None
     links: list[TrainerLinkOut]
-    owned_paths: list[OwnedPath]
+    owned_paths: list[TrainerOwnedPath]

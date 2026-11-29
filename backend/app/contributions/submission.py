@@ -14,12 +14,12 @@ from app.contributions.schemas import (
     ContributionCounts,
     ContributionEdit,
     ContributionIn,
+    ContributionPathRef,
+    ContributionTopicRef,
     MyContribution,
     MyContributionsPage,
-    PathRef,
     TargetPath,
     TargetTopic,
-    TopicRef,
 )
 from app.core import clock
 from app.core.errors import ApiError
@@ -198,8 +198,10 @@ def my_contribution(
         title=contribution.title,
         url=contribution.url,
         reason=contribution.reason,
-        topic=TopicRef(slug=topic.slug, title=Localized(ar=topic.title_ar, en=topic.title_en)),
-        path=PathRef(
+        topic=ContributionTopicRef(
+            slug=topic.slug, title=Localized(ar=topic.title_ar, en=topic.title_en)
+        ),
+        path=ContributionPathRef(
             slug=path.slug,
             title=Localized(ar=path.title_ar, en=path.title_en),
             owner_name=Localized(ar=owner.name_ar, en=owner.name_en) if owner else None,

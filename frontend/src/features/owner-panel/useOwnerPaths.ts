@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api, ok } from "../../api/client";
 import type { components } from "../../api/schema";
 
-export type OwnedPath = components["schemas"]["app__path_editor__schemas__OwnedPath"];
+export type OwnedPath = components["schemas"]["EditorOwnedPath"];
 
 export const OWNER_PATHS_KEY = "owner-paths";
 
