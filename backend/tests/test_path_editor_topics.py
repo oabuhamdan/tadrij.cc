@@ -596,6 +596,8 @@ def test_a_topic_with_open_contributions_is_not_deleted(
             status=status,
             reviewer_note="Please add a source" if status == "changes_requested" else None,
             decided_at=when if status in {"accepted", "duplicate"} else None,
+            # a snoozed row needs its end (item 17 check constraint)
+            snoozed_until=when if status == "snoozed" else None,
             submitted_at=when,
         )
     )

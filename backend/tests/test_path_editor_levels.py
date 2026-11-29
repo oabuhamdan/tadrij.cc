@@ -373,6 +373,8 @@ def test_a_level_with_open_contributions_is_not_turned_off(
             status=status,
             reviewer_note="Please add a source",
             decided_at=when if status in {"accepted", "declined", "duplicate"} else None,
+            # a snoozed row needs its end (item 17 check constraint)
+            snoozed_until=when if status == "snoozed" else None,
             submitted_at=when,
         )
     )
