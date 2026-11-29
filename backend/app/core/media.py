@@ -9,6 +9,7 @@ factory passes to `configure`.
 
 import ipaddress
 import re
+import unicodedata
 from typing import Annotated
 from urllib.parse import urlsplit, urlunsplit
 
@@ -81,17 +82,22 @@ def validate_user_url(url: str, allowed_hosts: frozenset[str] | None = None) -> 
     """The trimmed, normalized https URL (lower-case scheme and host), or InvalidUserUrlError.
 
     Refused: longer than 2048, another scheme, no host, user-info, an IP-literal or
-    single-label host, a bad port, whitespace or control characters, and, when
+    single-label host, a port outside 1..65535, whitespace, control or
+    format (bidi, zero-width) characters, and, when
     `allowed_hosts` is given, a host outside it (exact match, case-insensitive).
     """
     candidate = url.strip()
     if len(candidate) > MAX_URL_LENGTH or _FORBIDDEN_CHARACTERS.search(candidate):
         raise InvalidUserUrlError("invalid url")
+    if any(unicodedata.category(char) in ("Cc", "Cf") for char in candidate):
+        raise InvalidUserUrlError("invalid url")  # bidi and zero-width format characters
     try:
         parts = urlsplit(candidate)
         port = parts.port
     except ValueError:
         raise InvalidUserUrlError("invalid url") from None
+    if port is not None and not 1 <= port <= 65535:
+        raise InvalidUserUrlError("invalid url")
     host = (parts.hostname or "").lower()
     if parts.scheme.lower() != "https" or "@" in parts.netloc or not _valid_host(host):
         raise InvalidUserUrlError("invalid url")
