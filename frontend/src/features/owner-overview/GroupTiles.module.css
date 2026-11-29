@@ -1,0 +1,84 @@
+/* O02 group tiles: white cards, the pressed one night-pine with an amber dot. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--motion-duration), transform var(--motion-duration-fast);
+}
+
+.tile:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.on {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  inline-size: 100%;
+  font-size: var(--font-size-small);
+}
+
+.mark {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+}
+
+.risk {
+  background: var(--color-error);
+}
+
+.active {
+  background: var(--color-brand);
+}
+
+.new {
+  background: var(--color-text-muted);
+}
+
+.all {
+  background: var(--color-ink);
+}
+
+.on .mark {
+  background: var(--color-amber);
+}
+
+.count {
+  font-family: var(--font-latin);
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.hint {
+  font-size: var(--font-size-micro);
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    transition: none;
+  }
+}

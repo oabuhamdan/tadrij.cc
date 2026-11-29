@@ -249,6 +249,27 @@ test.describe("as the seeded owner Layla", () => {
     });
   });
 
+  test("at 1440px no key-number label is cut off and each sparkline keeps clear of its value", async ({ page, lang }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/owner");
+    const cards = page.getByRole("list", { name: COPY[lang].kpiList }).getByRole("listitem");
+    await expect(cards).toHaveCount(4);
+    await settle(page);
+    for (let index = 0; index < 4; index += 1) {
+      const card = cards.nth(index);
+      const label = card.locator("span").first().locator("span").first();
+      const clipped = await label.evaluate((element) => element.scrollWidth > element.clientWidth);
+      expect(clipped, `label ${index} fits`).toBe(false);
+      const gap = await card.evaluate((element) => {
+        const spark = element.querySelector("svg")?.getBoundingClientRect();
+        const value = element.querySelector("strong")?.getBoundingClientRect();
+        if (!spark || !value) return 99;
+        return Math.min(Math.abs(spark.left - value.right), Math.abs(value.left - spark.right));
+      });
+      expect(gap, `sparkline ${index} clear of the value`).toBeGreaterThanOrEqual(8);
+    }
+  });
+
   test("a phone has no horizontal page scroll", async ({ page, lang }) => {
     await page.setViewportSize(PHONE);
     await page.goto("/owner");

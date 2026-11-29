@@ -117,5 +117,109 @@
       "none": "No session is scheduled. Plan one so students can join.",
       "endedNoRecording": "{{title}} ended without a recording. Add it so students who missed it can watch."
     }
+  },
+  "students": {
+    "title": "Path students",
+    "back": "Overview",
+    "count_one": "{{formatted}} student in {{path}}. Pick a group to see who needs a follow-up.",
+    "count_other": "{{formatted}} students in {{path}}. Pick a group to see who needs a follow-up.",
+    "search": {
+      "label": "Search by name",
+      "placeholder": "Search by name"
+    },
+    "groups": {
+      "label": "Student groups",
+      "risk": {
+        "label": "May stop",
+        "hint": "No activity for 10 days or more"
+      },
+      "active": {
+        "label": "Active",
+        "hint": "Finished a level this week"
+      },
+      "new": {
+        "label": "New",
+        "hint": "Joined in the last 30 days"
+      },
+      "all": {
+        "label": "All",
+        "hint": "Everyone on the path"
+      }
+    },
+    "flag": {
+      "risk": "May stop",
+      "new": "New",
+      "active": "Active",
+      "steady": "Steady"
+    },
+    "list": "Students",
+    "order": "Longest without activity first",
+    "loading": "Loading the students",
+    "error": {
+      "title": "The students could not load",
+      "body": "Check your connection and try again."
+    },
+    "none": {
+      "title": "No students yet",
+      "body": "When someone starts this path, they show up here."
+    },
+    "empty": "Nobody with this name in this group. Try another group.",
+    "clear": "Show everyone",
+    "table": {
+      "caption": "Students of the path"
+    },
+    "columns": {
+      "student": "Student",
+      "lastFinished": "Last finished",
+      "depth": "Target depth",
+      "progress": "Progress",
+      "activity": "Last activity"
+    },
+    "notStarted": "Not started",
+    "lastFinished": "{{topic}}, {{level}}",
+    "depthAria": "Target depth {{depth}} of 3",
+    "activity": {
+      "never": "None yet",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "days_one": "{{count}} day ago",
+      "days_other": "{{count}} days ago"
+    },
+    "pager": {
+      "label": "Pages of students",
+      "range": "Showing {{from}} to {{to}} of {{total}}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "panel": {
+      "label": "Selected student",
+      "loading": "Loading the student",
+      "joined": "Joined {{month}}",
+      "lastActivity": "Last activity: {{when}}",
+      "position": "Position on the path",
+      "positionList": "Stops of the path",
+      "nowAt": "Now at {{topic}}",
+      "stop": {
+        "done": "{{title}}, finished",
+        "current": "{{title}}, current stop",
+        "todo": "{{title}}, not reached"
+      },
+      "weeks": "Activity in the last 8 weeks",
+      "activeWeeks": "Active in {{n}} of 8 weeks",
+      "hintTitle": "What may help",
+      "notFound": "This student is not on this path.",
+      "error": {
+        "title": "The student could not load",
+        "body": "Check your connection and try again."
+      }
+    },
+    "hint": {
+      "finished": "Finished the whole path. A good guide for beginners.",
+      "stalled_one": "Stopped after {{topic}}, {{level}}, {{count}} day ago. A solved example or a short message on that level may bring them back.",
+      "stalled_other": "Stopped after {{topic}}, {{level}}, {{count}} days ago. A solved example or a short message on that level may bring them back.",
+      "not_started": "Has not finished a level yet. The path community link above the map is where the team follows new students.",
+      "steady": "Moving steadily. No need to step in.",
+      "quiet": "Quiet this week, but not stopped. Nothing to do yet."
+    }
   }
 }

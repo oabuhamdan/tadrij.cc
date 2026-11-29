@@ -1,0 +1,31 @@
+/* O02 status chips: risk red, new and steady grey, active teal. */
+.chip {
+  align-self: flex-start;
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-size: var(--font-size-micro);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+.large {
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+  font-size: var(--font-size-caption);
+}
+
+.risk {
+  background: var(--color-error-soft);
+  color: var(--color-error-text);
+}
+
+.active {
+  background: var(--color-mist);
+  color: var(--color-brand-deep);
+}
+
+.new,
+.steady {
+  background: var(--color-neutral-100);
+  color: var(--color-text-soft);
+}

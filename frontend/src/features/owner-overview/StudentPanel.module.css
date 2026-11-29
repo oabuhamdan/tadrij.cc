@@ -1,0 +1,149 @@
+/* O02 side panel: white card, sticky beside the table on wide screens, below it under 860px. */
+.panel {
+  display: flex;
+  flex: 1 1 300px;
+  flex-direction: column;
+  gap: 14px;
+  min-inline-size: 0;
+  padding: 20px;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  position: sticky;
+  inset-block-start: 16px;
+}
+
+@media (width <= 860px) {
+  .panel {
+    position: static;
+  }
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.name {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-ink);
+  font-size: 19px;
+}
+
+.small {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--font-size-small);
+}
+
+.caption {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dotItem {
+  display: flex;
+  flex: 1;
+  align-items: center;
+}
+
+.dotItem:last-child {
+  flex: none;
+}
+
+.dot {
+  display: block;
+  flex: none;
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 50%;
+  background: var(--color-neutral-300);
+}
+
+.done {
+  background: var(--color-brand);
+}
+
+.current {
+  inline-size: 18px;
+  block-size: 18px;
+  background: var(--color-amber);
+  box-shadow: 0 0 0 4px var(--color-amber-soft);
+}
+
+.segment {
+  flex: 1;
+  block-size: 3px;
+  background: var(--color-neutral-300);
+}
+
+.segmentDone {
+  background: var(--color-brand);
+}
+
+.weeks {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  block-size: 44px;
+}
+
+.week {
+  flex: 1;
+  border-radius: 4px;
+  background: var(--color-neutral-200);
+}
+
+.weekOn {
+  background: var(--color-brand);
+}
+
+.hint {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--color-ground);
+  font-size: var(--font-size-small);
+  line-height: 1.7;
+}
+
+.hintTitle {
+  color: var(--color-brand-deep);
+  font-size: var(--font-size-caption);
+}
+
+.notFound {
+  margin: 0;
+  color: var(--color-text-soft);
+}
