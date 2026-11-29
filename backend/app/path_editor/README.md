@@ -49,3 +49,30 @@ Reads `paths`, `topics`, `topic_profile`, `topic_links`, `topic_levels`, `resour
   else 422 `invalid_url`; then `HOSTS_BY_KIND` (kind `link` accepts any host) else 422
   `link_host_mismatch`. Both name the row in `fields` (`links.2.url`). Stored urls are normalized.
 - Every write calls `touch_path`. Modules: `links_service.py`, `links_schemas.py`.
+
+## Topic map (feature `topic-map`)
+- `POST /owner/paths/{slug}/topics` (`require_path_editor`): `{kind: topic|fork|milestone, title: {ar, en},
+  comes_after: slug | null}` -> 201 `EditorNode`. Titles 1..120 characters per language after trimming
+  (NFC, one line, no control characters). The slug comes from the English title, is unique within the
+  path and never changes (`topics_service.slugify`).
+- `PATCH /owner/paths/{slug}/topics/{topic_slug}`: `{title?, comes_after?}` (at least one; `comes_after: null`
+  makes a topic the first one) -> `{topics: [EditorNode]}` of the whole path. A move replaces all of the
+  node's parents (also a seeded multi-parent node) and renumbers steps and slots of the path in one
+  transaction (`layout.assign_slots`; the unique `(path, step, step_position)` constraint is deferred
+  while rows move and checked again at the end).
+- `DELETE /owner/paths/{slug}/topics/{topic_slug}`: 204; levels, resources, profile and links cascade; live
+  sessions about it stay on the path with no topic and no level.
+- Layout rules (`layout.py`): step = highest parent step + 1 (1 without parent); a fork or milestone sits on
+  its parent's step in slot 20; a topic takes the lowest free slot 1..19 (else `step_full`); a node that
+  stays on its step keeps its slot on a renumber. New coordinates: parent x + 200, first y at or after the
+  parent's y that is 100 from every node in that column (max 2000); none when the parent has none.
+  Existing nodes never move.
+- Errors (422 unless noted): `would_cycle`, `parent_must_be_topic`, `needs_parent` (a fork or milestone, or
+  a second first topic), `too_many_topics` (60 nodes), `step_full`; 404 `topic_not_found` (a slug of another
+  path is not found); 409 `topic_has_followers`, 409 `topic_has_progress` (a learner completed a level of it
+  or chose it at a fork, item 7 tables: see the spec's Deviations), 409 `topic_has_contributions` (an
+  in-review, accepted, changes-requested or snoozed contribution; declined and duplicate ones cascade).
+  A delete also drops the topic from any course that lists it (`course_topics` cascade, by design: the
+  course keeps its other topics).
+- Every write locks the path row, runs in one transaction and calls `touch_path`.
+- Modules: `topics_service.py`, `topics_schemas.py`, `layout.py` (pure).
