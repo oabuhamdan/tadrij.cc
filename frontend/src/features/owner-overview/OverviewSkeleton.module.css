@@ -1,0 +1,26 @@
+/* Grey blocks: the dark hero, the key-number cards and the health card. */
+.blocks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+
+.hero {
+  grid-column: 1 / -1;
+  block-size: 190px;
+  border-radius: var(--radius-card-lg);
+  background: var(--color-neutral-300);
+}
+
+.card {
+  block-size: 130px;
+  border-radius: var(--radius-card);
+  background: var(--color-neutral-200);
+}
+
+.wide {
+  grid-column: 1 / -1;
+  block-size: 260px;
+  border-radius: var(--radius-panel);
+  background: var(--color-neutral-100);
+}

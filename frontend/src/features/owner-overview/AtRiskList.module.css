@@ -1,0 +1,108 @@
+/* O01 stalled-students card: a row per student with a red days chip. */
+.card {
+  display: flex;
+  flex: 1.4 1 380px;
+  flex-direction: column;
+  gap: 6px;
+  min-inline-size: 0;
+  padding: 22px;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-block-end: 8px;
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 20px;
+}
+
+.lead {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.all {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  block-size: 40px;
+  padding-inline: 14px;
+  border: 2px solid var(--color-brand);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px;
+  border-radius: var(--radius-lg);
+}
+
+.row:hover {
+  background: var(--color-ground);
+}
+
+.who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.name {
+  font-size: 15px;
+}
+
+.at {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.days {
+  padding: 3px 10px;
+  border-radius: var(--radius-xs);
+  background: var(--color-error-soft);
+  color: var(--color-error-text);
+  font-size: var(--font-size-micro);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+.profile {
+  flex: none;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+}
+
+.empty {
+  margin: 0;
+  padding: 10px 8px;
+  color: var(--color-text-muted);
+}

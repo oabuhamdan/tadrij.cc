@@ -15,7 +15,7 @@ ChangeKind = Literal["count", "share", "points", "percent"]
 AttentionKind = Literal["levels_to_update", "students_stalled"]
 
 
-class OverviewDays(IntEnum):
+class OwnerOverviewDays(IntEnum):
     """The period buttons: 7, 30 or 90 days."""
 
     week = 7
@@ -36,7 +36,7 @@ class PathHeader(_Shape):
     last_reviewed_on: date | None
 
 
-class Kpi(_Shape):
+class OwnerKpi(_Shape):
     """One headline number, its change over the period and a trend of 2 to 30 points."""
 
     value: int
@@ -48,13 +48,13 @@ class Kpi(_Shape):
 class Kpis(_Shape):
     """The four headline numbers."""
 
-    students: Kpi
-    active: Kpi
-    first_topic: Kpi
-    levels_finished: Kpi
+    students: OwnerKpi
+    active: OwnerKpi
+    first_topic: OwnerKpi
+    levels_finished: OwnerKpi
 
 
-class TopicRef(_Shape):
+class OwnerTopicRef(_Shape):
     """A topic by slug and title."""
 
     slug: str
@@ -64,7 +64,7 @@ class TopicRef(_Shape):
 class LevelToUpdate(_Shape):
     """The first level that loses learners: its topic, depth and continuation rate."""
 
-    topic: TopicRef
+    topic: OwnerTopicRef
     depth: int
     rate: int
 
@@ -109,7 +109,7 @@ class StopHealth(_Shape):
 class LastFinished(_Shape):
     """The last level a student finished."""
 
-    topic: TopicRef
+    topic: OwnerTopicRef
     depth: int
 
 
@@ -137,7 +137,7 @@ class SessionCard(_Shape):
     starts_at: datetime
     platform: str
     registered: int
-    linked_topic: TopicRef | None
+    linked_topic: OwnerTopicRef | None
     needs_recording: bool
 
 
@@ -149,7 +149,7 @@ class EndedSession(_Shape):
     ended_at: datetime
 
 
-class Overview(_Shape):
+class OwnerOverview(_Shape):
     """The O01 screen."""
 
     path: PathHeader

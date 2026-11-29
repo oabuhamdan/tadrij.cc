@@ -1,0 +1,59 @@
+/* O01 greeting row and period buttons (O01-OwnerOverview.dc.html). */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 28px;
+}
+
+.lead {
+  color: var(--color-text-soft);
+  font-size: var(--font-size-lead);
+}
+
+
+.periods {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.period {
+  block-size: 38px;
+  padding-inline: 14px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-soft);
+  font-family: inherit;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.on {
+  background: var(--color-ink);
+  color: var(--color-surface);
+}

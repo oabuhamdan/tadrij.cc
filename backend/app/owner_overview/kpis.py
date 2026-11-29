@@ -8,7 +8,7 @@ from datetime import date, timedelta
 
 from app.owner_overview import rules
 from app.owner_overview.cohort import Cohort, Student
-from app.owner_overview.schemas import Kpi, Kpis
+from app.owner_overview.schemas import Kpis, OwnerKpi
 
 ACTIVE_DAYS = 7  # design: "active this week", whatever the period switch says
 BUCKET_DAYS_FOR_QUARTER = 3
@@ -38,10 +38,10 @@ def _buckets(start: date, days: int) -> list[tuple[date, date]]:
     ]
 
 
-def _students(cohort: Cohort, start: date, buckets: list[tuple[date, date]]) -> Kpi:
+def _students(cohort: Cohort, start: date, buckets: list[tuple[date, date]]) -> OwnerKpi:
     """Cohort size; change = accounts created in the window (join of the platform, not the path)."""
     joined = [cohort.day_of(s.joined_at) for s in cohort.students]
-    return Kpi(
+    return OwnerKpi(
         value=len(joined),
         change=sum(1 for day in joined if day >= start),
         change_kind="count",
@@ -49,7 +49,9 @@ def _students(cohort: Cohort, start: date, buckets: list[tuple[date, date]]) -> 
     )
 
 
-def _active(cohort: Cohort, completions: list[list[date]], buckets: list[tuple[date, date]]) -> Kpi:
+def _active(
+    cohort: Cohort, completions: list[list[date]], buckets: list[tuple[date, date]]
+) -> OwnerKpi:
     """Students with a completion in the last 7 days; change = their share of the cohort."""
     today = cohort.today
     week_start = today - timedelta(days=ACTIVE_DAYS - 1)
@@ -58,7 +60,7 @@ def _active(cohort: Cohort, completions: list[list[date]], buckets: list[tuple[d
         sum(1 for days in completions if any(first <= d <= last for d in days))
         for first, last in buckets
     ]
-    return Kpi(
+    return OwnerKpi(
         value=value,
         change=rules.percent_of(value, len(cohort.students)),
         change_kind="share",
@@ -72,7 +74,7 @@ def _first_topic_day(cohort: Cohort, student: Student, slug: str) -> date | None
     return None if at is None else cohort.day_of(at)
 
 
-def _first_topic(cohort: Cohort, start: date, buckets: list[tuple[date, date]]) -> Kpi:
+def _first_topic(cohort: Cohort, start: date, buckets: list[tuple[date, date]]) -> OwnerKpi:
     """Percent of students who finished Essentials of the first topic; change in points."""
     first = next((n.slug for n in cohort.graph.nodes if n.kind == "topic"), None)
     done = {
@@ -87,7 +89,7 @@ def _first_topic(cohort: Cohort, start: date, buckets: list[tuple[date, date]]) 
 
     value = rules.percent_of(sum(1 for d in done.values() if d is not None), len(done))
     before, existed = percent_on(start - timedelta(days=1))
-    return Kpi(
+    return OwnerKpi(
         value=value,
         change=value - before if existed else None,
         change_kind="points",
@@ -97,14 +99,14 @@ def _first_topic(cohort: Cohort, start: date, buckets: list[tuple[date, date]]) 
 
 def _levels_finished(
     completions: list[list[date]], start: date, days: int, buckets: list[tuple[date, date]]
-) -> Kpi:
+) -> OwnerKpi:
     """Levels finished in the window; change = percent against the previous window."""
     every = [day for days_of in completions for day in days_of]
     end = start + timedelta(days=days - 1)
     current = sum(1 for d in every if start <= d <= end)
     before = sum(1 for d in every if start - timedelta(days=days) <= d < start)
     change = None if before == 0 else (200 * (current - before) + before) // (2 * before)
-    return Kpi(
+    return OwnerKpi(
         value=current,
         change=change,
         change_kind="percent",

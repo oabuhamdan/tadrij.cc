@@ -1105,49 +1105,6 @@ export interface components {
             message: string;
         };
         /**
-         * Kpi
-         * @description One overview card: the headline `value`, its `change` and the per-day `series`.
-         *
-         *     `change` is an absolute count when `change_is_percent` is false (accounts), else an integer
-         *     percent against the previous period, or None when that period had nothing to compare with.
-         */
-        app__admin_users__schemas__Kpi: {
-            /** Change */
-            change: number | null;
-            /** Change Is Percent */
-            change_is_percent: boolean;
-            /** Series */
-            series: number[];
-            /** Value */
-            value: number;
-        };
-        /**
-         * Overview
-         * @description Platform statistics for the last `days` days ending `today` (spec feature 4).
-         */
-        app__admin_users__schemas__Overview: {
-            attention: components["schemas"]["Attention"];
-            /** Daily */
-            daily: components["schemas"]["DailyPoint"][];
-            /** Days */
-            days: number;
-            kpis: components["schemas"]["OverviewKpis"];
-            /** Paths */
-            paths: components["schemas"]["PathHealth"][];
-            people: components["schemas"]["People"];
-            /**
-             * Today
-             * Format: date
-             */
-            today: string;
-        };
-        /**
-         * OverviewDays
-         * @description The overview's period buttons: 7, 30 or 90 days.
-         * @enum {integer}
-         */
-        app__admin_users__schemas__OverviewDays: 7 | 30 | 90;
-        /**
          * OwnedPath
          * @description A path an account owns, through its trainer profile.
          */
@@ -1180,60 +1137,6 @@ export interface components {
          * @description A path named by its slug and title.
          */
         app__courses__schemas__PathRef: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * Kpi
-         * @description One headline number, its change over the period and a trend of 2 to 30 points.
-         */
-        app__owner_overview__schemas__Kpi: {
-            /** Change */
-            change: number | null;
-            /**
-             * Change Kind
-             * @enum {string}
-             */
-            change_kind: "count" | "share" | "points" | "percent";
-            /** Series */
-            series: number[];
-            /** Value */
-            value: number;
-        };
-        /**
-         * Overview
-         * @description The O01 screen.
-         */
-        app__owner_overview__schemas__Overview: {
-            at_risk: components["schemas"]["AtRisk"];
-            /** Attention */
-            attention: components["schemas"]["AttentionItem"][];
-            /** Days */
-            days: number;
-            /** Health */
-            health: components["schemas"]["StopHealth"][];
-            kpis: components["schemas"]["Kpis"];
-            next_session: components["schemas"]["SessionCard"] | null;
-            path: components["schemas"]["PathHeader"];
-            recent_ended_without_recording: components["schemas"]["EndedSession"] | null;
-            /**
-             * Today
-             * Format: date
-             */
-            today: string;
-        };
-        /**
-         * OverviewDays
-         * @description The period buttons: 7, 30 or 90 days.
-         * @enum {integer}
-         */
-        app__owner_overview__schemas__OverviewDays: 7 | 30 | 90;
-        /**
-         * TopicRef
-         * @description A topic by slug and title.
-         */
-        app__owner_overview__schemas__TopicRef: {
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
@@ -1781,14 +1684,31 @@ export interface components {
             trainer_slug?: string | null;
         };
         /**
+         * Kpi
+         * @description One overview card: the headline `value`, its `change` and the per-day `series`.
+         *
+         *     `change` is an absolute count when `change_is_percent` is false (accounts), else an integer
+         *     percent against the previous period, or None when that period had nothing to compare with.
+         */
+        Kpi: {
+            /** Change */
+            change: number | null;
+            /** Change Is Percent */
+            change_is_percent: boolean;
+            /** Series */
+            series: number[];
+            /** Value */
+            value: number;
+        };
+        /**
          * Kpis
          * @description The four headline numbers.
          */
         Kpis: {
-            active: components["schemas"]["app__owner_overview__schemas__Kpi"];
-            first_topic: components["schemas"]["app__owner_overview__schemas__Kpi"];
-            levels_finished: components["schemas"]["app__owner_overview__schemas__Kpi"];
-            students: components["schemas"]["app__owner_overview__schemas__Kpi"];
+            active: components["schemas"]["OwnerKpi"];
+            first_topic: components["schemas"]["OwnerKpi"];
+            levels_finished: components["schemas"]["OwnerKpi"];
+            students: components["schemas"]["OwnerKpi"];
         };
         /**
          * LandingStats
@@ -1811,7 +1731,7 @@ export interface components {
         LastFinished: {
             /** Depth */
             depth: number;
-            topic: components["schemas"]["app__owner_overview__schemas__TopicRef"];
+            topic: components["schemas"]["OwnerTopicRef"];
         };
         /**
          * LessonItem
@@ -1869,7 +1789,7 @@ export interface components {
             depth: number;
             /** Rate */
             rate: number;
-            topic: components["schemas"]["app__owner_overview__schemas__TopicRef"];
+            topic: components["schemas"]["OwnerTopicRef"];
         };
         /**
          * LinkedTopic
@@ -2124,14 +2044,40 @@ export interface components {
             skipped: boolean;
         };
         /**
+         * Overview
+         * @description Platform statistics for the last `days` days ending `today` (spec feature 4).
+         */
+        Overview: {
+            attention: components["schemas"]["Attention"];
+            /** Daily */
+            daily: components["schemas"]["DailyPoint"][];
+            /** Days */
+            days: number;
+            kpis: components["schemas"]["OverviewKpis"];
+            /** Paths */
+            paths: components["schemas"]["PathHealth"][];
+            people: components["schemas"]["People"];
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+        };
+        /**
+         * OverviewDays
+         * @description The overview's period buttons: 7, 30 or 90 days.
+         * @enum {integer}
+         */
+        OverviewDays: 7 | 30 | 90;
+        /**
          * OverviewKpis
          * @description The four overview cards.
          */
         OverviewKpis: {
-            accounts: components["schemas"]["app__admin_users__schemas__Kpi"];
-            courses_tracked: components["schemas"]["app__admin_users__schemas__Kpi"];
-            joined: components["schemas"]["app__admin_users__schemas__Kpi"];
-            lessons_finished: components["schemas"]["app__admin_users__schemas__Kpi"];
+            accounts: components["schemas"]["Kpi"];
+            courses_tracked: components["schemas"]["Kpi"];
+            joined: components["schemas"]["Kpi"];
+            lessons_finished: components["schemas"]["Kpi"];
         };
         /**
          * OverviewStats
@@ -2168,6 +2114,60 @@ export interface components {
             portrait: ("p01" | "p02" | "p03" | "p04" | "p05" | "p06" | "p07" | "p08" | "p09" | "p10" | "p11" | "p12") | null;
             /** Slug */
             slug: string;
+        };
+        /**
+         * OwnerKpi
+         * @description One headline number, its change over the period and a trend of 2 to 30 points.
+         */
+        OwnerKpi: {
+            /** Change */
+            change: number | null;
+            /**
+             * Change Kind
+             * @enum {string}
+             */
+            change_kind: "count" | "share" | "points" | "percent";
+            /** Series */
+            series: number[];
+            /** Value */
+            value: number;
+        };
+        /**
+         * OwnerOverview
+         * @description The O01 screen.
+         */
+        OwnerOverview: {
+            at_risk: components["schemas"]["AtRisk"];
+            /** Attention */
+            attention: components["schemas"]["AttentionItem"][];
+            /** Days */
+            days: number;
+            /** Health */
+            health: components["schemas"]["StopHealth"][];
+            kpis: components["schemas"]["Kpis"];
+            next_session: components["schemas"]["SessionCard"] | null;
+            path: components["schemas"]["PathHeader"];
+            recent_ended_without_recording: components["schemas"]["EndedSession"] | null;
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+        };
+        /**
+         * OwnerOverviewDays
+         * @description The period buttons: 7, 30 or 90 days.
+         * @enum {integer}
+         */
+        OwnerOverviewDays: 7 | 30 | 90;
+        /**
+         * OwnerTopicRef
+         * @description A topic by slug and title.
+         */
+        OwnerTopicRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
         };
         /** Page[CourseCard] */
         Page_CourseCard_: {
@@ -2556,7 +2556,7 @@ export interface components {
          * @description The owner's next live session on the path.
          */
         SessionCard: {
-            linked_topic: components["schemas"]["app__owner_overview__schemas__TopicRef"] | null;
+            linked_topic: components["schemas"]["OwnerTopicRef"] | null;
             /** Needs Recording */
             needs_recording: boolean;
             /** Platform */
@@ -2890,7 +2890,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Window length in days */
-                days?: components["schemas"]["app__admin_users__schemas__OverviewDays"];
+                days?: components["schemas"]["OverviewDays"];
             };
             header?: never;
             path?: never;
@@ -2904,7 +2904,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__admin_users__schemas__Overview"];
+                    "application/json": components["schemas"]["Overview"];
                 };
             };
             /** @description Error envelope */
@@ -4335,7 +4335,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Period: 7, 30 or 90 days */
-                days?: components["schemas"]["app__owner_overview__schemas__OverviewDays"];
+                days?: components["schemas"]["OwnerOverviewDays"];
             };
             header?: never;
             path: {
@@ -4351,7 +4351,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__owner_overview__schemas__Overview"];
+                    "application/json": components["schemas"]["OwnerOverview"];
                 };
             };
             /** @description forbidden */

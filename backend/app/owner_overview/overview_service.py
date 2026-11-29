@@ -15,10 +15,10 @@ from app.owner_overview.schemas import (
     AtRiskItem,
     EndedSession,
     LastFinished,
-    Overview,
+    OwnerOverview,
+    OwnerTopicRef,
     PathHeader,
     SessionCard,
-    TopicRef,
 )
 from app.roadmap_map.models import PathProfile
 from app.roadmaps.models import Path, Topic
@@ -28,7 +28,7 @@ AT_RISK_SHOWN = 4  # design note: n_O01 lists the four longest idle
 
 def get_overview(
     session: Session, path_id: int, days: int, now: datetime, zone: ZoneInfo
-) -> Overview:
+) -> OwnerOverview:
     """The overview of one path for the last `days` days; a fixed number of queries."""
     cohort = load_cohort(session, path_id, now, zone)
     stops = health.stops(cohort)
@@ -37,7 +37,7 @@ def get_overview(
         .outerjoin(PathProfile, PathProfile.path_id == Path.id)
         .where(Path.id == path_id)
     ).one()
-    return Overview(
+    return OwnerOverview(
         path=PathHeader(
             slug=path.slug,
             title=Localized(ar=path.title_ar, en=path.title_en),
@@ -70,7 +70,9 @@ def _at_risk(cohort: Cohort) -> AtRisk:
                 student_id=student.id,
                 name=student.name,
                 last_finished=LastFinished(
-                    topic=TopicRef(slug=finished.slug, title=cohort.stops[finished.slug].title),
+                    topic=OwnerTopicRef(
+                        slug=finished.slug, title=cohort.stops[finished.slug].title
+                    ),
                     depth=finished.depth,
                 ),
                 days_inactive=idle,
@@ -111,7 +113,7 @@ def _next_session(session: Session, cohort: Cohort, owner_id: int | None) -> Ses
         starts_at=live.starts_at,
         platform=live.platform,
         registered=count,
-        linked_topic=None if stop is None else TopicRef(slug=stop.slug, title=stop.title),
+        linked_topic=None if stop is None else OwnerTopicRef(slug=stop.slug, title=stop.title),
         needs_recording=False,
     )
 

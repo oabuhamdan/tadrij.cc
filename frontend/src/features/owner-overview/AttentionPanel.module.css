@@ -1,0 +1,118 @@
+/* O01 hero: night-pine card with soft route lines and tiles that lift on hover. */
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 26px;
+  border-radius: var(--radius-card-lg);
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.heading {
+  margin: 0;
+  color: var(--color-surface);
+  font-size: 24px;
+  line-height: 1.5;
+}
+
+.lead {
+  color: var(--color-mist-strong);
+  font-size: var(--font-size-lead);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+}
+
+.tile {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px;
+  border: 1px solid var(--color-on-ink-rule);
+  border-radius: 20px;
+  background: var(--color-on-ink-hover);
+  color: var(--color-surface);
+  text-decoration: none;
+  transition: transform var(--motion-duration) var(--motion-easing), background-color var(--motion-duration) var(--motion-easing);
+}
+
+.tile:hover {
+  background: rgb(255 255 255 / 14%);
+  color: var(--color-surface);
+  transform: translateY(-3px);
+}
+
+.tile:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.count {
+  font-family: var(--font-latin);
+  font-size: 40px;
+  line-height: 1;
+}
+
+.tileTitle {
+  font-size: 17px;
+}
+
+.detail {
+  color: var(--color-mist-strong);
+  font-size: var(--font-size-caption);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  margin-block-start: 4px;
+}
+
+.faces {
+  display: flex;
+}
+
+.ring {
+  display: block;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+}
+
+.ring + .ring {
+  margin-inline-start: -10px;
+}
+
+.cta {
+  margin-inline-start: auto;
+  color: var(--color-amber);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    transition: none;
+  }
+
+  .tile:hover {
+    transform: none;
+  }
+}

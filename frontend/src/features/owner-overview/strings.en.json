@@ -1,0 +1,121 @@
+{
+  "overview": {
+    "title": "Path owner overview",
+    "back": "Site",
+    "greeting": "Welcome {{name}}",
+    "loading": "Loading the overview",
+    "error": {
+      "title": "The overview could not load",
+      "body": "Check your connection and try again."
+    },
+    "path": {
+      "line": "{{title}}, {{status}}",
+      "lineReviewed": "{{title}}, {{status}}, last reviewed {{date}}",
+      "status": {
+        "live": "published",
+        "coming_soon": "coming soon",
+        "draft": "draft"
+      }
+    },
+    "period": {
+      "label": "Period",
+      "d7": "7 days",
+      "d30": "30 days",
+      "d90": "90 days"
+    },
+    "noStudents": {
+      "title": "No students yet",
+      "body": "When someone starts this path, their numbers show up here."
+    },
+    "hero": {
+      "heading_one": "{{count}} thing waits for you today",
+      "heading_other": "{{count}} things wait for you today",
+      "none": "Nothing needs you today",
+      "lead": "Each card opens the screen where you finish the work.",
+      "tiles": "What needs your attention"
+    },
+    "attention": {
+      "levels_to_update": {
+        "title_one": "level needs an update",
+        "title_other": "levels need an update",
+        "detail": "{{topic}}, {{level}}: only {{rate}}% finish it",
+        "cta": "Open the editor"
+      },
+      "students_stalled": {
+        "title_one": "student has stopped",
+        "title_other": "students have stopped",
+        "detail": "No activity for 10 days or more",
+        "cta": "See them"
+      }
+    },
+    "kpi": {
+      "label": "Key numbers",
+      "students": "Path students",
+      "active": "Active this week",
+      "first_topic": "Finished the first topic",
+      "levels_finished": "Levels finished",
+      "pts": "pts",
+      "changeAria": "Change: {{change}}"
+    },
+    "level": {
+      "1": "Essentials",
+      "2": "Practitioner",
+      "3": "Mastery"
+    },
+    "health": {
+      "title": "Path health, stop by stop",
+      "legend": {
+        "good": "Good (70% and over)",
+        "watch": "Watch",
+        "bad": "Needs action",
+        "no_data": "Not enough data"
+      },
+      "trail": "Stops of the path in route order",
+      "stopAria": "{{title}}, {{percent}}% finished the essentials",
+      "stopNoDataAria": "{{title}}, not enough data yet",
+      "started_one": "{{count}} started",
+      "started_other": "{{count}} started",
+      "empty": "Not enough data yet",
+      "selected": "Selected stop",
+      "verdict": {
+        "good": "Good",
+        "watch": "Watch",
+        "bad": "Needs action",
+        "no_data": "Not enough data"
+      },
+      "notAvailable": "Not available",
+      "needsUpdate": "Needs an update",
+      "levelValue": "{{level}}: {{value}}",
+      "openEditor": "Open in the editor"
+    },
+    "hint": {
+      "healthy": "Going well. Most students who start this stop finish its essentials.",
+      "watch": "Worth watching: fewer than 7 in 10 finish the essentials.",
+      "noData": "Fewer than 3 students have started this stop, so there is nothing to judge yet.",
+      "weakLevel": "{{level}} loses students: only {{rate}}% of those who finish the level before it finish this one."
+    },
+    "risk": {
+      "title": "They may stop soon",
+      "lead": "Started a path and did not finish a level for 10 days or more",
+      "all": "All who stopped ({{count}})",
+      "stoppedAt": "Stopped at {{topic}}, {{level}}",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "profile": "Profile",
+      "profileOf": "Profile of {{name}}",
+      "empty": "Nobody has stopped"
+    },
+    "session": {
+      "title": "Your next session",
+      "registered_one": "{{count}} registered",
+      "registered_other": "{{count}} registered",
+      "meta": "{{time}} on {{platform}}",
+      "linked": "Linked to {{topic}} on the map",
+      "notLinked": "Not linked to a topic on the map",
+      "recording": "Add the recording after the session",
+      "all": "All my sessions",
+      "none": "No session is scheduled. Plan one so students can join.",
+      "endedNoRecording": "{{title}} ended without a recording. Add it so students who missed it can watch."
+    }
+  }
+}

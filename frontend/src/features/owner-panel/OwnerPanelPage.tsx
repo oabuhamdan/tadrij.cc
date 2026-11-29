@@ -10,6 +10,7 @@ import { useSearchParams } from "react-router";
 import { PanelLayout, useViewer, type BackLink, type PanelItemKey } from "../../app/shell";
 import { EmptyState, ErrorState, LoadingState } from "../../design-system";
 import { ApiError } from "../../api/ApiError";
+import { chooseSlug } from "./chooseSlug";
 import { PathPicker } from "./PathPicker";
 import { useOwnerPaths } from "./useOwnerPaths";
 
@@ -24,12 +25,16 @@ export function OwnerPanelPage({ active, back, crumb, children }: OwnerPanelPage
   const { t } = useTranslation("owner-panel");
   const { viewer } = useViewer();
   const [params, setParams] = useSearchParams();
-  const paths = useOwnerPaths(viewer?.panels.includes("owner") ?? false);
+  const hasOwnerPanel = viewer?.panels.includes("owner") ?? false;
+  const isAdmin = viewer?.panels.includes("admin") ?? false;
+  // An admin without the owner panel owns nothing: the request would only answer 403, so it is not sent.
+  const paths = useOwnerPaths(hasOwnerPanel);
   const items = paths.data?.items ?? [];
-  const requested = params.get("path");
-  const chosen = items.find((path) => path.slug === requested) ?? items[0];
-  // An admin who owns nothing gets 403 here: the same "you own no path" state.
-  const ownsNothing = (paths.data && items.length === 0) || (paths.error instanceof ApiError && paths.error.status === 403);
+  const chosen = hasOwnerPanel && paths.isPending ? null : chooseSlug(items, params.get("path"), isAdmin);
+  // An owner-less admin gets 403 here: the "you own no path" state unless `?path=` names a path.
+  const ownsNothing =
+    (isAdmin && !hasOwnerPanel) || (paths.data && items.length === 0) || (paths.error instanceof ApiError && paths.error.status === 403);
+  const showEmpty = ownsNothing && chosen === null;
 
   function choose(slug: string): void {
     const next = new URLSearchParams(params);
@@ -42,14 +47,14 @@ export function OwnerPanelPage({ active, back, crumb, children }: OwnerPanelPage
   return (
     <PanelLayout panel="owner" active={active} back={back} crumb={crumb}>
       {paths.isPending && !ownsNothing ? <LoadingState label={t("loading")} /> : null}
-      {ownsNothing ? <EmptyState title={t("none.title")} body={t("none.body")} /> : null}
+      {showEmpty ? <EmptyState title={t("none.title")} body={t("none.body")} /> : null}
       {paths.isError && !ownsNothing ? (
         <ErrorState title={t("error.title")} body={t("error.body")} onRetry={() => void paths.refetch()} />
       ) : null}
       {chosen ? (
         <>
-          <PathPicker paths={items} selected={chosen.slug} onSelect={choose} />
-          {children(chosen.slug)}
+          <PathPicker paths={items} selected={chosen} onSelect={choose} />
+          {children(chosen)}
         </>
       ) : null}
     </PanelLayout>

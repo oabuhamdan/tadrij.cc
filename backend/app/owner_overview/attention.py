@@ -7,7 +7,7 @@ from collections.abc import Callable
 
 from app.owner_overview import rules
 from app.owner_overview.cohort import Cohort
-from app.owner_overview.schemas import AttentionItem, LevelToUpdate, StopHealth, TopicRef
+from app.owner_overview.schemas import AttentionItem, LevelToUpdate, OwnerTopicRef, StopHealth
 
 Source = Callable[[Cohort, list[StopHealth]], AttentionItem]
 
@@ -19,7 +19,7 @@ def levels_to_update(cohort: Cohort, health: list[StopHealth]) -> AttentionItem:
     first = None
     if weak is not None and weak.hint.depth is not None:
         first = LevelToUpdate(
-            topic=TopicRef(slug=weak.slug, title=weak.title),
+            topic=OwnerTopicRef(slug=weak.slug, title=weak.title),
             depth=weak.hint.depth,
             rate=weak.hint.rate or 0,
         )

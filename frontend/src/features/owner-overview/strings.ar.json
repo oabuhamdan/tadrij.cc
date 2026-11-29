@@ -1,0 +1,145 @@
+{
+  "overview": {
+    "title": "لوحة مالك المسار",
+    "back": "الموقع",
+    "greeting": "أهلاً {{name}}",
+    "loading": "نحمّل النظرة العامة",
+    "error": {
+      "title": "تعذّر تحميل النظرة العامة",
+      "body": "تحقّق من اتصالك وحاول مرة أخرى."
+    },
+    "path": {
+      "line": "{{title}}، {{status}}",
+      "lineReviewed": "{{title}}، {{status}}، آخر مراجعة {{date}}",
+      "status": {
+        "live": "منشور",
+        "coming_soon": "قريباً",
+        "draft": "مسودة"
+      }
+    },
+    "period": {
+      "label": "الفترة",
+      "d7": "7 أيام",
+      "d30": "30 يوماً",
+      "d90": "90 يوماً"
+    },
+    "noStudents": {
+      "title": "لا طلاب بعد",
+      "body": "عندما يبدأ أحدهم هذا المسار، تظهر أرقامه هنا."
+    },
+    "hero": {
+      "heading_zero": "لا شيء ينتظرك اليوم",
+      "heading_one": "أمر واحد ينتظرك اليوم",
+      "heading_two": "أمران ينتظرانك اليوم",
+      "heading_few": "{{count}} أمور تنتظرك اليوم",
+      "heading_many": "{{count}} أمراً ينتظرك اليوم",
+      "heading_other": "{{count}} أمر ينتظرك اليوم",
+      "none": "لا شيء ينتظرك اليوم",
+      "lead": "كل بطاقة تفتح الشاشة التي تنهي فيها العمل.",
+      "tiles": "ما يحتاج انتباهك"
+    },
+    "attention": {
+      "levels_to_update": {
+        "title_zero": "مستويات تحتاج تحديثاً",
+        "title_one": "مستوى يحتاج تحديثاً",
+        "title_two": "مستويان يحتاجان تحديثاً",
+        "title_few": "مستويات تحتاج تحديثاً",
+        "title_many": "مستوى يحتاج تحديثاً",
+        "title_other": "مستوى يحتاج تحديثاً",
+        "detail": "{{topic}}، {{level}}: {{rate}}% فقط يكملونه",
+        "cta": "افتح المحرّر"
+      },
+      "students_stalled": {
+        "title_zero": "طلاب توقّفوا",
+        "title_one": "طالب توقّف",
+        "title_two": "طالبان توقّفا",
+        "title_few": "طلاب توقّفوا",
+        "title_many": "طالباً توقّفوا",
+        "title_other": "طالب توقّفوا",
+        "detail": "بلا نشاط منذ 10 أيام أو أكثر",
+        "cta": "اعرضهم"
+      }
+    },
+    "kpi": {
+      "label": "الأرقام الرئيسية",
+      "students": "طلاب المسار",
+      "active": "نشطون هذا الأسبوع",
+      "first_topic": "أنهوا أول موضوع",
+      "levels_finished": "مستويات أُنجزت",
+      "pts": "نقطة",
+      "changeAria": "التغيّر: {{change}}"
+    },
+    "level": {
+      "1": "الأساسيات",
+      "2": "التمكّن",
+      "3": "الإتقان"
+    },
+    "health": {
+      "title": "صحّة المسار، محطة بمحطة",
+      "legend": {
+        "good": "جيّد (70% وأكثر)",
+        "watch": "راقبه",
+        "bad": "يحتاج تدخّلاً",
+        "no_data": "بيانات غير كافية"
+      },
+      "trail": "محطات المسار بترتيب الطريق",
+      "stopAria": "{{title}}، {{percent}}% أنهوا الأساسيات",
+      "stopNoDataAria": "{{title}}، لا بيانات كافية بعد",
+      "started_zero": "بدأوا {{count}}",
+      "started_one": "بدأ {{count}}",
+      "started_two": "بدأ {{count}}",
+      "started_few": "بدأوا {{count}}",
+      "started_many": "بدأوا {{count}}",
+      "started_other": "بدأوا {{count}}",
+      "empty": "لا بيانات كافية بعد",
+      "selected": "المحطة المحدّدة",
+      "verdict": {
+        "good": "جيّد",
+        "watch": "راقبه",
+        "bad": "يحتاج تدخّلاً",
+        "no_data": "بيانات غير كافية"
+      },
+      "notAvailable": "غير متاح",
+      "needsUpdate": "يحتاج تحديثاً",
+      "levelValue": "{{level}}: {{value}}",
+      "openEditor": "افتحها في المحرّر"
+    },
+    "hint": {
+      "healthy": "يسير جيداً. أغلب من يبدأ هذه المحطة ينهي أساسياتها.",
+      "watch": "تستحق المراقبة: أقل من 7 من كل 10 ينهون الأساسيات.",
+      "noData": "بدأ هذه المحطة أقل من 3 طلاب، فلا حكم بعد.",
+      "weakLevel": "{{level}} يفقد الطلاب: {{rate}}% فقط ممن ينهون المستوى الذي قبله ينهونه."
+    },
+    "risk": {
+      "title": "قد يتوقّفون قريباً",
+      "lead": "بدأوا المسار ولم ينهوا مستوى منذ 10 أيام أو أكثر",
+      "all": "كل المتوقّفين ({{count}})",
+      "stoppedAt": "توقّف عند {{topic}}، {{level}}",
+      "days_zero": "{{count}} يوم",
+      "days_one": "يوم واحد",
+      "days_two": "يومان",
+      "days_few": "{{count}} أيام",
+      "days_many": "{{count}} يوماً",
+      "days_other": "{{count}} يوم",
+      "profile": "الملف",
+      "profileOf": "ملف {{name}}",
+      "empty": "لم يتوقّف أحد"
+    },
+    "session": {
+      "title": "جلستك القادمة",
+      "registered_zero": "لا مسجّلين",
+      "registered_one": "مسجّل واحد",
+      "registered_two": "مسجّلان",
+      "registered_few": "{{count}} مسجّلين",
+      "registered_many": "{{count}} مسجّلاً",
+      "registered_other": "{{count}} مسجّل",
+      "meta": "{{time}} على {{platform}}",
+      "linked": "مرتبطة بموضوع {{topic}} في الخريطة",
+      "notLinked": "غير مرتبطة بموضوع في الخريطة",
+      "recording": "أضف التسجيل بعد انتهاء الجلسة",
+      "all": "كل جلساتي",
+      "none": "لا جلسة مجدولة. خطّط لواحدة لينضم إليها الطلاب.",
+      "endedNoRecording": "انتهت جلسة {{title}} بلا تسجيل. أضفه ليشاهدها من فاتته."
+    }
+  }
+}

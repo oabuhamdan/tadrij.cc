@@ -1,0 +1,26 @@
+/* O01 content column: header row, then the sections stacked with 20px between. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-inline-size: 0;
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.stale {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  opacity: 0.6;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
