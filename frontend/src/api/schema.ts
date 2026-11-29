@@ -544,26 +544,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/me/badges": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Badges
-         * @description The number shown on the side menu's "My live sessions".
-         */
-        get: operations["badges_api_me_badges_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/me/contributions": {
         parameters: {
             query?: never;
@@ -599,86 +579,6 @@ export interface paths {
          *     send rate limit.
          */
         post: operations["resend_contribution_api_me_contributions__contribution_id__resend_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/me/courses": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * My Courses
-         * @description One tab (`in_progress` or `completed`) of the account's courses and both counts.
-         */
-        get: operations["my_courses_api_me_courses_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/me/dashboard": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Dashboard
-         * @description Continue target, my paths, next session and the go-deeper suggestion.
-         */
-        get: operations["get_dashboard_api_me_dashboard_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/me/live/recordings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Recordings
-         * @description Ended registered sessions that have a recording, newest first.
-         */
-        get: operations["recordings_api_me_live_recordings_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/me/live/registrations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Registrations
-         * @description Registered sessions that have not ended, soonest first.
-         */
-        get: operations["registrations_api_me_live_registrations_get"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -793,26 +693,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/me/weekly-goal": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Put Weekly Goal
-         * @description Save the session account's weekly goal (2, 4 or 6 hours) and return this week.
-         */
-        put: operations["put_weekly_goal_api_me_weekly_goal_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/onboarding": {
         parameters: {
             query?: never;
@@ -869,6 +749,26 @@ export interface paths {
          * @description Header numbers, stats, links and nodes of the path being edited.
          */
         get: operations["get_editor_api_owner_paths__slug__editor_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/owner/paths/{slug}/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Overview
+         * @description What needs the owner, the KPIs, path health, stalled students and the next session.
+         */
+        get: operations["get_overview_api_owner_paths__slug__overview_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1205,6 +1105,49 @@ export interface components {
             message: string;
         };
         /**
+         * Kpi
+         * @description One overview card: the headline `value`, its `change` and the per-day `series`.
+         *
+         *     `change` is an absolute count when `change_is_percent` is false (accounts), else an integer
+         *     percent against the previous period, or None when that period had nothing to compare with.
+         */
+        app__admin_users__schemas__Kpi: {
+            /** Change */
+            change: number | null;
+            /** Change Is Percent */
+            change_is_percent: boolean;
+            /** Series */
+            series: number[];
+            /** Value */
+            value: number;
+        };
+        /**
+         * Overview
+         * @description Platform statistics for the last `days` days ending `today` (spec feature 4).
+         */
+        app__admin_users__schemas__Overview: {
+            attention: components["schemas"]["Attention"];
+            /** Daily */
+            daily: components["schemas"]["DailyPoint"][];
+            /** Days */
+            days: number;
+            kpis: components["schemas"]["OverviewKpis"];
+            /** Paths */
+            paths: components["schemas"]["PathHealth"][];
+            people: components["schemas"]["People"];
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+        };
+        /**
+         * OverviewDays
+         * @description The overview's period buttons: 7, 30 or 90 days.
+         * @enum {integer}
+         */
+        app__admin_users__schemas__OverviewDays: 7 | 30 | 90;
+        /**
          * OwnedPath
          * @description A path an account owns, through its trainer profile.
          */
@@ -1242,10 +1185,55 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
-         * TopicRef
-         * @description A topic named by slug and title.
+         * Kpi
+         * @description One headline number, its change over the period and a trend of 2 to 30 points.
          */
-        app__dashboard__schemas__TopicRef: {
+        app__owner_overview__schemas__Kpi: {
+            /** Change */
+            change: number | null;
+            /**
+             * Change Kind
+             * @enum {string}
+             */
+            change_kind: "count" | "share" | "points" | "percent";
+            /** Series */
+            series: number[];
+            /** Value */
+            value: number;
+        };
+        /**
+         * Overview
+         * @description The O01 screen.
+         */
+        app__owner_overview__schemas__Overview: {
+            at_risk: components["schemas"]["AtRisk"];
+            /** Attention */
+            attention: components["schemas"]["AttentionItem"][];
+            /** Days */
+            days: number;
+            /** Health */
+            health: components["schemas"]["StopHealth"][];
+            kpis: components["schemas"]["Kpis"];
+            next_session: components["schemas"]["SessionCard"] | null;
+            path: components["schemas"]["PathHeader"];
+            recent_ended_without_recording: components["schemas"]["EndedSession"] | null;
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+        };
+        /**
+         * OverviewDays
+         * @description The period buttons: 7, 30 or 90 days.
+         * @enum {integer}
+         */
+        app__owner_overview__schemas__OverviewDays: 7 | 30 | 90;
+        /**
+         * TopicRef
+         * @description A topic by slug and title.
+         */
+        app__owner_overview__schemas__TopicRef: {
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
@@ -1288,12 +1276,49 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
+         * AtRisk
+         * @description The stalled students: how many, and the longest idle.
+         */
+        AtRisk: {
+            /** Items */
+            items: components["schemas"]["AtRiskItem"][];
+            /** Total */
+            total: number;
+        };
+        /**
+         * AtRiskItem
+         * @description A stalled student: display name only.
+         */
+        AtRiskItem: {
+            /** Days Inactive */
+            days_inactive: number;
+            last_finished: components["schemas"]["LastFinished"];
+            /** Name */
+            name: string;
+            /** Student Id */
+            student_id: number;
+        };
+        /**
          * Attention
          * @description What waits for an admin decision.
          */
         Attention: {
             /** Courses In Review */
             courses_in_review: number;
+        };
+        /**
+         * AttentionItem
+         * @description One "needs your attention" tile; `detail` is set for `levels_to_update` only.
+         */
+        AttentionItem: {
+            /** Count */
+            count: number;
+            detail: components["schemas"]["LevelToUpdate"] | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "levels_to_update" | "students_stalled";
         };
         /**
          * CalendarWindow
@@ -1543,15 +1568,6 @@ export interface components {
             tracking: boolean;
         };
         /**
-         * CourseTrainer
-         * @description The trainer named under a course title.
-         */
-        CourseTrainer: {
-            name: components["schemas"]["Localized"];
-            /** Slug */
-            slug: string;
-        };
-        /**
          * CsrfTokenOut
          * @description The token to send back in `X-CSRF-Token`.
          */
@@ -1581,28 +1597,6 @@ export interface components {
             joined: number;
             /** Lessons Finished */
             lessons_finished: number;
-        };
-        /**
-         * Dashboard
-         * @description Everything the student's home shows (design S02, notes `n_S02`, `n_depth`).
-         */
-        Dashboard: {
-            deeper: components["schemas"]["Deeper"] | null;
-            focus: components["schemas"]["Focus"] | null;
-            next_session: components["schemas"]["MyLiveSession"] | null;
-            /** Paths */
-            paths: components["schemas"]["PathRow"][];
-            weekly: components["schemas"]["Weekly"];
-        };
-        /**
-         * Deeper
-         * @description The "Go deeper?" suggestion: a written level beyond the effective target.
-         */
-        Deeper: {
-            depth: components["schemas"]["Depth"];
-            path: components["schemas"]["LivePathRef"];
-            summary: components["schemas"]["Localized"];
-            topic: components["schemas"]["app__dashboard__schemas__TopicRef"];
         };
         /**
          * Depth
@@ -1687,25 +1681,25 @@ export interface components {
             unavailable_levels: number;
         };
         /**
+         * EndedSession
+         * @description A past session that still has no recording.
+         */
+        EndedSession: {
+            /**
+             * Ended At
+             * Format: date-time
+             */
+            ended_at: string;
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * Experience
          * @description How experienced the person is now (design screen S01, second question).
          * @enum {string}
          */
         Experience: "beginner" | "some" | "intermediate";
-        /**
-         * Focus
-         * @description The path the dashboard continues: target, progress, next step and the stop strip.
-         */
-        Focus: {
-            effective_target: components["schemas"]["Depth"];
-            next: components["schemas"]["NextStep"] | null;
-            path: components["schemas"]["LivePathRef"];
-            /** Percent */
-            percent: number;
-            /** Stops */
-            stops: components["schemas"]["Stop"][];
-            target: components["schemas"]["Depth"] | null;
-        };
         /**
          * ForkProgress
          * @description A fork, the branch heads (map order) and the head chosen (null before a choice).
@@ -1734,6 +1728,21 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /**
+         * Hint
+         * @description A rule-based explanation, rendered from a code by the frontend.
+         */
+        Hint: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "no_data" | "weak_level" | "healthy" | "watch";
+            /** Depth */
+            depth: number | null;
+            /** Rate */
+            rate: number | null;
         };
         /**
          * Hours
@@ -1772,21 +1781,14 @@ export interface components {
             trainer_slug?: string | null;
         };
         /**
-         * Kpi
-         * @description One overview card: the headline `value`, its `change` and the per-day `series`.
-         *
-         *     `change` is an absolute count when `change_is_percent` is false (accounts), else an integer
-         *     percent against the previous period, or None when that period had nothing to compare with.
+         * Kpis
+         * @description The four headline numbers.
          */
-        Kpi: {
-            /** Change */
-            change: number | null;
-            /** Change Is Percent */
-            change_is_percent: boolean;
-            /** Series */
-            series: number[];
-            /** Value */
-            value: number;
+        Kpis: {
+            active: components["schemas"]["app__owner_overview__schemas__Kpi"];
+            first_topic: components["schemas"]["app__owner_overview__schemas__Kpi"];
+            levels_finished: components["schemas"]["app__owner_overview__schemas__Kpi"];
+            students: components["schemas"]["app__owner_overview__schemas__Kpi"];
         };
         /**
          * LandingStats
@@ -1803,6 +1805,15 @@ export interface components {
             trainers: number;
         };
         /**
+         * LastFinished
+         * @description The last level a student finished.
+         */
+        LastFinished: {
+            /** Depth */
+            depth: number;
+            topic: components["schemas"]["app__owner_overview__schemas__TopicRef"];
+        };
+        /**
          * LessonItem
          * @description One lesson; `video_url` is null when the stored link is missing or not embeddable.
          */
@@ -1814,6 +1825,20 @@ export interface components {
             title: components["schemas"]["Localized"];
             /** Video Url */
             video_url: string | null;
+        };
+        /**
+         * LevelHealth
+         * @description One depth of a stop: whether it is written, who finished it, whether it loses learners.
+         */
+        LevelHealth: {
+            /** Depth */
+            depth: number;
+            /** Needs Update */
+            needs_update: boolean;
+            /** Offered */
+            offered: boolean;
+            /** Share */
+            share: number | null;
         };
         /**
          * LevelOut
@@ -1834,6 +1859,17 @@ export interface components {
             /** Resources */
             resources: components["schemas"]["ResourceOut"][];
             summary: components["schemas"]["Localized"];
+        };
+        /**
+         * LevelToUpdate
+         * @description The first level that loses learners: its topic, depth and continuation rate.
+         */
+        LevelToUpdate: {
+            /** Depth */
+            depth: number;
+            /** Rate */
+            rate: number;
+            topic: components["schemas"]["app__owner_overview__schemas__TopicRef"];
         };
         /**
          * LinkedTopic
@@ -2026,147 +2062,10 @@ export interface components {
             total: number;
         };
         /**
-         * MyCourse
-         * @description One tracked course with the student's progress (design S04 row).
-         */
-        MyCourse: {
-            /** Completed At */
-            completed_at: string | null;
-            /**
-             * Cover Kind
-             * @enum {string}
-             */
-            cover_kind: "web" | "js" | "git" | "react" | "node" | "sql" | "python" | "bi" | "mobile" | "deploy";
-            /** Finished Count */
-            finished_count: number;
-            /** Lesson Count */
-            lesson_count: number;
-            next_lesson: components["schemas"]["NextLesson"] | null;
-            /** Percent */
-            percent: number;
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-            /**
-             * Tracked At
-             * Format: date-time
-             */
-            tracked_at: string;
-            trainer: components["schemas"]["CourseTrainer"];
-        };
-        /**
-         * MyCoursesPage
-         * @description A page of one tab plus the counts of both tabs.
-         */
-        MyCoursesPage: {
-            counts: components["schemas"]["TabCounts"];
-            /** Items */
-            items: components["schemas"]["MyCourse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /**
-         * MyLiveSession
-         * @description One registered session (design S05 card); `join_url` only inside the join window.
-         */
-        MyLiveSession: {
-            /** Duration Minutes */
-            duration_minutes: number;
-            /**
-             * Ends At
-             * Format: date-time
-             */
-            ends_at: string;
-            /** Has Recording */
-            has_recording: boolean;
-            /**
-             * Join Opens At
-             * Format: date-time
-             */
-            join_opens_at: string;
-            /** Join Url */
-            join_url: string | null;
-            path: components["schemas"]["LivePathRef"];
-            /**
-             * Platform
-             * @enum {string}
-             */
-            platform: "zoom" | "teams";
-            /** Slug */
-            slug: string;
-            /**
-             * Starts At
-             * Format: date-time
-             */
-            starts_at: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "upcoming" | "starting_soon" | "live" | "ended";
-            title: components["schemas"]["Localized"];
-            trainer: components["schemas"]["MyLiveTrainer"];
-        };
-        /**
-         * MyLiveSessionsPage
-         * @description One page of the student's registered sessions or recordings.
-         */
-        MyLiveSessionsPage: {
-            /** Items */
-            items: components["schemas"]["MyLiveSession"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /**
-         * MyLiveTrainer
-         * @description The trainer named on a session card.
-         */
-        MyLiveTrainer: {
-            name: components["schemas"]["Localized"];
-            /** Slug */
-            slug: string;
-        };
-        /**
          * Neighbour
          * @description A node next to the topic on the route ("comes after" or "leads to").
          */
         Neighbour: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * NextLesson
-         * @description The first lesson the student has not finished.
-         */
-        NextLesson: {
-            /** Minutes */
-            minutes: number;
-            /** Position */
-            position: number;
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * NextStep
-         * @description Where "Continue" leads; `depth` and `hours` are null for a fork.
-         */
-        NextStep: {
-            depth: components["schemas"]["Depth"] | null;
-            /** Hours */
-            hours: number | null;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "topic" | "fork";
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
@@ -2225,40 +2124,14 @@ export interface components {
             skipped: boolean;
         };
         /**
-         * Overview
-         * @description Platform statistics for the last `days` days ending `today` (spec feature 4).
-         */
-        Overview: {
-            attention: components["schemas"]["Attention"];
-            /** Daily */
-            daily: components["schemas"]["DailyPoint"][];
-            /** Days */
-            days: number;
-            kpis: components["schemas"]["OverviewKpis"];
-            /** Paths */
-            paths: components["schemas"]["PathHealth"][];
-            people: components["schemas"]["People"];
-            /**
-             * Today
-             * Format: date
-             */
-            today: string;
-        };
-        /**
-         * OverviewDays
-         * @description The overview's period buttons: 7, 30 or 90 days.
-         * @enum {integer}
-         */
-        OverviewDays: 7 | 30 | 90;
-        /**
          * OverviewKpis
          * @description The four overview cards.
          */
         OverviewKpis: {
-            accounts: components["schemas"]["Kpi"];
-            courses_tracked: components["schemas"]["Kpi"];
-            joined: components["schemas"]["Kpi"];
-            lessons_finished: components["schemas"]["Kpi"];
+            accounts: components["schemas"]["app__admin_users__schemas__Kpi"];
+            courses_tracked: components["schemas"]["app__admin_users__schemas__Kpi"];
+            joined: components["schemas"]["app__admin_users__schemas__Kpi"];
+            lessons_finished: components["schemas"]["app__admin_users__schemas__Kpi"];
         };
         /**
          * OverviewStats
@@ -2416,6 +2289,22 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
+         * PathHeader
+         * @description The path being looked at.
+         */
+        PathHeader: {
+            /** Last Reviewed On */
+            last_reviewed_on: string | null;
+            /** Slug */
+            slug: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "coming_soon" | "live";
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * PathHealth
          * @description One row of the path-health table.
          */
@@ -2491,21 +2380,6 @@ export interface components {
          */
         PathOwner: {
             name: components["schemas"]["Localized"];
-        };
-        /**
-         * PathRow
-         * @description One row of "My paths".
-         */
-        PathRow: {
-            next_title: components["schemas"]["Localized"] | null;
-            /** Percent */
-            percent: number;
-            /** Slug */
-            slug: string;
-            /** Started Topics */
-            started_topics: number;
-            target: components["schemas"]["Depth"];
-            title: components["schemas"]["Localized"];
         };
         /**
          * People
@@ -2678,6 +2552,27 @@ export interface components {
             trainer: boolean;
         };
         /**
+         * SessionCard
+         * @description The owner's next live session on the path.
+         */
+        SessionCard: {
+            linked_topic: components["schemas"]["app__owner_overview__schemas__TopicRef"] | null;
+            /** Needs Recording */
+            needs_recording: boolean;
+            /** Platform */
+            platform: string;
+            /** Registered */
+            registered: number;
+            /** Slug */
+            slug: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * SessionLinked
          * @description What a session is linked to: its path and, optionally, a topic and a level.
          */
@@ -2755,26 +2650,24 @@ export interface components {
             topics: components["schemas"]["StopTopic"][];
         };
         /**
-         * Stop
-         * @description One stop of the five-stop strip; `percent` only on the current topic stop.
+         * StopHealth
+         * @description How the students fare on one topic stop.
          */
-        Stop: {
-            description: components["schemas"]["Localized"] | null;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "topic" | "fork" | "milestone";
-            /** Percent */
-            percent: number | null;
-            short_title: components["schemas"]["Localized"];
+        StopHealth: {
+            /** Essentials Share */
+            essentials_share: number;
+            hint: components["schemas"]["Hint"];
+            /** Levels */
+            levels: components["schemas"]["LevelHealth"][];
             /** Slug */
             slug: string;
+            /** Started */
+            started: number;
             /**
              * State
              * @enum {string}
              */
-            state: "done" | "current" | "next" | "later";
+            state: "good" | "watch" | "bad" | "no_data";
             title: components["schemas"]["Localized"];
         };
         /**
@@ -2787,14 +2680,6 @@ export interface components {
             slug: string;
         };
         /**
-         * StudentBadges
-         * @description Numbers on the student panel's side menu (design `PanelSide`).
-         */
-        StudentBadges: {
-            /** Live */
-            live: number;
-        };
-        /**
          * Suggestion
          * @description The path onboarding suggests; `matched` is false when the goal has no live path yet.
          */
@@ -2804,16 +2689,6 @@ export interface components {
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
-        };
-        /**
-         * TabCounts
-         * @description Both tab numbers, whichever tab is shown.
-         */
-        TabCounts: {
-            /** Completed */
-            completed: number;
-            /** In Progress */
-            in_progress: number;
         };
         /**
          * TargetForm
@@ -3002,37 +2877,6 @@ export interface components {
             /** Voted */
             voted: boolean;
         };
-        /**
-         * Weekly
-         * @description This week's goal: `saved` is false (and the goal 6) until the student first chooses.
-         */
-        Weekly: {
-            /**
-             * Ends At
-             * Format: date-time
-             */
-            ends_at: string;
-            /**
-             * Goal Hours
-             * @enum {integer}
-             */
-            goal_hours: 2 | 4 | 6;
-            /** Learned Minutes */
-            learned_minutes: number;
-            /** Saved */
-            saved: boolean;
-        };
-        /**
-         * WeeklyGoalForm
-         * @description Body of `PUT /api/me/weekly-goal`: 2, 4 or 6 hours, nothing else.
-         */
-        WeeklyGoalForm: {
-            /**
-             * Hours
-             * @enum {integer}
-             */
-            hours: 2 | 4 | 6;
-        };
     };
     responses: never;
     parameters: never;
@@ -3046,7 +2890,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Window length in days */
-                days?: components["schemas"]["OverviewDays"];
+                days?: components["schemas"]["app__admin_users__schemas__OverviewDays"];
             };
             header?: never;
             path?: never;
@@ -3060,7 +2904,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Overview"];
+                    "application/json": components["schemas"]["app__admin_users__schemas__Overview"];
                 };
             };
             /** @description Error envelope */
@@ -4039,35 +3883,6 @@ export interface operations {
             };
         };
     };
-    badges_api_me_badges_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StudentBadges"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
     list_my_contributions_api_me_contributions_get: {
         parameters: {
             query?: {
@@ -4123,132 +3938,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyContribution"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    my_courses_api_me_courses_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-                status?: "in_progress" | "completed";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MyCoursesPage"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    get_dashboard_api_me_dashboard_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Dashboard"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    recordings_api_me_live_recordings_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MyLiveSessionsPage"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    registrations_api_me_live_registrations_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MyLiveSessionsPage"];
                 };
             };
             /** @description Error envelope */
@@ -4490,39 +4179,6 @@ export interface operations {
             };
         };
     };
-    put_weekly_goal_api_me_weekly_goal_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["WeeklyGoalForm"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Weekly"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
     get_onboarding_api_onboarding_get: {
         parameters: {
             query?: never;
@@ -4644,6 +4300,58 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EditorOverview"];
+                };
+            };
+            /** @description forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_not_found (admin only) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_overview_api_owner_paths__slug__overview_get: {
+        parameters: {
+            query?: {
+                /** @description Period: 7, 30 or 90 days */
+                days?: components["schemas"]["app__owner_overview__schemas__OverviewDays"];
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__owner_overview__schemas__Overview"];
                 };
             };
             /** @description forbidden */

@@ -144,6 +144,17 @@ The path owner's text shown with a decision on a contribution (thanks, or why ch
 **Community link**:
 A link the path owner adds to the path (Discord, Telegram, WhatsApp, GitHub, YouTube or any URL); the only place follow-up with students happens. Shown at the top of that path's map.
 
+**Student of a path**:
+An account with a saved target depth on the path or at least one completed level on one of its topics. The owner sees such students' display name, join month and progress on their path, never their email (ADR 0009).
+_Avoid_: member, learner (when the count is meant)
+
+**Stalled student**:
+A student of a path who finished at least one level, whose last completion was 10 or more calendar days ago (Amman) and whose progress is under 100%. Shown to the owner as "may stop soon".
+_Avoid_: dropout, churned
+
+**Path health**:
+Per stop, the share of the students who started it that finished each level. A level needs an update when at least 3 students reached it and under half continue. Bands: 70% and over good, 50 to 69 watch, under 50 needs action.
+
 ### Support
 
 **Contact message**:
