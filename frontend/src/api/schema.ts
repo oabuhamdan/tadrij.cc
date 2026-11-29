@@ -937,6 +937,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/owner/paths/{slug}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Review Queue
+         * @description One tab of the path's contributions, oldest waiting first, with counts and history.
+         */
+        get: operations["get_review_queue_api_owner_paths__slug__review_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/owner/paths/{slug}/review/{contribution_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide
+         * @description Answer one waiting contribution (accept, ask for changes, duplicate, snooze, decline).
+         */
+        post: operations["decide_api_owner_paths__slug__review__contribution_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/owner/paths/{slug}/review/{contribution_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Undo
+         * @description Take back the caller's own last decision within 30 seconds.
+         */
+        post: operations["undo_api_owner_paths__slug__review__contribution_id__undo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/owner/paths/{slug}/students": {
         parameters: {
             query?: never;
@@ -1821,6 +1881,19 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
+         * DecisionIn
+         * @description An owner's answer; the note is plain text, an empty one counts as none.
+         */
+        DecisionIn: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "accept" | "request_changes" | "duplicate" | "snooze" | "decline";
+            /** Note */
+            note?: string | null;
+        };
+        /**
          * Deeper
          * @description The "Go deeper?" suggestion: a written level beyond the effective target.
          */
@@ -1850,6 +1923,21 @@ export interface components {
             portrait: ("p01" | "p02" | "p03" | "p04" | "p05" | "p06" | "p07" | "p08" | "p09" | "p10" | "p11" | "p12") | null;
             /** Slug */
             slug: string;
+        };
+        /**
+         * DuplicateHint
+         * @description The accepted contribution of the same topic that this one resembles.
+         */
+        DuplicateHint: {
+            /** Author Name */
+            author_name: string;
+            /**
+             * Decided At
+             * Format: date-time
+             */
+            decided_at: string;
+            /** Title */
+            title: string;
         };
         /**
          * EditorBlock300
@@ -3376,6 +3464,113 @@ export interface components {
             title: components["schemas"]["Localized"];
             /** Url */
             url: string | null;
+        };
+        /**
+         * ReviewAuthor
+         * @description Who sent the suggestion and how their earlier ones went.
+         */
+        ReviewAuthor: {
+            /** Accepted */
+            accepted: number;
+            /** Decided */
+            decided: number;
+            /** Name */
+            name: string;
+            /**
+             * Trust
+             * @enum {string}
+             */
+            trust: "new" | "trusted";
+        };
+        /**
+         * ReviewChecks
+         * @description What the server can honestly tell about a suggestion; the owner judges the rest.
+         */
+        ReviewChecks: {
+            /** Level Offered */
+            level_offered: boolean;
+            /** Not In Topic */
+            not_in_topic: boolean;
+            /** Secure Link */
+            secure_link: boolean;
+        };
+        /**
+         * ReviewItem
+         * @description One suggestion in the queue, with everything the detail card shows.
+         */
+        ReviewItem: {
+            author: components["schemas"]["ReviewAuthor"];
+            /** Can Undo */
+            can_undo: boolean;
+            checks: components["schemas"]["ReviewChecks"];
+            /**
+             * Cover Kind
+             * @enum {string}
+             */
+            cover_kind: "web" | "js" | "git" | "react" | "node" | "sql" | "python" | "bi" | "mobile" | "deploy";
+            /** Decided At */
+            decided_at: string | null;
+            /** Depth */
+            depth: number;
+            /** Id */
+            id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "article" | "video" | "exercise" | "book" | "cheatsheet";
+            /** Note */
+            note: string | null;
+            possible_duplicate: components["schemas"]["DuplicateHint"] | null;
+            /** Reason */
+            reason: string;
+            /** Snoozed Until */
+            snoozed_until: string | null;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            topic: components["schemas"]["ContributionTopicRef"];
+            /** Url */
+            url: string;
+            /**
+             * Waiting Since
+             * Format: date-time
+             */
+            waiting_since: string;
+        };
+        /**
+         * ReviewQueue
+         * @description A page of the chosen tab plus the numbers of the header and the tabs.
+         */
+        ReviewQueue: {
+            counts: components["schemas"]["ReviewTabCounts"];
+            /** Decided Today */
+            decided_today: number;
+            /** Items */
+            items: components["schemas"]["ReviewItem"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Review Days */
+            review_days: number | null;
+            /** Target Review Days */
+            target_review_days: number;
+            /** Total */
+            total: number;
+        };
+        /**
+         * ReviewTabCounts
+         * @description Rows per tab; they do not depend on the tab being read.
+         */
+        ReviewTabCounts: {
+            /** Done */
+            done: number;
+            /** Snoozed */
+            snoozed: number;
+            /** Waiting */
+            waiting: number;
         };
         /**
          * RoleCounts
@@ -5657,6 +5852,181 @@ export interface operations {
                 };
             };
             /** @description path_not_live */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_review_queue_api_owner_paths__slug__review_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                tab?: "waiting" | "snoozed" | "done";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewQueue"];
+                };
+            };
+            /** @description forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_not_found (admin only) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    decide_api_owner_paths__slug__review__contribution_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contribution_id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewItem"];
+                };
+            };
+            /** @description forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_not_found (admin only) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description not_waiting or not_undoable */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    undo_api_owner_paths__slug__review__contribution_id__undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contribution_id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewItem"];
+                };
+            };
+            /** @description forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_not_found (admin only) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description not_waiting or not_undoable */
             409: {
                 headers: {
                     [name: string]: unknown;
