@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.contributions.schemas import RAW_TEXT_LIMIT, Kind, TopicRef
+from app.contributions.schemas import RAW_TEXT_LIMIT, ContributionTopicRef, Kind
 from app.contributions.text import clean_text
 from app.core.pagination import Page
 from app.review.track_record import Trust
@@ -59,7 +59,7 @@ class ReviewItem(BaseModel):
     url: str
     reason: str
     depth: int
-    topic: TopicRef
+    topic: ContributionTopicRef
     author: ReviewAuthor
     waiting_since: datetime
     decided_at: datetime | None
@@ -71,7 +71,7 @@ class ReviewItem(BaseModel):
     can_undo: bool
 
 
-class TabCounts(BaseModel):
+class ReviewTabCounts(BaseModel):
     """Rows per tab; they do not depend on the tab being read."""
 
     model_config = ConfigDict(extra="forbid")
@@ -84,7 +84,7 @@ class TabCounts(BaseModel):
 class ReviewQueue(Page[ReviewItem]):
     """A page of the chosen tab plus the numbers of the header and the tabs."""
 
-    counts: TabCounts
+    counts: ReviewTabCounts
     decided_today: int
     review_days: int | None
     target_review_days: int

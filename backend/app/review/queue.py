@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from app.auth.models import Account
 from app.contributions import overview
 from app.contributions.models import Contribution
-from app.contributions.schemas import TopicRef
+from app.contributions.schemas import ContributionTopicRef
 from app.core import clock
 from app.core.i18n import Localized
 from app.review import rules
@@ -24,8 +24,8 @@ from app.review.schemas import (
     ReviewChecks,
     ReviewItem,
     ReviewQueue,
+    ReviewTabCounts,
     Tab,
-    TabCounts,
 )
 from app.review.track_record import TrackRecord, track_records
 from app.roadmap_map.models import TopicLevel
@@ -91,7 +91,7 @@ def review_queue(
     )
 
 
-def _counts(session: Session, path_id: int, now: datetime) -> TabCounts:
+def _counts(session: Session, path_id: int, now: datetime) -> ReviewTabCounts:
     def tally(condition: ColumnElement[bool]) -> ColumnElement[int]:
         return func.count(case((condition, 1)))
 
@@ -101,7 +101,7 @@ def _counts(session: Session, path_id: int, now: datetime) -> TabCounts:
         .join(Topic, Topic.id == Contribution.topic_id)
         .where(Topic.path_id == path_id, Contribution.hidden_at.is_(None))
     ).one()
-    return TabCounts(waiting=waiting, snoozed=snoozed, done=done)
+    return ReviewTabCounts(waiting=waiting, snoozed=snoozed, done=done)
 
 
 def _decided_today(session: Session, path_id: int) -> int:
@@ -166,7 +166,7 @@ def _item(
             "url": contribution.url,
             "reason": contribution.reason,
             "depth": contribution.depth,
-            "topic": TopicRef(
+            "topic": ContributionTopicRef(
                 slug=topic.slug, title=Localized(ar=topic.title_ar, en=topic.title_en)
             ),
             "author": ReviewAuthor(
