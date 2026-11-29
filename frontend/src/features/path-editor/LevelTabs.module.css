@@ -1,0 +1,63 @@
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-inline-size: 0;
+  padding: 14px 16px;
+  border: 2px solid var(--color-neutral-200);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-subtle);
+  color: var(--color-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-duration),
+    box-shadow var(--motion-duration);
+}
+
+.tab[aria-selected="true"] {
+  border-color: var(--color-brand);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-segment);
+}
+
+.name {
+  font-size: var(--font-size-lead);
+  overflow-wrap: anywhere;
+}
+
+.chip {
+  padding: 2px 8px;
+  border-radius: var(--radius-xs);
+  font-size: var(--font-size-micro);
+  font-weight: var(--font-weight-bold);
+}
+
+.unavailable {
+  background: var(--color-neutral-100);
+  color: var(--color-text-muted);
+}
+
+.complete {
+  background: var(--color-mist);
+  color: var(--color-brand-deep);
+}
+
+.needs_details {
+  background: var(--color-amber-soft);
+  color: var(--color-amber-text);
+}
+
+@media (width <= 520px) {
+  .tab {
+    padding: 10px;
+  }
+}

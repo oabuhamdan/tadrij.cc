@@ -141,5 +141,68 @@
       "topic_not_found": "That topic no longer exists. Reload the page.",
       "generic": "Could not save. Try again."
     }
+  },
+  "level": {
+    "title": "Levels",
+    "loading": "Loading the levels",
+    "error": {
+      "title": "Could not load the levels",
+      "body": "Your changes are saved. Try again."
+    },
+    "tabsLabel": "Level",
+    "state": {
+      "unavailable": "Not available",
+      "complete": "Complete",
+      "needs_details": "Needs details"
+    },
+    "offer": {
+      "on": "This level is available to students",
+      "off": "This level is not available yet",
+      "hint": "If it is off, students see \"More depth soon\".",
+      "label": "Offer this level"
+    },
+    "newLead": "Write the summary and the time to offer this level. It is saved as soon as both are valid.",
+    "about": {
+      "title": "About this level",
+      "summaryAr": "One-line summary (Arabic)",
+      "summaryEn": "One-line summary (English)",
+      "hours": "Estimated hours",
+      "hoursHint": "A whole number from 1 to 500."
+    },
+    "checklist": {
+      "heading": "To finish this level",
+      "add": "+ Condition",
+      "full": "A level has at most {{max}} conditions.",
+      "empty": "No conditions yet. Add what a student must do to finish this level.",
+      "lineLabel": "Condition {{n}}",
+      "ar": "Condition (Arabic)",
+      "en": "Condition (English)",
+      "remove": "Remove condition {{n}}"
+    },
+    "turnOff": {
+      "title": "Turn off \"{{name}}\"?",
+      "body_zero": "Its summary and conditions are deleted. Students lose their access to this level.",
+      "body_one": "Its summary and conditions are deleted, with {{count}} resource. This cannot be undone.",
+      "body_other": "Its summary and conditions are deleted, with {{count}} resources. This cannot be undone.",
+      "confirm": "Turn off",
+      "keep": "Keep it"
+    },
+    "errors": {
+      "text": {
+        "required": "Write this text.",
+        "too_long": "At most {{max}} characters."
+      },
+      "hours": {
+        "required": "Enter the hours.",
+        "out_of_range": "Enter a whole number from {{min}} to {{max}}."
+      },
+      "level_order": "Offer the level before this one first, and turn off a deeper level before this one.",
+      "level_has_progress": "Students have completed this level, so it cannot be turned off.",
+      "level_has_contributions": "Students have open contributions on this level. Answer them first.",
+      "level_not_found": "This level is not offered any more. Reload the page.",
+      "no_levels": "A fork or milestone has no levels.",
+      "topic_not_found": "That topic no longer exists. Reload the page.",
+      "generic": "Could not save. Try again."
+    }
   }
 }

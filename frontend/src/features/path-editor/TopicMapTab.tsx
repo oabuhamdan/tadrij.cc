@@ -6,6 +6,7 @@ import { Button } from "../../design-system";
 import { AddNodeModal } from "./AddNodeModal";
 import { EditorMap } from "./EditorMap";
 import { EditorNodeList } from "./EditorNodeList";
+import { LevelEditor } from "./LevelEditor";
 import styles from "./TopicMapTab.module.css";
 import { TopicHeader } from "./TopicHeader";
 import type { EditorNode, NodeKind } from "./topicRules";
@@ -67,6 +68,7 @@ export function TopicMapTab({ slug, nodes }: TopicMapTabProps) {
             nodes={nodes}
             onDeleted={() => { select(null); }}
           />
+          {selected.kind === "topic" ? <LevelEditor key={`levels-${selected.slug}`} slug={slug} topic={selected.slug} /> : null}
         </>
       ) : (
         <p className={styles.empty}>{t("map.empty")}</p>
