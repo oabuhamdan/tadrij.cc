@@ -17,6 +17,8 @@ import styles from "./ReviewPage.module.css";
 import { parseQueueTab, type QueueTab, type ReviewItem } from "./reviewTypes";
 import { moveSelection, openItem } from "./selection";
 import { useReviewQueue } from "./useReviewQueue";
+import { useDecisionFlow } from "./useDecisionFlow";
+import { useReviewShortcuts } from "./useReviewShortcuts";
 import { useSelectionKeys } from "./useSelectionKeys";
 
 interface ReviewForProps {
@@ -59,6 +61,18 @@ function ReviewFor({ slug, onWaiting }: ReviewForProps) {
     });
   }
 
+  const flow = useDecisionFlow({
+    slug,
+    current,
+    waiting,
+    onOpen: (id) => {
+      update((copy) => {
+        copy.set("open", String(id));
+      });
+    },
+  });
+  useReviewShortcuts(flow.press);
+
   useSelectionKeys((step) => {
     const target = moveSelection(waiting, current, step);
     if (target) open(target);
@@ -79,7 +93,7 @@ function ReviewFor({ slug, onWaiting }: ReviewForProps) {
       />
       <div className={styles.body}>
         <QueuePanel tab={tab} counts={latest.counts} list={tabQueue} currentId={current?.id ?? null} onTab={selectTab} onOpen={open} />
-        {current ? <ReviewDetail item={current} /> : <AllDone slug={slug} />}
+        {current ? <ReviewDetail item={current} flow={flow} /> : <AllDone slug={slug} />}
       </div>
     </div>
   );

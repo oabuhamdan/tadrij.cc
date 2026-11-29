@@ -3,19 +3,27 @@ import { useTranslation } from "react-i18next";
 import { Avatar, DEPTHS, Thumb } from "../../design-system";
 import { useLanguage } from "../../i18n/useLanguage";
 import { safeHttpsUrl } from "../roadmap-map/safeUrl";
+import { DecisionPanel } from "./DecisionPanel";
 import { ChecksGrid } from "./ChecksGrid";
 import { DuplicateWarning } from "./DuplicateWarning";
 import styles from "./ReviewDetail.module.css";
 import type { ReviewItem } from "./reviewTypes";
+import type { DecisionFlow } from "./useDecisionFlow";
 
-export function ReviewDetail({ item }: { item: ReviewItem }) {
+export function ReviewDetail({ item, flow }: { item: ReviewItem; flow: DecisionFlow }) {
   const { t } = useTranslation("review");
   const { lang } = useLanguage();
   const { author } = item;
   const level = t(`design-system:depth.${DEPTHS[item.depth - 1] ?? DEPTHS[0]}`);
   const topic = item.topic.title[lang];
   const href = safeHttpsUrl(item.url);
-  const history = author.decided === 0 ? t("detail.firstContribution") : t("detail.history", { accepted: author.accepted, decided: author.decided });
+  const history =
+    author.decided === 0
+      ? t("detail.firstContribution")
+      : t("detail.history", {
+          accepted: author.accepted,
+          decided: author.decided,
+        });
 
   return (
     <section className={styles.detail} aria-label={t("detail.label")}>
@@ -64,6 +72,7 @@ export function ReviewDetail({ item }: { item: ReviewItem }) {
 
       <ChecksGrid checks={item.checks} />
       {item.possible_duplicate ? <DuplicateWarning duplicate={item.possible_duplicate} /> : null}
+      <DecisionPanel flow={flow} />
     </section>
   );
 }

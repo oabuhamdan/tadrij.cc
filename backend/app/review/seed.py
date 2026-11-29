@@ -39,7 +39,7 @@ class Waiting:
 # design note: O06 queue (ages 2 days, 1 day, hours, today); levels exist in the seed
 WAITING = (
     Waiting(
-        "ahmad@masar.example",
+        "omar@masar.example",
         "javascript",
         3,
         "article",

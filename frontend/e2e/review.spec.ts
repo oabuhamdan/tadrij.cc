@@ -81,14 +81,21 @@ test("the owner sees the waiting queue, its detail and the duplicate warning", a
   await expect(page.getByRole("heading", { level: 1, name: copy.title })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("dir", lang === "ar" ? "rtl" : "ltr");
   const list = page.getByRole("region", { name: copy.queue });
-  for (const [tab, count] of [["waiting", waiting.counts.waiting], ["snoozed", waiting.counts.snoozed], ["done", waiting.counts.done]] as const) {
-    await expect(list.getByRole("tab", { name: new RegExp(`${copy[tab]}\\s*${count}`) })).toBeVisible();
+  for (const tab of ["waiting", "snoozed", "done"] as const) {
+    await expect(list.getByRole("tab", { name: new RegExp(`${copy[tab]}\\s*\\d+`) })).toBeVisible();
   }
   const rows = list.getByRole("button");
-  await expect(rows).toHaveCount(waiting.items.length);
+  // Another journey may answer its own rows meanwhile: the rows must match the waiting tab's own count.
+  await expect(rows.first()).toBeVisible();
+  const waitingTab = list.getByRole("tab", { name: new RegExp(copy.waiting) });
+  await expect
+    .poll(async () => Number(((await waitingTab.textContent()) ?? "").replace(/\D/g, "")) - (await rows.count()), { timeout: 20_000 })
+    .toBe(0);
   await expect(rows.first()).toHaveAttribute("aria-current", "true");
 
-  const detail = page.getByRole("region", { name: lang === "ar" ? "الاقتراح" : "Suggestion" });
+  const detail = page.getByRole("region", {
+    name: lang === "ar" ? "الاقتراح" : "Suggestion",
+  });
   await expect(detail.getByRole("heading", { level: 2, name: waiting.items[0]?.title })).toBeVisible();
   await expect(detail.getByRole("list", { name: copy.checks }).getByRole("listitem")).toHaveCount(3);
   const link = detail.getByRole("link", { name: new RegExp(copy.openLink) });
@@ -111,18 +118,32 @@ test("the owner sees the waiting queue, its detail and the duplicate warning", a
 test("the done tab lists decided rows that cannot be opened", async ({ page, lang }) => {
   const copy = COPY[lang];
   await signIn(page, lang, "layla@masar.example");
-  const done = await queue(page, "done");
   await page.goto("/owner/contributions");
   const list = page.getByRole("region", { name: copy.queue });
   await list.getByRole("tab", { name: new RegExp(copy.done) }).click();
   await expect(page).toHaveURL(/tab=done/);
-  await expect(list.getByRole("listitem")).toHaveCount(done.items.length);
+  // Another journey may decide rows meanwhile: compare with the API's current count.
+  await expect(list.getByRole("listitem").first()).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect
+    .poll(async () => (await queue(page, "done")).items.length - (await list.getByRole("listitem").count()), { timeout: 20_000 })
+    .toBe(0);
   await expect(list.getByRole("button")).toHaveCount(0);
   await expect(list.getByRole("tab", { name: new RegExp(copy.snoozed) })).toBeVisible();
-  if (done.counts.snoozed === 0) {
-    await list.getByRole("tab", { name: new RegExp(copy.snoozed) }).click();
-    await expect(list.getByText(copy.empty)).toBeVisible();
-  }
+  // Another journey may snooze rows meanwhile: the API's current snoozed tab says which one shows.
+  await list.getByRole("tab", { name: new RegExp(copy.snoozed) }).click();
+  await expect
+    .poll(
+      async () => {
+        const rowsShown = await list.getByRole("listitem").count();
+        const emptyShown = await list.getByText(copy.empty).count();
+        const expected = (await queue(page, "snoozed")).items.length;
+        return expected > 0 ? rowsShown === expected && emptyShown === 0 : rowsShown === 0 && emptyShown === 1;
+      },
+      { timeout: 20_000 },
+    )
+    .toBe(true);
 });
 
 test("the queue fits a phone without sideways page scroll", async ({ page, lang }) => {
@@ -130,7 +151,11 @@ test("the queue fits a phone without sideways page scroll", async ({ page, lang 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/owner/contributions");
   await expect(page.getByRole("heading", { level: 1, name: COPY[lang].title })).toBeVisible();
-  await expect(page.getByRole("region", { name: lang === "ar" ? "الاقتراح" : "Suggestion" })).toBeVisible();
+  await expect(
+    page.getByRole("region", {
+      name: lang === "ar" ? "الاقتراح" : "Suggestion",
+    }),
+  ).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });

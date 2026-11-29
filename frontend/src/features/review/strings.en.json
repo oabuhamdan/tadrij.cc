@@ -28,7 +28,12 @@
     "sentNow": "Today",
     "moreError": "More suggestions could not load. Try again.",
     "keys": {
-      "move": "Move"
+      "move": "Move",
+      "1": "Accept",
+      "2": "Changes",
+      "3": "Duplicate",
+      "H": "Later",
+      "Z": "Undo"
     }
   },
   "status": {
@@ -69,5 +74,31 @@
     "body": "You reviewed every suggestion. Each author sees the status in My contributions.",
     "seeAccepted": "See accepted ones on the site",
     "backToOverview": "Back to the overview"
+  },
+  "decide": {
+    "noteLabel": "Reason for the decision (shown with the status)",
+    "notePlaceholder": "For example: thanks, I added it after the main video.",
+    "noteHint": "An accepted note is also shown on the public card.",
+    "counter": "{{count}} / {{max}}",
+    "noteRequired": "Write a reason: the author will read it.",
+    "quick": {
+      "thanks": "Thanks, I added it as it is.",
+      "alternative": "Great, is there an alternative in Arabic?",
+      "link": "The link does not open for me, please send it again."
+    },
+    "accept": "Accept",
+    "request_changes": "Ask for changes",
+    "duplicate": "Duplicate",
+    "snooze": "Later",
+    "decline": "Does not fit the path, decline with a reason",
+    "handled": "Already handled",
+    "handledBody": "This suggestion was answered or changed in the meantime. The queue is up to date."
+  },
+  "toast": {
+    "accept": "Accepted, it will appear in the topic under {{author}}'s name",
+    "request_changes": "Changes asked from {{author}}",
+    "duplicate": "Marked as a duplicate",
+    "snooze": "Snoozed for a week, it will return to your inbox",
+    "decline": "Declined with your note"
   }
 }

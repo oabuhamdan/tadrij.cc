@@ -44,9 +44,18 @@ export function QueuePanel({ tab, counts, list, currentId, onTab, onOpen }: Queu
             />
           ))}
         </ul>
-        {list.isFetchNextPageError ? <p role="alert" className={styles.moreError}>{t("queue.moreError")}</p> : null}
+        {list.isFetchNextPageError ? (
+          <p role="alert" className={styles.moreError}>
+            {t("queue.moreError")}
+          </p>
+        ) : null}
         {list.hasNextPage ? (
-          <Button variant="secondary" size="sm" onClick={() => void list.fetchNextPage()} aria-disabled={list.isFetchingNextPage || undefined}>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => void list.fetchNextPage()}
+            aria-disabled={list.isFetchingNextPage || undefined}
+          >
             {list.isFetchingNextPage ? t("queue.loadingMore") : t("queue.showMore")}
           </Button>
         ) : null}
@@ -66,6 +75,12 @@ export function QueuePanel({ tab, counts, list, currentId, onTab, onOpen }: Queu
           <kbd>{"K"}</kbd>
           {t("queue.keys.move")}
         </span>
+        {(["1", "2", "3", "H", "Z"] as const).map((key) => (
+          <span key={key} className={styles.key}>
+            <kbd>{key}</kbd>
+            {t(`queue.keys.${key}`)}
+          </span>
+        ))}
       </div>
     </section>
   );
