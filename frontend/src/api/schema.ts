@@ -544,6 +544,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/badges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Badges
+         * @description The number shown on the side menu's "My live sessions".
+         */
+        get: operations["badges_api_me_badges_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/contributions": {
         parameters: {
             query?: never;
@@ -579,6 +599,86 @@ export interface paths {
          *     send rate limit.
          */
         post: operations["resend_contribution_api_me_contributions__contribution_id__resend_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Courses
+         * @description One tab (`in_progress` or `completed`) of the account's courses and both counts.
+         */
+        get: operations["my_courses_api_me_courses_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Dashboard
+         * @description Continue target, my paths, next session and the go-deeper suggestion.
+         */
+        get: operations["get_dashboard_api_me_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/live/recordings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recordings
+         * @description Ended registered sessions that have a recording, newest first.
+         */
+        get: operations["recordings_api_me_live_recordings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/live/registrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Registrations
+         * @description Registered sessions that have not ended, soonest first.
+         */
+        get: operations["registrations_api_me_live_registrations_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1182,6 +1282,15 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
+         * TopicRef
+         * @description A topic named by slug and title.
+         */
+        app__dashboard__schemas__TopicRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * OwnedPath
          * @description One path of the owner's picker.
          */
@@ -1511,6 +1620,15 @@ export interface components {
             tracking: boolean;
         };
         /**
+         * CourseTrainer
+         * @description The trainer named under a course title.
+         */
+        CourseTrainer: {
+            name: components["schemas"]["Localized"];
+            /** Slug */
+            slug: string;
+        };
+        /**
          * CsrfTokenOut
          * @description The token to send back in `X-CSRF-Token`.
          */
@@ -1540,6 +1658,27 @@ export interface components {
             joined: number;
             /** Lessons Finished */
             lessons_finished: number;
+        };
+        /**
+         * Dashboard
+         * @description Everything the student's home shows (design S02, notes `n_S02`, `n_depth`).
+         */
+        Dashboard: {
+            deeper: components["schemas"]["Deeper"] | null;
+            focus: components["schemas"]["Focus"] | null;
+            next_session: components["schemas"]["MyLiveSession"] | null;
+            /** Paths */
+            paths: components["schemas"]["PathRow"][];
+        };
+        /**
+         * Deeper
+         * @description The "Go deeper?" suggestion: a written level beyond the effective target.
+         */
+        Deeper: {
+            depth: components["schemas"]["Depth"];
+            path: components["schemas"]["LivePathRef"];
+            summary: components["schemas"]["Localized"];
+            topic: components["schemas"]["app__dashboard__schemas__TopicRef"];
         };
         /**
          * Depth
@@ -1643,6 +1782,20 @@ export interface components {
          * @enum {string}
          */
         Experience: "beginner" | "some" | "intermediate";
+        /**
+         * Focus
+         * @description The path the dashboard continues: target, progress, next step and the stop strip.
+         */
+        Focus: {
+            effective_target: components["schemas"]["Depth"];
+            next: components["schemas"]["NextStep"] | null;
+            path: components["schemas"]["LivePathRef"];
+            /** Percent */
+            percent: number;
+            /** Stops */
+            stops: components["schemas"]["Stop"][];
+            target: components["schemas"]["Depth"] | null;
+        };
         /**
          * ForkProgress
          * @description A fork, the branch heads (map order) and the head chosen (null before a choice).
@@ -2022,10 +2175,147 @@ export interface components {
             total: number;
         };
         /**
+         * MyCourse
+         * @description One tracked course with the student's progress (design S04 row).
+         */
+        MyCourse: {
+            /** Completed At */
+            completed_at: string | null;
+            /**
+             * Cover Kind
+             * @enum {string}
+             */
+            cover_kind: "web" | "js" | "git" | "react" | "node" | "sql" | "python" | "bi" | "mobile" | "deploy";
+            /** Finished Count */
+            finished_count: number;
+            /** Lesson Count */
+            lesson_count: number;
+            next_lesson: components["schemas"]["NextLesson"] | null;
+            /** Percent */
+            percent: number;
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+            /**
+             * Tracked At
+             * Format: date-time
+             */
+            tracked_at: string;
+            trainer: components["schemas"]["CourseTrainer"];
+        };
+        /**
+         * MyCoursesPage
+         * @description A page of one tab plus the counts of both tabs.
+         */
+        MyCoursesPage: {
+            counts: components["schemas"]["TabCounts"];
+            /** Items */
+            items: components["schemas"]["MyCourse"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /**
+         * MyLiveSession
+         * @description One registered session (design S05 card); `join_url` only inside the join window.
+         */
+        MyLiveSession: {
+            /** Duration Minutes */
+            duration_minutes: number;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** Has Recording */
+            has_recording: boolean;
+            /**
+             * Join Opens At
+             * Format: date-time
+             */
+            join_opens_at: string;
+            /** Join Url */
+            join_url: string | null;
+            path: components["schemas"]["LivePathRef"];
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "zoom" | "teams";
+            /** Slug */
+            slug: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "upcoming" | "starting_soon" | "live" | "ended";
+            title: components["schemas"]["Localized"];
+            trainer: components["schemas"]["MyLiveTrainer"];
+        };
+        /**
+         * MyLiveSessionsPage
+         * @description One page of the student's registered sessions or recordings.
+         */
+        MyLiveSessionsPage: {
+            /** Items */
+            items: components["schemas"]["MyLiveSession"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /**
+         * MyLiveTrainer
+         * @description The trainer named on a session card.
+         */
+        MyLiveTrainer: {
+            name: components["schemas"]["Localized"];
+            /** Slug */
+            slug: string;
+        };
+        /**
          * Neighbour
          * @description A node next to the topic on the route ("comes after" or "leads to").
          */
         Neighbour: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * NextLesson
+         * @description The first lesson the student has not finished.
+         */
+        NextLesson: {
+            /** Minutes */
+            minutes: number;
+            /** Position */
+            position: number;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * NextStep
+         * @description Where "Continue" leads; `depth` and `hours` are null for a fork.
+         */
+        NextStep: {
+            depth: components["schemas"]["Depth"] | null;
+            /** Hours */
+            hours: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "topic" | "fork";
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
@@ -2546,6 +2836,21 @@ export interface components {
             name: components["schemas"]["Localized"];
         };
         /**
+         * PathRow
+         * @description One row of "My paths".
+         */
+        PathRow: {
+            next_title: components["schemas"]["Localized"] | null;
+            /** Percent */
+            percent: number;
+            /** Slug */
+            slug: string;
+            /** Started Topics */
+            started_topics: number;
+            target: components["schemas"]["Depth"];
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * People
          * @description "Who is on Masar": the directory's role counts under their overview names.
          */
@@ -2814,6 +3119,29 @@ export interface components {
             topics: components["schemas"]["StopTopic"][];
         };
         /**
+         * Stop
+         * @description One stop of the five-stop strip; `percent` only on the current topic stop.
+         */
+        Stop: {
+            description: components["schemas"]["Localized"] | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "topic" | "fork" | "milestone";
+            /** Percent */
+            percent: number | null;
+            short_title: components["schemas"]["Localized"];
+            /** Slug */
+            slug: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "done" | "current" | "next" | "later";
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * StopHealth
          * @description How the students fare on one topic stop.
          */
@@ -2844,6 +3172,14 @@ export interface components {
             slug: string;
         };
         /**
+         * StudentBadges
+         * @description Numbers on the student panel's side menu (design `PanelSide`).
+         */
+        StudentBadges: {
+            /** Live */
+            live: number;
+        };
+        /**
          * Suggestion
          * @description The path onboarding suggests; `matched` is false when the goal has no live path yet.
          */
@@ -2853,6 +3189,16 @@ export interface components {
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
+        };
+        /**
+         * TabCounts
+         * @description Both tab numbers, whichever tab is shown.
+         */
+        TabCounts: {
+            /** Completed */
+            completed: number;
+            /** In Progress */
+            in_progress: number;
         };
         /**
          * TargetForm
@@ -4047,6 +4393,35 @@ export interface operations {
             };
         };
     };
+    badges_api_me_badges_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentBadges"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     list_my_contributions_api_me_contributions_get: {
         parameters: {
             query?: {
@@ -4102,6 +4477,132 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyContribution"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    my_courses_api_me_courses_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                status?: "in_progress" | "completed";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyCoursesPage"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_dashboard_api_me_dashboard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    recordings_api_me_live_recordings_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyLiveSessionsPage"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    registrations_api_me_live_registrations_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyLiveSessionsPage"];
                 };
             };
             /** @description Error envelope */
