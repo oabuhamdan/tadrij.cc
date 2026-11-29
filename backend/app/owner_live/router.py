@@ -12,6 +12,7 @@ from app.owner_live import service
 from app.owner_live.schemas import (
     OwnerLiveChangeBody,
     OwnerLiveOptions,
+    OwnerLiveRecordingBody,
     OwnerLiveScheduleBody,
     OwnerLiveSession,
 )
@@ -25,7 +26,10 @@ _DENIED: dict[int | str, dict[str, Any]] = {
     404: {"model": ApiErrorBody, "description": "path_not_found (admin) or session_not_found"},
 }
 _INVALID: dict[int | str, dict[str, Any]] = {
-    409: {"model": ApiErrorBody, "description": "session_ended or path_has_no_owner"},
+    409: {
+        "model": ApiErrorBody,
+        "description": "session_ended, session_not_ended, path_has_no_owner",
+    },
     422: {"model": ApiErrorBody, "description": "validation_error and the schedule codes"},
 }
 
@@ -68,3 +72,19 @@ def cancel_session(session: SessionDep, path: EditablePathDep, session_slug: str
     """Delete a session that has not ended, with its registrations."""
     service.cancel(session, path.id, session_slug, clock.now())
     return Response(status_code=204)
+
+
+@router.put("/sessions/{session_slug}/recording", responses={**_DENIED, **_INVALID})
+def set_recording(
+    session: SessionDep, path: EditablePathDep, session_slug: str, body: OwnerLiveRecordingBody
+) -> OwnerLiveSession:
+    """Add or replace the recording link of an ended session."""
+    return service.set_recording(session, path.id, session_slug, body.recording_url, clock.now())
+
+
+@router.delete("/sessions/{session_slug}/recording", responses=_DENIED)
+def clear_recording(
+    session: SessionDep, path: EditablePathDep, session_slug: str
+) -> OwnerLiveSession:
+    """Remove the recording link of a session (any time; nothing to remove is fine)."""
+    return service.clear_recording(session, path.id, session_slug, clock.now())

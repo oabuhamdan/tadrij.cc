@@ -15,6 +15,7 @@ from app.core.errors import ApiError
 from app.core.i18n import Localized
 from app.core.media import InvalidUserUrlError, validate_user_url
 from app.core.pagination import Page
+from app.live import recordings
 from app.live.models import LEVELS, LiveRegistration, LiveSession
 from app.live.states import session_status
 from app.owner_live.schemas import (
@@ -340,3 +341,43 @@ def cancel(session: Session, path_id: int, session_slug: str, now: datetime) -> 
     live = _find(session, path_id, session_slug)
     _refuse_ended(live, now)
     session.execute(delete(LiveSession).where(LiveSession.id == live.id))
+
+
+def recording_link(url: str) -> str:
+    """The normalized https recording link when it is a supported video link whose embed host
+    is allowed; else 422 `invalid_url` on `recording_url`. Same check as the public embed."""
+    try:
+        normalized = validate_user_url(url)
+    except InvalidUserUrlError:
+        raise _refuse(422, "invalid_url", "Enter a valid video link.", "recording_url") from None
+    if recordings.embed_url(normalized) is None:
+        raise _refuse(422, "invalid_url", "Enter a YouTube or Vimeo link.", "recording_url")
+    return normalized
+
+
+def set_recording(
+    session: Session, path_id: int, session_slug: str, url: str, now: datetime
+) -> OwnerLiveSession:
+    """Store the recording link of an ended session (409 `session_not_ended` before the end);
+    the same link again changes nothing."""
+    live = _find(session, path_id, session_slug)
+    if now < live.starts_at + timedelta(minutes=live.duration_minutes):
+        raise _refuse(409, "session_not_ended", "The session has not ended yet.")
+    link = recording_link(url)
+    if live.recording_url != link:
+        live.recording_url = link
+        live.updated_at = now
+        session.flush()
+    return _one(session, path_id, live.slug, now)
+
+
+def clear_recording(
+    session: Session, path_id: int, session_slug: str, now: datetime
+) -> OwnerLiveSession:
+    """Remove the recording link; allowed at any time and when there is none."""
+    live = _find(session, path_id, session_slug)
+    if live.recording_url is not None:
+        live.recording_url = None
+        live.updated_at = now
+        session.flush()
+    return _one(session, path_id, live.slug, now)

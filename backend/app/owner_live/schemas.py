@@ -23,6 +23,8 @@ OwnerLiveLevel = Literal["essentials", "practitioner", "mastery"]
 
 MAX_TITLE_LENGTH = 120
 MAX_URL_LENGTH = 2048
+# Longer input is still answered with 422 `invalid_url` (not `validation_error`) up to this cap.
+MAX_RECORDING_INPUT_LENGTH = 4096
 _CLOCK_TIME = re.compile(r"([01]\d|2[0-3]):[0-5]\d")
 _SLUG = r"^[a-z0-9]+(-[a-z0-9]+)*$"
 
@@ -91,7 +93,7 @@ class OwnerLiveRecordingBody(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    recording_url: _JoinUrl
+    recording_url: Annotated[str, Field(max_length=MAX_RECORDING_INPUT_LENGTH)]
 
 
 class OwnerLiveTopicRef(BaseModel):

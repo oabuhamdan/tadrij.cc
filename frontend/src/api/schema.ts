@@ -945,6 +945,30 @@ export interface paths {
         patch: operations["update_session_api_owner_paths__slug__live_sessions__session_slug__patch"];
         trace?: never;
     };
+    "/api/owner/paths/{slug}/live/sessions/{session_slug}/recording": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Recording
+         * @description Add or replace the recording link of an ended session.
+         */
+        put: operations["set_recording_api_owner_paths__slug__live_sessions__session_slug__recording_put"];
+        post?: never;
+        /**
+         * Clear Recording
+         * @description Remove the recording link of a session (any time; nothing to remove is fine).
+         */
+        delete: operations["clear_recording_api_owner_paths__slug__live_sessions__session_slug__recording_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/owner/paths/{slug}/overview": {
         parameters: {
             query?: never;
@@ -2557,6 +2581,14 @@ export interface components {
         OwnerLiveOptions: {
             /** Topics */
             topics: components["schemas"]["OwnerLiveTopicOption"][];
+        };
+        /**
+         * OwnerLiveRecordingBody
+         * @description The recording link of an ended session.
+         */
+        OwnerLiveRecordingBody: {
+            /** Recording Url */
+            recording_url: string;
         };
         /**
          * OwnerLiveScheduleBody
@@ -5433,7 +5465,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description session_ended or path_has_no_owner */
+            /** @description session_ended, session_not_ended, path_has_no_owner */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5499,7 +5531,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description session_ended or path_has_no_owner */
+            /** @description session_ended, session_not_ended, path_has_no_owner */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5571,7 +5603,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description session_ended or path_has_no_owner */
+            /** @description session_ended, session_not_ended, path_has_no_owner */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5582,6 +5614,128 @@ export interface operations {
             };
             /** @description validation_error and the schedule codes */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    set_recording_api_owner_paths__slug__live_sessions__session_slug__recording_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_slug: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnerLiveRecordingBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerLiveSession"];
+                };
+            };
+            /** @description forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_not_found (admin) or session_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description session_ended, session_not_ended, path_has_no_owner */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description validation_error and the schedule codes */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    clear_recording_api_owner_paths__slug__live_sessions__session_slug__recording_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_slug: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerLiveSession"];
+                };
+            };
+            /** @description forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_not_found (admin) or session_not_found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
