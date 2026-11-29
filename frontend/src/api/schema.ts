@@ -877,19 +877,19 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/owner/paths/{slug}/links": {
+    "/api/owner/paths/{slug}/live/options": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
         /**
-         * Put Links
-         * @description Replace the path's links with the list sent; the list order is the button order.
+         * Get Options
+         * @description Topics of the path with their written levels, for the schedule form.
          */
-        put: operations["put_links_api_owner_paths__slug__links_put"];
+        get: operations["get_options_api_owner_paths__slug__live_options_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -897,7 +897,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/owner/paths/{slug}/overview": {
+    "/api/owner/paths/{slug}/live/sessions": {
         parameters: {
             query?: never;
             header?: never;
@@ -905,16 +905,44 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Overview
-         * @description What needs the owner, the KPIs, path health, stalled students and the next session.
+         * List Sessions
+         * @description The path's sessions: not ended first (soonest first), then ended (newest first).
          */
-        get: operations["get_overview_api_owner_paths__slug__overview_get"];
+        get: operations["list_sessions_api_owner_paths__slug__live_sessions_get"];
         put?: never;
-        post?: never;
+        /**
+         * Schedule Session
+         * @description Schedule a session taught by the path's owner profile.
+         */
+        post: operations["schedule_session_api_owner_paths__slug__live_sessions_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/owner/paths/{slug}/live/sessions/{session_slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Cancel Session
+         * @description Delete a session that has not ended, with its registrations.
+         */
+        delete: operations["cancel_session_api_owner_paths__slug__live_sessions__session_slug__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Session
+         * @description Change the fields sent of a session that has not ended.
+         */
+        patch: operations["update_session_api_owner_paths__slug__live_sessions__session_slug__patch"];
         trace?: never;
     };
     "/api/owner/paths/{slug}/publish": {
@@ -932,238 +960,6 @@ export interface paths {
          */
         post: operations["publish_path_api_owner_paths__slug__publish_post"];
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/owner/paths/{slug}/review": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Review Queue
-         * @description One tab of the path's contributions, oldest waiting first, with counts and history.
-         */
-        get: operations["get_review_queue_api_owner_paths__slug__review_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/owner/paths/{slug}/review/{contribution_id}/decision": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Decide
-         * @description Answer one waiting contribution (accept, ask for changes, duplicate, snooze, decline).
-         */
-        post: operations["decide_api_owner_paths__slug__review__contribution_id__decision_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/owner/paths/{slug}/review/{contribution_id}/undo": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Undo
-         * @description Take back the caller's own last decision within 30 seconds.
-         */
-        post: operations["undo_api_owner_paths__slug__review__contribution_id__undo_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/owner/paths/{slug}/students": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Students
-         * @description The path's students (names and progress only), oldest last activity first.
-         */
-        get: operations["list_students_api_owner_paths__slug__students_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/owner/paths/{slug}/students/{student_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Student
-         * @description One student's route position, weekly activity and hint; 404 `student_not_found`.
-         */
-        get: operations["get_student_api_owner_paths__slug__students__student_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/owner/paths/{slug}/topics": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Create Topic
-         * @description Add a topic, fork or milestone after its parent; existing nodes never move.
-         */
-        post: operations["create_topic_api_owner_paths__slug__topics_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/owner/paths/{slug}/topics/{topic_slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Delete Topic
-         * @description Remove a node that nothing comes after; its levels and resources go with it.
-         */
-        delete: operations["delete_topic_api_owner_paths__slug__topics__topic_slug__delete"];
-        options?: never;
-        head?: never;
-        /**
-         * Update Topic
-         * @description Rename a node or replace what it comes after; returns every node (steps may change).
-         */
-        patch: operations["update_topic_api_owner_paths__slug__topics__topic_slug__patch"];
-        trace?: never;
-    };
-    "/api/owner/paths/{slug}/topics/{topic_slug}/editor": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Topic Editor
-         * @description A topic with its three levels, checklists and resources for the level editor.
-         */
-        get: operations["get_topic_editor_api_owner_paths__slug__topics__topic_slug__editor_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/owner/paths/{slug}/topics/{topic_slug}/levels/{depth}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Put Level
-         * @description Offer a level or update its summary, hours and checklist; outcomes stay.
-         */
-        put: operations["put_level_api_owner_paths__slug__topics__topic_slug__levels__depth__put"];
-        post?: never;
-        /**
-         * Delete Level
-         * @description Turn a level off with its checklist, outcomes and resources (guarded like a topic).
-         */
-        delete: operations["delete_level_api_owner_paths__slug__topics__topic_slug__levels__depth__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/owner/paths/{slug}/topics/{topic_slug}/levels/{depth}/resources": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Create Resource
-         * @description Append a resource to an offered level.
-         */
-        post: operations["create_resource_api_owner_paths__slug__topics__topic_slug__levels__depth__resources_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/owner/paths/{slug}/topics/{topic_slug}/levels/{depth}/resources/{resource_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Replace Resource
-         * @description Replace a resource's fields, steps and links; id and position stay.
-         */
-        put: operations["replace_resource_api_owner_paths__slug__topics__topic_slug__levels__depth__resources__resource_id__put"];
-        post?: never;
-        /**
-         * Delete Resource
-         * @description Remove a resource; later ones move up to close the gap.
-         */
-        delete: operations["delete_resource_api_owner_paths__slug__topics__topic_slug__levels__depth__resources__resource_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1458,18 +1254,9 @@ export interface components {
             /** Is Self */
             is_self: boolean;
             /** Paths */
-            paths: components["schemas"]["AdminUserOwnedPath"][];
+            paths: components["schemas"]["app__admin_users__schemas__OwnedPath"][];
             /** Roles */
             roles: ("admin" | "trainer" | "owner" | "student")[];
-        };
-        /**
-         * AdminUserOwnedPath
-         * @description A path an account owns, through its trainer profile.
-         */
-        AdminUserOwnedPath: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
         };
         /**
          * ApiErrorBody
@@ -1486,27 +1273,87 @@ export interface components {
             message: string;
         };
         /**
-         * AtRisk
-         * @description The stalled students: how many, and the longest idle.
+         * OwnedPath
+         * @description A path an account owns, through its trainer profile.
          */
-        AtRisk: {
-            /** Items */
-            items: components["schemas"]["AtRiskItem"][];
-            /** Total */
-            total: number;
+        app__admin_users__schemas__OwnedPath: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
         };
         /**
-         * AtRiskItem
-         * @description A stalled student: display name only.
+         * PathRef
+         * @description The path a contribution belongs to, with its owner's name for the note (null if none).
          */
-        AtRiskItem: {
-            /** Days Inactive */
-            days_inactive: number;
-            last_finished: components["schemas"]["LastFinished"];
-            /** Name */
-            name: string;
-            /** Student Id */
-            student_id: number;
+        app__contributions__schemas__PathRef: {
+            owner_name?: components["schemas"]["Localized"] | null;
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * TopicRef
+         * @description The topic a contribution belongs to.
+         */
+        app__contributions__schemas__TopicRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * PathRef
+         * @description A path named by its slug and title.
+         */
+        app__courses__schemas__PathRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * TopicRef
+         * @description A topic named by slug and title.
+         */
+        app__dashboard__schemas__TopicRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * OwnedPath
+         * @description One path of the owner's picker.
+         */
+        app__path_editor__schemas__OwnedPath: {
+            /** Slug */
+            slug: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "coming_soon" | "live";
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * OwnedPath
+         * @description A live path a trainer owns, as the profile's "path she owns" card shows it.
+         */
+        app__trainers__schemas__OwnedPath: {
+            /** Slug */
+            slug: string;
+            summary: components["schemas"]["Localized"];
+            title: components["schemas"]["Localized"];
+            /** Topic Count */
+            topic_count: number;
+            /** Topics */
+            topics: components["schemas"]["app__trainers__schemas__TopicRef"][];
+        };
+        /**
+         * TopicRef
+         * @description A topic stop of an owned path, by title only.
+         */
+        app__trainers__schemas__TopicRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
         };
         /**
          * Attention
@@ -1515,20 +1362,6 @@ export interface components {
         Attention: {
             /** Courses In Review */
             courses_in_review: number;
-        };
-        /**
-         * AttentionItem
-         * @description One "needs your attention" tile; `detail` is set for `levels_to_update` only.
-         */
-        AttentionItem: {
-            /** Count */
-            count: number;
-            detail: components["schemas"]["LevelToUpdate"] | null;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "levels_to_update" | "students_stalled";
         };
         /**
          * CalendarWindow
@@ -1581,7 +1414,7 @@ export interface components {
             note: string | null;
             /** Title */
             title: string;
-            topic: components["schemas"]["ContributionTopicRef"];
+            topic: components["schemas"]["app__contributions__schemas__TopicRef"];
             /** Url */
             url: string;
             /** Useful Count */
@@ -1702,25 +1535,6 @@ export interface components {
             url: string;
         };
         /**
-         * ContributionPathRef
-         * @description The path a contribution belongs to, with its owner's name for the note (null if none).
-         */
-        ContributionPathRef: {
-            owner_name?: components["schemas"]["Localized"] | null;
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * ContributionTopicRef
-         * @description The topic a contribution belongs to.
-         */
-        ContributionTopicRef: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
          * CourseCard
          * @description One course in the catalogue; `path` is the first path the course feeds, if any.
          */
@@ -1734,7 +1548,7 @@ export interface components {
             duration_minutes: number;
             /** Lesson Count */
             lesson_count: number;
-            path: components["schemas"]["CoursePathRef"] | null;
+            path: components["schemas"]["app__courses__schemas__PathRef"] | null;
             /** Slug */
             slug: string;
             summary: components["schemas"]["Localized"];
@@ -1760,7 +1574,7 @@ export interface components {
             lessons: components["schemas"]["LessonItem"][];
             /** Parts */
             parts: components["schemas"]["Part"][];
-            path: components["schemas"]["CoursePathRef"] | null;
+            path: components["schemas"]["app__courses__schemas__PathRef"] | null;
             /** Slug */
             slug: string;
             summary: components["schemas"]["Localized"];
@@ -1774,15 +1588,6 @@ export interface components {
         CoursePath: {
             /** Course Count */
             course_count: number;
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * CoursePathRef
-         * @description A path named by its slug and title.
-         */
-        CoursePathRef: {
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
@@ -1813,20 +1618,6 @@ export interface components {
             name: components["schemas"]["Localized"];
             /** Slug */
             slug: string;
-        };
-        /**
-         * CreateTopicBody
-         * @description Add a topic, fork or milestone after `comes_after` (null only for the first topic).
-         */
-        CreateTopicBody: {
-            /** Comes After */
-            comes_after?: string | null;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "topic" | "fork" | "milestone";
-            title: components["schemas"]["TopicTitle"];
         };
         /**
          * CsrfTokenOut
@@ -1872,28 +1663,6 @@ export interface components {
             weekly: components["schemas"]["Weekly"];
         };
         /**
-         * DashboardTopicRef
-         * @description A topic named by slug and title.
-         */
-        DashboardTopicRef: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * DecisionIn
-         * @description An owner's answer; the note is plain text, an empty one counts as none.
-         */
-        DecisionIn: {
-            /**
-             * Decision
-             * @enum {string}
-             */
-            decision: "accept" | "request_changes" | "duplicate" | "snooze" | "decline";
-            /** Note */
-            note?: string | null;
-        };
-        /**
          * Deeper
          * @description The "Go deeper?" suggestion: a written level beyond the effective target.
          */
@@ -1901,7 +1670,7 @@ export interface components {
             depth: components["schemas"]["Depth"];
             path: components["schemas"]["LivePathRef"];
             summary: components["schemas"]["Localized"];
-            topic: components["schemas"]["DashboardTopicRef"];
+            topic: components["schemas"]["app__dashboard__schemas__TopicRef"];
         };
         /**
          * Depth
@@ -1916,98 +1685,13 @@ export interface components {
          */
         DetailTrainer: {
             name: components["schemas"]["Localized"];
-            owns_path: components["schemas"]["CoursePathRef"] | null;
+            owns_path: components["schemas"]["app__courses__schemas__PathRef"] | null;
             /** Photo Url */
             photo_url: string | null;
             /** Portrait */
             portrait: ("p01" | "p02" | "p03" | "p04" | "p05" | "p06" | "p07" | "p08" | "p09" | "p10" | "p11" | "p12") | null;
             /** Slug */
             slug: string;
-        };
-        /**
-         * DuplicateHint
-         * @description The accepted contribution of the same topic that this one resembles.
-         */
-        DuplicateHint: {
-            /** Author Name */
-            author_name: string;
-            /**
-             * Decided At
-             * Format: date-time
-             */
-            decided_at: string;
-            /** Title */
-            title: string;
-        };
-        /**
-         * EditorBlock300
-         * @description A text in both languages, each 1..300 characters.
-         */
-        EditorBlock300: {
-            /** Ar */
-            ar: string;
-            /** En */
-            en: string;
-        };
-        /**
-         * EditorLine80
-         * @description A one-line text in both languages, each 1..80 characters.
-         */
-        EditorLine80: {
-            /** Ar */
-            ar: string;
-            /** En */
-            en: string;
-        };
-        /**
-         * EditorLine160
-         * @description A one-line text in both languages, each 1..160 characters.
-         */
-        EditorLine160: {
-            /** Ar */
-            ar: string;
-            /** En */
-            en: string;
-        };
-        /**
-         * EditorLine200
-         * @description A one-line text in both languages, each 1..200 characters.
-         */
-        EditorLine200: {
-            /** Ar */
-            ar: string;
-            /** En */
-            en: string;
-        };
-        /**
-         * EditorMaybeBlock300
-         * @description An optional text, 1..300 characters per language when filled.
-         */
-        EditorMaybeBlock300: {
-            /** Ar */
-            ar?: string | null;
-            /** En */
-            en?: string | null;
-        };
-        /**
-         * EditorMaybeBlock500
-         * @description An optional text, 1..500 characters per language when filled.
-         */
-        EditorMaybeBlock500: {
-            /** Ar */
-            ar?: string | null;
-            /** En */
-            en?: string | null;
-        };
-        /**
-         * EditorMaybeLine160
-         * @description An optional one-line text, 1..160 characters per language when filled.
-         */
-        EditorMaybeLine160: {
-            /** Ar */
-            ar?: string | null;
-            /** En */
-            en?: string | null;
         };
         /**
          * EditorNode
@@ -2030,14 +1714,6 @@ export interface components {
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
-        };
-        /**
-         * EditorNodesOut
-         * @description The whole path's nodes in route order (steps may change when a node moves).
-         */
-        EditorNodesOut: {
-            /** Topics */
-            topics: components["schemas"]["EditorNode"][];
         };
         /**
          * EditorOverview
@@ -2065,20 +1741,6 @@ export interface components {
             topics: components["schemas"]["EditorNode"][];
         };
         /**
-         * EditorOwnedPath
-         * @description One path of the owner's picker.
-         */
-        EditorOwnedPath: {
-            /** Slug */
-            slug: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "draft" | "coming_soon" | "live";
-            title: components["schemas"]["Localized"];
-        };
-        /**
          * EditorStats
          * @description The four stat chips (counts over `topic` nodes).
          */
@@ -2091,20 +1753,6 @@ export interface components {
             topics: number;
             /** Unavailable Levels */
             unavailable_levels: number;
-        };
-        /**
-         * EndedSession
-         * @description A past session that still has no recording.
-         */
-        EndedSession: {
-            /**
-             * Ended At
-             * Format: date-time
-             */
-            ended_at: string;
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
         };
         /**
          * Experience
@@ -2154,21 +1802,6 @@ export interface components {
              * @constant
              */
             status: "ok";
-        };
-        /**
-         * Hint
-         * @description A rule-based explanation, rendered from a code by the frontend.
-         */
-        Hint: {
-            /**
-             * Code
-             * @enum {string}
-             */
-            code: "no_data" | "weak_level" | "healthy" | "watch";
-            /** Depth */
-            depth: number | null;
-            /** Rate */
-            rate: number | null;
         };
         /**
          * Hours
@@ -2224,16 +1857,6 @@ export interface components {
             value: number;
         };
         /**
-         * Kpis
-         * @description The four headline numbers.
-         */
-        Kpis: {
-            active: components["schemas"]["OwnerKpi"];
-            first_topic: components["schemas"]["OwnerKpi"];
-            levels_finished: components["schemas"]["OwnerKpi"];
-            students: components["schemas"]["OwnerKpi"];
-        };
-        /**
          * LandingStats
          * @description Platform counts: open paths, stops on them, and their trainers (all distinct).
          *
@@ -2248,15 +1871,6 @@ export interface components {
             trainers: number;
         };
         /**
-         * LastFinished
-         * @description The last level a student finished.
-         */
-        LastFinished: {
-            /** Depth */
-            depth: number;
-            topic: components["schemas"]["OwnerTopicRef"];
-        };
-        /**
          * LessonItem
          * @description One lesson; `video_url` is null when the stored link is missing or not embeddable.
          */
@@ -2268,56 +1882,6 @@ export interface components {
             title: components["schemas"]["Localized"];
             /** Video Url */
             video_url: string | null;
-        };
-        /**
-         * LevelBody
-         * @description Create or update one level: summary, hours and the whole checklist (replaced).
-         */
-        LevelBody: {
-            /** Checklist */
-            checklist: components["schemas"]["EditorLine200"][];
-            /** Hours */
-            hours: number;
-            summary: components["schemas"]["EditorBlock300"];
-        };
-        /**
-         * LevelEdit
-         * @description One of the three depths of a topic; an unoffered depth has no texts and no resources.
-         */
-        LevelEdit: {
-            /** Checklist */
-            checklist: components["schemas"]["Localized"][];
-            /**
-             * Depth
-             * @enum {integer}
-             */
-            depth: 1 | 2 | 3;
-            /** Hours */
-            hours: number | null;
-            /** Offered */
-            offered: boolean;
-            /** Resources */
-            resources: components["schemas"]["ResourceEdit"][];
-            /**
-             * State
-             * @enum {string}
-             */
-            state: "unavailable" | "complete" | "needs_details";
-            summary: components["schemas"]["Localized"] | null;
-        };
-        /**
-         * LevelHealth
-         * @description One depth of a stop: whether it is written, who finished it, whether it loses learners.
-         */
-        LevelHealth: {
-            /** Depth */
-            depth: number;
-            /** Needs Update */
-            needs_update: boolean;
-            /** Offered */
-            offered: boolean;
-            /** Share */
-            share: number | null;
         };
         /**
          * LevelOut
@@ -2340,17 +1904,6 @@ export interface components {
             summary: components["schemas"]["Localized"];
         };
         /**
-         * LevelToUpdate
-         * @description The first level that loses learners: its topic, depth and continuation rate.
-         */
-        LevelToUpdate: {
-            /** Depth */
-            depth: number;
-            /** Rate */
-            rate: number;
-            topic: components["schemas"]["OwnerTopicRef"];
-        };
-        /**
          * LinkedTopic
          * @description The topic a session is about, by slug and title.
          */
@@ -2358,16 +1911,6 @@ export interface components {
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
-        };
-        /**
-         * LinkLabelEdit
-         * @description A link label in both languages, each 1..80 characters after trimming.
-         */
-        LinkLabelEdit: {
-            /** Ar */
-            ar: string;
-            /** En */
-            en: string;
         };
         /**
          * LivePathRef
@@ -2515,7 +2058,7 @@ export interface components {
             kind: "article" | "video" | "exercise" | "book" | "cheatsheet";
             /** Note */
             note: string | null;
-            path: components["schemas"]["ContributionPathRef"];
+            path: components["schemas"]["app__contributions__schemas__PathRef"];
             /** Reason */
             reason: string;
             /** Resubmitted At */
@@ -2529,7 +2072,7 @@ export interface components {
             submitted_at: string;
             /** Title */
             title: string;
-            topic: components["schemas"]["ContributionTopicRef"];
+            topic: components["schemas"]["app__contributions__schemas__TopicRef"];
             /** Url */
             url: string;
             /** Useful Count */
@@ -2822,179 +2365,131 @@ export interface components {
             slug: string;
         };
         /**
-         * OwnerKpi
-         * @description One headline number, its change over the period and a trend of 2 to 30 points.
+         * OwnerLiveChangeBody
+         * @description A partial edit: only the fields sent change; `topic: null` also clears the level.
          */
-        OwnerKpi: {
-            /** Change */
-            change: number | null;
-            /**
-             * Change Kind
-             * @enum {string}
-             */
-            change_kind: "count" | "share" | "points" | "percent";
-            /** Series */
-            series: number[];
-            /** Value */
-            value: number;
+        OwnerLiveChangeBody: {
+            /** Date */
+            date?: string | null;
+            /** Duration Minutes */
+            duration_minutes?: number | null;
+            /** Join Url */
+            join_url?: string | null;
+            /** Level */
+            level?: ("essentials" | "practitioner" | "mastery") | null;
+            /** Platform */
+            platform?: ("zoom" | "teams") | null;
+            /** Time */
+            time?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Topic */
+            topic?: string | null;
         };
         /**
-         * OwnerOverview
-         * @description The O01 screen.
+         * OwnerLiveOptions
+         * @description The topic and level choices of the schedule form, in route order.
          */
-        OwnerOverview: {
-            at_risk: components["schemas"]["AtRisk"];
-            /** Attention */
-            attention: components["schemas"]["AttentionItem"][];
-            /** Days */
-            days: number;
-            /** Health */
-            health: components["schemas"]["StopHealth"][];
-            kpis: components["schemas"]["Kpis"];
-            next_session: components["schemas"]["SessionCard"] | null;
-            path: components["schemas"]["PathHeader"];
-            recent_ended_without_recording: components["schemas"]["EndedSession"] | null;
+        OwnerLiveOptions: {
+            /** Topics */
+            topics: components["schemas"]["OwnerLiveTopicOption"][];
+        };
+        /**
+         * OwnerLiveScheduleBody
+         * @description What the owner sends to schedule a session; the date and time are in the platform zone.
+         */
+        OwnerLiveScheduleBody: {
             /**
-             * Today
+             * Date
              * Format: date
              */
-            today: string;
-        };
-        /**
-         * OwnerOverviewDays
-         * @description The period buttons: 7, 30 or 90 days.
-         * @enum {integer}
-         */
-        OwnerOverviewDays: 7 | 30 | 90;
-        /**
-         * OwnerStudentCounts
-         * @description How many students each group holds; they ignore the chosen group and the search.
-         */
-        OwnerStudentCounts: {
-            /** Active */
-            active: number;
-            /** All */
-            all: number;
-            /** New */
-            new: number;
-            /** Risk */
-            risk: number;
-        };
-        /**
-         * OwnerStudentDetail
-         * @description The side panel: the row plus route position, eight weeks of activity and a hint.
-         */
-        OwnerStudentDetail: {
-            /** Active Weeks */
-            active_weeks: number;
-            /** Days Inactive */
-            days_inactive: number | null;
+            date: string;
+            /** Duration Minutes */
+            duration_minutes: number;
+            /** Join Url */
+            join_url: string;
+            /** Level */
+            level?: ("essentials" | "practitioner" | "mastery") | null;
             /**
-             * Flag
+             * Platform
              * @enum {string}
              */
-            flag: "risk" | "new" | "active" | "steady";
-            hint: components["schemas"]["OwnerStudentHint"];
+            platform: "zoom" | "teams";
             /**
-             * Joined On
+             * Time
+             * Format: time
+             */
+            time: string;
+            /** Title */
+            title: string;
+            /** Topic */
+            topic?: string | null;
+        };
+        /**
+         * OwnerLiveSession
+         * @description A session as its owner sees it, with the private join link and the registrations count.
+         */
+        OwnerLiveSession: {
+            /**
+             * Date
              * Format: date
              */
-            joined_on: string;
-            /** Last Activity On */
-            last_activity_on: string | null;
-            last_finished: components["schemas"]["LastFinished"] | null;
-            /** Name */
-            name: string;
-            /** Percent */
-            percent: number;
-            /** Stops */
-            stops: components["schemas"]["OwnerStudentStop"][];
-            /** Student Id */
-            student_id: number;
-            /** Target Depth */
-            target_depth: number;
-            /** Weeks */
-            weeks: number[];
-        };
-        /**
-         * OwnerStudentHint
-         * @description A rule-based note about the student, rendered from a code by the frontend.
-         */
-        OwnerStudentHint: {
+            date: string;
+            /** Duration Minutes */
+            duration_minutes: number;
             /**
-             * Code
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** Has Recording */
+            has_recording: boolean;
+            /** Join Url */
+            join_url: string;
+            /** Level */
+            level: ("essentials" | "practitioner" | "mastery") | null;
+            /**
+             * Platform
              * @enum {string}
              */
-            code: "finished" | "stalled" | "not_started" | "steady" | "quiet";
-            /** Days */
-            days: number | null;
-            /** Depth */
-            depth: number | null;
-            topic: components["schemas"]["OwnerTopicRef"] | null;
-        };
-        /**
-         * OwnerStudentPage
-         * @description One page of students with the group counts.
-         */
-        OwnerStudentPage: {
-            counts: components["schemas"]["OwnerStudentCounts"];
-            /** Items */
-            items: components["schemas"]["OwnerStudentRow"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /**
-         * OwnerStudentRow
-         * @description One line of the students table.
-         */
-        OwnerStudentRow: {
-            /** Days Inactive */
-            days_inactive: number | null;
-            /**
-             * Flag
-             * @enum {string}
-             */
-            flag: "risk" | "new" | "active" | "steady";
-            /**
-             * Joined On
-             * Format: date
-             */
-            joined_on: string;
-            /** Last Activity On */
-            last_activity_on: string | null;
-            last_finished: components["schemas"]["LastFinished"] | null;
-            /** Name */
-            name: string;
-            /** Percent */
-            percent: number;
-            /** Student Id */
-            student_id: number;
-            /** Target Depth */
-            target_depth: number;
-        };
-        /**
-         * OwnerStudentStop
-         * @description One counted topic on the student's route and where the student stands on it.
-         */
-        OwnerStudentStop: {
+            platform: "zoom" | "teams";
+            /** Recording Url */
+            recording_url: string | null;
+            /** Registrations */
+            registrations: number;
             /** Slug */
             slug: string;
             /**
-             * State
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Status
              * @enum {string}
              */
-            state: "done" | "current" | "todo";
+            status: "upcoming" | "starting_soon" | "live" | "ended";
+            /** Time */
+            time: string;
+            title: components["schemas"]["Localized"];
+            topic: components["schemas"]["OwnerLiveTopicRef"] | null;
+        };
+        /**
+         * OwnerLiveTopicOption
+         * @description A topic of the path with the levels written for it.
+         */
+        OwnerLiveTopicOption: {
+            /** Levels */
+            levels: ("essentials" | "practitioner" | "mastery")[];
+            /** Slug */
+            slug: string;
             title: components["schemas"]["Localized"];
         };
         /**
-         * OwnerTopicRef
+         * OwnerLiveTopicRef
          * @description A topic by slug and title.
          */
-        OwnerTopicRef: {
+        OwnerLiveTopicRef: {
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
@@ -3010,10 +2505,10 @@ export interface components {
             /** Total */
             total: number;
         };
-        /** Page[EditorOwnedPath] */
-        Page_EditorOwnedPath_: {
+        /** Page[LiveSessionCard] */
+        Page_LiveSessionCard_: {
             /** Items */
-            items: components["schemas"]["EditorOwnedPath"][];
+            items: components["schemas"]["LiveSessionCard"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -3021,10 +2516,21 @@ export interface components {
             /** Total */
             total: number;
         };
-        /** Page[LiveSessionCard] */
-        Page_LiveSessionCard_: {
+        /** Page[OwnedPath] */
+        Page_OwnedPath_: {
             /** Items */
-            items: components["schemas"]["LiveSessionCard"][];
+            items: components["schemas"]["app__path_editor__schemas__OwnedPath"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[OwnerLiveSession] */
+        Page_OwnerLiveSession_: {
+            /** Items */
+            items: components["schemas"]["OwnerLiveSession"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -3087,8 +2593,8 @@ export interface components {
         Part: {
             /** Levels */
             levels: ("essentials" | "practitioner" | "mastery")[];
-            path: components["schemas"]["CoursePathRef"];
-            topic: components["schemas"]["CoursePathRef"];
+            path: components["schemas"]["app__courses__schemas__PathRef"];
+            topic: components["schemas"]["app__courses__schemas__PathRef"];
         };
         /**
          * PathCard
@@ -3119,22 +2625,6 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
-         * PathHeader
-         * @description The path being looked at.
-         */
-        PathHeader: {
-            /** Last Reviewed On */
-            last_reviewed_on: string | null;
-            /** Slug */
-            slug: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "draft" | "coming_soon" | "live";
-            title: components["schemas"]["Localized"];
-        };
-        /**
          * PathHealth
          * @description One row of the path-health table.
          */
@@ -3153,20 +2643,6 @@ export interface components {
             topic_count: number;
         };
         /**
-         * PathLinkEdit
-         * @description One link of the path as the editor sends and receives it; its list order is its position.
-         */
-        PathLinkEdit: {
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "discord" | "telegram" | "whatsapp" | "github" | "youtube" | "link";
-            label: components["schemas"]["LinkLabelEdit"];
-            /** Url */
-            url: string;
-        };
-        /**
          * PathLinkOut
          * @description One community link of the path's owner, opened in a new tab.
          */
@@ -3179,22 +2655,6 @@ export interface components {
             label: components["schemas"]["Localized"];
             /** Url */
             url: string;
-        };
-        /**
-         * PathLinksBody
-         * @description Request body: the whole list of links, 0 to 10.
-         */
-        PathLinksBody: {
-            /** Links */
-            links: components["schemas"]["PathLinkEdit"][];
-        };
-        /**
-         * PathLinksOut
-         * @description Response: the saved links in order.
-         */
-        PathLinksOut: {
-            /** Links */
-            links: components["schemas"]["PathLinkEdit"][];
         };
         /**
          * PathMap
@@ -3232,7 +2692,7 @@ export interface components {
             /** Top Contributors */
             top_contributors: components["schemas"]["TopContributor"][];
             /** Topics */
-            topics: components["schemas"]["ContributionTopicRef"][];
+            topics: components["schemas"]["app__contributions__schemas__TopicRef"][];
         };
         /**
          * PathOwner
@@ -3361,80 +2821,6 @@ export interface components {
             registered: boolean;
         };
         /**
-         * ResourceBody
-         * @description Create or replace a resource; `url` is required unless the kind is `project`.
-         */
-        ResourceBody: {
-            about?: components["schemas"]["EditorMaybeBlock500"] | null;
-            done_when?: components["schemas"]["EditorMaybeBlock300"] | null;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "video" | "article" | "book" | "project";
-            /**
-             * Links
-             * @default []
-             */
-            links: components["schemas"]["ResourceLinkBody"][];
-            meta?: components["schemas"]["EditorMaybeLine160"] | null;
-            /**
-             * Steps
-             * @default []
-             */
-            steps: components["schemas"]["EditorLine200"][];
-            tip?: components["schemas"]["EditorMaybeBlock300"] | null;
-            title: components["schemas"]["EditorLine160"];
-            /** Url */
-            url?: string | null;
-        };
-        /**
-         * ResourceEdit
-         * @description A resource with every field and its readiness (`complete`, `detail_count` 0..5).
-         */
-        ResourceEdit: {
-            about: components["schemas"]["Localized"] | null;
-            /** Complete */
-            complete: boolean;
-            /** Detail Count */
-            detail_count: number;
-            done_when: components["schemas"]["Localized"] | null;
-            /** Id */
-            id: number;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "video" | "article" | "book" | "project";
-            /** Links */
-            links: components["schemas"]["ResourceLinkEdit"][];
-            meta: components["schemas"]["Localized"] | null;
-            /** Steps */
-            steps: components["schemas"]["Localized"][];
-            tip: components["schemas"]["Localized"] | null;
-            title: components["schemas"]["Localized"];
-            /** Url */
-            url: string | null;
-        };
-        /**
-         * ResourceLinkBody
-         * @description One extra labelled link of a resource's details.
-         */
-        ResourceLinkBody: {
-            label: components["schemas"]["EditorLine80"];
-            /** Url */
-            url: string;
-        };
-        /**
-         * ResourceLinkEdit
-         * @description An extra link of a resource as the editor shows it.
-         */
-        ResourceLinkEdit: {
-            label: components["schemas"]["Localized"];
-            /** Url */
-            url: string;
-        };
-        /**
          * ResourceLinkOut
          * @description An extra labelled https link in a resource's details.
          */
@@ -3464,113 +2850,6 @@ export interface components {
             title: components["schemas"]["Localized"];
             /** Url */
             url: string | null;
-        };
-        /**
-         * ReviewAuthor
-         * @description Who sent the suggestion and how their earlier ones went.
-         */
-        ReviewAuthor: {
-            /** Accepted */
-            accepted: number;
-            /** Decided */
-            decided: number;
-            /** Name */
-            name: string;
-            /**
-             * Trust
-             * @enum {string}
-             */
-            trust: "new" | "trusted";
-        };
-        /**
-         * ReviewChecks
-         * @description What the server can honestly tell about a suggestion; the owner judges the rest.
-         */
-        ReviewChecks: {
-            /** Level Offered */
-            level_offered: boolean;
-            /** Not In Topic */
-            not_in_topic: boolean;
-            /** Secure Link */
-            secure_link: boolean;
-        };
-        /**
-         * ReviewItem
-         * @description One suggestion in the queue, with everything the detail card shows.
-         */
-        ReviewItem: {
-            author: components["schemas"]["ReviewAuthor"];
-            /** Can Undo */
-            can_undo: boolean;
-            checks: components["schemas"]["ReviewChecks"];
-            /**
-             * Cover Kind
-             * @enum {string}
-             */
-            cover_kind: "web" | "js" | "git" | "react" | "node" | "sql" | "python" | "bi" | "mobile" | "deploy";
-            /** Decided At */
-            decided_at: string | null;
-            /** Depth */
-            depth: number;
-            /** Id */
-            id: number;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "article" | "video" | "exercise" | "book" | "cheatsheet";
-            /** Note */
-            note: string | null;
-            possible_duplicate: components["schemas"]["DuplicateHint"] | null;
-            /** Reason */
-            reason: string;
-            /** Snoozed Until */
-            snoozed_until: string | null;
-            /** Status */
-            status: string;
-            /** Title */
-            title: string;
-            topic: components["schemas"]["ContributionTopicRef"];
-            /** Url */
-            url: string;
-            /**
-             * Waiting Since
-             * Format: date-time
-             */
-            waiting_since: string;
-        };
-        /**
-         * ReviewQueue
-         * @description A page of the chosen tab plus the numbers of the header and the tabs.
-         */
-        ReviewQueue: {
-            counts: components["schemas"]["ReviewTabCounts"];
-            /** Decided Today */
-            decided_today: number;
-            /** Items */
-            items: components["schemas"]["ReviewItem"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Review Days */
-            review_days: number | null;
-            /** Target Review Days */
-            target_review_days: number;
-            /** Total */
-            total: number;
-        };
-        /**
-         * ReviewTabCounts
-         * @description Rows per tab; they do not depend on the tab being read.
-         */
-        ReviewTabCounts: {
-            /** Done */
-            done: number;
-            /** Snoozed */
-            snoozed: number;
-            /** Waiting */
-            waiting: number;
         };
         /**
          * RoleCounts
@@ -3606,27 +2885,6 @@ export interface components {
             admin: boolean;
             /** Trainer */
             trainer: boolean;
-        };
-        /**
-         * SessionCard
-         * @description The owner's next live session on the path.
-         */
-        SessionCard: {
-            linked_topic: components["schemas"]["OwnerTopicRef"] | null;
-            /** Needs Recording */
-            needs_recording: boolean;
-            /** Platform */
-            platform: string;
-            /** Registered */
-            registered: number;
-            /** Slug */
-            slug: string;
-            /**
-             * Starts At
-             * Format: date-time
-             */
-            starts_at: string;
-            title: components["schemas"]["Localized"];
         };
         /**
          * SessionLinked
@@ -3726,27 +2984,6 @@ export interface components {
              * @enum {string}
              */
             state: "done" | "current" | "next" | "later";
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * StopHealth
-         * @description How the students fare on one topic stop.
-         */
-        StopHealth: {
-            /** Essentials Share */
-            essentials_share: number;
-            hint: components["schemas"]["Hint"];
-            /** Levels */
-            levels: components["schemas"]["LevelHealth"][];
-            /** Slug */
-            slug: string;
-            /** Started */
-            started: number;
-            /**
-             * State
-             * @enum {string}
-             */
-            state: "good" | "watch" | "bad" | "no_data";
             title: components["schemas"]["Localized"];
         };
         /**
@@ -3869,34 +3106,6 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
-         * TopicEditorOut
-         * @description A topic with its three levels for the level editor; `levels` is empty for a fork.
-         */
-        TopicEditorOut: {
-            /** Comes After */
-            comes_after: components["schemas"]["ParentRef"][];
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "topic" | "fork" | "milestone";
-            /** Levels */
-            levels: components["schemas"]["LevelEdit"][];
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * TopicTitle
-         * @description A node title in both languages, each 1..120 characters after trimming.
-         */
-        TopicTitle: {
-            /** Ar */
-            ar: string;
-            /** En */
-            en: string;
-        };
-        /**
          * TrainerCard
          * @description One trainer in the directory.
          */
@@ -3933,20 +3142,6 @@ export interface components {
             url: string;
         };
         /**
-         * TrainerOwnedPath
-         * @description A live path a trainer owns, as the profile's "path she owns" card shows it.
-         */
-        TrainerOwnedPath: {
-            /** Slug */
-            slug: string;
-            summary: components["schemas"]["Localized"];
-            title: components["schemas"]["Localized"];
-            /** Topic Count */
-            topic_count: number;
-            /** Topics */
-            topics: components["schemas"]["TrainerTopicRef"][];
-        };
-        /**
          * TrainerProfile
          * @description One trainer's public profile (P10).
          */
@@ -3958,7 +3153,7 @@ export interface components {
             links: components["schemas"]["TrainerLinkOut"][];
             name: components["schemas"]["Localized"];
             /** Owned Paths */
-            owned_paths: components["schemas"]["TrainerOwnedPath"][];
+            owned_paths: components["schemas"]["app__trainers__schemas__OwnedPath"][];
             /** Photo Url */
             photo_url: string | null;
             /** Portrait */
@@ -3973,25 +3168,6 @@ export interface components {
             specialty: "frontend" | "backend" | "data" | "devops";
             /** Years Experience */
             years_experience: number | null;
-        };
-        /**
-         * TrainerTopicRef
-         * @description A topic stop of an owned path, by title only.
-         */
-        TrainerTopicRef: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * UpdateTopicBody
-         * @description Rename and/or re-parent a node; an absent field stays, `comes_after: null` makes it
-         *     the first topic.
-         */
-        UpdateTopicBody: {
-            /** Comes After */
-            comes_after?: string | null;
-            title?: components["schemas"]["TopicTitle"] | null;
         };
         /**
          * UserPage
@@ -5636,7 +4812,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Page_EditorOwnedPath_"];
+                    "application/json": components["schemas"]["Page_OwnedPath_"];
                 };
             };
             /** @description forbidden */
@@ -5708,7 +4884,7 @@ export interface operations {
             };
         };
     };
-    put_links_api_owner_paths__slug__links_put: {
+    get_options_api_owner_paths__slug__live_options_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -5717,11 +4893,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PathLinksBody"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -5729,7 +4901,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PathLinksOut"];
+                    "application/json": components["schemas"]["OwnerLiveOptions"];
                 };
             };
             /** @description forbidden */
@@ -5741,7 +4913,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description path_not_found (admin only) */
+            /** @description path_not_found (admin) or session_not_found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -5761,11 +4933,11 @@ export interface operations {
             };
         };
     };
-    get_overview_api_owner_paths__slug__overview_get: {
+    list_sessions_api_owner_paths__slug__live_sessions_get: {
         parameters: {
             query?: {
-                /** @description Period: 7, 30 or 90 days */
-                days?: components["schemas"]["OwnerOverviewDays"];
+                limit?: number;
+                offset?: number;
             };
             header?: never;
             path: {
@@ -5781,7 +4953,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OwnerOverview"];
+                    "application/json": components["schemas"]["Page_OwnerLiveSession_"];
                 };
             };
             /** @description forbidden */
@@ -5793,8 +4965,217 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description path_not_found (admin only) */
+            /** @description path_not_found (admin) or session_not_found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    schedule_session_api_owner_paths__slug__live_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnerLiveScheduleBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerLiveSession"];
+                };
+            };
+            /** @description forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_not_found (admin) or session_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description session_ended or path_has_no_owner */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description validation_error and the schedule codes */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    cancel_session_api_owner_paths__slug__live_sessions__session_slug__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_slug: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_not_found (admin) or session_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description session_ended or path_has_no_owner */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description validation_error and the schedule codes */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    update_session_api_owner_paths__slug__live_sessions__session_slug__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_slug: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnerLiveChangeBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerLiveSession"];
+                };
+            };
+            /** @description forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_not_found (admin) or session_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description session_ended or path_has_no_owner */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description validation_error and the schedule codes */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5853,802 +5234,6 @@ export interface operations {
             };
             /** @description path_not_live */
             409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    get_review_queue_api_owner_paths__slug__review_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-                tab?: "waiting" | "snoozed" | "done";
-            };
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReviewQueue"];
-                };
-            };
-            /** @description forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description path_not_found (admin only) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    decide_api_owner_paths__slug__review__contribution_id__decision_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                contribution_id: number;
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DecisionIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReviewItem"];
-                };
-            };
-            /** @description forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description path_not_found (admin only) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description not_waiting or not_undoable */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    undo_api_owner_paths__slug__review__contribution_id__undo_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                contribution_id: number;
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReviewItem"];
-                };
-            };
-            /** @description forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description path_not_found (admin only) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description not_waiting or not_undoable */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    list_students_api_owner_paths__slug__students_get: {
-        parameters: {
-            query?: {
-                /** @description risk, active, new or all */
-                group?: "risk" | "active" | "new" | "all";
-                limit?: number;
-                offset?: number;
-                /** @description Name search */
-                q?: string;
-            };
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OwnerStudentPage"];
-                };
-            };
-            /** @description forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description path_not_found (admin only) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    get_student_api_owner_paths__slug__students__student_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-                student_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OwnerStudentDetail"];
-                };
-            };
-            /** @description forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description path_not_found (admin only) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    create_topic_api_owner_paths__slug__topics_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateTopicBody"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EditorNode"];
-                };
-            };
-            /** @description forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description path_not_found (admin only) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    delete_topic_api_owner_paths__slug__topics__topic_slug__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-                topic_slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description path_not_found (admin only) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description topic_has_followers, topic_has_progress or topic_has_contributions */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    update_topic_api_owner_paths__slug__topics__topic_slug__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-                topic_slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateTopicBody"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EditorNodesOut"];
-                };
-            };
-            /** @description forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description path_not_found (admin only) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    get_topic_editor_api_owner_paths__slug__topics__topic_slug__editor_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-                topic_slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TopicEditorOut"];
-                };
-            };
-            /** @description forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description path_not_found (admin only) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    put_level_api_owner_paths__slug__topics__topic_slug__levels__depth__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                depth: number;
-                slug: string;
-                topic_slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LevelBody"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LevelEdit"];
-                };
-            };
-            /** @description forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description path_not_found (admin only) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description level_order, level_has_progress, level_has_contributions */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    delete_level_api_owner_paths__slug__topics__topic_slug__levels__depth__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                depth: number;
-                slug: string;
-                topic_slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description path_not_found (admin only) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description level_order, level_has_progress, level_has_contributions */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    create_resource_api_owner_paths__slug__topics__topic_slug__levels__depth__resources_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                depth: number;
-                slug: string;
-                topic_slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ResourceBody"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResourceEdit"];
-                };
-            };
-            /** @description forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description path_not_found (admin only) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description level_not_offered, too_many_resources */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    replace_resource_api_owner_paths__slug__topics__topic_slug__levels__depth__resources__resource_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                depth: number;
-                resource_id: number;
-                slug: string;
-                topic_slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ResourceBody"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResourceEdit"];
-                };
-            };
-            /** @description forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description path_not_found (admin only) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description level_not_offered, too_many_resources */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Error envelope */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    delete_resource_api_owner_paths__slug__topics__topic_slug__levels__depth__resources__resource_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                depth: number;
-                resource_id: number;
-                slug: string;
-                topic_slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description path_not_found (admin only) */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };
