@@ -945,6 +945,26 @@ export interface paths {
         patch: operations["update_session_api_owner_paths__slug__live_sessions__session_slug__patch"];
         trace?: never;
     };
+    "/api/owner/paths/{slug}/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Overview
+         * @description What needs the owner, the KPIs, path health, stalled students and the next session.
+         */
+        get: operations["get_overview_api_owner_paths__slug__overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/owner/paths/{slug}/publish": {
         parameters: {
             query?: never;
@@ -959,6 +979,46 @@ export interface paths {
          * @description Stamp the publish instant and today's review date (ADR 0008); idempotent.
          */
         post: operations["publish_path_api_owner_paths__slug__publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/owner/paths/{slug}/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Students
+         * @description The path's students (names and progress only), oldest last activity first.
+         */
+        get: operations["list_students_api_owner_paths__slug__students_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/owner/paths/{slug}/students/{student_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Student
+         * @description One student's route position, weekly activity and hint; 404 `student_not_found`.
+         */
+        get: operations["get_student_api_owner_paths__slug__students__student_id__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1254,9 +1314,18 @@ export interface components {
             /** Is Self */
             is_self: boolean;
             /** Paths */
-            paths: components["schemas"]["app__admin_users__schemas__OwnedPath"][];
+            paths: components["schemas"]["AdminUserOwnedPath"][];
             /** Roles */
             roles: ("admin" | "trainer" | "owner" | "student")[];
+        };
+        /**
+         * AdminUserOwnedPath
+         * @description A path an account owns, through its trainer profile.
+         */
+        AdminUserOwnedPath: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
         };
         /**
          * ApiErrorBody
@@ -1273,87 +1342,27 @@ export interface components {
             message: string;
         };
         /**
-         * OwnedPath
-         * @description A path an account owns, through its trainer profile.
+         * AtRisk
+         * @description The stalled students: how many, and the longest idle.
          */
-        app__admin_users__schemas__OwnedPath: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
+        AtRisk: {
+            /** Items */
+            items: components["schemas"]["AtRiskItem"][];
+            /** Total */
+            total: number;
         };
         /**
-         * PathRef
-         * @description The path a contribution belongs to, with its owner's name for the note (null if none).
+         * AtRiskItem
+         * @description A stalled student: display name only.
          */
-        app__contributions__schemas__PathRef: {
-            owner_name?: components["schemas"]["Localized"] | null;
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * TopicRef
-         * @description The topic a contribution belongs to.
-         */
-        app__contributions__schemas__TopicRef: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * PathRef
-         * @description A path named by its slug and title.
-         */
-        app__courses__schemas__PathRef: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * TopicRef
-         * @description A topic named by slug and title.
-         */
-        app__dashboard__schemas__TopicRef: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * OwnedPath
-         * @description One path of the owner's picker.
-         */
-        app__path_editor__schemas__OwnedPath: {
-            /** Slug */
-            slug: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "draft" | "coming_soon" | "live";
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * OwnedPath
-         * @description A live path a trainer owns, as the profile's "path she owns" card shows it.
-         */
-        app__trainers__schemas__OwnedPath: {
-            /** Slug */
-            slug: string;
-            summary: components["schemas"]["Localized"];
-            title: components["schemas"]["Localized"];
-            /** Topic Count */
-            topic_count: number;
-            /** Topics */
-            topics: components["schemas"]["app__trainers__schemas__TopicRef"][];
-        };
-        /**
-         * TopicRef
-         * @description A topic stop of an owned path, by title only.
-         */
-        app__trainers__schemas__TopicRef: {
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
+        AtRiskItem: {
+            /** Days Inactive */
+            days_inactive: number;
+            last_finished: components["schemas"]["LastFinished"];
+            /** Name */
+            name: string;
+            /** Student Id */
+            student_id: number;
         };
         /**
          * Attention
@@ -1362,6 +1371,20 @@ export interface components {
         Attention: {
             /** Courses In Review */
             courses_in_review: number;
+        };
+        /**
+         * AttentionItem
+         * @description One "needs your attention" tile; `detail` is set for `levels_to_update` only.
+         */
+        AttentionItem: {
+            /** Count */
+            count: number;
+            detail: components["schemas"]["LevelToUpdate"] | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "levels_to_update" | "students_stalled";
         };
         /**
          * CalendarWindow
@@ -1414,7 +1437,7 @@ export interface components {
             note: string | null;
             /** Title */
             title: string;
-            topic: components["schemas"]["app__contributions__schemas__TopicRef"];
+            topic: components["schemas"]["ContributionTopicRef"];
             /** Url */
             url: string;
             /** Useful Count */
@@ -1535,6 +1558,25 @@ export interface components {
             url: string;
         };
         /**
+         * ContributionPathRef
+         * @description The path a contribution belongs to, with its owner's name for the note (null if none).
+         */
+        ContributionPathRef: {
+            owner_name?: components["schemas"]["Localized"] | null;
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * ContributionTopicRef
+         * @description The topic a contribution belongs to.
+         */
+        ContributionTopicRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * CourseCard
          * @description One course in the catalogue; `path` is the first path the course feeds, if any.
          */
@@ -1548,7 +1590,7 @@ export interface components {
             duration_minutes: number;
             /** Lesson Count */
             lesson_count: number;
-            path: components["schemas"]["app__courses__schemas__PathRef"] | null;
+            path: components["schemas"]["CoursePathRef"] | null;
             /** Slug */
             slug: string;
             summary: components["schemas"]["Localized"];
@@ -1574,7 +1616,7 @@ export interface components {
             lessons: components["schemas"]["LessonItem"][];
             /** Parts */
             parts: components["schemas"]["Part"][];
-            path: components["schemas"]["app__courses__schemas__PathRef"] | null;
+            path: components["schemas"]["CoursePathRef"] | null;
             /** Slug */
             slug: string;
             summary: components["schemas"]["Localized"];
@@ -1588,6 +1630,15 @@ export interface components {
         CoursePath: {
             /** Course Count */
             course_count: number;
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * CoursePathRef
+         * @description A path named by its slug and title.
+         */
+        CoursePathRef: {
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
@@ -1663,6 +1714,15 @@ export interface components {
             weekly: components["schemas"]["Weekly"];
         };
         /**
+         * DashboardTopicRef
+         * @description A topic named by slug and title.
+         */
+        DashboardTopicRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * Deeper
          * @description The "Go deeper?" suggestion: a written level beyond the effective target.
          */
@@ -1670,7 +1730,7 @@ export interface components {
             depth: components["schemas"]["Depth"];
             path: components["schemas"]["LivePathRef"];
             summary: components["schemas"]["Localized"];
-            topic: components["schemas"]["app__dashboard__schemas__TopicRef"];
+            topic: components["schemas"]["DashboardTopicRef"];
         };
         /**
          * Depth
@@ -1685,7 +1745,7 @@ export interface components {
          */
         DetailTrainer: {
             name: components["schemas"]["Localized"];
-            owns_path: components["schemas"]["app__courses__schemas__PathRef"] | null;
+            owns_path: components["schemas"]["CoursePathRef"] | null;
             /** Photo Url */
             photo_url: string | null;
             /** Portrait */
@@ -1741,6 +1801,20 @@ export interface components {
             topics: components["schemas"]["EditorNode"][];
         };
         /**
+         * EditorOwnedPath
+         * @description One path of the owner's picker.
+         */
+        EditorOwnedPath: {
+            /** Slug */
+            slug: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "coming_soon" | "live";
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * EditorStats
          * @description The four stat chips (counts over `topic` nodes).
          */
@@ -1753,6 +1827,20 @@ export interface components {
             topics: number;
             /** Unavailable Levels */
             unavailable_levels: number;
+        };
+        /**
+         * EndedSession
+         * @description A past session that still has no recording.
+         */
+        EndedSession: {
+            /**
+             * Ended At
+             * Format: date-time
+             */
+            ended_at: string;
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
         };
         /**
          * Experience
@@ -1802,6 +1890,21 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /**
+         * Hint
+         * @description A rule-based explanation, rendered from a code by the frontend.
+         */
+        Hint: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "no_data" | "weak_level" | "healthy" | "watch";
+            /** Depth */
+            depth: number | null;
+            /** Rate */
+            rate: number | null;
         };
         /**
          * Hours
@@ -1857,6 +1960,16 @@ export interface components {
             value: number;
         };
         /**
+         * Kpis
+         * @description The four headline numbers.
+         */
+        Kpis: {
+            active: components["schemas"]["OwnerKpi"];
+            first_topic: components["schemas"]["OwnerKpi"];
+            levels_finished: components["schemas"]["OwnerKpi"];
+            students: components["schemas"]["OwnerKpi"];
+        };
+        /**
          * LandingStats
          * @description Platform counts: open paths, stops on them, and their trainers (all distinct).
          *
@@ -1871,6 +1984,15 @@ export interface components {
             trainers: number;
         };
         /**
+         * LastFinished
+         * @description The last level a student finished.
+         */
+        LastFinished: {
+            /** Depth */
+            depth: number;
+            topic: components["schemas"]["OwnerTopicRef"];
+        };
+        /**
          * LessonItem
          * @description One lesson; `video_url` is null when the stored link is missing or not embeddable.
          */
@@ -1882,6 +2004,20 @@ export interface components {
             title: components["schemas"]["Localized"];
             /** Video Url */
             video_url: string | null;
+        };
+        /**
+         * LevelHealth
+         * @description One depth of a stop: whether it is written, who finished it, whether it loses learners.
+         */
+        LevelHealth: {
+            /** Depth */
+            depth: number;
+            /** Needs Update */
+            needs_update: boolean;
+            /** Offered */
+            offered: boolean;
+            /** Share */
+            share: number | null;
         };
         /**
          * LevelOut
@@ -1902,6 +2038,17 @@ export interface components {
             /** Resources */
             resources: components["schemas"]["ResourceOut"][];
             summary: components["schemas"]["Localized"];
+        };
+        /**
+         * LevelToUpdate
+         * @description The first level that loses learners: its topic, depth and continuation rate.
+         */
+        LevelToUpdate: {
+            /** Depth */
+            depth: number;
+            /** Rate */
+            rate: number;
+            topic: components["schemas"]["OwnerTopicRef"];
         };
         /**
          * LinkedTopic
@@ -2058,7 +2205,7 @@ export interface components {
             kind: "article" | "video" | "exercise" | "book" | "cheatsheet";
             /** Note */
             note: string | null;
-            path: components["schemas"]["app__contributions__schemas__PathRef"];
+            path: components["schemas"]["ContributionPathRef"];
             /** Reason */
             reason: string;
             /** Resubmitted At */
@@ -2072,7 +2219,7 @@ export interface components {
             submitted_at: string;
             /** Title */
             title: string;
-            topic: components["schemas"]["app__contributions__schemas__TopicRef"];
+            topic: components["schemas"]["ContributionTopicRef"];
             /** Url */
             url: string;
             /** Useful Count */
@@ -2365,6 +2512,23 @@ export interface components {
             slug: string;
         };
         /**
+         * OwnerKpi
+         * @description One headline number, its change over the period and a trend of 2 to 30 points.
+         */
+        OwnerKpi: {
+            /** Change */
+            change: number | null;
+            /**
+             * Change Kind
+             * @enum {string}
+             */
+            change_kind: "count" | "share" | "points" | "percent";
+            /** Series */
+            series: number[];
+            /** Value */
+            value: number;
+        };
+        /**
          * OwnerLiveChangeBody
          * @description A partial edit: only the fields sent change; `topic: null` also clears the level.
          */
@@ -2494,6 +2658,167 @@ export interface components {
             slug: string;
             title: components["schemas"]["Localized"];
         };
+        /**
+         * OwnerOverview
+         * @description The O01 screen.
+         */
+        OwnerOverview: {
+            at_risk: components["schemas"]["AtRisk"];
+            /** Attention */
+            attention: components["schemas"]["AttentionItem"][];
+            /** Days */
+            days: number;
+            /** Health */
+            health: components["schemas"]["StopHealth"][];
+            kpis: components["schemas"]["Kpis"];
+            next_session: components["schemas"]["SessionCard"] | null;
+            path: components["schemas"]["PathHeader"];
+            recent_ended_without_recording: components["schemas"]["EndedSession"] | null;
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+        };
+        /**
+         * OwnerOverviewDays
+         * @description The period buttons: 7, 30 or 90 days.
+         * @enum {integer}
+         */
+        OwnerOverviewDays: 7 | 30 | 90;
+        /**
+         * OwnerStudentCounts
+         * @description How many students each group holds; they ignore the chosen group and the search.
+         */
+        OwnerStudentCounts: {
+            /** Active */
+            active: number;
+            /** All */
+            all: number;
+            /** New */
+            new: number;
+            /** Risk */
+            risk: number;
+        };
+        /**
+         * OwnerStudentDetail
+         * @description The side panel: the row plus route position, eight weeks of activity and a hint.
+         */
+        OwnerStudentDetail: {
+            /** Active Weeks */
+            active_weeks: number;
+            /** Days Inactive */
+            days_inactive: number | null;
+            /**
+             * Flag
+             * @enum {string}
+             */
+            flag: "risk" | "new" | "active" | "steady";
+            hint: components["schemas"]["OwnerStudentHint"];
+            /**
+             * Joined On
+             * Format: date
+             */
+            joined_on: string;
+            /** Last Activity On */
+            last_activity_on: string | null;
+            last_finished: components["schemas"]["LastFinished"] | null;
+            /** Name */
+            name: string;
+            /** Percent */
+            percent: number;
+            /** Stops */
+            stops: components["schemas"]["OwnerStudentStop"][];
+            /** Student Id */
+            student_id: number;
+            /** Target Depth */
+            target_depth: number;
+            /** Weeks */
+            weeks: number[];
+        };
+        /**
+         * OwnerStudentHint
+         * @description A rule-based note about the student, rendered from a code by the frontend.
+         */
+        OwnerStudentHint: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "finished" | "stalled" | "not_started" | "steady" | "quiet";
+            /** Days */
+            days: number | null;
+            /** Depth */
+            depth: number | null;
+            topic: components["schemas"]["OwnerTopicRef"] | null;
+        };
+        /**
+         * OwnerStudentPage
+         * @description One page of students with the group counts.
+         */
+        OwnerStudentPage: {
+            counts: components["schemas"]["OwnerStudentCounts"];
+            /** Items */
+            items: components["schemas"]["OwnerStudentRow"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /**
+         * OwnerStudentRow
+         * @description One line of the students table.
+         */
+        OwnerStudentRow: {
+            /** Days Inactive */
+            days_inactive: number | null;
+            /**
+             * Flag
+             * @enum {string}
+             */
+            flag: "risk" | "new" | "active" | "steady";
+            /**
+             * Joined On
+             * Format: date
+             */
+            joined_on: string;
+            /** Last Activity On */
+            last_activity_on: string | null;
+            last_finished: components["schemas"]["LastFinished"] | null;
+            /** Name */
+            name: string;
+            /** Percent */
+            percent: number;
+            /** Student Id */
+            student_id: number;
+            /** Target Depth */
+            target_depth: number;
+        };
+        /**
+         * OwnerStudentStop
+         * @description One counted topic on the student's route and where the student stands on it.
+         */
+        OwnerStudentStop: {
+            /** Slug */
+            slug: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "done" | "current" | "todo";
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * OwnerTopicRef
+         * @description A topic by slug and title.
+         */
+        OwnerTopicRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
         /** Page[CourseCard] */
         Page_CourseCard_: {
             /** Items */
@@ -2505,10 +2830,10 @@ export interface components {
             /** Total */
             total: number;
         };
-        /** Page[LiveSessionCard] */
-        Page_LiveSessionCard_: {
+        /** Page[EditorOwnedPath] */
+        Page_EditorOwnedPath_: {
             /** Items */
-            items: components["schemas"]["LiveSessionCard"][];
+            items: components["schemas"]["EditorOwnedPath"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -2516,10 +2841,10 @@ export interface components {
             /** Total */
             total: number;
         };
-        /** Page[OwnedPath] */
-        Page_OwnedPath_: {
+        /** Page[LiveSessionCard] */
+        Page_LiveSessionCard_: {
             /** Items */
-            items: components["schemas"]["app__path_editor__schemas__OwnedPath"][];
+            items: components["schemas"]["LiveSessionCard"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -2593,8 +2918,8 @@ export interface components {
         Part: {
             /** Levels */
             levels: ("essentials" | "practitioner" | "mastery")[];
-            path: components["schemas"]["app__courses__schemas__PathRef"];
-            topic: components["schemas"]["app__courses__schemas__PathRef"];
+            path: components["schemas"]["CoursePathRef"];
+            topic: components["schemas"]["CoursePathRef"];
         };
         /**
          * PathCard
@@ -2622,6 +2947,22 @@ export interface components {
             /** Stop Count */
             stop_count: number;
             summary: components["schemas"]["Localized"];
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * PathHeader
+         * @description The path being looked at.
+         */
+        PathHeader: {
+            /** Last Reviewed On */
+            last_reviewed_on: string | null;
+            /** Slug */
+            slug: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "coming_soon" | "live";
             title: components["schemas"]["Localized"];
         };
         /**
@@ -2692,7 +3033,7 @@ export interface components {
             /** Top Contributors */
             top_contributors: components["schemas"]["TopContributor"][];
             /** Topics */
-            topics: components["schemas"]["app__contributions__schemas__TopicRef"][];
+            topics: components["schemas"]["ContributionTopicRef"][];
         };
         /**
          * PathOwner
@@ -2887,6 +3228,27 @@ export interface components {
             trainer: boolean;
         };
         /**
+         * SessionCard
+         * @description The owner's next live session on the path.
+         */
+        SessionCard: {
+            linked_topic: components["schemas"]["OwnerTopicRef"] | null;
+            /** Needs Recording */
+            needs_recording: boolean;
+            /** Platform */
+            platform: string;
+            /** Registered */
+            registered: number;
+            /** Slug */
+            slug: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * SessionLinked
          * @description What a session is linked to: its path and, optionally, a topic and a level.
          */
@@ -2984,6 +3346,27 @@ export interface components {
              * @enum {string}
              */
             state: "done" | "current" | "next" | "later";
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * StopHealth
+         * @description How the students fare on one topic stop.
+         */
+        StopHealth: {
+            /** Essentials Share */
+            essentials_share: number;
+            hint: components["schemas"]["Hint"];
+            /** Levels */
+            levels: components["schemas"]["LevelHealth"][];
+            /** Slug */
+            slug: string;
+            /** Started */
+            started: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "good" | "watch" | "bad" | "no_data";
             title: components["schemas"]["Localized"];
         };
         /**
@@ -3142,6 +3525,20 @@ export interface components {
             url: string;
         };
         /**
+         * TrainerOwnedPath
+         * @description A live path a trainer owns, as the profile's "path she owns" card shows it.
+         */
+        TrainerOwnedPath: {
+            /** Slug */
+            slug: string;
+            summary: components["schemas"]["Localized"];
+            title: components["schemas"]["Localized"];
+            /** Topic Count */
+            topic_count: number;
+            /** Topics */
+            topics: components["schemas"]["TrainerTopicRef"][];
+        };
+        /**
          * TrainerProfile
          * @description One trainer's public profile (P10).
          */
@@ -3153,7 +3550,7 @@ export interface components {
             links: components["schemas"]["TrainerLinkOut"][];
             name: components["schemas"]["Localized"];
             /** Owned Paths */
-            owned_paths: components["schemas"]["app__trainers__schemas__OwnedPath"][];
+            owned_paths: components["schemas"]["TrainerOwnedPath"][];
             /** Photo Url */
             photo_url: string | null;
             /** Portrait */
@@ -3168,6 +3565,15 @@ export interface components {
             specialty: "frontend" | "backend" | "data" | "devops";
             /** Years Experience */
             years_experience: number | null;
+        };
+        /**
+         * TrainerTopicRef
+         * @description A topic stop of an owned path, by title only.
+         */
+        TrainerTopicRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
         };
         /**
          * UserPage
@@ -4812,7 +5218,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Page_OwnedPath_"];
+                    "application/json": components["schemas"]["Page_EditorOwnedPath_"];
                 };
             };
             /** @description forbidden */
@@ -5194,6 +5600,58 @@ export interface operations {
             };
         };
     };
+    get_overview_api_owner_paths__slug__overview_get: {
+        parameters: {
+            query?: {
+                /** @description Period: 7, 30 or 90 days */
+                days?: components["schemas"]["OwnerOverviewDays"];
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerOverview"];
+                };
+            };
+            /** @description forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_not_found (admin only) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     publish_path_api_owner_paths__slug__publish_post: {
         parameters: {
             query?: never;
@@ -5234,6 +5692,112 @@ export interface operations {
             };
             /** @description path_not_live */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_students_api_owner_paths__slug__students_get: {
+        parameters: {
+            query?: {
+                /** @description risk, active, new or all */
+                group?: "risk" | "active" | "new" | "all";
+                limit?: number;
+                offset?: number;
+                /** @description Name search */
+                q?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerStudentPage"];
+                };
+            };
+            /** @description forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_not_found (admin only) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_student_api_owner_paths__slug__students__student_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                student_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerStudentDetail"];
+                };
+            };
+            /** @description forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_not_found (admin only) */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
