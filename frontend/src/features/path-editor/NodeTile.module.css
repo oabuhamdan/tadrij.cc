@@ -1,0 +1,26 @@
+.tile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: var(--radius-sm);
+  background: var(--color-mist);
+  color: var(--color-brand-deep);
+  font-family: var(--font-latin);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+}
+
+.fork,
+.milestone {
+  border: 2px solid var(--color-amber);
+  background: var(--color-amber-soft);
+  color: var(--color-amber-text);
+}
+
+.selected.topic {
+  background: var(--color-brand);
+  color: var(--color-surface);
+}

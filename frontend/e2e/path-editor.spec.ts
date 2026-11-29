@@ -64,21 +64,25 @@ test("a visitor and a student see the panel guard, not the editor", async ({ pag
 test("the owner sees the real numbers, switches tabs and publishes", async ({ page, lang }) => {
   const copy = COPY[lang];
   await signIn(page, lang, "sara@masar.example");
-  const overview = await (await page.request.get("/api/owner/paths/data-analysis/editor")).json();
   await page.goto("/owner/editor");
   await expect(page.getByRole("heading", { level: 1, name: copy.publishedPathTitle })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("dir", lang === "ar" ? "rtl" : "ltr");
 
   const header = page.getByRole("region", { name: copy.publishedPathTitle });
-  await expect(header.getByRole("img", { name: new RegExp(String(overview.readiness_percent)) })).toBeVisible();
   const stats = header.getByRole("list");
-  for (const value of Object.values(overview.stats) as number[]) {
-    await expect(stats.getByText(String(value), { exact: true }).first()).toBeVisible();
-  }
-
   const chip = header.getByRole("status");
-  // The Arabic and English runs share one database: only the first sees unpublished changes.
-  await expect(chip).toContainText(overview.has_unpublished_changes ? copy.unpublished : copy.published);
+  // topic-map.spec adds and deletes a topic on this path in parallel: re-read the API with every attempt
+  // so the exact numbers and chip are always compared against the same moment.
+  await expect(async () => {
+    await page.goto("/owner/editor");
+    const overview = await (await page.request.get("/api/owner/paths/data-analysis/editor")).json();
+    await expect(header.getByRole("img", { name: new RegExp(String(overview.readiness_percent)) })).toBeVisible({ timeout: 1000 });
+    for (const value of Object.values(overview.stats) as number[]) {
+      await expect(stats.getByText(String(value), { exact: true }).first()).toBeVisible({ timeout: 1000 });
+    }
+    // The Arabic and English runs share one database: only the first sees unpublished changes.
+    await expect(chip).toContainText(overview.has_unpublished_changes ? copy.unpublished : copy.published, { timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
   await header.getByRole("button", { name: copy.publish }).click();
   await expect(page.getByRole("status").filter({ hasText: copy.toast })).toBeVisible();
   await expect(chip).toContainText(copy.published);

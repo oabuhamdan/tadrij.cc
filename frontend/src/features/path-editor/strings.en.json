@@ -38,11 +38,7 @@
     "label": "Editor sections",
     "content": "Topics and content",
     "links": "Path links",
-    "contentTitle": "Topics",
     "linksTitle": "Path links",
-    "contentEmpty": "No topics yet.",
-    "levelsOf_one": "{{count}} of 3 levels",
-    "levelsOf_other": "{{count}} of 3 levels",
     "kind": {
       "fork": "Fork",
       "milestone": "Milestone"
@@ -86,5 +82,64 @@
     "failed": "Could not save, try again",
     "pending": "Saving soon...",
     "blocked": "Not saved yet: fix the marked fields first."
+  },
+  "map": {
+    "title": "Topic map",
+    "hint": "Pick a topic to edit it. The lines follow the \"Comes after\" field.",
+    "addGroup": "Add to the map",
+    "empty": "No topics yet. Add the first topic.",
+    "listLabel": "Topics in route order",
+    "nodeLabel": "{{title}}, {{n}} of 3 levels",
+    "nodeLabelKind": {
+      "fork": "{{title}}, fork",
+      "milestone": "{{title}}, milestone"
+    },
+    "legend": {
+      "label": "Key",
+      "available": "Level available",
+      "unavailable": "Not available yet"
+    },
+    "add": {
+      "button": {
+        "topic": "+ Topic",
+        "fork": "+ Fork",
+        "milestone": "+ Milestone"
+      },
+      "title": {
+        "topic": "Add a topic",
+        "fork": "Add a fork",
+        "milestone": "Add a milestone"
+      },
+      "submit": "Add",
+      "cancel": "Cancel"
+    }
+  },
+  "topic": {
+    "selected": "Selected topic",
+    "titleAr": "Title in Arabic",
+    "titleEn": "Title in English",
+    "comesAfter": "Comes after",
+    "noneFirst": "None (first topic)",
+    "delete": "Delete this topic",
+    "confirmTitle": "Delete \"{{title}}\"?",
+    "confirmBody": "Its levels and resources are deleted with it. This cannot be undone.",
+    "confirm": "Delete",
+    "cancel": "Keep it",
+    "titleErrors": {
+      "required": "Write the title.",
+      "too_long": "At most 120 characters."
+    },
+    "errors": {
+      "topic_has_followers": "Remove the topics that come after it first.",
+      "topic_has_progress": "Students have progress on this topic, so it cannot be deleted.",
+      "topic_has_contributions": "Students have open contributions on this topic. Answer them first.",
+      "step_full": "That step is full. Choose another topic to come after.",
+      "would_cycle": "A topic cannot come after itself or after a topic that comes after it.",
+      "parent_must_be_topic": "A fork or milestone must come after a topic.",
+      "needs_parent": "This needs a topic to come after.",
+      "too_many_topics": "A path has at most 60 topics, forks and milestones.",
+      "topic_not_found": "That topic no longer exists. Reload the page.",
+      "generic": "Could not save. Try again."
+    }
   }
 }

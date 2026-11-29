@@ -1,0 +1,20 @@
+.stripes {
+  display: flex;
+  gap: 3px;
+}
+
+.on,
+.off {
+  box-sizing: border-box;
+  inline-size: 16px;
+  block-size: 5px;
+  border-radius: var(--radius-xs);
+}
+
+.on {
+  background: var(--color-amber);
+}
+
+.off {
+  border: 1.5px dashed var(--color-neutral-500);
+}

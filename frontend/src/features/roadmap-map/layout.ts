@@ -3,7 +3,15 @@
  * start edge (design coordinates, canvas 900 by 580), so one layout serves both languages;
  * a path whose nodes lack coordinates gets a computed top-to-bottom layout instead.
  */
-import type { MapNodeData } from "./mapTypes";
+
+/** What the layout needs of a node: the visitor's map nodes and the editor's nodes both fit. */
+export interface LayoutNode {
+  slug: string;
+  /** Slugs of the nodes this one comes after. */
+  comes_after: readonly string[];
+  map_x: number | null;
+  map_y: number | null;
+}
 
 export const CANVAS_WIDTH = 900;
 export const CANVAS_HEIGHT = 580;
@@ -33,16 +41,16 @@ export function physicalX(
 }
 
 /** Longest distance in "comes after" steps from a node with nothing before it. */
-function ranksOf(nodes: readonly MapNodeData[]): Map<string, number> {
+function ranksOf(nodes: readonly LayoutNode[]): Map<string, number> {
   const bySlug = new Map(nodes.map((node) => [node.slug, node]));
   const ranks = new Map<string, number>();
-  const rankOf = (node: MapNodeData, seen: ReadonlySet<string>): number => {
+  const rankOf = (node: LayoutNode, seen: ReadonlySet<string>): number => {
     const known = ranks.get(node.slug);
     if (known !== undefined) return known;
     const before = node.comes_after
       .map((slug) => bySlug.get(slug))
       .filter(
-        (other): other is MapNodeData =>
+        (other): other is LayoutNode =>
           other !== undefined && !seen.has(other.slug),
       );
     const rank =
@@ -67,7 +75,7 @@ function ranksOf(nodes: readonly MapNodeData[]): Map<string, number> {
  * single nodes zigzag left and right of the middle and whose rank rows run down.
  */
 export function positionsOf(
-  nodes: readonly MapNodeData[],
+  nodes: readonly LayoutNode[],
   vertical = false,
 ): MapLayout {
   const stored = nodes.every(

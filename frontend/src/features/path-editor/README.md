@@ -4,10 +4,10 @@ The owner's Path editor (O03), roadmap item 15. Backend in `backend/app/path_edi
 
 ## Page frame (feature `editor-shell`)
 - Route `/owner/editor` (`routes.tsx`, lazy `PathEditorPage`) inside `OwnerPanelPage` (owner `PanelLayout`, active `editor`, back to `/owner`). A visitor or student sees the shell's panel guard; an owner of no path sees "You do not own a path yet".
-- Address state: `?path=<slug>` (owned paths; the picker shows only with two or more) and `?tab=content|links` (default content, replace-style navigation). `?topic` and `?level` are reserved for the topic and level features.
+- Address state: `?path=<slug>` (owned paths; the picker shows only with two or more) and `?tab=content|links` (default content, replace-style navigation). `?topic=<slug>` is the selected topic (topic map; an unknown slug falls back to the first); `?level` is reserved for the level feature.
 - Data: `GET /api/owner/paths/{slug}/editor` through `usePathEditor` (key `["path-editor", slug]`; later features invalidate it after each write); `POST .../publish` through `usePublish` (refetches the overview, toast "Changes published, students see them now").
 - Header: `ReadinessRing` (`readiness_percent`), `SaveChip` (`role="status"`: "Unpublished changes" or "Published" plus the last publish date from `last_published_on`), `PublishButton` (disabled with a described hint unless the path is `live`), `EditorStats` (the four real counts; the last two turn amber above zero). "Save as draft" is not built (ADR 0008).
-- `EditorTabs`: `role="tablist"` with counts (topics, links), arrow keys switch, `TabPanel` shows a read-only list until the topic map and links features land.
+- `EditorTabs`: `role="tablist"` with counts (topics, links), arrow keys switch, `TabPanel` shows the topic map or the links editor.
 - States: loading, error with retry on both the path list and the overview.
 - Strings: namespace `path-editor` (`editor.*`, `header.*`, `save.*`, `stats.*`, `tabs.*`).
 - Journey: `frontend/e2e/path-editor.spec.ts`.
@@ -18,3 +18,10 @@ The owner's Path editor (O03), roadmap item 15. Backend in `backend/app/path_edi
 - Autosave: `useAutosave` (state machine in `autosave.ts`) sends the whole list through `useSaveLinks` (`PUT /api/owner/paths/{slug}/links`) 800 ms after the last change, only when every row is valid, one request at a time; a change still waiting is sent when the tab unmounts. `SaveStatus` is a `role="status"` live region ("Saving...", "Saved", "Could not save, try again", "Not saved yet: fix the marked fields first"). A saved list refreshes the overview so the header chip and counts stay true.
 - Errors: a field shows its client error once touched; server `fields` (`links.2.url`) are mapped back to the row and cleared when that row is edited.
 - Journey: `frontend/e2e/path-links.spec.ts` (Sara's path, links restored at the end).
+
+## Topic map (feature `topic-map`)
+- Tab `content` shows `TopicMapTab`: `EditorMap` (desktop; nodes at their stored places through the visitor map's pure `positionsOf` and `edgePath`, mirrored by reading direction, with a key) or `EditorNodeList` (under 860 px). A node button is named "<title>, <n> of 3 levels" (a fork or milestone by its kind); `Stripes` show the levels written. `?topic=` holds the selection.
+- `AddNodeModal` (+ Topic, + Fork, + Milestone): title in both languages and "Comes after" (a fork or milestone only after a topic; "None (first topic)" only for the first node of an empty path); the new node becomes the selection.
+- `TopicHeader` (keyed by topic): the title pair autosaves through `useAutosave` when both are 1 to 120 characters; `Comes after` lists every node except itself and what comes after it (`topicRules.ts`, mirrors `topics_service`), "None" only for a topic while no other is first; `DeleteTopicButton` confirms in a `Modal`.
+- Writes (`useTopicWrites`: `POST/PATCH/DELETE /api/owner/paths/{slug}/topics...`) invalidate the overview, so header stats and tab counts refresh. Refusals (`topic_has_followers`, `topic_has_progress`, `topic_has_contributions`, `step_full`, `would_cycle`, ...) show as clear text (`topicErrors.ts`, strings `topic.errors.*`) in a `role="alert"`.
+- Strings: `map.*`, `topic.*`. Journey: `frontend/e2e/topic-map.spec.ts` (adds, renames, moves and deletes its own topic on Sara's path; afterEach removes it).
