@@ -3,14 +3,17 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.contributions.schemas import Kind, TopicRef
+from app.contributions.schemas import RAW_TEXT_LIMIT, Kind, TopicRef
+from app.contributions.text import clean_text
 from app.core.pagination import Page
 from app.review.track_record import Trust
 from app.roadmaps.schemas import CoverKind
 
 Tab = Literal["waiting", "snoozed", "done"]
+Decision = Literal["accept", "request_changes", "duplicate", "snooze", "decline"]
+MAX_NOTE = 500
 
 
 class ReviewAuthor(BaseModel):
@@ -85,3 +88,19 @@ class ReviewQueue(Page[ReviewItem]):
     decided_today: int
     review_days: int | None
     target_review_days: int
+
+
+class DecisionIn(BaseModel):
+    """An owner's answer; the note is plain text, an empty one counts as none."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    decision: Decision
+    note: str | None = Field(default=None, max_length=RAW_TEXT_LIMIT)
+
+    @field_validator("note")
+    @classmethod
+    def _clean_note(cls, value: str | None) -> str | None:
+        if value is None or not value.strip():
+            return None
+        return clean_text(value, 1, MAX_NOTE, one_line=False)

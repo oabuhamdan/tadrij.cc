@@ -1,13 +1,19 @@
 # review
 
-The owner's queue of community contributions (O06, roadmap item 17). Feature `review-queue` is
-built (read only); decisions, note and undo arrive with `review-decide`.
+The owner's queue of community contributions (O06, roadmap item 17). Features `review-queue`
+(read) and `review-decide` (decisions, note, undo) are built.
 
 ## Endpoints (under `/api/owner`, `require_path_editor`: owner of the path or admin)
 - `GET /owner/paths/{slug}/review?tab=waiting|snoozed|done&limit&offset`: `ReviewQueue` = page of
   items plus `counts {waiting, snoozed, done}` (independent of the tab), `decided_today`,
   `review_days` (null when none) and `target_review_days` (3). `limit` 1..50 (default 50), `offset`
   0..10000, `tab` outside the three values is 422. Signed out 401, student or other owner 403.
+
+- `POST /owner/paths/{slug}/review/{id}/decision` body `{decision, note?}` with `decision` one of
+  `accept`, `request_changes`, `duplicate`, `snooze`, `decline`; returns the updated `ReviewItem`.
+- `POST /owner/paths/{slug}/review/{id}/undo`: returns the restored `ReviewItem`.
+  Both: signed out 401, student or other owner 403, CSRF missing 403, an id that is unknown, hidden
+  or of another path 404 `contribution_not_found`, `id` outside 1..2^31-1 or unknown decision 422.
 
 ## Tables
 Reads `contributions`, `topics`, `topic_levels`, `account`, `paths`. Migration `review` adds
@@ -34,3 +40,18 @@ Reads `contributions`, `topics`, `topic_levels`, `account`, `paths`. Migration `
 - Known limit: `possible_duplicates` loads the accepted, visible rows of the page's topics and compares
   normalized links and titles in Python (the normal form has no SQL equivalent); bounded by the
   accepted rows per topic, one query per page.
+
+- Decisions (`decisions.py`, one `SELECT ... FOR UPDATE` on the row): only a waiting row can be
+  decided (else 409 `not_waiting`: decided already, still snoozed). `accept`, `request_changes`,
+  `duplicate`, `decline` set the status, `decided_at = now`, the reviewer and the note;
+  `snooze` sets `snoozed_until = now + 7 days` (`SNOOZE_DAYS`) and the reviewer, stores no note.
+  Every decision but snooze clears `snoozed_until`.
+- `note` (`DecisionIn`): NFC, trimmed, 1..500 characters (`contributions.text.clean_text`), no
+  control or bidi characters (422 `validation_error` on `note`); an empty or blank string is the
+  same as none. `request_changes` and `decline` without one are 422 `note_required` on `note`.
+- Undo: allowed for the reviewer who made the row's last decision, at most 30 s (`UNDO_WINDOW`)
+  after it (for a snooze: after `snoozed_until - 7 days`), while the row still shows that
+  decision; it restores `in_review` and clears note, `decided_at`, reviewer and `snoozed_until`.
+  Otherwise 409 `not_undoable` (window passed, the author resent, someone else decided, or the
+  author sent a declined link again).
+- An accepted row is public through the community read (item 13); no `resources` row is made.

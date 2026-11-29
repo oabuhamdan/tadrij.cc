@@ -39,6 +39,17 @@ def _is_waiting(now: datetime) -> ColumnElement[bool]:
     )
 
 
+def is_waiting_row(contribution: Contribution, now: datetime) -> bool:
+    """The Python twin of `_is_waiting` for one loaded row."""
+    if contribution.status == "in_review":
+        return True
+    return (
+        contribution.status == "snoozed"
+        and contribution.snoozed_until is not None
+        and contribution.snoozed_until <= now
+    )
+
+
 def _is_snoozed(now: datetime) -> ColumnElement[bool]:
     return and_(Contribution.status == "snoozed", Contribution.snoozed_until > now)
 
@@ -181,12 +192,12 @@ def _item(
                 author_name=duplicate.author_name,
                 decided_at=duplicate.decided_at,
             ),
-            "can_undo": _can_undo(contribution, viewer_id, now),
+            "can_undo": can_undo(contribution, viewer_id, now),
         }
     )
 
 
-def _can_undo(contribution: Contribution, viewer_id: int, now: datetime) -> bool:
+def can_undo(contribution: Contribution, viewer_id: int, now: datetime) -> bool:
     """True when the caller made the row's last decision less than the undo window ago."""
     if contribution.reviewed_by_account_id != viewer_id:
         return False
@@ -197,3 +208,29 @@ def _can_undo(contribution: Contribution, viewer_id: int, now: datetime) -> bool
     else:
         return False
     return now - decided <= rules.UNDO_WINDOW
+
+
+def item_for(
+    session: Session, path_id: int, contribution_id: int, viewer_id: int, now: datetime
+) -> ReviewItem:
+    """One contribution of the path as a `ReviewItem` (after a decision or an undo)."""
+    cover_kind = session.scalars(select(Path.cover_kind).where(Path.id == path_id)).one()
+    offered = exists().where(
+        TopicLevel.topic_id == Contribution.topic_id, TopicLevel.depth == Contribution.depth
+    )
+    contribution, topic, name, level = session.execute(
+        select(Contribution, Topic, Account.display_name, offered)
+        .join(Topic, Topic.id == Contribution.topic_id)
+        .join(Account, Account.id == Contribution.account_id)
+        .where(Contribution.id == contribution_id, Topic.path_id == path_id)
+    ).one()
+    records = track_records(session, {contribution.account_id})
+    duplicates = possible_duplicates(session, [contribution])
+    return _item(
+        (contribution, topic, name, level),
+        cover_kind,
+        records[contribution.account_id],
+        duplicates.get(contribution.id),
+        viewer_id,
+        now,
+    )
