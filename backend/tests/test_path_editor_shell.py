@@ -9,7 +9,6 @@ from sqlalchemy.orm import Session
 
 from app.core.models import RateLimitCounter
 from app.core.settings import get_settings
-from app.path_editor.touch import touch_path
 from app.roadmap_map.models import PathProfile, Resource, ResourceLink, ResourceStep, TopicLevel
 from app.roadmaps.models import Path, Topic
 from tests.conftest import AppFactory, client_for, with_csrf
@@ -354,11 +353,12 @@ def test_publishing_twice_changes_nothing_more(
 
 
 def test_any_write_after_a_publish_flips_the_chip_back(
-    sign_in: Callable[[str | None], TestClient], db_session: Session
+    sign_in: Callable[[str | None], TestClient],
 ) -> None:
     layla = sign_in("layla")
     layla.post(f"/api/owner/paths/{WEB}/publish")
-    touch_path(db_session, _path_id(db_session, WEB))
+    link = {"kind": "link", "label": {"ar": "ر", "en": "L"}, "url": "https://example.com/"}
+    assert layla.put(f"/api/owner/paths/{WEB}/links", json={"links": [link]}).status_code == 200
     assert _editor(layla)["has_unpublished_changes"] is True
     layla.post(f"/api/owner/paths/{WEB}/publish")
     assert _editor(layla)["has_unpublished_changes"] is False

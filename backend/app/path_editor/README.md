@@ -37,3 +37,15 @@ Reads `paths`, `topics`, `topic_profile`, `topic_links`, `topic_levels`, `resour
 ## Modules
 `router.py` (HTTP), `policy.py` (access), `overview_service.py` (overview, publish),
 `picker_service.py`, `readiness.py`, `touch.py`, `schemas.py`; shared `roadmaps/ownership.py`.
+
+## Path links (feature `path-links`)
+- `PUT /owner/paths/{slug}/links` (`require_path_editor`): body `{links: [{kind, label: {ar, en}, url}]}`,
+  0..10 rows, list order = position 1..n; replaces all rows in one transaction (delete, then insert)
+  and returns `{links}` in order. The visitor `GET /paths/{slug}/map` reads the same rows.
+- Limits: label 1..80 characters per language after trimming, `kind` one of discord, telegram,
+  whatsapp, github, youtube, link; bodies are `extra="forbid"`. Shape errors are `validation_error`
+  with `fields["links.2.label.en"]`.
+- Url rules (`links_service`): `validate_user_url` (https, no user-info, no IP host, at most 2048)
+  else 422 `invalid_url`; then `HOSTS_BY_KIND` (kind `link` accepts any host) else 422
+  `link_host_mismatch`. Both name the row in `fields` (`links.2.url`). Stored urls are normalized.
+- Every write calls `touch_path`. Modules: `links_service.py`, `links_schemas.py`.

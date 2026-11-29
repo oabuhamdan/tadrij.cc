@@ -8,7 +8,8 @@ from app.auth.policies import CurrentAccount
 from app.core.db import SessionDep
 from app.core.errors import ApiErrorBody
 from app.core.pagination import MAX_OFFSET, Page
-from app.path_editor import overview_service, picker_service
+from app.path_editor import links_service, overview_service, picker_service
+from app.path_editor.links_schemas import PathLinksBody, PathLinksOut
 from app.path_editor.policy import EditablePathDep, require_owner
 from app.path_editor.schemas import EditorOverview, EditorOwnedPath, PublishResult
 
@@ -46,3 +47,9 @@ def get_editor(session: SessionDep, path: EditablePathDep) -> EditorOverview:
 def publish_path(session: SessionDep, path: EditablePathDep) -> PublishResult:
     """Stamp the publish instant and today's review date (ADR 0008); idempotent."""
     return overview_service.publish(session, path.id)
+
+
+@router.put("/owner/paths/{slug}/links", responses={**NOT_ALLOWED})
+def put_links(session: SessionDep, path: EditablePathDep, body: PathLinksBody) -> PathLinksOut:
+    """Replace the path's links with the list sent; the list order is the button order."""
+    return PathLinksOut(links=links_service.replace_links(session, path.id, body.links))
