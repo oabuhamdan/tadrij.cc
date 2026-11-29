@@ -797,6 +797,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/owner/paths/{slug}/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Students
+         * @description The path's students (names and progress only), oldest last activity first.
+         */
+        get: operations["list_students_api_owner_paths__slug__students_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/owner/paths/{slug}/students/{student_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Student
+         * @description One student's route position, weekly activity and hint; 404 `student_not_found`.
+         */
+        get: operations["get_student_api_owner_paths__slug__students__student_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/paths": {
         parameters: {
             query?: never;
@@ -2160,6 +2200,130 @@ export interface components {
          * @enum {integer}
          */
         OwnerOverviewDays: 7 | 30 | 90;
+        /**
+         * OwnerStudentCounts
+         * @description How many students each group holds; they ignore the chosen group and the search.
+         */
+        OwnerStudentCounts: {
+            /** Active */
+            active: number;
+            /** All */
+            all: number;
+            /** New */
+            new: number;
+            /** Risk */
+            risk: number;
+        };
+        /**
+         * OwnerStudentDetail
+         * @description The side panel: the row plus route position, eight weeks of activity and a hint.
+         */
+        OwnerStudentDetail: {
+            /** Active Weeks */
+            active_weeks: number;
+            /** Days Inactive */
+            days_inactive: number | null;
+            /**
+             * Flag
+             * @enum {string}
+             */
+            flag: "risk" | "new" | "active" | "steady";
+            hint: components["schemas"]["OwnerStudentHint"];
+            /**
+             * Joined On
+             * Format: date
+             */
+            joined_on: string;
+            /** Last Activity On */
+            last_activity_on: string | null;
+            last_finished: components["schemas"]["LastFinished"] | null;
+            /** Name */
+            name: string;
+            /** Percent */
+            percent: number;
+            /** Stops */
+            stops: components["schemas"]["OwnerStudentStop"][];
+            /** Student Id */
+            student_id: number;
+            /** Target Depth */
+            target_depth: number;
+            /** Weeks */
+            weeks: number[];
+        };
+        /**
+         * OwnerStudentHint
+         * @description A rule-based note about the student, rendered from a code by the frontend.
+         */
+        OwnerStudentHint: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "finished" | "stalled" | "not_started" | "steady" | "quiet";
+            /** Days */
+            days: number | null;
+            /** Depth */
+            depth: number | null;
+            topic: components["schemas"]["OwnerTopicRef"] | null;
+        };
+        /**
+         * OwnerStudentPage
+         * @description One page of students with the group counts.
+         */
+        OwnerStudentPage: {
+            counts: components["schemas"]["OwnerStudentCounts"];
+            /** Items */
+            items: components["schemas"]["OwnerStudentRow"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /**
+         * OwnerStudentRow
+         * @description One line of the students table.
+         */
+        OwnerStudentRow: {
+            /** Days Inactive */
+            days_inactive: number | null;
+            /**
+             * Flag
+             * @enum {string}
+             */
+            flag: "risk" | "new" | "active" | "steady";
+            /**
+             * Joined On
+             * Format: date
+             */
+            joined_on: string;
+            /** Last Activity On */
+            last_activity_on: string | null;
+            last_finished: components["schemas"]["LastFinished"] | null;
+            /** Name */
+            name: string;
+            /** Percent */
+            percent: number;
+            /** Student Id */
+            student_id: number;
+            /** Target Depth */
+            target_depth: number;
+        };
+        /**
+         * OwnerStudentStop
+         * @description One counted topic on the student's route and where the student stands on it.
+         */
+        OwnerStudentStop: {
+            /** Slug */
+            slug: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "done" | "current" | "todo";
+            title: components["schemas"]["Localized"];
+        };
         /**
          * OwnerTopicRef
          * @description A topic by slug and title.
@@ -4423,6 +4587,112 @@ export interface operations {
             };
             /** @description path_not_live */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_students_api_owner_paths__slug__students_get: {
+        parameters: {
+            query?: {
+                /** @description risk, active, new or all */
+                group?: "risk" | "active" | "new" | "all";
+                limit?: number;
+                offset?: number;
+                /** @description Name search */
+                q?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerStudentPage"];
+                };
+            };
+            /** @description forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_not_found (admin only) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_student_api_owner_paths__slug__students__student_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                student_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerStudentDetail"];
+                };
+            };
+            /** @description forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_not_found (admin only) */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -8,6 +8,7 @@ import json
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -577,3 +578,235 @@ def test_the_demo_seed_is_idempotent_and_adds_no_accounts(db_session: Session) -
     seed(db_session)
     seed(db_session)
     assert counts() == before
+
+
+# --- students list and student panel (feature path-students) ---
+
+ORDER = ["هبة", "أحمد", "سامر", "رنا", "خالد", "نور", "ريم", "يوسف"]
+
+
+def _students(client: TestClient, query: str = "", slug: str = WEB) -> dict[str, Any]:
+    response = client.get(f"/api/owner/paths/{slug}/students{query}")
+    assert response.status_code == 200, response.text
+    body: dict[str, Any] = response.json()
+    return body
+
+
+def _named(page: dict[str, Any], name: str) -> dict[str, Any]:
+    row: dict[str, Any] = next(r for r in page["items"] if r["name"].startswith(name))
+    return row
+
+
+@pytest.mark.usefixtures("scenario")
+def test_the_students_are_listed_oldest_activity_first_with_group_counts(
+    sign_in: Callable[[str | None], TestClient],
+) -> None:
+    page = _students(sign_in("layla"))
+    assert [r["name"].split()[0] for r in page["items"]] == ORDER
+    assert page["total"] == 8
+    assert page["counts"] == {"risk": 4, "active": 4, "new": 2, "all": 8}
+    assert (_named(page, "أحمد")["flag"], _named(page, "خالد")["flag"]) == ("risk", "new")
+    assert _named(page, "نور")["flag"] == "active"
+    hiba = _named(page, "هبة")
+    assert hiba["last_finished"]["topic"]["slug"] == "javascript"
+    assert (hiba["last_finished"]["depth"], hiba["days_inactive"]) == (1, 19)
+    assert hiba["last_activity_on"] == "2026-10-01"
+    assert hiba["joined_on"] == "2026-08-01"
+    assert _named(page, "سامر")["target_depth"] == 1
+
+
+@pytest.mark.usefixtures("scenario")
+def test_the_percent_equals_what_the_student_sees(
+    sign_in: Callable[[str | None], TestClient],
+) -> None:
+    mine = sign_in("nour").get(f"/api/me/paths/{WEB}/progress").json()["percent"]
+    assert _named(_students(sign_in("layla")), "نور")["percent"] == mine
+
+
+@pytest.mark.usefixtures("scenario")
+def test_a_student_without_a_completion_sorts_last_and_has_no_last_finished(
+    sign_in: Callable[[str | None], TestClient], db_session: Session
+) -> None:
+    account = _account(db_session, "idle@masar.example", "كسول")
+    db_session.execute(
+        insert(PathTarget).values(
+            account_id=account, path_id=_path_id(db_session, WEB), depth=2, updated_at=NOW
+        )
+    )
+    page = _students(sign_in("layla"))
+    last = page["items"][-1]
+    assert (last["name"], last["last_finished"], last["days_inactive"]) == ("كسول", None, None)
+    detail = sign_in("layla").get(f"/api/owner/paths/{WEB}/students/{account}").json()
+    assert detail["hint"]["code"] == "not_started"
+    assert detail["weeks"] == [0] * 8
+
+
+@pytest.mark.usefixtures("scenario")
+def test_groups_filter_the_list_and_never_the_counts(
+    sign_in: Callable[[str | None], TestClient],
+) -> None:
+    layla = sign_in("layla")
+    risk = _students(layla, "?group=risk")
+    assert [r["name"].split()[0] for r in risk["items"]] == ["هبة", "أحمد", "سامر", "رنا"]
+    assert risk["counts"]["all"] == 8
+    assert _students(layla, "?group=active")["total"] == 4
+    assert _students(layla, "?group=new")["total"] == 2
+    assert _students(layla, "?group=risk&q=هبة")["counts"] == risk["counts"]
+    assert layla.get(f"/api/owner/paths/{WEB}/students?group=bad").status_code == 422
+
+
+@pytest.mark.usefixtures("scenario")
+def test_search_is_a_literal_case_insensitive_substring_of_the_name(
+    sign_in: Callable[[str | None], TestClient], db_session: Session
+) -> None:
+    layla = sign_in("layla")
+    account = _account(db_session, "mixed@masar.example", "Hiba Q")
+    db_session.execute(
+        insert(PathTarget).values(
+            account_id=account, path_id=_path_id(db_session, WEB), depth=1, updated_at=NOW
+        )
+    )
+    assert [r["name"] for r in _students(layla, "?q=هبة")["items"]] == ["هبة"]
+    assert [r["name"] for r in _students(layla, "?q=hIBA")["items"]] == ["Hiba Q"]
+    assert _students(layla, "?q=%25")["total"] == 0
+    assert _students(layla, "?q=_")["total"] == 0
+    assert _students(layla, "?q=%20%20%20")["total"] == 9
+    assert layla.get(f"/api/owner/paths/{WEB}/students?q={'a' * 80}").status_code == 200
+    assert layla.get(f"/api/owner/paths/{WEB}/students?q={'a' * 81}").status_code == 422
+
+
+@pytest.mark.usefixtures("scenario")
+def test_the_list_is_paged_and_the_window_is_validated(
+    sign_in: Callable[[str | None], TestClient],
+) -> None:
+    layla = sign_in("layla")
+    page = _students(layla, "?limit=2&offset=2")
+    assert [r["name"] for r in page["items"]] == ["سامر", "رنا"]
+    assert (page["total"], page["limit"], page["offset"]) == (8, 2, 2)
+    for bad in ("limit=0", "limit=101", "offset=10001", "offset=-1"):
+        assert layla.get(f"/api/owner/paths/{WEB}/students?{bad}").status_code == 422
+
+
+@pytest.mark.usefixtures("scenario")
+def test_a_student_panel_shows_route_weeks_and_hint(
+    sign_in: Callable[[str | None], TestClient],
+) -> None:
+    layla = sign_in("layla")
+    page = _students(layla)
+    detail = layla.get(f"/api/owner/paths/{WEB}/students/{_named(page, 'هبة')['student_id']}")
+    body = detail.json()
+    route = [
+        "html",
+        "javascript",
+        "git",
+        "react",
+        "projects",
+        "deployment",
+    ]  # unchosen branch left out
+    assert [s["slug"] for s in body["stops"]] == route
+    states = {s["slug"]: s["state"] for s in body["stops"]}
+    assert (states["html"], states["javascript"]) == ("done", "done")
+    assert [s["state"] for s in body["stops"]].count("current") == 1
+    assert states["git"] == "current"
+    assert len(body["weeks"]) == 8 and sum(body["weeks"]) == 3
+    assert body["active_weeks"] == sum(1 for w in body["weeks"] if w)
+    assert body["hint"] == {
+        "code": "stalled",
+        "topic": {"slug": "javascript", "title": body["hint"]["topic"]["title"]},
+        "depth": 1,
+        "days": 19,
+    }
+    assert body["name"] == "هبة" and body["percent"] == _named(page, "هبة")["percent"]
+    khalid = layla.get(
+        f"/api/owner/paths/{WEB}/students/{_named(page, 'خالد')['student_id']}"
+    ).json()
+    assert khalid["hint"]["code"] == "steady" and khalid["hint"]["days"] == 3
+    rana = layla.get(f"/api/owner/paths/{WEB}/students/{_named(page, 'رنا')['student_id']}").json()
+    assert rana["hint"]["code"] == "stalled"
+
+
+def test_quiet_and_finished_hints(
+    sign_in: Callable[[str | None], TestClient], db_session: Session
+) -> None:
+    _clear_students(db_session, WEB)
+    quiet = _add_person(db_session, Person("q@masar.example", "هادئ", None, 1, (("html", 1),), 8))
+    topics = [(s, 1) for s in _topic_ids(db_session, WEB)]  # every level 1 of every slug
+    done = _account(db_session, "done@masar.example", "منجز")
+    _complete(db_session, done, WEB, [(s, d, _idle(1)) for s, d in topics])
+    db_session.execute(
+        insert(PathTarget).values(
+            account_id=done, path_id=_path_id(db_session, WEB), depth=1, updated_at=NOW
+        )
+    )
+    layla = sign_in("layla")
+    assert layla.get(f"/api/owner/paths/{WEB}/students/{quiet}").json()["hint"]["code"] == "quiet"
+    finished = layla.get(f"/api/owner/paths/{WEB}/students/{done}").json()
+    assert (finished["percent"], finished["hint"]["code"]) == (100, "finished")
+    assert finished["flag"] != "risk"
+
+
+@pytest.mark.usefixtures("scenario")
+def test_a_foreign_or_unknown_student_is_one_404_and_ids_are_bounded(
+    sign_in: Callable[[str | None], TestClient], db_session: Session
+) -> None:
+    layla = sign_in("layla")
+    muna = db_session.scalars(select(Account.id).where(Account.email == "muna@masar.example")).one()
+    other = _account(db_session, "elsewhere@masar.example", "غريب")
+    _excel(db_session, 3, 1)
+    answers = {
+        layla.get(f"/api/owner/paths/{WEB}/students/{i}").text for i in (muna, other, 999999999)
+    }
+    assert len(answers) == 1
+    response = layla.get(f"/api/owner/paths/{WEB}/students/{muna}")
+    assert (response.status_code, response.json()["code"]) == (404, "student_not_found")
+    for bad in ("0", str(2**63), "-1", "abc"):
+        assert layla.get(f"/api/owner/paths/{WEB}/students/{bad}").status_code == 422
+    assert layla.get(f"/api/owner/paths/{WEB}/students/{2**63 - 1}").status_code == 404
+
+
+@pytest.mark.usefixtures("scenario")
+def test_who_may_open_the_students(sign_in: Callable[[str | None], TestClient]) -> None:
+    for path in ("/students", "/students/1"):
+        url = f"/api/owner/paths/{WEB}{path}"
+        assert sign_in(None).get(url).status_code == 401
+        assert sign_in("nour").get(url).status_code == 403
+        assert sign_in("sara").get(url).status_code == 403
+    assert sign_in("muna").get(f"/api/owner/paths/{WEB}/students").status_code == 200
+    missing = sign_in("muna").get("/api/owner/paths/no-such-path/students")
+    assert (missing.status_code, missing.json()["code"]) == (404, "path_not_found")
+
+
+@pytest.mark.usefixtures("scenario")
+def test_no_students_response_reveals_an_account_beyond_the_spec(
+    sign_in: Callable[[str | None], TestClient],
+) -> None:
+    layla = sign_in("layla")
+    page = _students(layla)
+    detail = layla.get(f"/api/owner/paths/{WEB}/students/{page['items'][0]['student_id']}")
+    text = json.dumps(page) + detail.text
+    for forbidden in ("@", "password", "email", "hash"):
+        assert forbidden not in text
+    assert set(page["items"][0]) == {
+        "student_id", "name", "flag", "last_finished", "target_depth", "percent",
+        "last_activity_on", "days_inactive", "joined_on",
+    }  # fmt: skip
+
+
+def test_the_students_cost_the_same_statements_for_one_and_a_hundred(
+    sign_in: Callable[[str | None], TestClient], db_session: Session
+) -> None:
+    layla = sign_in("layla")
+    _students(layla, "?limit=1")
+    few = _statements_for(db_session, lambda: _students(layla, "?limit=1"))
+    crowd = _bulk_students(db_session, 120, "crowd")
+    topics = _topic_ids(db_session, WEB)
+    db_session.execute(
+        insert(LevelCompletion),
+        [
+            {"account_id": a, "topic_id": topics["html"], "depth": 1, "completed_at": _idle(i % 20)}
+            for i, a in enumerate(crowd)
+        ],
+    )
+    many = _statements_for(db_session, lambda: _students(layla, "?limit=100"))
+    assert many == few
+    assert _students(layla, "?limit=100")["total"] >= 120
