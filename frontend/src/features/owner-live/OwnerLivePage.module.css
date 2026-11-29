@@ -1,0 +1,59 @@
+/* O05 content column: heading, form card and list card stacked with 18px between. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-inline-size: 0;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 28px;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-lead);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-card-lg);
+  background: var(--color-surface);
+}
+
+.heading {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--font-size-h3);
+}
+
+.done {
+  margin: 0;
+  color: var(--color-brand-deep);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+}
+
+.done:empty {
+  display: none;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+}

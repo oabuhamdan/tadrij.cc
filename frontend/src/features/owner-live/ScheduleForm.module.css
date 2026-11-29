@@ -1,0 +1,54 @@
+/* O05 form: auto-fit grid of 200px columns, title across the row (O05-OwnerLive.dc.html). */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.platform {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  padding: 0 0 6px;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+}
+
+.radios {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  min-block-size: 50px;
+}
+
+.radio {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-block-size: var(--touch-min);
+  font-family: var(--font-latin);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}

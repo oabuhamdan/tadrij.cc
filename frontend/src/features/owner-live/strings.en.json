@@ -1,0 +1,78 @@
+{
+  "title": "My live sessions",
+  "subtitle": "What you schedule here appears in Live training, our calendar and your students' panels.",
+  "back": "Overview",
+  "form": {
+    "heading": "Schedule a new session",
+    "title": "Title",
+    "titlePlaceholder": "Example: React projects review",
+    "option": "Topic and level",
+    "optionNone": "Whole path (no topic)",
+    "optionTopic": "{{topic}} · whole topic",
+    "optionLevel": "{{topic}} · {{level}}",
+    "date": "Date",
+    "time": "Time (Amman)",
+    "duration": "Duration",
+    "durationOption": "{{minutes}} minutes",
+    "platform": "Platform",
+    "joinUrl": "Meeting link",
+    "joinUrlHint": "Only you and registered students see the link.",
+    "submit": "Schedule the session",
+    "submitting": "Scheduling",
+    "saveChanges": "Save changes",
+    "saving": "Saving",
+    "scheduled": "Session scheduled and added to the calendar. Students of the topic see it in their panels.",
+    "noOwner": "This path has no owner profile yet, so sessions cannot be scheduled for it."
+  },
+  "platform": { "zoom": "Zoom", "teams": "Teams" },
+  "list": {
+    "heading": "Your sessions",
+    "loading": "Loading your sessions",
+    "empty": {
+      "title": "No sessions yet",
+      "body": "Schedule your first one above."
+    },
+    "error": {
+      "title": "Your sessions could not load",
+      "body": "Check your connection and try again."
+    },
+    "more": "Show more"
+  },
+  "row": {
+    "meta": "{{when}} · {{time}} · {{platform}} · {{registrations}}",
+    "metaEnded": "{{when}} · Ended",
+    "noRegistrations": "No registrations",
+    "registrations_one": "{{count}} registered",
+    "registrations_other": "{{count}} registered"
+  },
+  "chip": {
+    "upcoming": "Upcoming",
+    "live": "Live now",
+    "noRecording": "No recording",
+    "recorded": "Recorded"
+  },
+  "edit": {
+    "action": "Edit",
+    "label": "Edit {{title}}",
+    "title": "Edit the session"
+  },
+  "cancel": {
+    "action": "Cancel session",
+    "title": "Cancel this session?",
+    "body": "“{{title}}” will be removed from the calendar and from the panels of students registered for it. This cannot be undone.",
+    "keep": "Keep the session",
+    "confirm": "Yes, cancel it",
+    "confirming": "Cancelling"
+  },
+  "errors": {
+    "starts_in_past": "Choose a date and time in the future.",
+    "join_url_host_mismatch": "This link is not from the platform you chose. Use a Zoom or Teams link to match.",
+    "invalid_url": "Enter a valid https link.",
+    "level_not_available": "This level is not written for the topic yet.",
+    "topic_not_found": "This topic is not in the path.",
+    "level_needs_topic": "Choose a topic for the level.",
+    "session_ended": "This session has ended, so it can no longer be changed.",
+    "path_has_no_owner": "This path has no owner profile yet, so sessions cannot be scheduled for it.",
+    "session_not_found": "This session no longer exists."
+  }
+}

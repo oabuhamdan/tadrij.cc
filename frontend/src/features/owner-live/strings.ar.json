@@ -1,0 +1,82 @@
+{
+  "title": "جلساتي المباشرة",
+  "subtitle": "ما تجدوله هنا يظهر في «التدريب المباشر» و«تقويمنا» ولوحات طلابك.",
+  "back": "نظرة عامة",
+  "form": {
+    "heading": "جدولة جلسة جديدة",
+    "title": "العنوان",
+    "titlePlaceholder": "مثال: مراجعة مشاريع React",
+    "option": "الموضوع والمستوى",
+    "optionNone": "المسار كله (بلا موضوع)",
+    "optionTopic": "{{topic}} · الموضوع كله",
+    "optionLevel": "{{topic}} · {{level}}",
+    "date": "التاريخ",
+    "time": "الوقت (عمّان)",
+    "duration": "المدّة",
+    "durationOption": "{{minutes}} دقيقة",
+    "platform": "المنصّة",
+    "joinUrl": "رابط الاجتماع",
+    "joinUrlHint": "أنت والطلاب المسجّلون فقط ترون الرابط.",
+    "submit": "جدوِل الجلسة",
+    "submitting": "نجدول الجلسة",
+    "saveChanges": "احفظ التعديلات",
+    "saving": "نحفظ",
+    "scheduled": "جُدولت الجلسة وأُضيفت إلى التقويم. ستظهر لطلاب الموضوع في لوحاتهم.",
+    "noOwner": "ليس لهذا المسار ملف مالك بعد، فلا يمكن جدولة جلسات له."
+  },
+  "platform": { "zoom": "Zoom", "teams": "Teams" },
+  "list": {
+    "heading": "جلساتك",
+    "loading": "نحمّل جلساتك",
+    "empty": {
+      "title": "لا جلسات بعد",
+      "body": "جدوِل أول جلسة لك من النموذج أعلاه."
+    },
+    "error": {
+      "title": "تعذّر تحميل جلساتك",
+      "body": "تحقّق من اتصالك وحاول مرة أخرى."
+    },
+    "more": "اعرض المزيد"
+  },
+  "row": {
+    "meta": "{{when}} · {{time}} · {{platform}} · {{registrations}}",
+    "metaEnded": "{{when}} · انتهت",
+    "noRegistrations": "لا مسجّلين",
+    "registrations_zero": "{{count}} مسجّل",
+    "registrations_one": "مسجّل واحد",
+    "registrations_two": "مسجّلان",
+    "registrations_few": "{{count}} مسجّلين",
+    "registrations_many": "{{count}} مسجّلاً",
+    "registrations_other": "{{count}} مسجّل"
+  },
+  "chip": {
+    "upcoming": "قادمة",
+    "live": "مباشرة الآن",
+    "noRecording": "بلا تسجيل",
+    "recorded": "مسجّلة"
+  },
+  "edit": {
+    "action": "تعديل",
+    "label": "تعديل {{title}}",
+    "title": "تعديل الجلسة"
+  },
+  "cancel": {
+    "action": "إلغاء الجلسة",
+    "title": "إلغاء هذه الجلسة؟",
+    "body": "ستُزال «{{title}}» من التقويم ومن لوحات الطلاب المسجّلين فيها. لا يمكن التراجع عن ذلك.",
+    "keep": "أبقِ الجلسة",
+    "confirm": "نعم، ألغِها",
+    "confirming": "نلغي الجلسة"
+  },
+  "errors": {
+    "starts_in_past": "اختر تاريخاً ووقتاً في المستقبل.",
+    "join_url_host_mismatch": "هذا الرابط ليس من المنصّة التي اخترتها. استخدم رابط Zoom أو Teams ليطابقها.",
+    "invalid_url": "أدخل رابط https صحيحاً.",
+    "level_not_available": "هذا المستوى لم يُكتب لهذا الموضوع بعد.",
+    "topic_not_found": "هذا الموضوع ليس في المسار.",
+    "level_needs_topic": "اختر موضوعاً للمستوى.",
+    "session_ended": "انتهت هذه الجلسة فلا يمكن تعديلها بعد الآن.",
+    "path_has_no_owner": "ليس لهذا المسار ملف مالك بعد، فلا يمكن جدولة جلسات له.",
+    "session_not_found": "لم تعد هذه الجلسة موجودة."
+  }
+}

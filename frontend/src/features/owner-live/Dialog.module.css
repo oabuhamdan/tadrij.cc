@@ -1,0 +1,21 @@
+/* Body of the edit and cancel dialogs. */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 24px 24px;
+}
+
+.text {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-lead);
+  line-height: var(--line-height-body);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
