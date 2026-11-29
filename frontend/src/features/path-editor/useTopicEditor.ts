@@ -21,7 +21,8 @@ export function useTopicEditor(slug: string, topic: string) {
   });
 }
 
-function useRefresh(slug: string, topic: string): () => Promise<void> {
+/** Refreshes this topic's editor data and the overview after a write. */
+export function useRefresh(slug: string, topic: string): () => Promise<void> {
   const client = useQueryClient();
   return async () => {
     await Promise.all([

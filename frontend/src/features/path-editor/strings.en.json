@@ -204,5 +204,96 @@
       "topic_not_found": "That topic no longer exists. Reload the page.",
       "generic": "Could not save. Try again."
     }
+  },
+  "resource": {
+    "title": {
+      "section": "Resources",
+      "label": "Title"
+    },
+    "lead": "Students finish most of these alone, so write the description, links and steps.",
+    "add": "+ Add resource",
+    "empty": "No resources yet. Add the first one students should use.",
+    "full": "A level has at most {{max}} resources.",
+    "untitled": "New resource",
+    "unsaved": "Not saved",
+    "ring": "Details filled: {{n}} of {{total}}",
+    "lang": {
+      "ar": "{{label}} (Arabic)",
+      "en": "{{label}} (English)"
+    },
+    "kind": {
+      "label": "Type",
+      "video": "Video",
+      "article": "Article",
+      "book": "Book",
+      "project": "Project"
+    },
+    "meta": {
+      "label": "Duration",
+      "hint": "For example 2 h, or Self-paced. Optional, fill both languages."
+    },
+    "url": {
+      "label": "Main link",
+      "hint": "An https link to the resource.",
+      "projectNote": "A project has no main link. Add other links below if students need them."
+    },
+    "about": {
+      "label": "Description: what is it and why is it here?"
+    },
+    "doneWhen": {
+      "label": "How does the student know they finished it?"
+    },
+    "tip": {
+      "label": "Extra notes",
+      "hint": "Optional: tips, common mistakes, alternatives if the link breaks."
+    },
+    "links": {
+      "title": "Other links",
+      "empty": "No other links.",
+      "add": "+ Another link",
+      "full": "At most {{max}} other links.",
+      "rowLabel": "Link {{n}}",
+      "labelAr": "Link name (Arabic)",
+      "labelEn": "Link name (English)",
+      "url": "Link address",
+      "remove": "Remove link {{n}}"
+    },
+    "steps": {
+      "labelAr": "Steps (Arabic)",
+      "labelEn": "Steps (English)",
+      "hint": "One step per line, in order, up to {{max}}. Both languages need the same number of steps."
+    },
+    "save": "Save resource",
+    "discard": "Discard",
+    "delete": {
+      "button": "Delete resource",
+      "title": "Delete \"{{title}}\"?",
+      "body": "Students stop seeing this resource at once. This cannot be undone.",
+      "confirm": "Delete",
+      "keep": "Keep it"
+    },
+    "preview": {
+      "title": "How a student sees it"
+    },
+    "errors": {
+      "field": {
+        "required": "Write this text.",
+        "too_long": "At most {{max}} characters.",
+        "both_languages": "Fill both languages or leave both empty.",
+        "invalid_url": "Enter a full https link, for example https://example.com.",
+        "url_not_allowed": "A project has no main link.",
+        "missing": "Enter the main link.",
+        "steps_mismatch": "Write the same number of steps in both languages.",
+        "too_many_steps": "At most 10 steps.",
+        "too_many_links": "At most 5 other links.",
+        "invalid": "Check this field."
+      },
+      "level_not_offered": "Save the level first: it is not offered yet.",
+      "too_many_resources": "A level has at most 20 resources.",
+      "resource_not_found": "This resource no longer exists. Reload the page.",
+      "topic_not_found": "That topic no longer exists. Reload the page.",
+      "level_not_found": "This level is not offered any more. Reload the page.",
+      "generic": "Could not save. Try again."
+    }
   }
 }

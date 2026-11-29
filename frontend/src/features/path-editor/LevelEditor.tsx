@@ -8,6 +8,7 @@ import styles from "./LevelEditor.module.css";
 import { parseDepth, mayOffer, type Depth } from "./levelRules";
 import { LEVEL_PANEL_ID, LevelTabs, levelTabId } from "./LevelTabs";
 import { OfferSwitch } from "./OfferSwitch";
+import { ResourceList } from "./ResourceList";
 import { TurnOffLevel } from "./TurnOffLevel";
 import { useTopicEditor } from "./useTopicEditor";
 
@@ -70,6 +71,9 @@ export function LevelEditor({ slug, topic }: LevelEditorProps) {
           </p>
         ) : null}
         {offered ? <LevelForm key={`${topic}-${depth}`} slug={slug} topic={topic} level={level} /> : null}
+        {level.offered ? (
+          <ResourceList key={`${topic}-${depth}-resources`} slug={slug} topic={topic} depth={depth} resources={level.resources} />
+        ) : null}
       </div>
       <TurnOffLevel
         slug={slug}

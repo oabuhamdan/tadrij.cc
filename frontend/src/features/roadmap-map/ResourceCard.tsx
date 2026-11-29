@@ -30,7 +30,7 @@ const ICON_PATHS: Record<Kind, ReactNode> = {
   project: <path d="M8 8l-4 4 4 4M16 8l4 4-4 4" />,
 };
 
-function KindIcon({ kind }: { kind: Kind }) {
+export function KindIcon({ kind }: { kind: Kind }) {
   return (
     <span className={styles.icon} aria-hidden="true">
       <svg
@@ -123,9 +123,16 @@ function Details({
   );
 }
 
-export function ResourceCard({ resource }: { resource: ResourceData }) {
+/** `defaultOpen` starts with the details showing (the owner's preview). */
+export function ResourceCard({
+  resource,
+  defaultOpen = false,
+}: {
+  resource: ResourceData;
+  defaultOpen?: boolean;
+}) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const detailsId = useId();
   const { lang } = useLanguage();
   const url = safeHttpsUrl(resource.url);
