@@ -24,6 +24,9 @@ export function useSignOut(): { signOut: () => void; isPending: boolean } {
       // Home first, so a panel page never flashes its "sign in" guard on the way out.
       await navigate(HOME_PATH);
       queryClient.setQueryData(VIEWER_QUERY_KEY, { viewer: null });
+      // Let the page that is leaving unmount and the panel queries (enabled only for a student) switch
+      // off, or they would refetch as a visitor and log a 401.
+      await new Promise((resolve) => setTimeout(resolve, 0));
       // Reset (not only remove) so queries still on screen refetch as a visitor's.
       await queryClient.resetQueries({ predicate: (query) => query.queryKey[0] !== VIEWER_QUERY_KEY[0] });
     },
