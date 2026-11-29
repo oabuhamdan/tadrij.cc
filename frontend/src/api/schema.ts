@@ -520,6 +520,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Dashboard
+         * @description Continue target, my paths, next session and the go-deeper suggestion.
+         */
+        get: operations["get_dashboard_api_me_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/live/recordings": {
         parameters: {
             query?: never;
@@ -946,6 +966,15 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
+         * TopicRef
+         * @description A topic named by slug and title.
+         */
+        app__dashboard__schemas__TopicRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * OwnedPath
          * @description A live path a trainer owns, as the profile's "path she owns" card shows it.
          */
@@ -957,7 +986,16 @@ export interface components {
             /** Topic Count */
             topic_count: number;
             /** Topics */
-            topics: components["schemas"]["TopicRef"][];
+            topics: components["schemas"]["app__trainers__schemas__TopicRef"][];
+        };
+        /**
+         * TopicRef
+         * @description A topic stop of an owned path, by title only.
+         */
+        app__trainers__schemas__TopicRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
         };
         /**
          * Attention
@@ -1146,6 +1184,27 @@ export interface components {
             lessons_finished: number;
         };
         /**
+         * Dashboard
+         * @description Everything the student's home shows (design S02, notes `n_S02`, `n_depth`).
+         */
+        Dashboard: {
+            deeper: components["schemas"]["Deeper"] | null;
+            focus: components["schemas"]["Focus"] | null;
+            next_session: components["schemas"]["MyLiveSession"] | null;
+            /** Paths */
+            paths: components["schemas"]["PathRow"][];
+        };
+        /**
+         * Deeper
+         * @description The "Go deeper?" suggestion: a written level beyond the effective target.
+         */
+        Deeper: {
+            depth: components["schemas"]["Depth"];
+            path: components["schemas"]["LivePathRef"];
+            summary: components["schemas"]["Localized"];
+            topic: components["schemas"]["app__dashboard__schemas__TopicRef"];
+        };
+        /**
          * Depth
          * @description How deep a learner goes in each topic (CONTEXT.md "Level and Depth"), as numbered in
          *     `topic_levels.depth`.
@@ -1172,6 +1231,20 @@ export interface components {
          * @enum {string}
          */
         Experience: "beginner" | "some" | "intermediate";
+        /**
+         * Focus
+         * @description The path the dashboard continues: target, progress, next step and the stop strip.
+         */
+        Focus: {
+            effective_target: components["schemas"]["Depth"];
+            next: components["schemas"]["NextStep"] | null;
+            path: components["schemas"]["LivePathRef"];
+            /** Percent */
+            percent: number;
+            /** Stops */
+            stops: components["schemas"]["Stop"][];
+            target: components["schemas"]["Depth"] | null;
+        };
         /**
          * ForkProgress
          * @description A fork, the branch heads (map order) and the head chosen (null before a choice).
@@ -1566,6 +1639,23 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
+         * NextStep
+         * @description Where "Continue" leads; `depth` and `hours` are null for a fork.
+         */
+        NextStep: {
+            depth: components["schemas"]["Depth"] | null;
+            /** Hours */
+            hours: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "topic" | "fork";
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * NodeProgress
          * @description One node as this learner sees it; `counted` says it counts toward the percent.
          */
@@ -1849,6 +1939,21 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
+         * PathRow
+         * @description One row of "My paths".
+         */
+        PathRow: {
+            next_title: components["schemas"]["Localized"] | null;
+            /** Percent */
+            percent: number;
+            /** Slug */
+            slug: string;
+            /** Started Topics */
+            started_topics: number;
+            target: components["schemas"]["Depth"];
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * People
          * @description "Who is on Masar": the directory's role counts under their overview names.
          */
@@ -2042,6 +2147,29 @@ export interface components {
             topics: components["schemas"]["StopTopic"][];
         };
         /**
+         * Stop
+         * @description One stop of the five-stop strip; `percent` only on the current topic stop.
+         */
+        Stop: {
+            description: components["schemas"]["Localized"] | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "topic" | "fork" | "milestone";
+            /** Percent */
+            percent: number | null;
+            short_title: components["schemas"]["Localized"];
+            /** Slug */
+            slug: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "done" | "current" | "next" | "later";
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * StopTopic
          * @description One topic on a step, named by its compact title.
          */
@@ -2122,15 +2250,6 @@ export interface components {
             leads_to: components["schemas"]["Neighbour"][];
             /** Levels */
             levels: components["schemas"]["LevelOut"][];
-            /** Slug */
-            slug: string;
-            title: components["schemas"]["Localized"];
-        };
-        /**
-         * TopicRef
-         * @description A topic stop of an owned path, by title only.
-         */
-        TopicRef: {
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
@@ -3164,6 +3283,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyCoursesPage"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_dashboard_api_me_dashboard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
                 };
             };
             /** @description Error envelope */

@@ -4,6 +4,7 @@ write it and answer with the new progress. Reads use a fixed number of queries."
 import logging
 from dataclasses import dataclass, replace
 from enum import StrEnum
+from typing import Any
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
@@ -13,7 +14,7 @@ from app.core import clock
 from app.my_roadmap import unlocking
 from app.my_roadmap.models import ForkChoice, LevelCompletion
 from app.my_roadmap.schemas import ContinueTarget, ForkProgress, NodeProgress, Progress
-from app.onboarding import targets
+from app.onboarding.models import PathTarget
 from app.onboarding.schemas import Depth
 from app.roadmap_map.models import TopicLevel, TopicLink
 from app.roadmaps.models import Path, Topic
@@ -47,55 +48,89 @@ class Loaded:
 
 def load(session: Session, account_id: int, path: Path) -> Loaded:
     """Read the path, the learner's completions, choices and target in six queries."""
-    topics = session.execute(
-        select(Topic.id, Topic.slug, Topic.kind)
-        .where(Topic.path_id == path.id)
-        .order_by(Topic.step, Topic.step_position)
-    ).all()
-    slug_of = {row.id: row.slug for row in topics}
-    after: dict[str, list[str]] = {row.slug: [] for row in topics}
+    return load_many(session, account_id, [path])[0]
+
+
+def load_many(session: Session, account_id: int, paths: list[Path]) -> list[Loaded]:
+    """`load` for several paths in the same six queries (the dashboard lists many paths)."""
+    ids = [path.id for path in paths]
+    topics_by_path: dict[int, list[Any]] = {i: [] for i in ids}
+    slug_of: dict[int, str] = {}
+    for row in session.execute(
+        select(Topic.id, Topic.path_id, Topic.slug, Topic.kind)
+        .where(Topic.path_id.in_(ids))
+        .order_by(Topic.path_id, Topic.step, Topic.step_position)
+    ):
+        topics_by_path[row.path_id].append(row)
+        slug_of[row.id] = row.slug
+    after: dict[int, list[str]] = {row.id: [] for rows in topics_by_path.values() for row in rows}
     for topic_id, after_id in session.execute(
         select(TopicLink.topic_id, TopicLink.after_topic_id)
         .join(Topic, Topic.id == TopicLink.topic_id)
-        .where(Topic.path_id == path.id)
+        .where(Topic.path_id.in_(ids))
     ):
-        after[slug_of[topic_id]].append(slug_of[after_id])
+        after[topic_id].append(slug_of[after_id])
     level_counts = {
         topic_id: count
         for topic_id, count in session.execute(
             select(TopicLevel.topic_id, func.count())
             .join(Topic, Topic.id == TopicLevel.topic_id)
-            .where(Topic.path_id == path.id)
+            .where(Topic.path_id.in_(ids))
             .group_by(TopicLevel.topic_id)
         )
     }
-    completed: dict[str, set[int]] = {}
+    completed: dict[int, set[int]] = {}
     for topic_id, depth in session.execute(
         select(LevelCompletion.topic_id, LevelCompletion.depth)
         .join(Topic, Topic.id == LevelCompletion.topic_id)
-        .where(LevelCompletion.account_id == account_id, Topic.path_id == path.id)
+        .where(LevelCompletion.account_id == account_id, Topic.path_id.in_(ids))
     ):
-        completed.setdefault(slug_of[topic_id], set()).add(depth)
+        completed.setdefault(topic_id, set()).add(depth)
     choices = {
-        slug_of[fork_id]: slug_of[chosen_id]
+        fork_id: chosen_id
         for fork_id, chosen_id in session.execute(
             select(ForkChoice.fork_topic_id, ForkChoice.chosen_topic_id)
             .join(Topic, Topic.id == ForkChoice.fork_topic_id)
-            .where(ForkChoice.account_id == account_id, Topic.path_id == path.id)
+            .where(ForkChoice.account_id == account_id, Topic.path_id.in_(ids))
         )
     }
-    target = targets.get_target(session, account_id, path.id)
+    saved = {
+        path_id: Depth.from_number(number)
+        for path_id, number in session.execute(
+            select(PathTarget.path_id, PathTarget.depth).where(
+                PathTarget.account_id == account_id, PathTarget.path_id.in_(ids)
+            )
+        )
+    }
+    return [
+        _loaded(path, topics_by_path[path.id], after, level_counts, completed, choices, saved)
+        for path in paths
+    ]
+
+
+def _loaded(
+    path: Path,
+    topics: list[Any],
+    after: dict[int, list[str]],
+    level_counts: dict[int, int],
+    completed: dict[int, set[int]],
+    choices: dict[int, int],
+    saved: dict[int, Depth],
+) -> Loaded:
+    """Assemble one path's `Loaded` from the shared query results (slugs are per path)."""
+    target = saved.get(path.id)
     graph = unlocking.PathGraph(
         tuple(
             unlocking.GraphNode(
-                row.slug, row.kind, level_counts.get(row.id, 0), tuple(after[row.slug])
+                row.slug, row.kind, level_counts.get(row.id, 0), tuple(after[row.id])
             )
             for row in topics
         )
     )
+    slug_of = {row.id: row.slug for row in topics}
     learner = unlocking.LearnerState(
-        {slug: frozenset(depths) for slug, depths in completed.items()},
-        choices,
+        {slug_of[i]: frozenset(completed[i]) for i in slug_of if i in completed},
+        {slug_of[i]: slug_of[choices[i]] for i in slug_of if i in choices},
         (target or Depth.essentials).number,
     )
     return Loaded(path, graph, learner, target, {row.slug: row.id for row in topics})
