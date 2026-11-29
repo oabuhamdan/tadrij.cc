@@ -793,6 +793,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/weekly-goal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Weekly Goal
+         * @description Save the session account's weekly goal (2, 4 or 6 hours) and return this week.
+         */
+        put: operations["put_weekly_goal_api_me_weekly_goal_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/onboarding": {
         parameters: {
             query?: never;
@@ -1572,6 +1592,7 @@ export interface components {
             next_session: components["schemas"]["MyLiveSession"] | null;
             /** Paths */
             paths: components["schemas"]["PathRow"][];
+            weekly: components["schemas"]["Weekly"];
         };
         /**
          * Deeper
@@ -2980,6 +3001,37 @@ export interface components {
             useful_count: number;
             /** Voted */
             voted: boolean;
+        };
+        /**
+         * Weekly
+         * @description This week's goal: `saved` is false (and the goal 6) until the student first chooses.
+         */
+        Weekly: {
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /**
+             * Goal Hours
+             * @enum {integer}
+             */
+            goal_hours: 2 | 4 | 6;
+            /** Learned Minutes */
+            learned_minutes: number;
+            /** Saved */
+            saved: boolean;
+        };
+        /**
+         * WeeklyGoalForm
+         * @description Body of `PUT /api/me/weekly-goal`: 2, 4 or 6 hours, nothing else.
+         */
+        WeeklyGoalForm: {
+            /**
+             * Hours
+             * @enum {integer}
+             */
+            hours: 2 | 4 | 6;
         };
     };
     responses: never;
@@ -4425,6 +4477,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CurrentPath"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    put_weekly_goal_api_me_weekly_goal_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeeklyGoalForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Weekly"];
                 };
             };
             /** @description Error envelope */

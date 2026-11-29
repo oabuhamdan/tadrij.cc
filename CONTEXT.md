@@ -158,6 +158,12 @@ A scheduled live training on a topic and level, with a trainer, a date and later
 **Countdown**:
 Over 24 h: date and "in N days"; under 24 h: hours and minutes; under 10 minutes: "Starting soon" and Join is primary; live: "Live now"; ended: recording.
 
+**Live registration**:
+A student's saved place in a live session. A "missed recording" is a registration whose session has ended and has a recording.
+
+**Weekly goal**:
+The hours per week a student aims to learn: 2, 4 or 6 (6 until chosen). Learned time is derived, not tracked: the hours of levels completed plus the durations of lessons finished in the Saturday-to-Friday week (Amman).
+
 ### Media
 
 **Media**:

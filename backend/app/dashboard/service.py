@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.i18n import Localized
-from app.dashboard import deeper, stops
+from app.dashboard import deeper, stops, weekly
 from app.dashboard.schemas import (
     Dashboard,
     Deeper,
@@ -72,6 +72,7 @@ def dashboard(session: Session, account_id: int) -> Dashboard:
         paths=[_path_row(loaded[p.id], topics[p.id]) for p in targeted],
         next_session=next_registered_session(session, account_id),
         deeper=suggestion,
+        weekly=weekly.weekly_of(session, account_id),
     )
 
 

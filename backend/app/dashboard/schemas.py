@@ -1,5 +1,6 @@
 """Response shapes of the student dashboard (design S02): no ids, no emails."""
 
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -85,6 +86,25 @@ class Deeper(BaseModel):
     summary: Localized
 
 
+class Weekly(BaseModel):
+    """This week's goal: `saved` is false (and the goal 6) until the student first chooses."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    goal_hours: Literal[2, 4, 6]
+    saved: bool
+    learned_minutes: int = Field(ge=0)
+    ends_at: datetime
+
+
+class WeeklyGoalForm(BaseModel):
+    """Body of `PUT /api/me/weekly-goal`: 2, 4 or 6 hours, nothing else."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    hours: Literal[2, 4, 6]
+
+
 class Dashboard(BaseModel):
     """Everything the student's home shows (design S02, notes `n_S02`, `n_depth`)."""
 
@@ -94,3 +114,4 @@ class Dashboard(BaseModel):
     paths: list[PathRow] = Field(max_length=10)
     next_session: MyLiveSession | None
     deeper: Deeper | None
+    weekly: Weekly

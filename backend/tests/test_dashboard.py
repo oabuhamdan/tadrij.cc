@@ -79,7 +79,7 @@ def test_signed_out_is_refused(app_factory: AppFactory) -> None:
 
 def test_the_demo_student_sees_the_seeded_dashboard(nour: TestClient) -> None:
     body = _get(nour)
-    assert set(body) == {"focus", "paths", "next_session", "deeper"}
+    assert set(body) == {"focus", "paths", "next_session", "deeper", "weekly"}
     focus = body["focus"]
     assert set(focus) == FOCUS_FIELDS
     assert focus["path"]["slug"] == "web-development"
