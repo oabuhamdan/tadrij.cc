@@ -45,5 +45,29 @@
   "deeper": {
     "title": "تعمّق في {{topic}}؟",
     "start": "ابدأ {{depth}}"
+  },
+  "weekly": {
+    "title": "هدفك هذا الأسبوع",
+    "label": "ساعات أسبوعية",
+    "failed": "تعذّر حفظ هدفك. حاول مرة أخرى.",
+    "hours_zero": "{{count}} ساعة",
+    "hours_one": "ساعة واحدة",
+    "hours_two": "ساعتان",
+    "hours_few": "{{count}} ساعات",
+    "hours_many": "{{count}} ساعة",
+    "hours_other": "{{count}} ساعة",
+    "learned_zero": "تعلّمت {{count}} ساعة من {{goal}}.",
+    "learned_one": "تعلّمت ساعة واحدة من {{goal}}.",
+    "learned_two": "تعلّمت ساعتين من {{goal}}.",
+    "learned_few": "تعلّمت {{count}} ساعات من {{goal}}.",
+    "learned_many": "تعلّمت {{count}} ساعة من {{goal}}.",
+    "learned_other": "تعلّمت {{count}} ساعة من {{goal}}.",
+    "left_zero": "بقي {{count}} ساعة حتى الجمعة.",
+    "left_one": "بقيت ساعة واحدة حتى الجمعة.",
+    "left_two": "بقيت ساعتان حتى الجمعة.",
+    "left_few": "بقي {{count}} ساعات حتى الجمعة.",
+    "left_many": "بقي {{count}} ساعة حتى الجمعة.",
+    "left_other": "بقي {{count}} ساعة حتى الجمعة.",
+    "reached": "حقّقت هدفك هذا الأسبوع. أحسنت!"
   }
 }

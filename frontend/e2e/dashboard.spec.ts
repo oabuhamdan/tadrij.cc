@@ -19,6 +19,9 @@ const COPY = {
     browse: "تصفّح المسارات",
     live: "شاهد التدريب المباشر",
     errorTitle: "تعذّر تحميل لوحتك",
+    hours: "ساعات أسبوعية",
+    goal4: "4 ساعات",
+    learned: /^تعلّمت (ساعة واحدة|\d+ ساعات|\d+ ساعة) من 4\./,
   },
   en: {
     signInTitle: "Sign in to open your panel",
@@ -35,6 +38,9 @@ const COPY = {
     browse: "Browse roadmaps",
     live: "See live training",
     errorTitle: "We could not load your dashboard",
+    hours: "Weekly hours",
+    goal4: "4 hours",
+    learned: /^You learned (\d+) hours? of 4\./,
   },
 } as const;
 
@@ -53,7 +59,7 @@ async function signInAsDemo(page: Page): Promise<void> {
 }
 
 /** A fresh learner (own progress) aiming for Essentials of web development, with HTML done. */
-async function signUpLearner(page: Page, name: string): Promise<void> {
+async function signUpLearner(page: Page, name: string, completeHtml = true): Promise<void> {
   const created = await page.request.post("/api/auth/sign-up", {
     headers: { "X-CSRF-Token": await csrf(page) },
     data: { display_name: name, email: `learner-${randomUUID()}@mail.example`, password: `pw-${randomUUID()}` },
@@ -64,6 +70,7 @@ async function signUpLearner(page: Page, name: string): Promise<void> {
     data: { depth: "essentials" },
   });
   expect(target.status()).toBe(200);
+  if (!completeHtml) return;
   const done = await page.request.put("/api/me/paths/web-development/topics/html/levels/essentials", {
     headers: { "X-CSRF-Token": await csrf(page) },
   });
@@ -126,7 +133,15 @@ test("a learner with no path sees the empty state with links to roadmaps and liv
   const copy = COPY[lang];
   await signInAsDemo(page);
   await page.route("**/api/me/dashboard", (route) =>
-    route.fulfill({ json: { focus: null, paths: [], next_session: null, deeper: null } }),
+    route.fulfill({
+      json: {
+        focus: null,
+        paths: [],
+        next_session: null,
+        deeper: null,
+        weekly: { goal_hours: 6, saved: false, learned_minutes: 0, ends_at: "2026-10-24T21:00:00Z" },
+      },
+    }),
   );
   await page.goto("/dashboard");
   await expect(page.getByText(copy.emptyTitle, { exact: true }).first()).toBeVisible();
@@ -149,4 +164,51 @@ test("a failed dashboard load shows an error and Retry loads it", async ({ page,
   failing = false;
   await page.getByRole("alert").getByRole("button").click();
   await expect(page.getByRole("heading", { name: copy.paths })).toBeVisible();
+});
+
+/** The whole hours the weekly-goal message says were learned; the goal itself (4) once it says the goal is reached. */
+async function learnedHours(page: Page, lang: "ar" | "en"): Promise<number> {
+  const reached = lang === "ar" ? "حقّقت" : "You reached";
+  const learned = lang === "ar" ? "تعلّمت" : "You learned";
+  const status = page.getByRole("status").filter({ hasText: new RegExp(`${reached}|${learned}`) }).first();
+  const text = (await status.textContent({ timeout: 2000 })) ?? "";
+  if (text.includes(reached)) return 4;
+  if (lang === "ar" && text.includes("ساعة واحدة")) return 1;
+  return Number(/(\d+)/.exec(text)?.[1]);
+}
+
+test("the weekly goal is saved at once, survives a reload and grows when a level is completed", async ({ page, lang }) => {
+  const copy = COPY[lang];
+  await signUpLearner(page, copy.name, false);
+  await page.goto("/dashboard");
+  const group = page.getByRole("radiogroup", { name: copy.hours });
+  await expect(group.getByRole("radio", { checked: true })).toHaveCount(1);
+  await group.getByRole("radio", { name: copy.goal4 }).click();
+  await expect(group.getByRole("radio", { name: copy.goal4 })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("status").filter({ hasText: copy.learned })).toHaveCount(1);
+  await expectNoSeriousA11yViolations(page);
+
+  await page.reload();
+  await expect(page.getByRole("radiogroup", { name: copy.hours }).getByRole("radio", { name: copy.goal4 })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("status").filter({ hasText: copy.learned })).toHaveCount(1);
+  const before = await learnedHours(page, lang);
+
+  await page.goto("/my/roadmap?topic=html&level=essentials");
+  await page.getByRole("button", { name: copy.complete }).click();
+  await expect(page.getByText(copy.levelDone)).toBeVisible();
+  await page.goto("/dashboard");
+  await expect.poll(() => learnedHours(page, lang)).toBeGreaterThan(before);
+});
+
+test("a failed goal save restores the previous hours and shows the error", async ({ page, lang }) => {
+  const copy = COPY[lang];
+  await signUpLearner(page, copy.name);
+  await page.route("**/api/me/weekly-goal", (route) =>
+    route.fulfill({ status: 500, json: { code: "server_error", message: "boom", fields: {} } }),
+  );
+  await page.goto("/dashboard");
+  const group = page.getByRole("radiogroup", { name: copy.hours });
+  await group.getByRole("radio", { name: copy.goal4 }).click();
+  await expect(group.getByRole("radio", { name: copy.goal4 })).toHaveAttribute("aria-checked", "false");
+  await expect(page.getByText("boom")).toBeVisible();
 });

@@ -45,5 +45,17 @@
   "deeper": {
     "title": "Go deeper in {{topic}}?",
     "start": "Start {{depth}}"
+  },
+  "weekly": {
+    "title": "This week's goal",
+    "label": "Weekly hours",
+    "failed": "We could not save your goal. Try again.",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "learned_one": "You learned {{count}} hour of {{goal}}.",
+    "learned_other": "You learned {{count}} hours of {{goal}}.",
+    "left_one": "{{count}} hour left until Friday.",
+    "left_other": "{{count}} hours left until Friday.",
+    "reached": "You reached this week's goal. Well done!"
   }
 }

@@ -257,7 +257,14 @@ test.describe("signed in", () => {
     );
     // The viewer is faked, so the panel's own requests have no session behind them: answer them too.
     await page.route("**/api/me/dashboard", (route) =>
-      route.fulfill({ json: { deeper: null, focus: null, next_session: null, paths: [] } }),
+      route.fulfill({ json: {
+          deeper: null,
+          focus: null,
+          next_session: null,
+          paths: [],
+          weekly: { goal_hours: 6, saved: false, learned_minutes: 0, ends_at: "2026-10-24T21:00:00Z" },
+        },
+      }),
     );
     await page.route("**/api/me/badges", (route) => route.fulfill({ json: { live: 0 } }));
     await page.goto("/sign-up");

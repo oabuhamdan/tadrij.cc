@@ -1,7 +1,7 @@
 /**
  * S02: the student's dashboard `/dashboard` in the student panel: greeting, the Continue card with
- * its stop strip, "My paths", the next registered session and the "Go deeper" suggestion. The
- * weekly-goal block is added by the weekly-goal feature.
+ * its stop strip, "My paths", the next registered session and the "Go deeper" suggestion,
+ * and the weekly-goal card.
  */
 import { useTranslation } from "react-i18next";
 import {
@@ -19,6 +19,7 @@ import { GreetingTitle } from "./GreetingTitle";
 import { MyPathsCard } from "./MyPathsCard";
 import { NextSessionCard } from "./NextSessionCard";
 import { useDashboard } from "./useDashboard";
+import { WeeklyGoalCard } from "./WeeklyGoalCard";
 
 export function DashboardPage() {
   const { t } = useTranslation();
@@ -58,6 +59,7 @@ export function DashboardPage() {
             />
           )}
           <div className={styles.row}>
+            <WeeklyGoalCard weekly={data.weekly} />
             {data.paths.length > 0 ? <MyPathsCard rows={data.paths} /> : null}
           </div>
           <div className={styles.row}>

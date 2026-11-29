@@ -8,5 +8,6 @@ The student's dashboard `/dashboard` (screen S02) inside the student panel (`Pan
 - `MyPathsCard`: rows with depth stripes, started topics, percent, link to `/my/roadmap?path=`; "Add a path" opens `/roadmaps`.
 - `NextSessionCard` (empty state links to `/live`) and `GoDeeperCard` (only when the API sends `deeper`).
 - Percents count up once through `CountUpPercent` (`useCountUp`, final value under reduced motion).
-- States: skeleton, error with retry, empty ("Pick your first path"). The weekly-goal block belongs to the `weekly-goal` feature.
+- `WeeklyGoalCard` (`weekly` of the dashboard): radiogroup 2/4/6 hours with roving arrow keys (`depthAfterKey`), blocks = goal, filled = whole learned hours (`weeklyProgress.ts`), message in a `role="status"` (count-up copy is `aria-hidden`). `useWeeklyGoal` saves with `PUT /api/me/weekly-goal`, optimistic on `["dashboard"]`, rolled back with an error toast on failure.
+- States: skeleton, error with retry, empty ("Pick your first path").
 - Strings: namespace `dashboard` (EN and AR). Journeys: `frontend/e2e/dashboard.spec.ts`.
