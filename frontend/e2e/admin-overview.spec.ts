@@ -116,7 +116,11 @@ test.describe("as the seeded admin", () => {
 
     const cards = page.getByRole("list", { name: copy.kpiList }).getByRole("listitem");
     await expect(cards).toHaveCount(4);
-    await expect(cards.first()).toContainText("7");
+    // Other journeys sign up accounts, so the total is the API's, read as the signed-in admin.
+    const users = await page.request.get("/api/admin/users?limit=1");
+    expect(users.ok()).toBe(true);
+    const { counts } = (await users.json()) as { counts: { all: number } };
+    await expect(cards.first()).toContainText(String(counts.all));
 
     await expect(page.getByRole("heading", { name: copy.chartTitle })).toBeVisible();
     await expect(page.getByRole("img", { name: copy.chartLabel })).toBeVisible();

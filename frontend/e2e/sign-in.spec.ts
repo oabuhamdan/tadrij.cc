@@ -123,7 +123,9 @@ test("signing in from the navbar shows a busy button, lands on the dashboard, an
   release();
 
   await expect(page).toHaveURL("/dashboard");
-  await expect(page.getByRole("banner").getByRole("link", { name: copy.myPanel })).toBeVisible();
+  // The dashboard is in the student panel, whose header has no "My panel" link: the panel's side menu marks it.
+  await expect(page.getByRole("complementary").locator("[aria-current='page']")).toHaveAttribute("href", "/dashboard");
+  await expect(page.getByRole("banner").getByRole("button", { name: copy.account })).toBeVisible();
   await page.goto("/sign-in");
   await expect(page).toHaveURL("/dashboard");
 });

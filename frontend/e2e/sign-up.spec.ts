@@ -191,7 +191,8 @@ test("signing up shows a busy button, then lands on onboarding signed in", async
   await page.goto("/sign-up");
   await expect(page).toHaveURL("/dashboard");
   const banner = page.getByRole("banner");
-  await expect(banner.getByRole("link", { name: copy.myPanel })).toHaveAttribute("href", "/dashboard");
+  // The dashboard is in the student panel, whose header has no "My panel" link: its side menu marks the page.
+  await expect(page.getByRole("complementary").locator("[aria-current='page']")).toHaveAttribute("href", "/dashboard");
   await expect(banner.getByRole("button", { name: copy.account })).toHaveText(copy.initial);
   await expect(banner.getByRole("link", { name: copy.signUpLink })).toHaveCount(0);
 });
@@ -250,6 +251,9 @@ test("Keep browsing without an account goes to the roadmaps", async ({ page, lan
 });
 
 test.describe("signed in", () => {
+  // The viewer is faked, so the dashboard's own requests have no session behind them.
+  test.use({ expectedConsoleErrors: [/status of 401/] });
+
   test("opening sign-up goes to a safe next or the dashboard", async ({ page }) => {
     await page.route("**/api/viewer", (route) =>
       route.fulfill({ json: { viewer: { display_name: "Nour", panels: ["student"] } } }),
