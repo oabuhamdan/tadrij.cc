@@ -7,7 +7,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
-import { PanelLayout, useViewer, type BackLink, type PanelItemKey } from "../../app/shell";
+import { PanelLayout, useViewer, type BackLink, type PanelBadges, type PanelItemKey } from "../../app/shell";
 import { EmptyState, ErrorState, LoadingState } from "../../design-system";
 import { ApiError } from "../../api/ApiError";
 import { chooseSlug } from "./chooseSlug";
@@ -18,10 +18,11 @@ interface OwnerPanelPageProps {
   active: PanelItemKey<"owner">;
   back?: BackLink;
   crumb?: string;
+  badges?: PanelBadges<"owner">;
   children: (slug: string) => ReactNode;
 }
 
-export function OwnerPanelPage({ active, back, crumb, children }: OwnerPanelPageProps) {
+export function OwnerPanelPage({ active, back, crumb, badges, children }: OwnerPanelPageProps) {
   const { t } = useTranslation("owner-panel");
   const { viewer } = useViewer();
   const [params, setParams] = useSearchParams();
@@ -45,7 +46,7 @@ export function OwnerPanelPage({ active, back, crumb, children }: OwnerPanelPage
   }
 
   return (
-    <PanelLayout panel="owner" active={active} back={back} crumb={crumb}>
+    <PanelLayout panel="owner" active={active} back={back} crumb={crumb} badges={badges}>
       {paths.isPending && !ownsNothing ? <LoadingState label={t("loading")} /> : null}
       {showEmpty ? <EmptyState title={t("none.title")} body={t("none.body")} /> : null}
       {paths.isError && !ownsNothing ? (

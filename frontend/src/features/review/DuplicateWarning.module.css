@@ -1,0 +1,17 @@
+.warning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--color-amber-soft);
+  color: var(--color-amber-text);
+  font-size: var(--font-size-small);
+}
+
+.body {
+  flex: 1;
+  min-inline-size: 160px;
+  overflow-wrap: anywhere;
+}

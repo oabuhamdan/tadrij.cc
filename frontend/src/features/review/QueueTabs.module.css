@@ -1,0 +1,31 @@
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 4px 4px 8px;
+  border-radius: var(--radius-md);
+  background: var(--color-ground);
+}
+
+.tab {
+  flex: 1;
+  min-block-size: 36px;
+  padding-inline: 6px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+}
+
+.tab[aria-selected="true"] {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-segment);
+}
+
+.count {
+  font-family: var(--font-latin);
+}

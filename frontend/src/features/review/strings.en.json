@@ -1,0 +1,73 @@
+{
+  "title": "Review contributions",
+  "back": "Overview",
+  "crumb": "Review contributions",
+  "lead": "Learners' suggestions for your path. What you accept appears in the topic with its author's name.",
+  "loading": "Loading the review queue",
+  "error": {
+    "title": "The review queue could not load",
+    "body": "Check your connection and try again."
+  },
+  "header": {
+    "left": "{{left}} left of {{total}}",
+    "finished": "You finished all",
+    "average_one": "Your review average is {{count}} day, the goal is {{target}} days",
+    "average_other": "Your review average is {{count}} days, the goal is {{target}} days",
+    "ringAria": "{{done}} of {{total}} reviewed today"
+  },
+  "queue": {
+    "label": "Review queue",
+    "tabs": "Queue tabs",
+    "waiting": "Waiting",
+    "snoozed": "Snoozed",
+    "done": "Done",
+    "empty": "Nothing here",
+    "by": "{{author}}, {{topic}}",
+    "showMore": "Show more",
+    "loadingMore": "Loading",
+    "sentNow": "Today",
+    "moreError": "More suggestions could not load. Try again.",
+    "keys": {
+      "move": "Move"
+    }
+  },
+  "status": {
+    "accepted": "Accepted",
+    "changes_requested": "Changes asked",
+    "duplicate": "Duplicate",
+    "declined": "Declined",
+    "snoozed": "Snoozed"
+  },
+  "detail": {
+    "label": "Suggestion",
+    "firstContribution": "First contribution",
+    "history": "{{accepted}} accepted of {{decided}}",
+    "trust": {
+      "trusted": "Trusted contributor",
+      "new": "New contributor"
+    },
+    "suggests": "Suggests adding to {{topic}}, level {{level}}",
+    "openLink": "Open the link",
+    "opensNewTab": "(opens in a new tab)",
+    "linkUnsafe": "This link is not a secure address, so it cannot be opened from here.",
+    "reasonLabel": "Why the author suggests it",
+    "checks": {
+      "label": "Automatic checks",
+      "passed": "Passed",
+      "failed": "Needs a look",
+      "secure_link": "The link is secure (https)",
+      "not_in_topic": "Not already in the topic",
+      "level_offered": "The topic offers this level"
+    },
+    "duplicate": {
+      "title": "It may be a duplicate.",
+      "body": "It resembles \"{{title}}\", accepted from {{author}}."
+    }
+  },
+  "allDone": {
+    "title": "Your inbox is empty",
+    "body": "You reviewed every suggestion. Each author sees the status in My contributions.",
+    "seeAccepted": "See accepted ones on the site",
+    "backToOverview": "Back to the overview"
+  }
+}

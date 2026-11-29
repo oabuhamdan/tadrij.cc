@@ -1,0 +1,138 @@
+.detail {
+  display: flex;
+  flex: 2 1 420px;
+  flex-direction: column;
+  gap: 16px;
+  min-inline-size: 0;
+  padding: 22px;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+
+.author {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 160px;
+}
+
+.name {
+  font-size: 17px;
+}
+
+.history {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.trust {
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+  background: var(--color-mist);
+  color: var(--color-brand-deep);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.suggests {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+
+.resource {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-2xl);
+}
+
+.thumb {
+  flex: 0 0 150px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+.about {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.chip {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--color-neutral-100);
+  font-size: var(--font-size-micro);
+}
+
+.url {
+  color: var(--color-brand);
+  font-family: var(--font-latin);
+  font-size: var(--font-size-caption);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  text-align: end;
+}
+
+.open {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-block-size: 44px;
+  padding-inline: 16px;
+  border: 1.5px solid var(--color-brand);
+  border-radius: var(--radius-lg);
+  color: var(--color-brand);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+}
+
+.unsafe {
+  color: var(--color-amber-text);
+  font-size: var(--font-size-caption);
+}
+
+.reason {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.reasonLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+}
+
+.reasonText {
+  margin: 0;
+  font-size: var(--font-size-small);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}

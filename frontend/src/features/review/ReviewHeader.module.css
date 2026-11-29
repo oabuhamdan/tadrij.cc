@@ -1,0 +1,77 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 28px;
+}
+
+.lead {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-lead);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.ring {
+  inline-size: 44px;
+  block-size: 44px;
+  transform: rotate(-90deg);
+}
+
+.track,
+.arc {
+  fill: none;
+  stroke-width: 6;
+}
+
+.track {
+  stroke: var(--color-neutral-100);
+}
+
+.arc {
+  stroke: var(--color-amber);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s ease;
+}
+
+.numbers {
+  display: flex;
+  flex-direction: column;
+}
+
+.line {
+  color: var(--color-ink);
+  font-size: 16px;
+}
+
+.average {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arc {
+    transition: none;
+  }
+}
