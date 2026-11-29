@@ -17,7 +17,7 @@ const COPY = {
     notFound: "هذا الطالب ليس على هذا المسار.",
     depth: /العمق المستهدف \d من 3/,
     pager: "صفحات الطلاب",
-    showing: (total: number) => `عرض 1 إلى ${total} من ${total}`,
+    showing: (shown: number, total: number) => `عرض 1 إلى ${shown} من ${total}`,
     noStudents: "لا طلاب بعد",
     errorTitle: "تعذّر تحميل الطلاب",
     retry: "أعد المحاولة",
@@ -38,7 +38,7 @@ const COPY = {
     notFound: "This student is not on this path.",
     depth: /Target depth \d of 3/,
     pager: "Pages of students",
-    showing: (total: number) => `Showing 1 to ${total} of ${total}`,
+    showing: (shown: number, total: number) => `Showing 1 to ${shown} of ${total}`,
     noStudents: "No students yet",
     errorTitle: "The students could not load",
     retry: "Try again",
@@ -135,8 +135,10 @@ test.describe("as the seeded owner Layla", () => {
     await expect(page.getByRole("columnheader")).toHaveText([...copy.headers]);
     await expect(page.getByRole("row")).toHaveCount(body.items.length + 1);
     await expect(page.getByRole("img", { name: copy.depth }).first()).toBeVisible();
-    await expect(page.getByText(copy.showing(body.total))).toBeVisible();
-    await expect(page.getByRole("button", { name: /^(Next|التالي)$/ })).toBeDisabled();
+    await expect(page.getByText(copy.showing(body.items.length, body.total))).toBeVisible();
+    const next = page.getByRole("button", { name: /^(Next|التالي)$/ });
+    if (body.total > body.items.length) await expect(next).toBeEnabled();
+    else await expect(next).toBeDisabled();
 
     const panel = page.getByRole("complementary", { name: copy.panel });
     const first = body.items[0];

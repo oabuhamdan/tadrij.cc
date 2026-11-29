@@ -223,6 +223,7 @@ def test_first_topic_change_is_points_against_the_window_start(
     assert first_topic["change"] == 100  # nobody had finished html Essentials by 21 Sep
 
 
+@pytest.mark.usefixtures("no_seeded_targets")
 def test_an_empty_path_has_zero_counts_and_no_change(
     sign_in: Callable[[str | None], TestClient],
 ) -> None:
@@ -491,6 +492,7 @@ def test_who_may_open_which_overview(sign_in: Callable[[str | None], TestClient]
     assert (missing.status_code, missing.json()["code"]) == (404, "path_not_found")
 
 
+@pytest.mark.usefixtures("no_seeded_targets")
 @pytest.mark.usefixtures("scenario")
 def test_another_owner_sees_none_of_these_students(
     sign_in: Callable[[str | None], TestClient],
