@@ -1,4 +1,4 @@
-/* P09 filter chips: 42px pills; the pressed one has a 2px brand border on mist. */
+/* P09 and P02 field chips: 42px pills; the pressed one has a 2px brand border on mist. */
 .group {
   display: flex;
   flex-wrap: wrap;

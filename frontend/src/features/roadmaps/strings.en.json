@@ -32,5 +32,10 @@
   "stops_other": "stops on the way",
   "showStops": "Show the stops on the way",
   "hideStops": "Hide the stops",
-  "stopsList": "Stops on {{title}}"
+  "stopsList": "Stops on {{title}}",
+  "emptyField": {
+    "title": "No paths in this field yet",
+    "body": "Trainers are drawing paths for this field. Check back soon, or look at every field.",
+    "showAll": "Show all"
+  }
 }

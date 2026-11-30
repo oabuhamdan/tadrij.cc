@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { HOME_PATH, SiteLayout, usePageTitle } from "../../app/shell";
 import { Alert, Button, DepthSwitch, EmptyState, ErrorState, LoadingState, type Depth } from "../../design-system";
+import { FieldChips } from "../fields/FieldChips";
+import { useFieldFilter, type FieldFilter } from "../fields/useFieldFilter";
 import { parseDepth } from "./depthParam";
 import { PathCard } from "./PathCard";
 import styles from "./RoadmapsPage.module.css";
@@ -13,8 +15,16 @@ export function RoadmapsPage() {
   usePageTitle(t("roadmaps:pageTitle"));
   const [params, setParams] = useSearchParams();
   const depth = parseDepth(params.get("depth"));
+  const filter = useFieldFilter();
   const chooseDepth = (next: Depth) => {
-    setParams({ depth: next }, { replace: true });
+    setParams(
+      (current) => {
+        const merged = new URLSearchParams(current);
+        merged.set("depth", next);
+        return merged;
+      },
+      { replace: true },
+    );
   };
 
   return (
@@ -30,18 +40,21 @@ export function RoadmapsPage() {
             <DepthSwitch value={depth} onChange={chooseDepth} label={t("roadmaps:depthLabel")} />
           </div>
         </div>
-        <Catalogue depth={depth} />
+        {filter.chips.length > 0 ? (
+          <FieldChips fields={filter.chips} value={filter.selected} onChange={filter.choose} />
+        ) : null}
+        <Catalogue depth={depth} filter={filter} />
       </div>
     </SiteLayout>
   );
 }
 
 /** The cards and their loading, error, empty and "show more" states. */
-function Catalogue({ depth }: { depth: Depth }) {
+function Catalogue({ depth, filter }: { depth: Depth; filter: FieldFilter }) {
   const { t } = useTranslation();
-  const query = usePathCards();
+  const query = usePathCards(filter.selected, !filter.pending);
 
-  if (query.isPending) return <LoadingState label={t("roadmaps:loading")} />;
+  if (filter.pending || query.isPending) return <LoadingState label={t("roadmaps:loading")} />;
   if (query.isError && !query.data) {
     return (
       <ErrorState
@@ -53,6 +66,24 @@ function Catalogue({ depth }: { depth: Depth }) {
   }
   const paths = query.data?.pages.flatMap((page) => page.items) ?? [];
   if (paths.length === 0) {
+    if (filter.selected) {
+      return (
+        <EmptyState
+          illustration="trail"
+          title={t("roadmaps:emptyField.title")}
+          body={t("roadmaps:emptyField.body")}
+          primaryAction={
+            <Button
+              onClick={() => {
+                filter.choose(undefined);
+              }}
+            >
+              {t("roadmaps:emptyField.showAll")}
+            </Button>
+          }
+        />
+      );
+    }
     return <EmptyState illustration="trail" title={t("roadmaps:empty.title")} body={t("roadmaps:empty.body")} />;
   }
 

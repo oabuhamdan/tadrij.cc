@@ -8,18 +8,13 @@
     "heading": "What do you want to become or learn?",
     "label": "Your goal",
     "comingSoon": "Coming soon",
-    "option": {
-      "web": "Web developer",
-      "data": "Data analyst",
-      "mobile": "Mobile app developer",
-      "ui": "UI designer",
-      "cloud": "Cloud engineer",
-      "unsure": "Not sure yet"
-    },
-    "sub": {
-      "web": "Web Developer",
-      "data": "Data Analyst",
-      "unsure": "We will help you choose"
+    "loading": "Loading the paths…",
+    "empty": "No paths are open yet. You can still continue.",
+    "notSure": "Not sure yet",
+    "notSureSub": "We will help you choose",
+    "error": {
+      "title": "We could not load the paths",
+      "body": "Check your connection and try again."
     }
   },
   "experience": {
@@ -31,9 +26,9 @@
       "intermediate": "Intermediate"
     },
     "sub": {
-      "beginner": "I have never written code, or tried a little.",
-      "some": "I know the basics of HTML or another language.",
-      "intermediate": "I built small projects and want to advance."
+      "beginner": "I am new to this subject, or tried a little.",
+      "some": "I know the basics.",
+      "intermediate": "I have done small projects and want to advance."
     }
   },
   "depth": {

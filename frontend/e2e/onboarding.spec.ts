@@ -18,8 +18,14 @@ const COPY = {
     goal: "ماذا تريد أن تصبح أو تتعلّم؟",
     experience: "ما مستوى خبرتك الآن؟",
     depth: "إلى أي عمق تريد أن تصل؟",
-    web: "مطوّر ويب",
-    data: "محلّل بيانات",
+    web: "تطوير الويب",
+    data: "تحليل البيانات",
+    notSure: "لست متأكداً بعد",
+    fieldGroup: "المجال",
+    fieldData: "البيانات",
+    fieldSoftware: "تطوير البرمجيات",
+    goalsError: "تعذّر تحميل المسارات",
+    goalsRetry: "أعد المحاولة",
     beginner: "مبتدئ",
     mastery: "الإتقان",
     essentials: "الأساسيات",
@@ -43,8 +49,14 @@ const COPY = {
     goal: "What do you want to become or learn?",
     experience: "How experienced are you now?",
     depth: "How deep do you want to go?",
-    web: "Web developer",
-    data: "Data analyst",
+    web: "Web Development",
+    data: "Data Analysis",
+    notSure: "Not sure yet",
+    fieldGroup: "Field",
+    fieldData: "Data",
+    fieldSoftware: "Software development",
+    goalsError: "We could not load the paths",
+    goalsRetry: "Try again",
     beginner: "Beginner",
     mastery: "Mastery",
     essentials: "Essentials",
@@ -91,7 +103,11 @@ test("the three questions: Next waits for a pick, Back keeps answers, the langua
   ).toHaveCount(0);
   const next = page.getByRole("button", { name: copy.next });
   await expect(next).toBeDisabled();
-  await expect(page.getByRole("radio")).toHaveCount(6);
+  const goals = (await (await page.request.get("/api/onboarding/goals")).json()) as {
+    items: unknown[];
+  };
+  await expect(page.getByRole("radio")).toHaveCount(goals.items.length + 1);
+  await expect(page.getByRole("radio", { name: copy.notSure })).toBeVisible();
   await page.getByRole("radio", { name: new RegExp(copy.data) }).click();
   await expectNoSeriousA11yViolations(page);
   await next.click();
@@ -254,19 +270,79 @@ test("a visitor is sent to sign-up and the phone layout does not scroll sideways
   expect(overflow).toBe(false);
 });
 
+test("field chips narrow the goal cards, Not sure yet stays and is saved and preselected on a revisit", async ({
+  page,
+  lang,
+}) => {
+  const copy = COPY[lang];
+  await signUp(page, lang);
+  const group = page.getByRole("group", { name: copy.fieldGroup });
+  const chip = (name: string) =>
+    group.getByRole("button", { name, exact: true });
+  await chip(copy.fieldData).click();
+  await expect(chip(copy.fieldData)).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("radio", { name: new RegExp(copy.data) })).toBeVisible();
+  await expect(page.getByRole("radio", { name: new RegExp(copy.web) })).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: copy.notSure })).toBeVisible();
+  await chip(copy.fieldSoftware).click();
+  await expect(page.getByRole("radio", { name: new RegExp(copy.web) })).toBeVisible();
+  await expect(page.getByRole("radio", { name: new RegExp(copy.data) })).toHaveCount(0);
+  await expectNoSeriousA11yViolations(page);
+
+  await page.getByRole("radio", { name: copy.notSure }).click();
+  await page.getByRole("button", { name: copy.next }).click();
+  await page.getByRole("radio", { name: new RegExp(copy.beginner) }).click();
+  await page.getByRole("button", { name: copy.next }).click();
+  await page.getByRole("radio", { name: new RegExp(copy.essentials) }).click();
+  await page.getByRole("button", { name: copy.next }).click();
+  await expect(page.getByText(copy.suggested)).toBeVisible();
+  const saved = await (await page.request.get("/api/onboarding")).json();
+  expect(saved.goal).toBeNull();
+  await page.goto("/onboarding");
+  await expect(
+    page.getByRole("radio", { name: copy.notSure, checked: true }),
+  ).toBeVisible();
+});
+
+test.describe("goals failing", () => {
+  test.use({ expectedConsoleErrors: [/status of 500/] });
+  test("the goal cards show an error with retry", async ({ page, lang }) => {
+    const copy = COPY[lang];
+    await signUp(page, lang);
+    let retried = false;
+    await page.route("**/api/onboarding/goals*", (route) => {
+      return !retried
+        ? route.fulfill({
+            status: 500,
+            json: { code: "internal_error", message: "x", fields: {} },
+          })
+        : route.continue();
+    });
+    await page.reload();
+    await expect(page.getByText(copy.goalsError)).toBeVisible();
+    await expectNoSeriousA11yViolations(page);
+    retried = true;
+    await page.getByRole("button", { name: copy.goalsRetry }).click();
+    await expect(page.getByText(copy.goalsError)).toHaveCount(0);
+    await expect(page.getByRole("radio", { name: new RegExp(copy.data) })).toBeVisible();
+  });
+});
+
 /** Suggestion step (feature 3): the real map, owner and hours of the suggested path. */
 const SUGGESTION_COPY = {
   ar: {
-    mobile: /مطوّر تطبيقات/,
+    mobile: /تطوير تطبيقات الجوال/,
     soon: "هدفك في الطريق إليك.",
+    comingSoon: "قريباً",
     preview: /معاينة الخريطة/,
     curated: "من تنسيق",
     hours: (n: number) => `${n} ساعة`,
     startHere: "ابدأ من هنا",
   },
   en: {
-    mobile: /Mobile app developer/,
+    mobile: /Mobile App Development/,
     soon: "Your goal is on its way.",
+    comingSoon: "Coming soon",
     preview: /Map preview/,
     curated: "Curated by",
     hours: (n: number) => `${n} hours`,
@@ -327,7 +403,9 @@ test("a goal without a live path says it is on its way and suggests the first pa
   const copy = COPY[lang];
   const extra = SUGGESTION_COPY[lang];
   await signUp(page, lang);
-  await page.getByRole("radio", { name: extra.mobile }).click();
+  const mobile = page.getByRole("radio", { name: extra.mobile });
+  await expect(mobile).toContainText(extra.comingSoon);
+  await mobile.click();
   await page.getByRole("button", { name: copy.skip }).click();
   await expect(page.getByText(extra.soon)).toBeVisible();
   await expect(page.getByRole("link", { name: copy.start })).toBeVisible();
@@ -336,8 +414,8 @@ test("a goal without a live path says it is on its way and suggests the first pa
 
 /** Feature 4 (carry-route): the tried path and depth survive sign-up. */
 const CARRY = {
-  ar: { picker: "جرّب: إلى أين تريد أن تصل؟", data: "تحليل البيانات", mastery: "الإتقان", start: "ابدأ هذا الطريق", dataGoal: /محلّل بيانات/, masteryRe: /الإتقان/, webGoal: /مطوّر ويب/ },
-  en: { picker: "Try it: where do you want to get to?", data: "Data Analysis", mastery: "Mastery", start: "Start this route", dataGoal: /Data analyst/, masteryRe: /Mastery/, webGoal: /Web developer/ },
+  ar: { picker: "جرّب: إلى أين تريد أن تصل؟", data: "تحليل البيانات", mastery: "الإتقان", start: "ابدأ هذا الطريق", dataGoal: /تحليل البيانات/, masteryRe: /الإتقان/, webGoal: /تطوير الويب/ },
+  en: { picker: "Try it: where do you want to get to?", data: "Data Analysis", mastery: "Mastery", start: "Start this route", dataGoal: /Data Analysis/, masteryRe: /Mastery/, webGoal: /Web Development/ },
 } as const;
 
 test("a route tried on the landing picker is preselected after sign-up and saved as the target", async ({

@@ -6,31 +6,22 @@
 import type { components } from "../../api/schema";
 import type { Depth } from "../../design-system";
 
-export type Goal = components["schemas"]["Goal"];
 export type Experience = components["schemas"]["Experience"];
 
-export const GOALS = [
-  "web",
-  "data",
-  "mobile",
-  "ui",
-  "cloud",
-  "unsure",
-] as const satisfies readonly Goal[];
+/** The goal "Not sure yet": a value no path slug can have, saved as `null` (design note `n_S01`). */
+export const NOT_SURE = "";
 export const EXPERIENCES = [
   "beginner",
   "some",
   "intermediate",
 ] as const satisfies readonly Experience[];
 
-/** Goals whose path is not live yet (design note `n_S01`: "Coming soon"). */
-export const COMING_SOON_GOALS: readonly Goal[] = ["mobile", "ui", "cloud"];
-
 export type Step = "goal" | "experience" | "depth" | "suggestion";
 export const QUESTION_STEPS = ["goal", "experience", "depth"] as const;
 
 export interface Answers {
-  goal: Goal | null;
+  /** A path slug, `NOT_SURE`, or null while the goal question is unanswered. */
+  goal: string | null;
   experience: Experience | null;
   /** null while the depth question is unanswered (saved as Essentials, note `n_S01`). */
   depth: Depth | null;
@@ -55,6 +46,11 @@ export const EMPTY_ANSWERS: Answers = {
 
 export function initialFlow(answers: Answers = EMPTY_ANSWERS): FlowState {
   return { step: "goal", answers };
+}
+
+/** The goal as `PUT /api/onboarding` takes it: a path slug, or null for not sure and unanswered. */
+export function goalForSave(goal: string | null): string | null {
+  return goal === NOT_SURE ? null : goal;
 }
 
 /** True when the question of `step` has an answer, so Next may move on. */

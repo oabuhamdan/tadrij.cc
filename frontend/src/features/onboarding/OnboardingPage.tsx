@@ -19,7 +19,7 @@ import {
 import { ApiError } from "../../api/ApiError";
 import { Alert, Button, ButtonLink, LoadingState } from "../../design-system";
 import { withNext } from "../auth/safeNext";
-import { goalOfPath, parseCarriedRoute } from "./carriedRoute";
+import { parseCarriedRoute } from "./carriedRoute";
 import { DepthStep } from "./DepthStep";
 import { ExperienceStep } from "./ExperienceStep";
 import { GoalStep } from "./GoalStep";
@@ -28,12 +28,14 @@ import { SuggestionStep } from "./SuggestionStep";
 import {
   EMPTY_ANSWERS,
   flowReducer,
+  goalForSave,
   hasAnswer,
   initialFlow,
+  NOT_SURE,
   stepNumber,
   type Answers,
 } from "./onboardingFlow";
-import { useOnboardingState } from "./useOnboardingState";
+import { useOnboardingState, type OnboardingState } from "./useOnboardingState";
 import { useSaveOnboarding, type OnboardingForm } from "./useSaveOnboarding";
 
 /** Guard: a visitor goes to sign-up, a signed-in account gets the flow. */
@@ -73,14 +75,14 @@ function SavedAnswers({ onSessionEnded }: { onSessionEnded: () => void }) {
   const carried = parseCarriedRoute(searchParams);
   const base: Answers = saved.data
     ? {
-        goal: saved.data.goal,
+        goal: savedGoal(saved.data),
         experience: saved.data.experience,
         depth: saved.data.depth,
       }
     : EMPTY_ANSWERS;
   const answers: Answers = {
     ...base,
-    goal: goalOfPath(carried.path) ?? base.goal,
+    goal: carried.path ?? base.goal,
     depth: carried.depth ?? base.depth,
   };
   return (
@@ -92,10 +94,16 @@ function SavedAnswers({ onSessionEnded }: { onSessionEnded: () => void }) {
   );
 }
 
+/** The goal a revisit preselects: the saved path, or "Not sure yet" once the person answered past question 1 without one. */
+function savedGoal(saved: OnboardingState): string | null {
+  if (saved.goal !== null) return saved.goal;
+  return saved.completed && saved.experience !== null ? NOT_SURE : null;
+}
+
 function formOf(answers: Answers, path: string | null): OnboardingForm {
   return {
     path,
-    goal: answers.goal,
+    goal: goalForSave(answers.goal),
     experience: answers.experience,
     depth: answers.depth,
   };

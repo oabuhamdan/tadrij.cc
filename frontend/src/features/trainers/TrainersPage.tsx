@@ -1,10 +1,9 @@
-/** The public Trainers directory (P09): a filter by specialty (kept in `?specialty=`) over a card per trainer. */
+/** The public Trainers directory (P09): a filter by field (kept in `?field=`) over a card per trainer. */
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router";
 import { HOME_PATH, SiteLayout, usePageTitle } from "../../app/shell";
 import { Button, EmptyState, ErrorState, LoadingState } from "../../design-system";
-import { parseSpecialty, type Specialty } from "./specialtyParam";
-import { SpecialtyFilter } from "./SpecialtyFilter";
+import { FieldChips } from "../fields/FieldChips";
+import { useFieldFilter, type FieldFilter } from "../fields/useFieldFilter";
 import { TrainerCard } from "./TrainerCard";
 import styles from "./TrainersPage.module.css";
 import { useTrainerCards } from "./useTrainerCards";
@@ -12,11 +11,7 @@ import { useTrainerCards } from "./useTrainerCards";
 export function TrainersPage() {
   const { t } = useTranslation();
   usePageTitle(t("trainers:pageTitle"));
-  const [params, setParams] = useSearchParams();
-  const specialty = parseSpecialty(params.get("specialty"));
-  const choose = (next: Specialty | undefined) => {
-    setParams(next ? { specialty: next } : {}, { replace: true });
-  };
+  const filter = useFieldFilter();
 
   return (
     <SiteLayout active="trainers" back={{ to: HOME_PATH, label: t("app:back.home") }} crumb={t("trainers:crumb")}>
@@ -25,19 +20,21 @@ export function TrainersPage() {
           <h1 className={styles.title}>{t("trainers:heading")}</h1>
           <p className={styles.lead}>{t("trainers:intro")}</p>
         </div>
-        <SpecialtyFilter value={specialty} onChange={choose} />
-        <Directory specialty={specialty} onShowAll={() => { choose(undefined); }} />
+        {filter.chips.length > 0 ? (
+          <FieldChips fields={filter.chips} value={filter.selected} onChange={filter.choose} />
+        ) : null}
+        <Directory filter={filter} />
       </div>
     </SiteLayout>
   );
 }
 
 /** The cards and their loading, error and empty states. */
-function Directory({ specialty, onShowAll }: { specialty: Specialty | undefined; onShowAll: () => void }) {
+function Directory({ filter }: { filter: FieldFilter }) {
   const { t } = useTranslation();
-  const query = useTrainerCards(specialty);
+  const query = useTrainerCards(filter.selected, !filter.pending);
 
-  if (query.isPending) return <LoadingState label={t("trainers:loading")} />;
+  if (filter.pending || query.isPending) return <LoadingState label={t("trainers:loading")} />;
   if (query.isError) {
     return (
       <ErrorState
@@ -53,7 +50,11 @@ function Directory({ specialty, onShowAll }: { specialty: Specialty | undefined;
         illustration="trail"
         title={t("trainers:empty.title")}
         body={t("trainers:empty.body")}
-        primaryAction={<Button onClick={onShowAll}>{t("trainers:empty.showAll")}</Button>}
+        primaryAction={<Button
+            onClick={() => {
+              filter.choose(undefined);
+            }}
+          >{t("trainers:empty.showAll")}</Button>}
       />
     );
   }

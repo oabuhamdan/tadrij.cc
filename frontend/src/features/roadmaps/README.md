@@ -1,6 +1,7 @@
 # roadmaps (frontend)
 
-The public Roadmaps catalogue (screen P02): one card per live or coming-soon path, with the depth switch choosing the hours shown.
+The public Roadmaps catalogue (screen P02): one card per live or coming-soon path, with the depth switch choosing the hours shown and field chips (`features/fields`) filtering the cards.
+- Field filter: `FieldChips` (All plus each field with `path_count > 0`, from `GET /api/fields`) kept in `?field=<slug>` next to `?depth=` by `useFieldFilter`; an unknown slug means All; `usePathCards(field)` sends `?field=`; a field without visible paths shows "No paths in this field yet" with Show all.
 
 - Route: `/roadmaps` (`SiteLayout`, Roadmaps current, back to Home). Endpoint: `GET /api/paths?limit=&offset=` through `usePathCards` (`useInfiniteQuery`, pages of 20, "Show more paths" loads the next).
 - Depth: the shared `DepthSwitch`, kept in the URL as `?depth=essentials|practitioner|mastery` (invalid or missing = Essentials, `depthParam.ts`); visitor try-out only, nothing is saved (note `n_depth`).

@@ -5,8 +5,9 @@ const COPY = {
   ar: {
     title: "المدرّبون · مسار",
     heading: "المدرّبون",
-    filter: "التخصّص",
-    data: "بيانات",
+    filter: "المجال",
+    data: "البيانات",
+    software: "تطوير البرمجيات",
     all: "الكل",
     layla: "ليلى حدّاد",
     sara: "سارة منصور",
@@ -19,8 +20,9 @@ const COPY = {
   en: {
     title: "Trainers · Masar",
     heading: "Trainers",
-    filter: "Specialty",
+    filter: "Field",
     data: "Data",
+    software: "Software development",
     all: "All",
     layla: "Layla Haddad",
     sara: "Sara Mansour",
@@ -59,7 +61,7 @@ test("the directory lists six trainers with the owner badge and opens a profile 
   await expectNoSeriousA11yViolations(page);
 });
 
-test("choosing a specialty filters the cards, keeps the URL and falls back to All", async ({
+test("choosing a field filters the cards, keeps the URL and falls back to All", async ({
   page,
   lang,
 }) => {
@@ -67,25 +69,47 @@ test("choosing a specialty filters the cards, keeps the URL and falls back to Al
   const cards = page
     .getByRole("list", { name: copy.heading })
     .getByRole("link");
+  const apiTrainers = async (query: string) =>
+    (await (await page.request.get(`/api/trainers?${query}`)).json()) as {
+      items: { slug: string }[];
+    };
+  const dataCount = (await apiTrainers("field=data&limit=100")).items.length;
+  const total = (await apiTrainers("limit=100")).items.length;
+  expect(dataCount).toBeGreaterThan(0);
+  expect(dataCount).toBeLessThan(total);
+
   await page.goto("/trainers");
   const group = page.getByRole("group", { name: copy.filter });
-  await group.getByRole("button", { name: copy.data, exact: true }).click();
-  await expect(page).toHaveURL(/specialty=data/);
-  await expect(
-    group.getByRole("button", { name: copy.data, exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await expect(cards).toHaveCount(3);
-  await expect(
-    page.getByRole("link", { name: new RegExp(copy.sara) }),
-  ).toBeVisible();
-
-  await page.reload();
-  await expect(cards).toHaveCount(3);
-  await page.goto("/trainers?specialty=bogus");
-  await expect(cards).toHaveCount(6);
   await expect(
     group.getByRole("button", { name: copy.all, exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
+  await expect(cards).toHaveCount(total);
+  await group.getByRole("button", { name: copy.data, exact: true }).click();
+  await expect(page).toHaveURL(/field=data/);
+  await expect(
+    group.getByRole("button", { name: copy.data, exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(cards).toHaveCount(dataCount);
+  await expect(
+    page.getByRole("link", { name: new RegExp(copy.sara) }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: new RegExp(copy.layla) }),
+  ).toHaveCount(0);
+
+  await page.reload();
+  await expect(cards).toHaveCount(dataCount);
+  await group.getByRole("button", { name: copy.software, exact: true }).click();
+  await expect(page).toHaveURL(/field=software/);
+  await expect(cards).toHaveCount(total - dataCount);
+  await page.goto("/trainers?field=bogus");
+  await expect(cards).toHaveCount(total);
+  await expect(
+    group.getByRole("button", { name: copy.all, exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/trainers?specialty=data");
+  await expect(cards).toHaveCount(total);
+  await expectNoSeriousA11yViolations(page);
 });
 
 test.describe("failing API", () => {
@@ -119,22 +143,20 @@ test.describe("failing API", () => {
 
     await page.unroute("**/api/trainers?*");
     await page.route("**/api/trainers?*", (route) => {
-      const specialty = new URL(route.request().url()).searchParams.get(
-        "specialty",
-      );
-      if (specialty)
+      const field = new URL(route.request().url()).searchParams.get("field");
+      if (field)
         return route.fulfill({
           json: { items: [], total: 0, limit: 100, offset: 0 },
         });
       return route.continue();
     });
-    await page.goto("/trainers?specialty=devops");
+    await page.goto("/trainers?field=data");
     await expect(
       page.getByRole("heading", { name: copy.emptyTitle }),
     ).toBeVisible();
     await expectNoSeriousA11yViolations(page);
     await page.getByRole("button", { name: copy.showAll }).click();
-    await expect(page).not.toHaveURL(/specialty/);
+    await expect(page).not.toHaveURL(/field=/);
     await expect(
       page.getByRole("link", { name: new RegExp(copy.layla) }),
     ).toBeVisible();

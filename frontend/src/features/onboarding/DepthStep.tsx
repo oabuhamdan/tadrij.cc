@@ -5,11 +5,10 @@ import { useLanguage } from "../../i18n/useLanguage";
 import { ChoiceGroup } from "./ChoiceGroup";
 import { DepthRing } from "./DepthRing";
 import styles from "./Question.module.css";
-import type { Goal } from "./onboardingFlow";
 import { usePathHours } from "./usePathHours";
 
 interface DepthStepProps {
-  goal: Goal | null;
+  goal: string | null;
   value: Depth | null;
   onChange: (depth: Depth) => void;
 }

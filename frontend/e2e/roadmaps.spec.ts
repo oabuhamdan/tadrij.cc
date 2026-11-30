@@ -11,6 +11,12 @@ const COPY = {
     web: "تطوير الويب",
     data: "تحليل البيانات",
     mobile: "تطوير تطبيقات الجوال",
+    filter: "المجال",
+    all: "الكل",
+    fieldData: "البيانات",
+    fieldSoftware: "تطوير البرمجيات",
+    emptyField: "لا توجد مسارات في هذا المجال بعد",
+    showAll: "اعرض الكل",
     beginners: "للمبتدئين",
     soon: "قريباً",
     hoursEssentials: "ساعة بمستوى الأساسيات",
@@ -33,6 +39,12 @@ const COPY = {
     web: "Web Development",
     data: "Data Analysis",
     mobile: "Mobile App Development",
+    filter: "Field",
+    all: "All",
+    fieldData: "Data",
+    fieldSoftware: "Software development",
+    emptyField: "No paths in this field yet",
+    showAll: "Show all",
     beginners: "For beginners",
     soon: "Coming soon",
     hoursEssentials: "hours at Essentials",
@@ -140,6 +152,60 @@ test("the depth switch changes every card by keyboard and the URL keeps it", asy
   await expect(
     card(page, copy.web).getByText("22", { exact: true }),
   ).toBeVisible();
+});
+
+test("field chips filter the cards, keep ?field= with ?depth= and an unknown field means All", async ({
+  page,
+  lang,
+}) => {
+  const copy = COPY[lang];
+  await page.goto("/roadmaps?depth=mastery");
+  const group = page.getByRole("group", { name: copy.filter });
+  const chip = (name: string) =>
+    group.getByRole("button", { name, exact: true });
+  await expect(chip(copy.all)).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("article")).toHaveCount(3);
+
+  await chip(copy.fieldData).click();
+  await expect(page).toHaveURL(/field=data/);
+  await expect(page).toHaveURL(/depth=mastery/);
+  await expect(chip(copy.fieldData)).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await expect(card(page, copy.data)).toBeVisible();
+
+  await page.reload();
+  await expect(chip(copy.fieldData)).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await chip(copy.fieldSoftware).click();
+  await expect(page.getByRole("article")).toHaveCount(2);
+  await expect(card(page, copy.mobile)).toBeVisible();
+  await expectNoSeriousA11yViolations(page);
+
+  await page.goto("/roadmaps?field=bogus");
+  await expect(page.getByRole("article")).toHaveCount(3);
+  await expect(chip(copy.all)).toHaveAttribute("aria-pressed", "true");
+});
+
+test("a field without visible paths shows the filtered empty state with Show all", async ({
+  page,
+  lang,
+}) => {
+  const copy = COPY[lang];
+  // Whatever the seed holds, a field whose paths are all hidden answers an empty page.
+  await page.route("**/api/paths?*", (route) =>
+    new URL(route.request().url()).searchParams.has("field")
+      ? route.fulfill({ json: { items: [], total: 0, limit: 20, offset: 0 } })
+      : route.continue(),
+  );
+  await page.goto("/roadmaps?field=data&depth=practitioner");
+  await expect(
+    page.getByRole("heading", { name: copy.emptyField }),
+  ).toBeVisible();
+  await expectNoSeriousA11yViolations(page);
+  await page.getByRole("button", { name: copy.showAll }).click();
+  await expect(page).not.toHaveURL(/field=/);
+  await expect(page).toHaveURL(/depth=practitioner/);
+  await expect(page.getByRole("article")).toHaveCount(3);
 });
 
 test.describe("failing API", () => {

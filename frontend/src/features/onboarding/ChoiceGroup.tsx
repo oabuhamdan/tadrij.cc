@@ -40,7 +40,7 @@ export function ChoiceGroup<V extends string>({
     onChange(option);
   };
 
-  const tabbable = value ?? options[0];
+  const tabbable = value !== null && options.includes(value) ? value : options[0];
   return (
     <div
       role="radiogroup"

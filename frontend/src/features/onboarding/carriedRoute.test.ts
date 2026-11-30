@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { goalOfPath, parseCarriedRoute } from "./carriedRoute";
+import { parseCarriedRoute } from "./carriedRoute";
 
 const parse = (query: string) => parseCarriedRoute(new URLSearchParams(query));
 
@@ -18,14 +18,5 @@ describe("parseCarriedRoute", () => {
   });
   it("is empty without params", () => {
     expect(parse("")).toEqual({ path: null, depth: null });
-  });
-});
-
-describe("goalOfPath", () => {
-  it("maps the two live paths", () => {
-    expect(goalOfPath("web-development")).toBe("web");
-    expect(goalOfPath("data-analysis")).toBe("data");
-    expect(goalOfPath("other")).toBeNull();
-    expect(goalOfPath(null)).toBeNull();
   });
 });

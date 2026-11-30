@@ -81,3 +81,13 @@
   color: var(--color-brand-deep);
   font-size: var(--font-size-small);
 }
+
+.tag {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-amber-soft);
+  color: var(--color-amber-text);
+  font-size: var(--font-size-micro);
+  font-weight: var(--font-weight-semibold);
+}

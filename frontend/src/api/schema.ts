@@ -3659,7 +3659,8 @@ export interface components {
         /**
          * OnboardingForm
          * @description Body of `PUT /api/onboarding`; every answer is optional because each question can be
-         *     skipped (note `n_S01`). `depth` null means skipped; `path` is a carried path slug.
+         *     skipped (note `n_S01`). `goal` is a path slug (null = not sure); `depth` null means skipped;
+         *     `path` is a carried path slug.
          */
         OnboardingForm: {
             depth?: components["schemas"]["Depth"] | null;

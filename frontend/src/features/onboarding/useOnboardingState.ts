@@ -1,6 +1,9 @@
 /** The saved answers (`GET /api/onboarding`) that a revisit preselects. */
 import { useQuery } from "@tanstack/react-query";
 import { api, ok } from "../../api/client";
+import type { components } from "../../api/schema";
+
+export type OnboardingState = components["schemas"]["OnboardingState"];
 
 export const ONBOARDING_QUERY_KEY = ["onboarding"] as const;
 
