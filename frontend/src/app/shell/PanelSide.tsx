@@ -5,13 +5,13 @@
  * viewer has). It follows the page direction.
  */
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { initialOf } from "../../design-system";
 import { PANEL_LABEL_KEY } from "./panelLabels";
 import { panelItems, type PanelBadges, type PanelItemKey } from "./panelItems";
 import styles from "./PanelSide.module.css";
 import { panelHomePath } from "./sitePaths";
-import type { Panel, Viewer } from "./viewer";
+import { isAdminOutsideOwnerPanel, type Panel, type Viewer } from "./viewer";
 
 interface PanelSideProps<P extends Panel> {
   panel: P;
@@ -26,6 +26,7 @@ export function PanelSide<P extends Panel>({ panel, viewer, active, badges }: Pa
   const panelKey: Panel = panel;
   const title = t(PANEL_LABEL_KEY[panelKey]);
   const others = viewer.panels.filter((other) => other !== panel);
+  const carriedPath = useCarriedPath(panel, viewer);
   return (
     <aside aria-label={title} className={styles.side}>
       <Trail />
@@ -45,7 +46,7 @@ export function PanelSide<P extends Panel>({ panel, viewer, active, badges }: Pa
           return (
             <Link
               key={item.key}
-              to={item.to}
+              to={carriedPath ? `${item.to}?path=${encodeURIComponent(carriedPath)}` : item.to}
               aria-current={current ? "page" : undefined}
               className={current ? `${styles.item} ${styles.current}` : styles.item}
             >
@@ -68,6 +69,13 @@ export function PanelSide<P extends Panel>({ panel, viewer, active, badges }: Pa
       ) : null}
     </aside>
   );
+}
+
+/** The `?path=` an admin in the owner panel carries from page to page, so the menu stays on the same path. */
+function useCarriedPath(panel: Panel, viewer: Viewer): string | null {
+  const { search } = useLocation();
+  if (panel !== "owner" || !isAdminOutsideOwnerPanel(viewer)) return null;
+  return new URLSearchParams(search).get("path");
 }
 
 /** An amber count pill, read as "3 new" rather than a bare number; nothing for zero. */

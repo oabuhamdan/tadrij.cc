@@ -31,3 +31,5 @@ export function useViewer(): ViewerState {
   if (query.isPending) return { status: "loading", viewer: null };
   return { status: "ready", viewer: query.data?.viewer ?? null };
 }
+
+export { canEnterPanel, isAdminOutsideOwnerPanel } from "./panelAccess";

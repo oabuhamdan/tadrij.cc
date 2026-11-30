@@ -11,6 +11,7 @@ import { PanelLayout, useViewer, type BackLink, type PanelBadges, type PanelItem
 import { EmptyState, ErrorState, LoadingState } from "../../design-system";
 import { ApiError } from "../../api/ApiError";
 import { chooseSlug } from "./chooseSlug";
+import { AdminPathFrame } from "./AdminPathFrame";
 import { PathPicker } from "./PathPicker";
 import { useOwnerPaths } from "./useOwnerPaths";
 
@@ -32,10 +33,12 @@ export function OwnerPanelPage({ active, back, crumb, badges, children }: OwnerP
   const paths = useOwnerPaths(hasOwnerPanel);
   const items = paths.data?.items ?? [];
   const chosen = hasOwnerPanel && paths.isPending ? null : chooseSlug(items, params.get("path"), isAdmin);
-  // An owner-less admin gets 403 here: the "you own no path" state unless `?path=` names a path.
+  // An owner-less admin never gets here (`AdminPathFrame`); a 403 means the account owns no path.
   const ownsNothing =
-    (isAdmin && !hasOwnerPanel) || (paths.data && items.length === 0) || (paths.error instanceof ApiError && paths.error.status === 403);
+    (paths.data && items.length === 0) || (paths.error instanceof ApiError && paths.error.status === 403);
   const showEmpty = ownsNothing && chosen === null;
+
+  if (isAdmin && !hasOwnerPanel) return <AdminPathFrame active={active} badges={badges}>{children}</AdminPathFrame>;
 
   function choose(slug: string): void {
     const next = new URLSearchParams(params);

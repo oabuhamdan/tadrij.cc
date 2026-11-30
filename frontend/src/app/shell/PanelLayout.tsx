@@ -14,7 +14,7 @@ import type { PanelBadges, PanelItemKey } from "./panelItems";
 import styles from "./PanelLayout.module.css";
 import { PanelSide } from "./PanelSide";
 import { SiteFooter } from "./SiteFooter";
-import { useViewer } from "./viewer";
+import { canEnterPanel, useViewer } from "./viewer";
 import type { Panel } from "./viewer";
 
 interface PanelLayoutProps<P extends Panel> {
@@ -32,7 +32,7 @@ interface PanelLayoutProps<P extends Panel> {
 export function PanelLayout<P extends Panel>({ panel, active, back, crumb, badges, children }: PanelLayoutProps<P>) {
   const viewerState = useViewer();
   const viewer = viewerState.viewer;
-  if (viewerState.status === "loading" || viewer === null || !viewer.panels.includes(panel)) {
+  if (viewerState.status === "loading" || viewer === null || !canEnterPanel(viewer, panel)) {
     return <PanelGuardState viewerState={viewerState} />;
   }
   return (

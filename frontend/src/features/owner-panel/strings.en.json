@@ -1,6 +1,8 @@
 {
   "loading": "Loading your paths",
-  "picker": { "label": "Path" },
+  "picker": {
+    "label": "Path"
+  },
   "none": {
     "title": "You do not own a path yet",
     "body": "Once an admin makes you the owner of a path, you can manage it here."
@@ -8,5 +10,16 @@
   "error": {
     "title": "Your paths could not load",
     "body": "Check your connection and try again."
+  },
+  "admin": {
+    "loading": "Loading the path",
+    "choose": {
+      "title": "Choose a path from Paths and owners",
+      "body": "Open a path's editor, overview or students from the Paths and owners screen."
+    },
+    "error": {
+      "title": "This path could not open",
+      "body": "Check your connection and try again."
+    }
   }
 }
