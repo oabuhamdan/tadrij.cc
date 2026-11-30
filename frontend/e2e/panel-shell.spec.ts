@@ -265,6 +265,11 @@ test.describe("phone", () => {
     expect(othersBox.y).toBeLessThan(publicBox.y);
     await expectNoSeriousA11yViolations(page);
 
+    // The click opens the real owner page, which asks for the owner's paths; the faked viewer has no
+    // session, so answer that call too instead of letting the API refuse it (401 in the console).
+    await page.route("**/api/owner/paths?*", (route) =>
+      route.fulfill({ json: { items: [], limit: 50, offset: 0, total: 0 } }),
+    );
     await items.nth(1).click();
     await expect(dialog).toBeHidden();
     await expect(page).toHaveURL("/owner/students");
