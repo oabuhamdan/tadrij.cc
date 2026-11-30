@@ -24,6 +24,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Courses
+         * @description Courses waiting for a decision first, then published, then draft, with status counts.
+         */
+        get: operations["list_courses_api_admin_courses_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/courses/{slug}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Course
+         * @description Publish a course that waits for review.
+         */
+        post: operations["approve_course_api_admin_courses__slug__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/courses/{slug}/request-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request Course Changes
+         * @description Send a course that waits for review back to draft with a note for its trainer.
+         */
+        post: operations["request_course_changes_api_admin_courses__slug__request_changes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Live
+         * @description Live sessions: upcoming soonest first, then ended newest first; no join or recording link.
+         */
+        get: operations["list_live_api_admin_live_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/overview": {
         parameters: {
             query?: never;
@@ -1738,6 +1818,115 @@ export interface components {
             topic: components["schemas"]["AdminContribRef"];
         };
         /**
+         * AdminCourseChangesForm
+         * @description What an admin sends to ask for changes: a plain-text note of 1 to 500 characters.
+         */
+        AdminCourseChangesForm: {
+            /** Note */
+            note: string;
+        };
+        /**
+         * AdminCourseCounts
+         * @description Courses per status, whatever the filter.
+         */
+        AdminCourseCounts: {
+            /** Draft */
+            draft: number;
+            /** In Review */
+            in_review: number;
+            /** Published */
+            published: number;
+        };
+        /**
+         * AdminCoursePage
+         * @description A page of courses plus the per-status counts.
+         */
+        AdminCoursePage: {
+            counts: components["schemas"]["AdminCourseCounts"];
+            /** Items */
+            items: components["schemas"]["AdminCourseRow"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /**
+         * AdminCourseRow
+         * @description One course in the admin list; `review_note` is the last "ask for changes" note.
+         */
+        AdminCourseRow: {
+            /** Lesson Count */
+            lesson_count: number;
+            /** Review Note */
+            review_note: string | null;
+            /** Slug */
+            slug: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "in_review" | "published";
+            title: components["schemas"]["Localized"];
+            topic: components["schemas"]["AdminCourseTopic"] | null;
+            trainer: components["schemas"]["AdminCourseTrainer"];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * AdminCourseTopic
+         * @description The first topic a course is part of, with how many other topics it feeds.
+         */
+        AdminCourseTopic: {
+            /** More */
+            more: number;
+            /** Path Slug */
+            path_slug: string;
+            path_title: components["schemas"]["Localized"];
+            topic_title: components["schemas"]["Localized"];
+        };
+        /**
+         * AdminCourseTrainer
+         * @description The course's trainer: slug and bilingual name.
+         */
+        AdminCourseTrainer: {
+            name: components["schemas"]["Localized"];
+            /** Slug */
+            slug: string;
+        };
+        /**
+         * AdminLiveRow
+         * @description One live session in the admin list; never the join link or the recording.
+         */
+        AdminLiveRow: {
+            /** Duration Minutes */
+            duration_minutes: number;
+            /** Path Slug */
+            path_slug: string;
+            /** Platform */
+            platform: string;
+            /** Registrations */
+            registrations: number;
+            /** Slug */
+            slug: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "today" | "upcoming" | "ended_recorded" | "ended_no_recording";
+            title: components["schemas"]["Localized"];
+            trainer: components["schemas"]["AdminCourseTrainer"];
+        };
+        /**
          * AdminUser
          * @description One account as an admin sees it; the only place an email leaves the API besides sign-in.
          */
@@ -2123,6 +2312,12 @@ export interface components {
             /** Tracking */
             tracking: boolean;
         };
+        /**
+         * CourseStatusFilter
+         * @description `?status=` of the course list.
+         * @enum {string}
+         */
+        CourseStatusFilter: "all" | "in_review" | "published" | "draft";
         /**
          * CourseTrainer
          * @description The trainer named under a course title.
@@ -2775,6 +2970,12 @@ export interface components {
             trainer: components["schemas"]["SessionTrainerDetail"];
             viewer: components["schemas"]["RegistrationState"] | null;
         };
+        /**
+         * LiveWhen
+         * @description `?when=` of the live list.
+         * @enum {string}
+         */
+        LiveWhen: "all" | "upcoming" | "ended";
         /**
          * Localized
          * @description A text in both site languages; the frontend picks the reader's language.
@@ -3454,6 +3655,17 @@ export interface components {
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
+        };
+        /** Page[AdminLiveRow] */
+        Page_AdminLiveRow_: {
+            /** Items */
+            items: components["schemas"]["AdminLiveRow"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
         };
         /** Page[CourseCard] */
         Page_CourseCard_: {
@@ -4575,6 +4787,174 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_courses_api_admin_courses_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                status?: components["schemas"]["CourseStatusFilter"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCoursePage"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    approve_course_api_admin_courses__slug__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCourseRow"];
+                };
+            };
+            /** @description course_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description course_not_in_review or course_incomplete */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    request_course_changes_api_admin_courses__slug__request_changes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCourseChangesForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCourseRow"];
+                };
+            };
+            /** @description course_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description course_not_in_review or course_incomplete */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_live_api_admin_live_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                when?: components["schemas"]["LiveWhen"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AdminLiveRow_"];
                 };
             };
             /** @description Error envelope */

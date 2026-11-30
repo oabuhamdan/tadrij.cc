@@ -196,7 +196,8 @@ def test_seeding_twice_changes_nothing(db_session: Session) -> None:
         step.run(db_session)
     db_session.flush()
     assert counts() == before
-    assert before[:3] == (6, 12 + 6 + 14 + 11 + 10 + 9, 12)
+    # six published sample courses plus the two waiting ones of `admin_courses` (8 + 5 lessons)
+    assert before[:3] == (8, 12 + 6 + 14 + 11 + 10 + 9 + 8 + 5, 12 + 2 * 3)
 
 
 def test_the_openapi_schema_forbids_extra_fields_and_has_no_ids(client: TestClient) -> None:

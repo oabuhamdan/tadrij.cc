@@ -43,6 +43,9 @@ class Course(Base):
         CheckConstraint("length(trim(about_en)) >= 1", name="about_en_not_blank"),
         CheckConstraint(_one_of("cover_kind", COVER_KINDS), name="cover_kind_known"),
         CheckConstraint(_one_of("status", COURSE_STATUSES), name="status_known"),
+        CheckConstraint(
+            "review_note IS NULL OR length(trim(review_note)) >= 1", name="review_note_not_blank"
+        ),
         Index("ix_courses_status_display_order_slug", "status", "display_order", "slug"),
     )
 
@@ -62,6 +65,11 @@ class Course(Base):
     display_order: Mapped[int] = mapped_column(SmallInteger, nullable=False, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    review_note: Mapped[str | None] = mapped_column(String(500))
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reviewed_by_account_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("account.id", ondelete="SET NULL")
+    )
 
 
 class Lesson(Base):

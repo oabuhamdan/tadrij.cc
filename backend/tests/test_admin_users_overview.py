@@ -158,14 +158,14 @@ def test_paths_list_in_display_order_with_owner_and_counts(admin: TestClient) ->
 
 
 def test_courses_in_review_counts_only_that_status(admin: TestClient, db_session: Session) -> None:
-    assert admin.get(URL).json()["attention"] == {"courses_in_review": 0}
+    assert admin.get(URL).json()["attention"] == {"courses_in_review": 2}
     db_session.execute(
         update(Course)
         .where(Course.id == select(Course.id).limit(1).scalar_subquery())
         .values(status="in_review")
     )
     db_session.flush()
-    assert admin.get(URL).json()["attention"] == {"courses_in_review": 1}
+    assert admin.get(URL).json()["attention"] == {"courses_in_review": 3}
 
 
 def test_no_account_email_or_name_in_the_response(admin: TestClient) -> None:
