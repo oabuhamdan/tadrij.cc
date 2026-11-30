@@ -164,6 +164,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/paths": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Paths
+         * @description Every path in catalogue order with owner, backup owner, review state and counts.
+         */
+        get: operations["list_paths_api_admin_paths_get"];
+        put?: never;
+        /**
+         * Create Path
+         * @description Start a draft path; it is not public until it is made live.
+         */
+        post: operations["create_path_api_admin_paths_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/paths/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Path
+         * @description Change owner, backup owner, status, audience, hours or record a review.
+         */
+        patch: operations["update_path_api_admin_paths__slug__patch"];
+        trace?: never;
+    };
+    "/api/admin/paths/owner-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Owner Options
+         * @description The trainer profiles an owner or backup owner can be chosen from.
+         */
+        get: operations["list_owner_options_api_admin_paths_owner_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/reports": {
         parameters: {
             query?: never;
@@ -2017,6 +2081,109 @@ export interface components {
             trainer: components["schemas"]["AdminCourseTrainer"];
         };
         /**
+         * AdminPathCreateForm
+         * @description What an admin sends to start a draft path.
+         */
+        AdminPathCreateForm: {
+            /**
+             * Cover Kind
+             * @default web
+             * @enum {string}
+             */
+            cover_kind: "web" | "js" | "git" | "react" | "node" | "sql" | "python" | "bi" | "mobile" | "deploy";
+            summary: components["schemas"]["AdminPathSummary"];
+            title: components["schemas"]["AdminPathTitle"];
+        };
+        /**
+         * AdminPathHours
+         * @description Estimated hours per depth; sent by the admin, so the order is checked by the service.
+         */
+        AdminPathHours: {
+            /** Essentials */
+            essentials: number;
+            /** Mastery */
+            mastery: number;
+            /** Practitioner */
+            practitioner: number;
+        };
+        /**
+         * AdminPathRow
+         * @description One path in the admin list: who runs it, when it was reviewed, how many people use it.
+         */
+        AdminPathRow: {
+            /** Audience */
+            audience: ("beginner" | "intermediate" | "advanced") | null;
+            backup_owner: components["schemas"]["AdminPathTrainerOption"] | null;
+            hours: components["schemas"]["AdminPathHours"] | null;
+            /** Last Reviewed On */
+            last_reviewed_on: string | null;
+            owner: components["schemas"]["AdminPathTrainerOption"] | null;
+            /** Review Overdue */
+            review_overdue: boolean;
+            /** Review Overdue Days */
+            review_overdue_days: number | null;
+            /** Slug */
+            slug: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "coming_soon" | "live";
+            /** Students */
+            students: number;
+            title: components["schemas"]["Localized"];
+            /** Topics */
+            topics: number;
+        };
+        /**
+         * AdminPathSummary
+         * @description The path summary: 1 to 400 characters per language.
+         */
+        AdminPathSummary: {
+            /** Ar */
+            ar: string;
+            /** En */
+            en: string;
+        };
+        /**
+         * AdminPathTitle
+         * @description The path title: 1 to 120 characters per language.
+         */
+        AdminPathTitle: {
+            /** Ar */
+            ar: string;
+            /** En */
+            en: string;
+        };
+        /**
+         * AdminPathTrainerOption
+         * @description A trainer profile an admin may name as owner or backup owner.
+         */
+        AdminPathTrainerOption: {
+            /** Has Account */
+            has_account: boolean;
+            name: components["schemas"]["Localized"];
+            /** Slug */
+            slug: string;
+        };
+        /**
+         * AdminPathUpdateForm
+         * @description Fields of a path an admin may change; at least one, sent ones only.
+         */
+        AdminPathUpdateForm: {
+            /** Audience */
+            audience?: ("beginner" | "intermediate" | "advanced") | null;
+            /** Backup Owner */
+            backup_owner?: string | null;
+            hours?: components["schemas"]["AdminPathHours"] | null;
+            /** Owner */
+            owner?: string | null;
+            /** Reviewed On */
+            reviewed_on?: string | null;
+            /** Status */
+            status?: ("draft" | "coming_soon" | "live") | null;
+        };
+        /**
          * AdminUser
          * @description One account as an admin sees it; the only place an email leaves the API besides sign-in.
          */
@@ -3785,6 +3952,28 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[AdminPathRow] */
+        Page_AdminPathRow_: {
+            /** Items */
+            items: components["schemas"]["AdminPathRow"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[AdminPathTrainerOption] */
+        Page_AdminPathTrainerOption_: {
+            /** Items */
+            items: components["schemas"]["AdminPathTrainerOption"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
         /** Page[CourseCard] */
         Page_CourseCard_: {
             /** Items */
@@ -5171,6 +5360,156 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Overview"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_paths_api_admin_paths_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AdminPathRow_"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    create_path_api_admin_paths_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminPathCreateForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPathRow"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    update_path_api_admin_paths__slug__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminPathUpdateForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPathRow"];
+                };
+            };
+            /** @description path_not_found or trainer_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_incomplete */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_owner_options_api_admin_paths_owner_options_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AdminPathTrainerOption_"];
                 };
             };
             /** @description Error envelope */

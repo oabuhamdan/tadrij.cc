@@ -55,6 +55,10 @@ class Path(Base):
             " AND hours_practitioner <= hours_mastery AND hours_mastery <= 2000)",
             name="hours_grow_with_depth",
         ),
+        CheckConstraint(
+            "backup_owner_id IS NULL OR (owner_id IS NOT NULL AND backup_owner_id <> owner_id)",
+            name="backup_distinct",
+        ),
         Index("ix_paths_status_display_order_slug", "status", "display_order", "slug"),
     )
 
@@ -70,6 +74,9 @@ class Path(Base):
     owner_id: Mapped[int | None] = mapped_column(
         ForeignKey("trainers.id", ondelete="RESTRICT"), index=True
     )
+    backup_owner_id: Mapped[int | None] = mapped_column(
+        ForeignKey("trainers.id", ondelete="SET NULL"), index=True
+    )
     hours_essentials: Mapped[int | None] = mapped_column(SmallInteger)
     hours_practitioner: Mapped[int | None] = mapped_column(SmallInteger)
     hours_mastery: Mapped[int | None] = mapped_column(SmallInteger)
@@ -77,7 +84,7 @@ class Path(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
-    owner: Mapped[Trainer | None] = relationship(lazy="raise")
+    owner: Mapped[Trainer | None] = relationship(lazy="raise", foreign_keys=[owner_id])
 
 
 class Topic(Base):
