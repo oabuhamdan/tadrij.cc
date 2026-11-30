@@ -5,6 +5,7 @@ import { ApiError, errorKey } from "../../api/ApiError";
 import { Alert, Button, Field, Modal, useToast } from "../../design-system";
 import { COVER_KINDS, createBody, createProblems, EMPTY_CREATE, SUMMARY_MAX, TITLE_MAX, type CreateField, type CreateProblems, type CreateValues } from "./createForm";
 import styles from "./PathSettingsDialog.module.css";
+import { FieldSelect } from "../admin-fields/FieldSelect";
 import { useCreatePath } from "./useCreatePath";
 
 interface Props {
@@ -29,10 +30,12 @@ const SERVER_FIELDS: Record<string, CreateField> = {
   "title.en": "titleEn",
   "summary.ar": "summaryAr",
   "summary.en": "summaryEn",
+  field: "field",
 };
 
 function CreateForm({ onClose, onCreated }: Omit<Props, "open">) {
   const { t } = useTranslation("admin-paths");
+  const { t: tf } = useTranslation("admin-fields");
   const toast = useToast();
   const create = useCreatePath();
   const [values, setValues] = useState<CreateValues>(EMPTY_CREATE);
@@ -69,6 +72,8 @@ function CreateForm({ onClose, onCreated }: Omit<Props, "open">) {
     const problem = shown[field];
     return problem ? t(`create.problem.${problem}`, { max }) : undefined;
   };
+  const fieldProblem = shown.field;
+  const fieldText = fieldProblem ? tf(`select.problem.${fieldProblem === "missing" ? "missing" : "invalid"}`) : undefined;
   const generic = create.isError && Object.keys(serverProblems).length === 0 ? t(errorKey(create.error)) : null;
 
   const field = (key: CreateField, label: string, max: number, dir: "rtl" | "ltr", multiline: boolean) => {
@@ -89,6 +94,7 @@ function CreateForm({ onClose, onCreated }: Omit<Props, "open">) {
       {field("titleEn", t("create.titleEn"), TITLE_MAX, "ltr", false)}
       {field("summaryAr", t("create.summaryAr"), SUMMARY_MAX, "rtl", true)}
       {field("summaryEn", t("create.summaryEn"), SUMMARY_MAX, "ltr", true)}
+      <FieldSelect id="create-field" value={values.field} error={fieldText} onChange={(slug) => { set("field", slug); }} />
       <Field as="select" label={t("create.cover")} value={values.cover} onChange={(event) => { set("cover", event.target.value as CreateValues["cover"]); }}>
         {COVER_KINDS.map((kind) => (
           <option key={kind} value={kind}>{t(`cover.${kind}`)}</option>

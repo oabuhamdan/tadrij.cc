@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { createBody, createProblems, EMPTY_CREATE, SUMMARY_MAX, TITLE_MAX } from "./createForm";
 
-const valid = { ...EMPTY_CREATE, titleAr: "مسار", titleEn: "Path", summaryAr: "وصف", summaryEn: "About" };
+const valid = { ...EMPTY_CREATE, titleAr: "مسار", titleEn: "Path", summaryAr: "وصف", summaryEn: "About", field: "software" };
 
 describe("createProblems", () => {
   it("accepts a filled form", () => {
     expect(createProblems(valid)).toEqual({});
   });
   it("asks for every empty field, blanks included", () => {
-    expect(Object.keys(createProblems({ ...EMPTY_CREATE, titleEn: "   " })).sort()).toEqual(["summaryAr", "summaryEn", "titleAr", "titleEn"]);
+    expect(Object.keys(createProblems({ ...EMPTY_CREATE, titleEn: "   " })).sort()).toEqual(["field", "summaryAr", "summaryEn", "titleAr", "titleEn"]);
   });
   it("counts the limits after trimming", () => {
     expect(createProblems({ ...valid, titleEn: `${"a".repeat(TITLE_MAX)} ` })).toEqual({});
@@ -25,5 +25,8 @@ describe("createProblems", () => {
 describe("createBody", () => {
   it("trims the texts", () => {
     expect(createBody({ ...valid, titleEn: "  Path  " }).title.en).toBe("Path");
+  });
+  it("sends the chosen field slug", () => {
+    expect(createBody(valid).field).toBe("software");
   });
 });

@@ -34,6 +34,7 @@ const COPY = {
     titleEn: "العنوان بالإنجليزية",
     summaryAr: "الملخّص بالعربية",
     summaryEn: "الملخّص بالإنجليزية",
+    field: "المجال",
     required: "هذا الحقل مطلوب.",
     created: "أُنشئت المسودة. عيّن مالكاً عندما تكون جاهزة.",
     errorTitle: "تعذّر تحميل المسارات",
@@ -69,6 +70,7 @@ const COPY = {
     titleEn: "Title in English",
     summaryAr: "Summary in Arabic",
     summaryEn: "Summary in English",
+    field: "Field",
     required: "This field is required.",
     created: "Draft created. Assign an owner when it is ready.",
     errorTitle: "Paths could not load",
@@ -91,6 +93,7 @@ interface PathRow {
   slug: string;
   title: { ar: string; en: string };
   status: "draft" | "coming_soon" | "live";
+  field: { slug: string; name: { ar: string; en: string } };
   owner: Trainer | null;
   backup_owner: Trainer | null;
   audience: string | null;
@@ -277,6 +280,7 @@ test("create checks both languages, then shows the new draft focused", async ({ 
     slug: "new-path",
     title: { ar: "مسار جديد للاختبار", en: "Brand new path" },
     status: "draft",
+    field: rows[0]?.field as PathRow["field"],
     owner: null,
     backup_owner: null,
     audience: null,
@@ -301,14 +305,16 @@ test("create checks both languages, then shows the new draft focused", async ({ 
   const dialog = page.getByRole("dialog", { name: copy.createTitle });
   await dialog.getByRole("button", { name: copy.createSave }).click();
   await expect(dialog.getByText(copy.required)).toHaveCount(4);
+  await expect(dialog.getByText(lang === "ar" ? "اختر مجالاً." : "Choose a field.")).toBeVisible();
   await expectNoSeriousA11yViolations(page);
   await dialog.getByLabel(copy.titleAr).fill(created.title.ar);
   await dialog.getByLabel(copy.titleEn).fill(created.title.en);
   await dialog.getByLabel(copy.summaryAr).fill("وصف");
   await dialog.getByLabel(copy.summaryEn).fill("About");
+  await dialog.getByLabel(copy.field, { exact: true }).selectOption(created.field.slug);
   await dialog.getByRole("button", { name: copy.createSave }).click();
   await expect(dialog).toBeHidden();
-  expect(sent).toEqual({ title: created.title, summary: { ar: "وصف", en: "About" }, cover_kind: "web" });
+  expect(sent).toEqual({ title: created.title, summary: { ar: "وصف", en: "About" }, cover_kind: "web", field: created.field.slug });
   await expect(page.getByText(copy.created)).toBeVisible();
   const card = page.getByRole("article", { name: created.title[lang] });
   await expect(card).toBeFocused();

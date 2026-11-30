@@ -9,6 +9,7 @@
   "audience": { "beginner": "Beginner", "intermediate": "Intermediate", "advanced": "Advanced" },
   "depth": { "essentials": "Essentials (hours)", "practitioner": "Practitioner (hours)", "mastery": "Mastery (hours)" },
   "card": {
+    "field": "Field",
     "owner": "Owner",
     "backup": "Backup owner",
     "review": "Last review",

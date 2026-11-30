@@ -9,6 +9,7 @@
   "audience": { "beginner": "مبتدئ", "intermediate": "متوسط", "advanced": "متقدّم" },
   "depth": { "essentials": "الأساسيات (ساعات)", "practitioner": "الممارس (ساعات)", "mastery": "الإتقان (ساعات)" },
   "card": {
+    "field": "المجال",
     "owner": "المالك",
     "backup": "المالك الاحتياطي",
     "review": "آخر مراجعة",

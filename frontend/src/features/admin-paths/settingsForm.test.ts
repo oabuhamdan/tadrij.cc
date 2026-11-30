@@ -8,6 +8,7 @@ const row: AdminPath = {
   slug: "web",
   title: { ar: "ويب", en: "Web" },
   status: "live",
+  field: { slug: "software", name: { ar: "البرمجيات", en: "Software" } },
   owner: layla,
   backup_owner: omar,
   audience: "beginner",
@@ -23,6 +24,9 @@ const TODAY = "2026-11-30";
 describe("changesOf", () => {
   it("sends nothing when nothing changed", () => {
     expect(changesOf(row, valuesOf(row, "change", TODAY))).toEqual({});
+  });
+  it("sends the field slug when another field is chosen", () => {
+    expect(changesOf(row, { ...valuesOf(row, "change", TODAY), field: "data" })).toEqual({ field: "data" });
   });
   it("sends only the changed owner, and null to clear the backup", () => {
     const values = { ...valuesOf(row, "change", TODAY), owner: "omar", backup: "" };

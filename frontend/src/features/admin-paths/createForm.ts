@@ -11,11 +11,13 @@ export interface CreateValues {
   summaryAr: string;
   summaryEn: string;
   cover: NewPath["cover_kind"];
+  /** The chosen field's slug; empty until one is picked. */
+  field: string;
 }
 
-export const EMPTY_CREATE: CreateValues = { titleAr: "", titleEn: "", summaryAr: "", summaryEn: "", cover: "web" };
+export const EMPTY_CREATE: CreateValues = { titleAr: "", titleEn: "", summaryAr: "", summaryEn: "", cover: "web", field: "" };
 
-export type CreateField = "titleAr" | "titleEn" | "summaryAr" | "summaryEn";
+export type CreateField = "titleAr" | "titleEn" | "summaryAr" | "summaryEn" | "field";
 export type CreateProblems = Partial<Record<CreateField, "missing" | "tooLong" | "invalid">>;
 
 // eslint-disable-next-line no-control-regex -- the point is to find control characters
@@ -38,6 +40,7 @@ export function createProblems(values: CreateValues): CreateProblems {
     titleEn: problemOf(values.titleEn, TITLE_MAX, true),
     summaryAr: problemOf(values.summaryAr, SUMMARY_MAX, false),
     summaryEn: problemOf(values.summaryEn, SUMMARY_MAX, false),
+    field: values.field === "" ? "missing" : undefined,
   };
   return Object.fromEntries(Object.entries(found).filter(([, problem]) => problem !== undefined));
 }
@@ -48,5 +51,6 @@ export function createBody(values: CreateValues): NewPath {
     title: { ar: clean(values.titleAr), en: clean(values.titleEn) },
     summary: { ar: clean(values.summaryAr), en: clean(values.summaryEn) },
     cover_kind: values.cover,
+    field: values.field,
   };
 }

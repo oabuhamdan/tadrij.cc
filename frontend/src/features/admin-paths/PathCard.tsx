@@ -70,6 +70,10 @@ export function PathCard({ path, focused }: Props) {
       </div>
       <dl className={styles.facts}>
         <div className={styles.fact}>
+          <dt>{t("card.field")}</dt>
+          <dd dir="auto">{path.field.name[lang]}</dd>
+        </div>
+        <div className={styles.fact}>
           <dt>{t("card.owner")}</dt>
           <dd><Person person={path.owner} /></dd>
         </div>

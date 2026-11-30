@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { PanelLayout, useViewer, usePageTitle } from "../../app/shell";
 import { Button, EmptyState, ErrorState, LoadingState } from "../../design-system";
 import styles from "./AdminPathsPage.module.css";
+import { ManageFieldsDialog } from "../admin-fields/ManageFieldsDialog";
 import { CreatePathDialog } from "./CreatePathDialog";
 import { PathCard } from "./PathCard";
 import { useAdminPaths } from "./useAdminPaths";
@@ -22,10 +23,12 @@ export function AdminPathsPage() {
 /** The panel guard stands in front for everyone else; this keeps the request from running before the viewer is known. */
 function Paths() {
   const { t } = useTranslation("admin-paths");
+  const { t: tf } = useTranslation("admin-fields");
   const { viewer } = useViewer();
   const isAdmin = viewer?.panels.includes("admin") === true;
   const query = useAdminPaths(isAdmin);
   const [creating, setCreating] = useState(false);
+  const [managing, setManaging] = useState(false);
   const [created, setCreated] = useState<string | null>(null);
   const rows = query.data?.pages.flatMap((page) => page.items) ?? [];
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
@@ -43,15 +46,32 @@ function Paths() {
           <h1 className={styles.title}>{t("page.title")}</h1>
           <p className={styles.lead}>{t("page.subtitle")}</p>
         </div>
-        <Button
-          size="lg"
-          onClick={() => {
-            setCreating(true);
-          }}
-        >
-          {t("page.new")}
-        </Button>
+        <div className={styles.buttons}>
+          <Button
+            size="lg"
+            variant="secondary"
+            onClick={() => {
+              setManaging(true);
+            }}
+          >
+            {tf("manage")}
+          </Button>
+          <Button
+            size="lg"
+            onClick={() => {
+              setCreating(true);
+            }}
+          >
+            {t("page.new")}
+          </Button>
+        </div>
       </div>
+      <ManageFieldsDialog
+        open={managing}
+        onClose={() => {
+          setManaging(false);
+        }}
+      />
       <CreatePathDialog
         open={creating}
         onClose={() => {

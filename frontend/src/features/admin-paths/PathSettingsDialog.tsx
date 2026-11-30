@@ -5,6 +5,7 @@ import { ApiError, errorKey } from "../../api/ApiError";
 import { useToday } from "../../clock";
 import { Alert, Button, Field, Modal, useToast } from "../../design-system";
 import { useLanguage } from "../../i18n/useLanguage";
+import { FieldSelect } from "../admin-fields/FieldSelect";
 import type { PathAction } from "./pathRow";
 import styles from "./PathSettingsDialog.module.css";
 import { changesOf, HOURS_MAX, problemsOf, takesDown, valuesOf, type SettingsField, type SettingsProblems, type SettingsValues } from "./settingsForm";
@@ -68,6 +69,7 @@ function useFocusOnOpen(action: PathAction) {
 
 function SettingsForm({ path, action, onClose }: Omit<Props, "open">) {
   const { t } = useTranslation("admin-paths");
+  const { t: tf } = useTranslation("admin-fields");
   const { lang } = useLanguage();
   const today = useToday();
   const toast = useToast();
@@ -85,6 +87,7 @@ function SettingsForm({ path, action, onClose }: Omit<Props, "open">) {
   const down = takesDown(path, values);
   const failure = save.error instanceof ApiError ? save.error : null;
   const serverField = failure ? FIELD_OF_CODE[failure.code] : undefined;
+  const serverFieldChoice = failure?.fields.field !== undefined;
   const missing = failure?.code === "path_incomplete" ? Object.keys(failure.fields).flatMap((name) => INCOMPLETE_FIELDS[name] ?? []) : [];
 
   const problemText = (field: SettingsField): string | undefined => {
@@ -111,8 +114,10 @@ function SettingsForm({ path, action, onClose }: Omit<Props, "open">) {
   };
 
   const ownReason = failure !== null && ["trainer_not_found", "path_not_found"].includes(failure.code);
-  const generic = save.isError && !serverField && failure?.code !== "path_incomplete";
+  const generic = save.isError && !serverField && !serverFieldChoice && failure?.code !== "path_incomplete";
   const alertText = ownReason && failure ? t(`settings.error.${failure.code}`) : generic ? t(errorKey(save.error)) : null;
+  const fieldProblem = shown?.field ? "missing" : serverFieldChoice ? "invalid" : undefined;
+  const fieldText = fieldProblem ? tf(`select.problem.${fieldProblem}`) : undefined;
   const noSignIn = t("owner.noSignIn");
   const choices = options.data ?? [];
 
@@ -123,6 +128,7 @@ function SettingsForm({ path, action, onClose }: Omit<Props, "open">) {
       ) : null}
       <OwnerSelect id="path-owner" label={t("settings.owner")} value={values.owner} options={choices} current={path.owner} lang={lang} noSignIn={noSignIn} none={t("settings.noOwner")} error={problemText("owner")} onChange={(v) => { set("owner", v); }} />
       <OwnerSelect id="path-backup" label={t("settings.backup")} value={values.backup} options={choices} current={path.backup_owner} lang={lang} noSignIn={noSignIn} none={t("settings.noOwner")} error={problemText("backup")} onChange={(v) => { set("backup", v); }} />
+      <FieldSelect id="path-field" value={values.field} current={path.field} error={fieldText} onChange={(slug) => { set("field", slug); }} />
       <Field as="select" label={t("settings.status")} value={values.status} onChange={(event) => { set("status", event.target.value as SettingsValues["status"]); setConfirmed(false); }}>
         {STATUSES.map((status) => (
           <option key={status} value={status}>{t(`status.${status}`)}</option>

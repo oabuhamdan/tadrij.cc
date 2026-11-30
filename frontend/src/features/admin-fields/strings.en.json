@@ -1,0 +1,55 @@
+{
+  "manage": "Manage fields",
+  "title": "Fields",
+  "lead": "A field groups paths and trainers by subject. Names are shown in both languages.",
+  "list": {
+    "label": "Fields",
+    "loading": "Loading fields",
+    "error": { "title": "Fields could not load", "body": "Nothing was changed. Try again." },
+    "empty": { "title": "No fields yet", "body": "Add the first field below." }
+  },
+  "row": {
+    "counts": "Paths: {{paths}} · Drafts: {{drafts}} · Trainers: {{trainers}}",
+    "moveUp": "Move up: {{name}}",
+    "moveDown": "Move down: {{name}}",
+    "rename": "Rename",
+    "renameNamed": "Rename: {{name}}",
+    "delete": "Delete",
+    "deleteNamed": "Delete: {{name}}",
+    "confirmDelete": "Delete for good",
+    "confirmDeleteNamed": "Delete for good: {{name}}",
+    "cancel": "Cancel",
+    "save": "Save name",
+    "saving": "Saving"
+  },
+  "form": {
+    "nameAr": "Name in Arabic",
+    "nameEn": "Name in English",
+    "add": "Add field",
+    "adding": "Adding",
+    "added": "Field added: {{name}}",
+    "renamed": "Field renamed: {{name}}",
+    "deleted": "Field deleted: {{name}}",
+    "newHeading": "Add a field",
+    "problem": {
+      "missing": "This field is required.",
+      "tooLong": "Use at most {{max}} characters.",
+      "invalid": "Use one line of plain text."
+    }
+  },
+  "error": {
+    "field_in_use": "This field still has paths or trainers (paths: {{paths}}, trainers: {{trainers}}). Move them to another field first.",
+    "field_not_found": "This field no longer exists.",
+    "reorder": "The order could not be saved. Try again."
+  },
+  "select": {
+    "label": "Field",
+    "placeholder": "Choose a field",
+    "problem": {
+      "missing": "Choose a field.",
+      "invalid": "That field is not available. Choose another."
+    },
+    "failed": "The list of fields could not load.",
+    "retry": "Try again"
+  }
+}
