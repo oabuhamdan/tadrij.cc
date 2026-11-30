@@ -68,7 +68,8 @@ def _email_of_length(length: int) -> str:
 
 def _set_cookie(response: Any) -> SimpleCookie:
     cookie: SimpleCookie = SimpleCookie()
-    cookie.load(response.headers["set-cookie"])
+    for header in response.headers.get_list("set-cookie"):
+        cookie.load(header)
     return cookie
 
 

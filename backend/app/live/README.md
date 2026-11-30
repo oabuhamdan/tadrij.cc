@@ -42,3 +42,4 @@ Live training: scheduled live sessions of a path, student registrations and the 
   privacy-domain embed, only when that host is in `MEDIA_ALLOWED_HOSTS`; otherwise null. Video ids
   are 3 to 32 of `[A-Za-z0-9_-]` because the seed uses readable sample ids.
 - Seed (`seed.py`): the design's seven sessions upserted on `slug`, prep items on position.
+- Public endpoints and registration only see sessions of `live` and `coming_soon` paths; a draft path's sessions are 404 (SEC-01, `docs/security-review.md`). Cancelling your own registration (`DELETE .../registration`) is allowed whatever the path's status.

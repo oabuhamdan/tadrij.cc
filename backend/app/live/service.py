@@ -31,6 +31,7 @@ from app.live.schemas import (
 )
 from app.live.states import can_join, session_status
 from app.roadmaps.models import Path, Topic
+from app.roadmaps.service import PUBLIC_STATUSES
 from app.trainers import service as trainer_service
 from app.trainers.models import SLUG_PATTERN, Trainer
 
@@ -100,11 +101,12 @@ def _check_window(start: datetime, end: datetime) -> None:
 
 
 def _joined(query: Any) -> Any:
-    """Join a session query to its path and trainer."""
+    """Join a session query to its path and trainer; sessions of a draft path stay out (SEC-01)."""
     return (
         query.select_from(LiveSession)
         .join(Path, Path.id == LiveSession.path_id)
         .join(Trainer, Trainer.id == LiveSession.trainer_id)
+        .where(Path.status.in_(PUBLIC_STATUSES))
     )
 
 
@@ -148,7 +150,8 @@ def session_calendar_file(session: Session, slug: str, lang: Language) -> str:
         row = session.execute(
             select(LiveSession, Trainer)
             .join(Trainer, Trainer.id == LiveSession.trainer_id)
-            .where(LiveSession.slug == slug)
+            .join(Path, Path.id == LiveSession.path_id)
+            .where(LiveSession.slug == slug, Path.status.in_(PUBLIC_STATUSES))
         ).first()
     if row is None:
         raise ApiError(404, "session_not_found", "This session was not found.")
@@ -164,11 +167,17 @@ def session_calendar_file(session: Session, slug: str, lang: Language) -> str:
     return calendar_file.build_ics(event, clock.now())
 
 
-def _find_session(session: Session, slug: str) -> LiveSession:
-    """The session with `slug`; an unknown or malformed slug is 404 `session_not_found`."""
+def _find_session(session: Session, slug: str, public_only: bool = True) -> LiveSession:
+    """The session with `slug`; an unknown or malformed slug, or (with `public_only`) one of a
+    draft path (not public yet, SEC-01), is 404 `session_not_found`."""
     live = None
     if len(slug) <= MAX_SLUG_LENGTH and re.fullmatch(SLUG_PATTERN, slug):
-        live = session.scalars(select(LiveSession).where(LiveSession.slug == slug)).one_or_none()
+        query = select(LiveSession).where(LiveSession.slug == slug)
+        if public_only:
+            query = query.join(Path, Path.id == LiveSession.path_id).where(
+                Path.status.in_(PUBLIC_STATUSES)
+            )
+        live = session.scalars(query).one_or_none()
     if live is None:
         raise ApiError(404, "session_not_found", "This session was not found.")
     return live
@@ -292,8 +301,9 @@ def register(
 
 
 def unregister(session: Session, slug: str, account_id: int, now: datetime) -> None:
-    """Remove the account's own registration; idempotent. An ended session is 409."""
-    live = _find_session(session, slug)
+    """Remove the account's own registration; idempotent. An ended session is 409. It works
+    whatever the path's status, so a student can leave a session whose path went back to draft."""
+    live = _find_session(session, slug, public_only=False)
     _refuse_if_ended(live, now)
     session.execute(
         delete(LiveRegistration).where(

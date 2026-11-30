@@ -4,7 +4,11 @@
 and in the `masar_csrf` cookie. Every POST, PUT, PATCH and DELETE must echo it in
 `X-CSRF-Token`, matching the cookie and correctly signed, and an `Origin` header, when sent,
 must be a configured origin or the request's own. Anything else is 403 `csrf_failed`.
-Item 3 may bind the token to the session; this header and cookie contract stays.
+
+The signature also covers the session the token was issued for (a hash of the `masar_session`
+cookie, empty when signed out), so a token taken from one session is refused on another and a
+signed-out token stops working once the browser signs in (SEC-02). Sign-in, sign-up and sign-out
+set a fresh `masar_csrf` cookie with the session cookie (`set_token_cookie`).
 """
 
 import hashlib
@@ -23,28 +27,38 @@ from app.core.errors import error_response
 from app.core.settings import Settings
 
 COOKIE_NAME = "masar_csrf"
+SESSION_COOKIE_NAME = "masar_session"  # the auth feature's cookie; only its hash is read here
 HEADER_NAME = "X-CSRF-Token"
 CHECKED_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 MAX_TOKEN_LENGTH = 128
 FAILED_MESSAGE = "The request could not be verified. Reload the page and try again."
 
 
-def _signature(secret_key: str, nonce: str) -> str:
-    return hmac.new(secret_key.encode(), nonce.encode(), hashlib.sha256).hexdigest()
+def session_binding(session_cookie: str | None) -> str:
+    """What a token is bound to: the SHA-256 of the session cookie value, empty when signed out."""
+    if not session_cookie:
+        return ""
+    return hashlib.sha256(session_cookie.encode()).hexdigest()
 
 
-def new_token(secret_key: str) -> str:
-    """A fresh token: 32 random url-safe bytes, a dot, and their HMAC-SHA256."""
+def _signature(secret_key: str, nonce: str, binding: str) -> str:
+    message = f"{nonce}|{binding}"
+    return hmac.new(secret_key.encode(), message.encode(), hashlib.sha256).hexdigest()
+
+
+def new_token(secret_key: str, session_cookie: str | None) -> str:
+    """A fresh token for the session named by `session_cookie` (None: signed out): 32 random
+    url-safe bytes, a dot, and their HMAC-SHA256 together with the session binding."""
     nonce = secrets.token_urlsafe(32)
-    return f"{nonce}.{_signature(secret_key, nonce)}"
+    return f"{nonce}.{_signature(secret_key, nonce, session_binding(session_cookie))}"
 
 
-def is_signed(token: str, secret_key: str) -> bool:
-    """True when `token` carries a valid signature made with `secret_key`."""
+def is_signed(token: str, secret_key: str, session_cookie: str | None) -> bool:
+    """True when `token` was signed with `secret_key` for the session named by `session_cookie`."""
     if len(token) > MAX_TOKEN_LENGTH or token.count(".") != 1:
         return False
     nonce, signature = token.split(".")
-    expected = _signature(secret_key, nonce).encode()
+    expected = _signature(secret_key, nonce, session_binding(session_cookie)).encode()
     return bool(nonce) and hmac.compare_digest(signature.encode(), expected)
 
 
@@ -60,7 +74,7 @@ def _passes(scope: Scope, settings: Settings) -> bool:
     cookie = connection.cookies.get(COOKIE_NAME, "")
     if not header or not hmac.compare_digest(header.encode(), cookie.encode()):
         return False
-    if not is_signed(header, settings.secret_key):
+    if not is_signed(header, settings.secret_key, connection.cookies.get(SESSION_COOKIE_NAME)):
         return False
     origin = connection.headers.get("origin")
     return origin is None or origin in settings.cors_origins or origin == _own_origin(connection)
@@ -88,6 +102,23 @@ class CsrfTokenOut(BaseModel):
     token: str
 
 
+def set_token_cookie(response: Response, settings: Settings, token: str) -> None:
+    """Put `token` in the `masar_csrf` cookie (readable by the client, which echoes it)."""
+    response.set_cookie(
+        COOKIE_NAME,
+        token,
+        path="/",
+        samesite="lax",
+        secure=settings.masar_env != "development",
+        httponly=False,
+    )
+
+
+def reissue_token(response: Response, settings: Settings, session_cookie: str | None) -> None:
+    """A new token bound to the session just started (or, with None, ended) on `response`."""
+    set_token_cookie(response, settings, new_token(settings.secret_key, session_cookie))
+
+
 router = APIRouter(tags=["security"], dependencies=[Depends(public)])
 
 
@@ -102,19 +133,13 @@ def csrf_token(
     settings: Annotated[Settings, Depends(_settings)],
     # Not length-limited here: a garbled cookie is replaced, never a reason to refuse.
     current: Annotated[str | None, Cookie(alias=COOKIE_NAME)] = None,
+    session_cookie: Annotated[str | None, Cookie(alias=SESSION_COOKIE_NAME)] = None,
 ) -> CsrfTokenOut:
-    """The browser's token: the cookie's when it is still validly signed, else a new one.
+    """The browser's token: the cookie's when still validly signed for this session, else a new one.
 
     Keeping a valid token means two open tabs never invalidate each other's token.
     """
-    token = current if current and is_signed(current, settings.secret_key) else None
-    token = token or new_token(settings.secret_key)
-    response.set_cookie(
-        COOKIE_NAME,
-        token,
-        path="/",
-        samesite="lax",
-        secure=settings.masar_env != "development",
-        httponly=False,  # the client reads it to echo it in the header
-    )
+    valid = current and is_signed(current, settings.secret_key, session_cookie)
+    token = current if valid and current else new_token(settings.secret_key, session_cookie)
+    set_token_cookie(response, settings, token)
     return CsrfTokenOut(token=token)

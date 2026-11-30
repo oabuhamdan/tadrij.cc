@@ -14,10 +14,10 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.auth.models import Account, AccountSession
-from app.core import clock
+from app.core import clock, csrf
 from app.core.settings import Settings
 
-COOKIE_NAME = "masar_session"
+COOKIE_NAME = csrf.SESSION_COOKIE_NAME
 LIFETIME = timedelta(days=30)
 TOKEN_BYTES = 32
 # Anything else in the cookie is garbage and reads as a visitor without touching the database.
@@ -43,12 +43,13 @@ def _forget(db: Session, request: Request) -> None:
 
 def end(db: Session, request: Request, response: Response) -> None:
     """Sign the browser out: delete its session row, if any, and clear the cookie with the
-    attributes it was set with (`Max-Age=0`)."""
+    attributes it was set with (`Max-Age=0`); the CSRF token is replaced by a signed-out one."""
     _forget(db, request)
     settings: Settings = request.app.state.settings
     response.delete_cookie(
         COOKIE_NAME, path="/", samesite="lax", httponly=True, secure=_secure(settings)
     )
+    csrf.reissue_token(response, settings, None)
 
 
 def end_expired(db: Session, account_id: int) -> None:
@@ -70,7 +71,8 @@ def start(
     db: Session, account_id: int, request: Request, response: Response, settings: Settings
 ) -> None:
     """Sign the browser in as `account_id`: end the session its cookie named, if any, then a
-    new token, its row, and the cookie (a token from before signing in never survives it)."""
+    new token, its row, and the cookie (a token from before signing in never survives it),
+    plus a CSRF token bound to the new session (SEC-02)."""
     _forget(db, request)
     token = secrets.token_urlsafe(TOKEN_BYTES)
     now = clock.now()
@@ -92,6 +94,7 @@ def start(
         httponly=True,
         secure=_secure(settings),
     )
+    csrf.reissue_token(response, settings, token)
 
 
 def account_for(db: Session, request: Request) -> Account | None:

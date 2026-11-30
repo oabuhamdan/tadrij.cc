@@ -674,7 +674,7 @@ export interface paths {
         };
         /**
          * Csrf Token
-         * @description The browser's token: the cookie's when it is still validly signed, else a new one.
+         * @description The browser's token: the cookie's when still validly signed for this session, else a new one.
          *
          *     Keeping a valid token means two open tabs never invalidate each other's token.
          */
@@ -6401,6 +6401,7 @@ export interface operations {
             path?: never;
             cookie?: {
                 masar_csrf?: string | null;
+                masar_session?: string | null;
             };
         };
         requestBody?: never;

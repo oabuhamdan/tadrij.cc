@@ -59,6 +59,12 @@ const COPY = {
   },
 } as const;
 
+/** The live session page's buttons, from `src/features/live/strings.*.json`. */
+const REGISTER = {
+  ar: { register: "سجّل", cancel: "إلغاء التسجيل" },
+  en: { register: "Register", cancel: "Cancel registration" },
+} as const;
+
 const PHONE = { width: 390, height: 844 };
 
 interface Account {
@@ -204,6 +210,47 @@ test("signing out from the avatar menu (keyboard) lands on Home as a visitor, al
   // The session is gone on the server too: a reload is still a visitor.
   await page.reload();
   await expect(banner.getByRole("link", { name: copy.signInLink })).toBeVisible();
+});
+
+test("writes keep working after sign-in, and after signing out and in as someone else, with no reload (SEC-02)", async ({
+  page,
+  lang,
+}) => {
+  const copy = COPY[lang];
+  const first = await createAccount(page, lang);
+  const second = await createAccount(page, lang);
+  const register = page.getByRole("button", { name: REGISTER[lang].register, exact: true });
+  const cancel = page.getByRole("button", { name: REGISTER[lang].cancel });
+  const banner = page.getByRole("banner");
+
+  async function signInThroughForm(account: Account): Promise<void> {
+    await page.getByLabel(copy.email).fill(account.email);
+    await page.getByLabel(copy.password).fill(account.password);
+    await submitButton(page, lang).click();
+    await expect(page).toHaveURL("/dashboard");
+  }
+
+  /** Opens the session by in-app links only (no page load), registers, then cancels so nothing is left behind. */
+  async function registerAndCancel(): Promise<void> {
+    await page.locator('a[href="/live"]').first().click();
+    await page.locator('a[href="/live/js-qa"]').first().click();
+    await expect(page).toHaveURL(/\/live\/js-qa$/);
+    await register.click();
+    await expect(cancel).toBeVisible();
+    await cancel.click();
+    await expect(register).toBeVisible();
+  }
+
+  await page.goto("/sign-in");
+  await signInThroughForm(first);
+  await registerAndCancel();
+
+  await banner.getByRole("button", { name: copy.account }).click();
+  await page.getByRole("menu").getByRole("menuitem", { name: copy.signOut }).click();
+  await expect(page).toHaveURL("/");
+  await banner.getByRole("link", { name: copy.signInLink }).click();
+  await signInThroughForm(second);
+  await registerAndCancel();
 });
 
 test.describe("a failing sign out", () => {

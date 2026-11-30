@@ -3,6 +3,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from app.core.settings import get_settings
 from tests.conftest import TEST_ORIGIN, AppFactory, client_for, with_csrf
 from tests.probes import probe_router
 
@@ -122,3 +123,45 @@ def test_a_non_ascii_token_is_refused_not_an_error(probe: TestClient) -> None:
     )
     assert response.status_code == 403
     assert response.json()["code"] == "csrf_failed"
+
+
+def _with_session(probe: TestClient, session_cookie: str | None) -> TestClient:
+    """`probe` holding `session_cookie` as its session, then a CSRF token fetched for it."""
+    probe.cookies.clear()
+    if session_cookie:
+        probe.cookies.set("masar_session", session_cookie)
+    return with_csrf(probe)
+
+
+def test_a_token_is_bound_to_the_session_it_was_issued_for(probe: TestClient) -> None:
+    """SEC-02: a token of one session is refused on another, and a signed-out one once signed in."""
+    signed_out_token = _with_session(probe, None).headers["X-CSRF-Token"]
+    first = _with_session(probe, "session-a-token").headers["X-CSRF-Token"]
+    assert probe.post("/api/probe/write").status_code == 200
+
+    probe.cookies.set("masar_session", "session-b-token")
+    refused = probe.post("/api/probe/write", headers={"X-CSRF-Token": first})
+    assert (refused.status_code, refused.json()["code"]) == (403, "csrf_failed")
+
+    probe.cookies.clear()
+    probe.cookies.set("masar_session", "session-b-token")
+    probe.cookies.set("masar_csrf", signed_out_token)
+    refused = probe.post("/api/probe/write", headers={"X-CSRF-Token": signed_out_token})
+    assert (refused.status_code, refused.json()["code"]) == (403, "csrf_failed")
+
+    fresh = probe.get("/api/csrf").json()["token"]  # the token endpoint replaces a foreign token
+    assert fresh not in (first, signed_out_token)
+    assert probe.post("/api/probe/write", headers={"X-CSRF-Token": fresh}).status_code == 200
+
+
+def test_signing_in_and_out_issue_a_token_for_the_new_state(app_factory: AppFactory) -> None:
+    """SEC-02: the sign-in and sign-out responses carry the new `masar_csrf` cookie."""
+    browser = with_csrf(client_for(app_factory()))
+    before = browser.cookies.get("masar_csrf")
+    body = {"email": "nour@masar.example", "password": get_settings().demo_account_password}
+    assert browser.post("/api/auth/sign-in", json=body).status_code == 200
+    signed_in = browser.cookies.get("masar_csrf")
+    assert signed_in != before
+    assert browser.get("/api/csrf").json()["token"] == signed_in
+    assert browser.post("/api/auth/sign-out").status_code == 204
+    assert browser.cookies.get("masar_csrf") not in (before, signed_in)

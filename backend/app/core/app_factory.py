@@ -2,8 +2,9 @@
 
 from collections.abc import Sequence
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, Depends, FastAPI
 
+from app.auth.account_limit import limit_account_writes
 from app.core import clock, csrf, media
 from app.core.access import ensure_every_route_has_policy
 from app.core.db import make_engine, make_session_factory
@@ -34,6 +35,7 @@ def create_app(settings: Settings, extra_routers: Sequence[APIRouter] = ()) -> F
         docs_url="/docs" if docs else None,
         redoc_url="/redoc" if docs else None,
         openapi_url="/openapi.json" if docs else None,
+        dependencies=[Depends(limit_account_writes)],
     )
     _attach_database(app, settings)
     install_error_handlers(app)

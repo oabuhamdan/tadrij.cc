@@ -79,7 +79,8 @@ def _credentials(**overrides: Any) -> dict[str, Any]:
 
 def _set_cookie(response: Any) -> SimpleCookie:
     cookie: SimpleCookie = SimpleCookie()
-    cookie.load(response.headers["set-cookie"])
+    for header in response.headers.get_list("set-cookie"):
+        cookie.load(header)
     return cookie
 
 
@@ -108,8 +109,9 @@ def test_signing_in_returns_the_viewer_and_signs_the_browser_in(
 def test_signing_in_replaces_the_session_the_browser_sent(
     app_factory: AppFactory, account: str
 ) -> None:
-    signed_up = with_csrf(client_for(app_factory()))
+    signed_up = client_for(app_factory())
     signed_up.cookies.set(COOKIE, account)
+    with_csrf(signed_up)  # the token is bound to the session the browser holds
     new_token = _set_cookie(signed_up.post(SIGN_IN, json=_credentials()))[COOKIE].value
     assert new_token != account
     assert _reads_as(app_factory, account) is None
@@ -207,8 +209,9 @@ def test_an_outdated_hash_is_replaced_on_success(
 def test_signing_out_ends_the_session_and_clears_the_cookie(
     app_factory: AppFactory, account: str
 ) -> None:
-    signed_in = with_csrf(client_for(app_factory()))
+    signed_in = client_for(app_factory())
     signed_in.cookies.set(COOKIE, account)
+    with_csrf(signed_in)
     response = signed_in.post(SIGN_OUT)
     assert response.status_code == 204
     assert response.content == b""

@@ -75,6 +75,9 @@ def make_settings(**overrides: Any) -> Settings:
         "cors_origins": "http://127.0.0.1:5301",
         "media_base_url": "https://picsum.photos",
         "media_allowed_hosts": "www.youtube-nocookie.com,player.vimeo.com",
+        # Counters commit for real and the clock is frozen, so a run's writes by the same demo
+        # account would add up; tests/test_account_limit.py sets its own small limit.
+        "rate_limit_account_writes_per_minute": 1000,
     }
     values.update(overrides)
     return Settings(_env_file=None, **values)
@@ -182,6 +185,18 @@ def client_for(app: FastAPI, client: tuple[str, int] = ("testclient", 50000)) ->
 
 
 def with_csrf(client: TestClient) -> TestClient:
-    """`client` holding a CSRF cookie and sending its token on every request."""
-    client.headers["X-CSRF-Token"] = client.get("/api/csrf").json()["token"]
+    """`client` holding a CSRF cookie and sending its token on every request.
+
+    Like the frontend client, it sends the cookie's current token, so signing in or out (which
+    issues a new token, SEC-02) keeps working; a test that removes the header stays without it.
+    """
+    default = client.get("/api/csrf").json()["token"]
+    client.headers["X-CSRF-Token"] = default
+
+    def follow_cookie(request: Any) -> None:
+        tokens = [c.value for c in client.cookies.jar if c.name == "masar_csrf"]
+        if tokens and request.headers.get("x-csrf-token") == default:
+            request.headers["X-CSRF-Token"] = tokens[-1]
+
+    client.event_hooks["request"].append(follow_cookie)
     return client

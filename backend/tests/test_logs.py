@@ -67,9 +67,9 @@ def test_every_record_of_a_request_carries_its_id(
 def test_the_access_line_names_the_route_template_and_nothing_personal(
     probe: TestClient, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    with_csrf(probe)
-    capsys.readouterr()
     probe.cookies.set("masar_session", "cookie-value-123")
+    with_csrf(probe)  # the token is bound to the session cookie, so set the cookie first
+    capsys.readouterr()
     probe.post(
         "/api/probe/validate?email=" + EMAIL,
         json={"profile": {"name": "Lina"}, "age": 30, "colour": "red", "note": "body-text-xyz"},

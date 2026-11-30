@@ -70,7 +70,11 @@ def count_counters(session: SessionDep) -> dict[str, int]:
 
 
 def _count(session: SessionDep) -> int:
-    return session.scalar(select(func.count()).select_from(RateLimitCounter)) or 0
+    """The probe's own rows; real counters (account writes) commit on their own connection."""
+    query = (
+        select(func.count()).select_from(RateLimitCounter).where(RateLimitCounter.bucket == "probe")
+    )
+    return session.scalar(query) or 0
 
 
 REAL_SESSION_BUCKET = "real-session"
