@@ -211,5 +211,23 @@
       "language": "In Arabic or plain English",
       "why": "A short sentence on why it helps"
     }
+  },
+  "report": {
+    "open": "Report",
+    "openNamed": "Report {{title}}",
+    "title": "Report this contribution",
+    "intro": "Tell the admins what is wrong with",
+    "reason": "What is wrong with it?",
+    "tooShort": "Write at least {{min}} characters.",
+    "send": "Send report",
+    "sending": "Sending",
+    "sent": "Thank you. The admins will look at it.",
+    "failure": {
+      "alreadyReported": "You already reported this contribution.",
+      "rateLimited": "Too many reports. Wait a minute and try again.",
+      "gone": "This contribution is no longer available to report.",
+      "invalid": "The reason could not be accepted. Use plain text.",
+      "generic": "The report could not be sent. Try again."
+    }
   }
 }

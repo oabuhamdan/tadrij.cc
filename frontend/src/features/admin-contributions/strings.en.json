@@ -1,0 +1,39 @@
+{
+  "page": {
+    "title": "Contributions and reports",
+    "back": "Control panel",
+    "subtitle": "Path owners decide on contributions. Here you follow how fast they review, and deal with reports."
+  },
+  "reports": {
+    "title": "Reports on published contributions",
+    "open": "{{count}} open",
+    "loading": "Loading reports",
+    "error": {
+      "title": "Reports could not load",
+      "body": "Nothing was changed. Try again."
+    },
+    "empty": {
+      "title": "No reports",
+      "body": "Nothing is waiting for you."
+    },
+    "by": "By {{author}} in {{path}}, {{topic}}",
+    "reason": "Report:",
+    "state": {
+      "open": "Open",
+      "hidden": "Hidden",
+      "kept": "Kept"
+    },
+    "hide": "Hide it",
+    "keep": "Keep it",
+    "undo": "Undo",
+    "hideNamed": "Hide it: {{title}}",
+    "keepNamed": "Keep it: {{title}}",
+    "undoNamed": "Undo: {{title}}",
+    "toast": {
+      "hide": "Hidden: it no longer shows on the path",
+      "keep": "Kept: it stays on the path",
+      "reopen": "Back to open"
+    },
+    "failed": "The change could not be saved. Try again."
+  }
+}

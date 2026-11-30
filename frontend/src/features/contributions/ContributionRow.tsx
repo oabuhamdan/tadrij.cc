@@ -4,6 +4,7 @@ import { Avatar } from "../../design-system";
 import { safeHttpsUrl } from "../roadmap-map/safeUrl";
 import styles from "./ContributionRow.module.css";
 import type { CommunityContributionData } from "./types";
+import { ReportLink } from "./ReportLink";
 import { UsefulButton } from "./UsefulButton";
 
 interface ContributionRowProps {
@@ -38,6 +39,7 @@ export function ContributionRow({ contribution, signedIn, onToggle }: Contributi
         <span className={styles.accepted}>{"✓ "}{t("community.accepted")}</span>
       </span>
       <UsefulButton contribution={contribution} signedIn={signedIn} onToggle={onToggle} />
+      <ReportLink contribution={contribution} signedIn={signedIn} />
     </li>
   );
 }

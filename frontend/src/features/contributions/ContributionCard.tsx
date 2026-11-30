@@ -7,6 +7,7 @@ import { Title } from "./ContributionRow";
 import styles from "./ContributionCard.module.css";
 import { relativeAge } from "./relativeAge";
 import type { CommunityContributionData } from "./types";
+import { ReportLink } from "./ReportLink";
 import { UsefulButton } from "./UsefulButton";
 
 interface ContributionCardProps {
@@ -47,6 +48,7 @@ export function ContributionCard({ contribution, ownerName, signedIn, onToggle }
             <strong dir="auto">{contribution.author_name}</strong>
             <span className={styles.when}>{age ? t("page.accepted", { age }) : t("page.acceptedNow")}</span>
           </span>
+          <ReportLink contribution={contribution} signedIn={signedIn} />
           <UsefulButton contribution={contribution} signedIn={signedIn} onToggle={onToggle} />
         </div>
       </div>

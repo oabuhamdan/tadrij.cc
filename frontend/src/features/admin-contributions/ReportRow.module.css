@@ -1,0 +1,88 @@
+/* A05 report row: 16px radius card with a hairline border; chips 3px 10px, 8px radius. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--color-neutral-100);
+  border-radius: var(--radius-xl);
+  list-style: none;
+}
+
+.text {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: 3px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font-size: var(--font-size-body);
+}
+
+.where {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.reason {
+  color: var(--color-error-text);
+  font-size: var(--font-size-small);
+}
+
+.chip {
+  padding: 3px 10px;
+  border-radius: var(--radius-xs);
+  font-size: var(--font-size-micro);
+  font-weight: var(--font-weight-bold);
+}
+
+.open {
+  background: var(--color-amber-soft);
+  color: var(--color-amber-text);
+}
+
+.hidden {
+  background: var(--color-error-soft);
+  color: var(--color-error-text);
+}
+
+.kept {
+  background: var(--color-mist);
+  color: var(--color-brand-deep);
+}
+
+.hide,
+.undo {
+  min-block-size: 40px;
+  font: inherit;
+  font-size: var(--font-size-small);
+  cursor: pointer;
+}
+
+.hide {
+  padding-inline: 14px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-error-text);
+  color: var(--color-surface);
+  font-weight: var(--font-weight-bold);
+}
+
+.undo {
+  padding-inline: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--color-brand);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+}
+
+.hide:disabled,
+.undo:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
