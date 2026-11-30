@@ -49,7 +49,7 @@ def other_student(app_factory: AppFactory) -> TestClient:
 ITEM_FIELDS = {
     "slug",
     "title",
-    "cover_kind",
+    "cover_url",
     "trainer",
     "lesson_count",
     "finished_count",
@@ -92,7 +92,7 @@ def test_an_item_carries_the_progress_fields_and_no_others(student: TestClient) 
         "minutes": 25,
     }
     assert git["trainer"]["slug"] == "yousef-ali"
-    assert (git["cover_kind"], git["completed_at"]) == ("git", None)
+    assert (git["cover_url"], git["completed_at"]) == (None, None)
     assert (sql["finished_count"], sql["percent"]) == (2, 2 * 100 // sql["lesson_count"])
 
 

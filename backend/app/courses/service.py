@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError
 from app.core.i18n import Localized
-from app.core.media import InvalidMediaError, embed_url_allowed, media_url
+from app.core.media import InvalidMediaError, cover_url_or_none, embed_url_allowed, media_url
 from app.core.pagination import Page, PageParams
 from app.courses.models import LEVELS, Course, CourseTopic, Lesson
 from app.courses.schemas import (
@@ -221,7 +221,7 @@ def _card(
         slug=course.slug,
         title=Localized(ar=course.title_ar, en=course.title_en),
         summary=Localized(ar=course.summary_ar, en=course.summary_en),
-        cover_kind=course.cover_kind,
+        cover_url=cover_url_or_none(course.cover_url, f"course {course.slug}"),
         lesson_count=lesson_count,
         duration_minutes=(seconds + 30) // 60,
         trainer=trainer,

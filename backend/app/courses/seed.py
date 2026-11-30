@@ -37,7 +37,7 @@ def _upsert_course(session: Session, sample: SampleCourse, order: int) -> Course
     course.trainer_id = session.scalars(
         select(Trainer.id).where(Trainer.slug == sample.trainer_slug)
     ).one()
-    course.cover_kind = sample.cover_kind
+    course.cover_url = sample.cover_url
     course.status = "published"
     course.display_order = order
     course.updated_at = now

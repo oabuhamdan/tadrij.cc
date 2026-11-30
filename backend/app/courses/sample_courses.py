@@ -29,7 +29,7 @@ class SampleCourse:
     about_ar: str
     about_en: str
     trainer_slug: str
-    cover_kind: str
+    cover_url: str | None  # media key; None shows the placeholder
     topic: tuple[str, str]  # (path slug, topic slug)
     levels: tuple[str, ...]
     lessons: tuple[SampleLesson, ...]
@@ -79,7 +79,7 @@ SAMPLE_COURSES = (
         "A hands-on course from your first line of JavaScript to a to-do app you build yourself."
         " Right for anyone who has finished the HTML and CSS basics.",
         "layla-haddad",
-        "js",
+        "seed/javascript-from-scratch/640/360",
         ("web-development", "javascript"),
         ("essentials", "mastery"),
         JAVASCRIPT_LESSONS,
@@ -93,7 +93,7 @@ SAMPLE_COURSES = (
         "تتعلّم الالتزامات والفروع والمراجعة عبر GitHub بتمارين على مشروع حقيقي.",
         "Learn commits, branches and review on GitHub with exercises on a real project.",
         "yousef-ali",
-        "git",
+        None,
         ("web-development", "git"),
         ("essentials", "practitioner"),
         _even(
@@ -117,7 +117,7 @@ SAMPLE_COURSES = (
         "تبني واجهة كاملة خطوة بخطوة: مكوّنات، حالة، أحداث ونماذج.",
         "Build a full interface step by step: components, state, events and forms.",
         "layla-haddad",
-        "react",
+        "seed/react-for-beginners/640/360",
         ("web-development", "react"),
         ("essentials", "practitioner"),
         _even(
@@ -149,7 +149,7 @@ SAMPLE_COURSES = (
         "من تشغيل أول خادم إلى واجهة برمجية بمسارات وتحقق من المدخلات وقاعدة بيانات.",
         "From running your first server to an API with routes, input validation and a database.",
         "omar-khatib",
-        "node",
+        "seed/nodejs-and-apis/640/360",
         ("web-development", "node"),
         ("essentials", "practitioner"),
         _even(
@@ -178,7 +178,7 @@ SAMPLE_COURSES = (
         "تتعلّم كتابة الاستعلامات والتجميع والربط لتجيب عن أسئلة حقيقية من البيانات.",
         "Learn to write queries, group and join to answer real questions from data.",
         "sara-mansour",
-        "sql",
+        "seed/sql-for-data-analysis/640/360",
         ("data-analysis", "sql"),
         ("essentials", "practitioner"),
         _even(
@@ -206,7 +206,7 @@ SAMPLE_COURSES = (
         "تستخدم Python و pandas لتنظيف البيانات واستكشافها وإخراج أول تحليل.",
         "Use Python and pandas to clean and explore data and produce your first analysis.",
         "reem-zoubi",
-        "python",
+        "seed/python-for-data/640/360",
         ("data-analysis", "python"),
         ("essentials", "practitioner"),
         _even(

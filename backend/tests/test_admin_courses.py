@@ -248,7 +248,7 @@ def test_list_query_counts_do_not_grow_with_rows(admin: TestClient, db_session: 
                 about_ar="ع",
                 about_en="A",
                 trainer_id=trainer_id,
-                cover_kind="web",
+                cover_url=None,
                 status="draft",
                 display_order=200 + number,
                 created_at=clock.now(),

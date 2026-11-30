@@ -6,7 +6,7 @@ from sqlalchemy import ColumnElement, case, func, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.core.i18n import Localized
-from app.core.media import InvalidMediaError, media_url
+from app.core.media import InvalidMediaError, cover_url_or_none, media_url
 from app.core.pagination import Page, PageParams
 from app.fields.models import Field
 from app.fields.service import field_ref
@@ -94,7 +94,7 @@ def _card(path: Path, topics: list[Topic]) -> PathCard:
         status="live" if is_live else "coming_soon",
         field=field_ref(path.field),
         audience=path.audience if is_live else None,
-        cover_kind=path.cover_kind,
+        cover_url=cover_url_or_none(path.cover_url, f"path {path.slug}"),
         hours=_hours(path) if is_live else None,
         owner=_owner(path.owner) if is_live and path.owner else None,
         stop_count=len(topics) if is_live else 0,

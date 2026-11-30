@@ -16,6 +16,7 @@ from app.contributions.models import Contribution
 from app.contributions.schemas import ContributionTopicRef
 from app.core import clock
 from app.core.i18n import Localized
+from app.core.media import cover_url_or_none
 from app.review import rules
 from app.review.duplicates import PossibleDuplicate, possible_duplicates
 from app.review.schemas import (
@@ -67,16 +68,14 @@ def review_queue(
     session: Session, path_id: int, tab: Tab, limit: int, offset: int, viewer_id: int, now: datetime
 ) -> ReviewQueue:
     """The page of `tab` for the path, with counts, today's decisions and the average."""
-    cover_kind = session.scalars(select(Path.cover_kind).where(Path.id == path_id)).one()
+    cover_url = _path_cover_url(session, path_id)
     counts = _counts(session, path_id, now)
     rows = _rows(session, path_id, tab, limit, offset, now)
     contributions = [row[0] for row in rows]
     records = track_records(session, {c.account_id for c in contributions})
     duplicates = possible_duplicates(session, contributions)
     items = [
-        _item(
-            row, cover_kind, records[row[0].account_id], duplicates.get(row[0].id), viewer_id, now
-        )
+        _item(row, cover_url, records[row[0].account_id], duplicates.get(row[0].id), viewer_id, now)
         for row in rows
     ]
     return ReviewQueue(
@@ -150,7 +149,7 @@ def _rows(
 
 def _item(
     row: tuple[Contribution, Topic, str, bool],
-    cover_kind: str,
+    cover_url: str | None,
     record: TrackRecord,
     duplicate: PossibleDuplicate | None,
     viewer_id: int,
@@ -179,7 +178,7 @@ def _item(
             "decided_at": contribution.decided_at,
             "snoozed_until": contribution.snoozed_until,
             "note": contribution.reviewer_note,
-            "cover_kind": cover_kind,
+            "cover_url": cover_url,
             "checks": ReviewChecks(
                 secure_link=contribution.url.startswith("https://"),
                 not_in_topic=duplicate is None,
@@ -210,11 +209,17 @@ def can_undo(contribution: Contribution, viewer_id: int, now: datetime) -> bool:
     return now - decided <= rules.UNDO_WINDOW
 
 
+def _path_cover_url(session: Session, path_id: int) -> str | None:
+    """The path's cover as a full URL (null when unset or invalid)."""
+    path = session.execute(select(Path.slug, Path.cover_url).where(Path.id == path_id)).one()
+    return cover_url_or_none(path.cover_url, f"path {path.slug}")
+
+
 def item_for(
     session: Session, path_id: int, contribution_id: int, viewer_id: int, now: datetime
 ) -> ReviewItem:
     """One contribution of the path as a `ReviewItem` (after a decision or an undo)."""
-    cover_kind = session.scalars(select(Path.cover_kind).where(Path.id == path_id)).one()
+    cover_url = _path_cover_url(session, path_id)
     offered = exists().where(
         TopicLevel.topic_id == Contribution.topic_id, TopicLevel.depth == Contribution.depth
     )
@@ -228,7 +233,7 @@ def item_for(
     duplicates = possible_duplicates(session, [contribution])
     return _item(
         (contribution, topic, name, level),
-        cover_kind,
+        cover_url,
         records[contribution.account_id],
         duplicates.get(contribution.id),
         viewer_id,

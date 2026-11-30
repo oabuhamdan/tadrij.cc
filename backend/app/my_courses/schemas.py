@@ -6,7 +6,6 @@ from pydantic import BaseModel, ConfigDict
 
 from app.core.i18n import Localized
 from app.core.pagination import Page
-from app.roadmaps.schemas import CoverKind
 
 
 class CourseTrainer(BaseModel):
@@ -35,7 +34,7 @@ class MyCourse(BaseModel):
 
     slug: str
     title: Localized
-    cover_kind: CoverKind
+    cover_url: str | None
     trainer: CourseTrainer
     lesson_count: int
     finished_count: int

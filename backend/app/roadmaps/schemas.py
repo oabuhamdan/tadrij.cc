@@ -8,7 +8,6 @@ from app.core.i18n import Localized
 from app.fields.schemas import FieldRef
 
 Audience = Literal["beginner", "intermediate", "advanced"]
-CoverKind = Literal["web", "js", "git", "react", "node", "sql", "python", "bi", "mobile", "deploy"]
 Portrait = Literal[
     "p01", "p02", "p03", "p04", "p05", "p06", "p07", "p08", "p09", "p10", "p11", "p12"
 ]
@@ -63,7 +62,7 @@ class PathCard(BaseModel):
     status: Literal["live", "coming_soon"]
     field: FieldRef
     audience: Audience | None
-    cover_kind: CoverKind
+    cover_url: str | None
     hours: Hours | None
     owner: Owner | None
     stop_count: int

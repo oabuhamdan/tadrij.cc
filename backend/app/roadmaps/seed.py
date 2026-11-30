@@ -24,7 +24,7 @@ class SamplePath:
     summary_en: str
     status: str
     audience: str | None
-    cover_kind: str
+    cover_url: str | None  # media key; None shows the placeholder
     field_slug: str
     owner_slug: str | None
     hours: tuple[int, int, int] | None
@@ -41,7 +41,7 @@ SAMPLE_PATHS = (
         " After Git you choose between front end and back end.",
         "live",
         "beginner",
-        "web",
+        "seed/web-development/640/360",
         "software",
         "layla-haddad",
         (22, 85, 160),
@@ -55,7 +55,7 @@ SAMPLE_PATHS = (
         "Excel, SQL and Python, then you choose between visualisation with Power BI or statistics.",
         "live",
         "beginner",
-        "bi",
+        "seed/data-analysis/640/360",
         "data",
         "sara-mansour",
         (18, 60, 120),
@@ -69,7 +69,7 @@ SAMPLE_PATHS = (
         "Trainers are drawing this path right now. Tell us and we will let you know when it opens.",
         "coming_soon",
         None,
-        "mobile",
+        None,
         "software",
         None,
         None,
@@ -167,7 +167,7 @@ def _apply(session: Session, path: Path, sample: SamplePath) -> None:
     path.field_id = session.scalars(select(Field.id).where(Field.slug == sample.field_slug)).one()
     path.title_ar, path.title_en = sample.title_ar, sample.title_en
     path.summary_ar, path.summary_en = sample.summary_ar, sample.summary_en
-    path.status, path.audience, path.cover_kind = sample.status, sample.audience, sample.cover_kind
+    path.status, path.audience, path.cover_url = sample.status, sample.audience, sample.cover_url
     path.owner_id = owner_id
     path.hours_essentials, path.hours_practitioner, path.hours_mastery = hours
     path.display_order = sample.display_order

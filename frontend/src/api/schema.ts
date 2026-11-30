@@ -2170,12 +2170,8 @@ export interface components {
          * @description What an admin sends to start a draft path.
          */
         AdminPathCreateForm: {
-            /**
-             * Cover Kind
-             * @default web
-             * @enum {string}
-             */
-            cover_kind: "web" | "js" | "git" | "react" | "node" | "sql" | "python" | "bi" | "mobile" | "deploy";
+            /** Cover Url */
+            cover_url?: string | null;
             /** Field */
             field: string;
             summary: components["schemas"]["AdminPathSummary"];
@@ -2201,6 +2197,8 @@ export interface components {
             /** Audience */
             audience: ("beginner" | "intermediate" | "advanced") | null;
             backup_owner: components["schemas"]["AdminPathTrainerOption"] | null;
+            /** Cover Url */
+            cover_url: string | null;
             field: components["schemas"]["FieldRef"];
             hours: components["schemas"]["AdminPathHours"] | null;
             /** Last Reviewed On */
@@ -2263,6 +2261,8 @@ export interface components {
             audience?: ("beginner" | "intermediate" | "advanced") | null;
             /** Backup Owner */
             backup_owner?: string | null;
+            /** Cover Url */
+            cover_url?: string | null;
             /** Field */
             field?: string | null;
             hours?: components["schemas"]["AdminPathHours"] | null;
@@ -2390,11 +2390,8 @@ export interface components {
         CommunityContribution: {
             /** Author Name */
             author_name: string;
-            /**
-             * Cover Kind
-             * @enum {string}
-             */
-            cover_kind: "web" | "js" | "git" | "react" | "node" | "sql" | "python" | "bi" | "mobile" | "deploy";
+            /** Cover Url */
+            cover_url: string | null;
             /**
              * Decided At
              * Format: date-time
@@ -2585,11 +2582,8 @@ export interface components {
          * @description One course in the catalogue; `path` is the first path the course feeds, if any.
          */
         CourseCard: {
-            /**
-             * Cover Kind
-             * @enum {string}
-             */
-            cover_kind: "web" | "js" | "git" | "react" | "node" | "sql" | "python" | "bi" | "mobile" | "deploy";
+            /** Cover Url */
+            cover_url: string | null;
             /** Duration Minutes */
             duration_minutes: number;
             /** Lesson Count */
@@ -2607,11 +2601,8 @@ export interface components {
          */
         CourseDetail: {
             about: components["schemas"]["Localized"];
-            /**
-             * Cover Kind
-             * @enum {string}
-             */
-            cover_kind: "web" | "js" | "git" | "react" | "node" | "sql" | "python" | "bi" | "mobile" | "deploy";
+            /** Cover Url */
+            cover_url: string | null;
             /** Duration Minutes */
             duration_minutes: number;
             /** Lesson Count */
@@ -3475,11 +3466,8 @@ export interface components {
         MyCourse: {
             /** Completed At */
             completed_at: string | null;
-            /**
-             * Cover Kind
-             * @enum {string}
-             */
-            cover_kind: "web" | "js" | "git" | "react" | "node" | "sql" | "python" | "bi" | "mobile" | "deploy";
+            /** Cover Url */
+            cover_url: string | null;
             /** Finished Count */
             finished_count: number;
             /** Lesson Count */
@@ -4241,11 +4229,8 @@ export interface components {
         PathCard: {
             /** Audience */
             audience: ("beginner" | "intermediate" | "advanced") | null;
-            /**
-             * Cover Kind
-             * @enum {string}
-             */
-            cover_kind: "web" | "js" | "git" | "react" | "node" | "sql" | "python" | "bi" | "mobile" | "deploy";
+            /** Cover Url */
+            cover_url: string | null;
             field: components["schemas"]["FieldRef"];
             hours: components["schemas"]["Hours"] | null;
             owner: components["schemas"]["Owner"] | null;
@@ -4284,8 +4269,8 @@ export interface components {
          * @description One row of the path-health table.
          */
         PathHealth: {
-            /** Cover Kind */
-            cover_kind: string;
+            /** Cover Url */
+            cover_url: string | null;
             owner: components["schemas"]["PathOwner"] | null;
             /** Published Course Count */
             published_course_count: number;
@@ -4654,11 +4639,8 @@ export interface components {
             /** Can Undo */
             can_undo: boolean;
             checks: components["schemas"]["ReviewChecks"];
-            /**
-             * Cover Kind
-             * @enum {string}
-             */
-            cover_kind: "web" | "js" | "git" | "react" | "node" | "sql" | "python" | "bi" | "mobile" | "deploy";
+            /** Cover Url */
+            cover_url: string | null;
             /** Decided At */
             decided_at: string | null;
             /** Depth */

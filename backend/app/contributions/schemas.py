@@ -9,7 +9,6 @@ from app.contributions.text import clean_text
 from app.core.i18n import Localized
 from app.core.media import HttpsUrl
 from app.core.pagination import Page
-from app.roadmaps.schemas import CoverKind
 
 Kind = Literal["article", "video", "exercise", "book", "cheatsheet"]
 FormKind = Literal["article", "video", "exercise", "book"]
@@ -50,7 +49,7 @@ class CommunityContribution(BaseModel):
     useful_count: int
     voted: bool
     mine: bool
-    cover_kind: CoverKind
+    cover_url: str | None
 
 
 class CommunityPage(Page[CommunityContribution]):

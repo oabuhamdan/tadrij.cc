@@ -6,12 +6,12 @@ The public catalogue of learning paths (P02). Item 5 (`roadmap-map`) and later i
 - `GET /api/paths?field=&limit=&offset=` (public): `Page[PathCard]` of live and coming-soon paths,
   optionally of one field (`field` is a slug, 1..64, else 422; an unknown slug is an empty page).
   `limit` 1..100 (default 20), `offset` 0..10000. Fields: `slug`, `title`, `summary` (`{ar, en}`), `status`, `field {slug, name}`,
-  `audience`, `cover_kind`, `hours {essentials, practitioner, mastery}`, `owner {slug, name, portrait, photo_url}`,
+  `audience`, `cover_url` (full URL from `media_url`, null when none or invalid), `hours {essentials, practitioner, mastery}`, `owner {slug, name, portrait, photo_url}`,
   `stop_count`, `steps [{topics: [{slug, short_title}]}]`.
 
 ## Tables
 - `paths`: slug, bilingual title and summary, `status` (`draft`, `coming_soon`, `live`), `audience`,
-  `cover_kind`, `field_id` (FK `fields`, restrict, indexed), `owner_id` (FK `trainers`, restrict), `hours_*` (owner's estimate per depth),
+  `cover_url` (varchar 2048 null: media key or https URL on a media host; an invalid stored value answers null and is logged by path slug), `field_id` (FK `fields`, restrict, indexed), `owner_id` (FK `trainers`, restrict), `hours_*` (owner's estimate per depth),
   `display_order`, timestamps. Index `(status, display_order, slug)`.
 - `topics`: stops of a path: `path_id` (FK, cascade), slug, `kind` (`topic`, `fork`, `milestone`), bilingual
   `title` and `short_title`, `step` 1..200, `step_position` 1..20. Unique `(path_id, slug)` and

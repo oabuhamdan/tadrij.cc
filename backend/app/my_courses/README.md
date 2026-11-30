@@ -4,7 +4,7 @@ The student's course list (roadmap item 12, feature `my-courses`, design S04): t
 
 ## Endpoint (signed-in account; always the session's)
 - `GET /api/me/courses?status=in_progress|completed&limit=&offset=` -> `{items, total, limit, offset, counts {in_progress, completed}}`. `status` defaults to `in_progress`; anything else is 422 `validation_error`. `limit` 1..100, `offset` 0..10000. 401 `not_signed_in`.
-- Item: `slug`, `title`, `cover_kind`, `trainer {slug, name}`, `lesson_count`, `finished_count`, `percent`, `next_lesson {position, title, minutes} | null`, `tracked_at`, `completed_at`. No ids.
+- Item: `slug`, `title`, `cover_url`, `trainer {slug, name}`, `lesson_count`, `finished_count`, `percent`, `next_lesson {position, title, minutes} | null`, `tracked_at`, `completed_at`. No ids.
 
 ## Tables
 None of its own: reads `course_enrollments`, `lesson_completions`, `lessons`, `courses`, `trainers`.

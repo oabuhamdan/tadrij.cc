@@ -9,7 +9,6 @@ from app.contributions.schemas import RAW_TEXT_LIMIT, ContributionTopicRef, Kind
 from app.contributions.text import clean_text
 from app.core.pagination import Page
 from app.review.track_record import Trust
-from app.roadmaps.schemas import CoverKind
 
 Tab = Literal["waiting", "snoozed", "done"]
 Decision = Literal["accept", "request_changes", "duplicate", "snooze", "decline"]
@@ -65,7 +64,7 @@ class ReviewItem(BaseModel):
     decided_at: datetime | None
     snoozed_until: datetime | None
     note: str | None
-    cover_kind: CoverKind
+    cover_url: str | None
     checks: ReviewChecks
     possible_duplicate: DuplicateHint | None
     can_undo: bool

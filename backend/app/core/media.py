@@ -8,6 +8,7 @@ factory passes to `configure`.
 """
 
 import ipaddress
+import logging
 import re
 import unicodedata
 from typing import Annotated
@@ -17,6 +18,8 @@ from pydantic import AfterValidator, WithJsonSchema
 from pydantic_core import PydanticCustomError
 
 from app.core.settings import HOST_NAME, Settings, get_settings
+
+logger = logging.getLogger(__name__)
 
 MAX_URL_LENGTH = 2048
 _MEDIA_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9/._-]{0,511}")
@@ -138,3 +141,43 @@ def AllowedHostUrl(*hosts: str) -> AfterValidator:
     Hosts match exactly, case-insensitively; a refused value gives `invalid_url`.
     """
     return _as_schema_error(frozenset(host.lower() for host in hosts))
+
+
+def validate_cover(value: str) -> str:
+    """A cover to store: a media key, or an https URL on a media host (normalized).
+
+    Raises InvalidMediaError (value never in the message); surrounding whitespace is refused.
+    """
+    if value != value.strip() or len(value) > MAX_URL_LENGTH:
+        raise InvalidMediaError("cover is not a key or an allowed URL")
+    if _is_media_key(value):
+        return value
+    try:
+        return validate_user_url(value, _media_hosts(_current()))
+    except InvalidUserUrlError:
+        raise InvalidMediaError("cover is not a key or an allowed URL") from None
+
+
+def _cover_schema_check(value: str) -> str:
+    try:
+        return validate_cover(value)
+    except InvalidMediaError:
+        raise PydanticCustomError("invalid_url", "Enter a valid https link.") from None
+
+
+CoverUrl = Annotated[str, AfterValidator(_cover_schema_check), _URL_SCHEMA]
+"""A schema field for a cover a user types: `fields.<name>=invalid_url` unless key or media URL."""
+
+
+def cover_url_or_none(stored: str | None, owner: str) -> str | None:
+    """The full cover URL for a stored value; null when unset or invalid (logged with `owner`).
+
+    `owner` names the row for the log (for example `path web-development`), never the value.
+    """
+    if stored is None:
+        return None
+    try:
+        return media_url(stored)
+    except InvalidMediaError:
+        logger.warning("%s cover is not a valid media value", owner)
+        return None

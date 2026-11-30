@@ -147,7 +147,7 @@ def test_paths_list_in_display_order_with_owner_and_counts(admin: TestClient) ->
     assert set(first) == {
         "slug",
         "title",
-        "cover_kind",
+        "cover_url",
         "status",
         "owner",
         "topic_count",

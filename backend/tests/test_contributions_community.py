@@ -162,7 +162,11 @@ def test_the_list_has_only_accepted_rows_newest_decision_first(client: TestClien
     assert first["author_name"] == "أحمد يوسف"
     assert first["note"] == "أوضح شرح عربي رأيته لهذا الموضوع."
     assert (first["useful_count"], first["voted"], first["mine"]) == (54, False, False)
-    assert (first["depth"], first["kind"], first["cover_kind"]) == (2, "article", "web")
+    assert (first["depth"], first["kind"], first["cover_url"]) == (
+        2,
+        "article",
+        "https://picsum.photos/seed/web-development/640/360",
+    )
     assert first["topic"]["slug"] == "javascript"
     assert first["topic"]["title"]["en"] == "JavaScript basics"
     body = client.get(LIST).json()
@@ -229,7 +233,7 @@ def test_the_response_never_has_private_fields(client: TestClient) -> None:
     first = _items(client)[0]
     assert set(first) == {
         "id", "kind", "title", "url", "note", "depth", "topic", "author_name",
-        "decided_at", "useful_count", "voted", "mine", "cover_kind",
+        "decided_at", "useful_count", "voted", "mine", "cover_url",
     }  # fmt: skip
     schemas = client.get("/openapi.json").json()["components"]["schemas"]
     assert schemas["CommunityContribution"]["additionalProperties"] is False

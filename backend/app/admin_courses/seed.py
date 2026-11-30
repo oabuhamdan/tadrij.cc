@@ -31,7 +31,7 @@ class WaitingCourse:
     summary: tuple[str, str]
     about: tuple[str, str]
     trainer_slug: str
-    cover_kind: str
+    cover_url: str | None
     topic: tuple[str, str]  # (path slug, topic slug)
     lessons: int
 
@@ -47,7 +47,7 @@ WAITING_COURSES = (
             "Build a Power BI dashboard together: import and clean data, then design reports.",
         ),
         "sara-mansour",
-        "bi",
+        "seed/power-bi-step-by-step/640/360",
         ("data-analysis", "power-bi"),
         8,
     ),
@@ -60,7 +60,7 @@ WAITING_COURSES = (
             "Learn how to publish a simple site online and connect it to a domain name.",
         ),
         "yousef-ali",
-        "deploy",
+        "seed/publishing-online-for-beginners/640/360",
         ("web-development", "deployment"),
         5,
     ),
@@ -91,7 +91,7 @@ def _insert(session: Session, sample: WaitingCourse, order: int, video_url: str)
         trainer_id=session.scalars(
             select(Trainer.id).where(Trainer.slug == sample.trainer_slug)
         ).one(),
-        cover_kind=sample.cover_kind,
+        cover_url=sample.cover_url,
         status="in_review",
         display_order=order,
         created_at=now,

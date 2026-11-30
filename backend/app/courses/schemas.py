@@ -6,7 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict
 
 from app.core.i18n import Localized
-from app.roadmaps.schemas import CoverKind, Owner
+from app.roadmaps.schemas import Owner
 
 Level = Literal["essentials", "practitioner", "mastery"]
 
@@ -28,7 +28,7 @@ class CourseCard(BaseModel):
     slug: str
     title: Localized
     summary: Localized
-    cover_kind: CoverKind
+    cover_url: str | None
     lesson_count: int
     duration_minutes: int
     trainer: Owner
@@ -81,7 +81,7 @@ class CourseDetail(BaseModel):
     title: Localized
     summary: Localized
     about: Localized
-    cover_kind: CoverKind
+    cover_url: str | None
     lesson_count: int
     duration_minutes: int
     trainer: DetailTrainer

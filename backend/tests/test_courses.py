@@ -38,7 +38,7 @@ def _insert_course(session: Session, topic_slug: str | None = None, **overrides:
         "about_ar": "عن",
         "about_en": "About",
         "trainer_id": trainer_id,
-        "cover_kind": "web",
+        "cover_url": None,
         "status": "published",
         "display_order": 99,
         "created_at": clock.now(),
@@ -75,9 +75,9 @@ def test_the_catalogue_lists_six_cards_in_the_designs_order(client: TestClient) 
     first = items[0]
     assert first["title"]["en"] == "JavaScript from Scratch"
     assert first["trainer"]["name"]["en"] == "Layla Haddad"
-    assert first["cover_kind"] == "js"
+    assert first["cover_url"] == "https://picsum.photos/seed/javascript-from-scratch/640/360"
     assert set(first) == {
-        "slug", "title", "summary", "cover_kind", "lesson_count", "duration_minutes",
+        "slug", "title", "summary", "cover_url", "lesson_count", "duration_minutes",
         "trainer", "path",
     }  # fmt: skip
 

@@ -25,6 +25,7 @@ from app.admin_users.schemas import (
 )
 from app.auth.models import Account
 from app.core.i18n import Localized
+from app.core.media import cover_url_or_none
 from app.courses.models import Course, CourseEnrollment, CourseTopic, LessonCompletion
 from app.roadmaps.models import Path, Topic
 from app.trainers.models import Trainer
@@ -157,7 +158,7 @@ def _paths(db: Session) -> list[PathHealth]:
         PathHealth(
             slug=path.slug,
             title=Localized(ar=path.title_ar, en=path.title_en),
-            cover_kind=path.cover_kind,
+            cover_url=cover_url_or_none(path.cover_url, f"path {path.slug}"),
             status=path.status,
             owner=None if name_ar is None else PathOwner(name=Localized(ar=name_ar, en=name_en)),
             topic_count=topic_count,

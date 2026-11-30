@@ -9,11 +9,12 @@ Every route is admin-only (401 signed out, 403 otherwise).
   `review_overdue`, `review_overdue_days`, `students`, `topics`. Four statements however many rows.
 - `GET /api/admin/paths/owner-options?limit&offset`: every trainer profile with `has_account`.
 - `POST /api/admin/paths` (CSRF, `rate_limit("admin-write")`) body `{title {ar,en} 1..120,
-  summary {ar,en} 1..400, field (slug, required), cover_kind}`: a `draft` with a slug from the English title (`-2` on a
+  summary {ar,en} 1..400, field (slug, required), cover_url (optional)}`: a `draft` with a slug from the English title (`-2` on a
   clash, `path` without letters), last `display_order`, empty review. 201 row.
-- `PATCH /api/admin/paths/{slug}` (same guards) any of `field` (slug), `owner`, `backup_owner` (slug or null),
+- `PATCH /api/admin/paths/{slug}` (same guards) any of `field` (slug), `cover_url` (null clears), `owner`, `backup_owner` (slug or null),
   `status`, `audience`, `hours`, `reviewed_on`; at least one. Errors: 404 `path_not_found`
   (unknown or malformed slug), 404 `trainer_not_found`, 422 `validation_error` with `fields.field = invalid_choice` (unknown field slug on create or patch),
+  422 `fields.cover_url = invalid_url` (not a media key or https URL on the media host or `MEDIA_ALLOWED_HOSTS`; max 2048; no whitespace),
   422 `backup_same_as_owner`,
   `backup_without_owner`, `invalid_hours` (1 <= essentials <= practitioner <= mastery <= 2000),
   `invalid_review_date` (after today or before 2020-01-01), 409 `path_incomplete` (`fields` names

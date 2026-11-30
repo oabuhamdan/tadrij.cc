@@ -19,8 +19,6 @@ from app.core.db import Base
 from app.fields.models import Field
 from app.trainers.models import SLUG_PATTERN, Trainer
 
-COVER_KINDS = ("web", "js", "git", "react", "node", "sql", "python", "bi", "mobile", "deploy")
-
 
 def _one_of(column: str, values: tuple[str, ...]) -> str:
     return f"{column} IN ({', '.join(repr(v) for v in values)})"
@@ -41,7 +39,6 @@ class Path(Base):
             "audience IS NULL OR " + _one_of("audience", ("beginner", "intermediate", "advanced")),
             name="audience_known",
         ),
-        CheckConstraint(_one_of("cover_kind", COVER_KINDS), name="cover_kind_known"),
         CheckConstraint(
             "status <> 'live' OR (owner_id IS NOT NULL AND audience IS NOT NULL"
             " AND hours_essentials IS NOT NULL AND hours_practitioner IS NOT NULL"
@@ -71,7 +68,7 @@ class Path(Base):
     summary_en: Mapped[str] = mapped_column(String(400), nullable=False)
     status: Mapped[str] = mapped_column(String(16), nullable=False)
     audience: Mapped[str | None] = mapped_column(String(16))
-    cover_kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    cover_url: Mapped[str | None] = mapped_column(String(2048))
     field_id: Mapped[int] = mapped_column(
         ForeignKey("fields.id", ondelete="RESTRICT"), nullable=False, index=True
     )

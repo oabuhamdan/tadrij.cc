@@ -18,7 +18,6 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
-from app.roadmaps.models import COVER_KINDS
 from app.trainers.models import SLUG_PATTERN
 
 COURSE_STATUSES = ("draft", "in_review", "published")
@@ -41,7 +40,6 @@ class Course(Base):
         CheckConstraint("length(trim(summary_en)) >= 1", name="summary_en_not_blank"),
         CheckConstraint("length(trim(about_ar)) >= 1", name="about_ar_not_blank"),
         CheckConstraint("length(trim(about_en)) >= 1", name="about_en_not_blank"),
-        CheckConstraint(_one_of("cover_kind", COVER_KINDS), name="cover_kind_known"),
         CheckConstraint(_one_of("status", COURSE_STATUSES), name="status_known"),
         CheckConstraint(
             "review_note IS NULL OR length(trim(review_note)) >= 1", name="review_note_not_blank"
@@ -60,7 +58,7 @@ class Course(Base):
     trainer_id: Mapped[int] = mapped_column(
         ForeignKey("trainers.id", ondelete="RESTRICT"), nullable=False, index=True
     )
-    cover_kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    cover_url: Mapped[str | None] = mapped_column(String(2048))
     status: Mapped[str] = mapped_column(String(16), nullable=False, server_default="draft")
     display_order: Mapped[int] = mapped_column(SmallInteger, nullable=False, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

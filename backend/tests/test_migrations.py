@@ -57,7 +57,8 @@ def test_migrations_upgrade_downgrade_and_upgrade_again(
 
 def _is_modelled(_object: object, name: str | None, type_: str, *_rest: object) -> bool:
     """The downgrade-only backup table is deliberately not a model."""
-    return not (type_ == "table" and name == "trainers_specialty_backup")
+    backups = {"trainers_specialty_backup", "paths_cover_kind_backup", "courses_cover_kind_backup"}
+    return not (type_ == "table" and name in backups)
 
 
 def test_the_migrated_schema_matches_the_models(engine: Engine) -> None:
@@ -169,3 +170,82 @@ def test_the_fields_migration_files_existing_paths_and_trainers_and_reverses(
 
     command.upgrade(config, "head")
     assert _field_by_slug(engine, "paths")["p-sql"] == "data"
+
+
+COVERS_REVISION = "202612011200_covers"
+
+
+def _insert_course(engine: Engine, slug: str, cover_kind: str) -> None:
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO courses (slug, title_ar, title_en, summary_ar, summary_en, about_ar,"
+                " about_en, trainer_id, cover_kind, created_at, updated_at)"
+                " SELECT :slug, 'م', 'C', 'م', 'S', 'م', 'A', min(id), :cover, now(), now()"
+                " FROM trainers"
+            ),
+            {"slug": slug, "cover": cover_kind},
+        )
+
+
+def _cover_kinds(engine: Engine, table: str) -> dict[str, str]:
+    with engine.connect() as connection:
+        rows = connection.execute(text(f"SELECT slug, cover_kind FROM {table}"))
+        return {slug: kind for slug, kind in rows}
+
+
+def test_the_covers_migration_empties_covers_and_restores_every_kind_on_downgrade(
+    scratch_engine: tuple[str, Engine],
+) -> None:
+    url, engine = scratch_engine
+    config = alembic_config(url)
+    command.upgrade(config, FIELDS_REVISION)
+    _insert_trainer_after_fields(engine)
+    kinds = {"p-web": "web", "p-bi": "bi", "p-deploy": "deploy"}
+    for slug, kind in kinds.items():
+        _insert_path_after_fields(engine, slug, kind)
+    course_kinds = {"c-git": "git", "c-node": "node"}
+    for slug, kind in course_kinds.items():
+        _insert_course(engine, slug, kind)
+
+    command.upgrade(config, COVERS_REVISION)
+    schema = inspect(engine)
+    for table in ("paths", "courses"):
+        columns = {c["name"]: c for c in schema.get_columns(table)}
+        assert "cover_kind" not in columns
+        assert columns["cover_url"]["nullable"]
+    with engine.connect() as connection:
+        assert connection.scalar(text("SELECT count(*) FROM paths WHERE cover_url IS NULL")) == 3
+        assert connection.scalar(text("SELECT count(*) FROM courses WHERE cover_url IS NULL")) == 2
+
+    command.downgrade(config, FIELDS_REVISION)
+    schema = inspect(engine)
+    assert not schema.has_table("paths_cover_kind_backup")
+    assert not schema.has_table("courses_cover_kind_backup")
+    assert _cover_kinds(engine, "paths") == kinds
+    assert _cover_kinds(engine, "courses") == course_kinds
+
+    command.upgrade(config, "head")
+
+
+def _insert_trainer_after_fields(engine: Engine) -> None:
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO trainers (slug, name_ar, name_en, created_at, role_ar, role_en,"
+                " field_id) SELECT 't-one', 'م', 'M', now(), 'م', 'T', min(id) FROM fields"
+            )
+        )
+
+
+def _insert_path_after_fields(engine: Engine, slug: str, cover_kind: str) -> None:
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO paths (slug, title_ar, title_en, summary_ar, summary_en, status,"
+                " cover_kind, field_id, created_at, updated_at)"
+                " SELECT :slug, 'م', 'P', 'م', 'S', 'draft', :cover, min(id), now(), now()"
+                " FROM fields"
+            ),
+            {"slug": slug, "cover": cover_kind},
+        )

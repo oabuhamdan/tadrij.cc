@@ -201,7 +201,7 @@ class PathHealth(BaseModel):
 
     slug: str
     title: Localized
-    cover_kind: str
+    cover_url: str | None
     status: str
     owner: PathOwner | None
     topic_count: int

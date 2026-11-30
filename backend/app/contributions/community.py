@@ -10,7 +10,7 @@ from app.auth.models import Account
 from app.contributions.models import Contribution, ContributionVote
 from app.contributions.schemas import CommunityContribution, CommunityPage, ContributionTopicRef
 from app.core.i18n import Localized
-from app.core.media import InvalidUserUrlError, validate_user_url
+from app.core.media import InvalidUserUrlError, cover_url_or_none, validate_user_url
 from app.core.pagination import PageParams
 from app.roadmaps.models import Path, Topic
 
@@ -129,5 +129,5 @@ def _item(
         useful_count=contribution.useful_count,
         voted=contribution.id in voted,
         mine=contribution.account_id == viewer_id,
-        cover_kind=path.cover_kind,
+        cover_url=cover_url_or_none(path.cover_url, f"path {path.slug}"),
     )

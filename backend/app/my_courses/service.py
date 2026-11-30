@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
 from app.core.i18n import Localized
+from app.core.media import cover_url_or_none
 from app.core.pagination import PageParams
 from app.courses.models import Course, CourseEnrollment, Lesson, LessonCompletion
 from app.my_courses.schemas import CourseTrainer, MyCourse, MyCoursesPage, NextLesson, TabCounts
@@ -79,7 +80,7 @@ def _page_query(account_id: int, status: Status) -> Select[Any]:
     query = (
         select(Course.id.label("course_id"), Course.slug, Course.title_ar, Course.title_en)
         .add_columns(
-            Course.cover_kind,
+            Course.cover_url,
             Trainer.slug.label("trainer_slug"),
             Trainer.name_ar.label("trainer_name_ar"),
             Trainer.name_en.label("trainer_name_en"),
@@ -135,7 +136,7 @@ def _course(r: Row[Any], lesson: Lesson | None) -> MyCourse:
     return MyCourse(
         slug=r.slug,
         title=Localized(ar=r.title_ar, en=r.title_en),
-        cover_kind=r.cover_kind,
+        cover_url=cover_url_or_none(r.cover_url, f"course {r.slug}"),
         trainer=CourseTrainer(
             slug=r.trainer_slug, name=Localized(ar=r.trainer_name_ar, en=r.trainer_name_en)
         ),

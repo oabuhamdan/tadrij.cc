@@ -71,7 +71,7 @@ def _make_path(db_session: Session, slug: str, status: str, order: int) -> int:
         summary_ar="م",
         summary_en="S",
         status=status,
-        cover_kind="web",
+        cover_url=None,
         field_id=field_id(db_session),
         display_order=order,
         created_at=now,
@@ -203,7 +203,6 @@ def test_a_title_without_letters_falls_back_to_path(admin: TestClient) -> None:
         {**NEW, "title": {"ar": "ع", "en": "x" * 121}},
         {**NEW, "summary": {"ar": "", "en": "S"}},
         {**NEW, "summary": {"ar": "م", "en": "s" * 401}},
-        {**NEW, "cover_kind": "nope"},
         {**NEW, "extra": 1},
         {"title": NEW["title"]},
     ],
@@ -218,7 +217,7 @@ def test_the_longest_texts_are_accepted(admin: TestClient, size: tuple[int, int]
     body = {
         "title": {"ar": "ع" * title, "en": "a" * title},
         "summary": {"ar": "م" * summary, "en": "s" * summary},
-        "cover_kind": "bi",
+        "cover_url": "seed/long/640/360",
         "field": "data",
     }
     assert admin.post(PATHS, json=body).status_code == 201
@@ -448,3 +447,67 @@ def test_seeding_twice_keeps_the_backups_and_an_admin_change(
     admin.patch(f"{PATHS}/{WEB}", json={"backup_owner": "reem-zoubi"})
     paths_seed.seed(db_session)
     assert _row(admin, WEB)["backup_owner"]["slug"] == "reem-zoubi"
+
+
+MEDIA = "https://picsum.photos"
+BAD_COVERS = [
+    "http://picsum.photos/a.jpg",
+    "javascript:alert(1)",
+    "https://evil.example.com/a.jpg",
+    "https://user:pw@picsum.photos/a.jpg",
+    "https://127.0.0.1/a.jpg",
+    "https://picsum.photos/a b.jpg",
+    " https://picsum.photos/a.jpg",
+    f"{MEDIA}/" + "a" * (2049 - len(MEDIA) - 1),
+    "",
+    "   ",
+]
+
+
+def test_create_accepts_a_cover_key_or_media_url_and_the_row_answers_a_full_url(
+    admin: TestClient,
+) -> None:
+    keyed = admin.post(PATHS, json={**NEW, "cover_url": "seed/new/640/360"})
+    assert keyed.status_code == 201 and keyed.json()["cover_url"] == f"{MEDIA}/seed/new/640/360"
+    absolute = f"{MEDIA}/id/1/640/360.jpg"
+    assert admin.post(PATHS, json={**NEW, "cover_url": absolute}).json()["cover_url"] == absolute
+    assert admin.post(PATHS, json=NEW).json()["cover_url"] is None
+
+
+def test_a_cover_url_of_2048_characters_passes(admin: TestClient) -> None:
+    longest = f"{MEDIA}/" + "a" * (2048 - len(MEDIA) - 1)
+    assert len(longest) == 2048
+    assert admin.post(PATHS, json={**NEW, "cover_url": longest}).status_code == 201
+
+
+@pytest.mark.parametrize("cover", BAD_COVERS)
+def test_a_bad_cover_url_is_422_invalid_url_on_create_and_patch(
+    admin: TestClient, cover: str
+) -> None:
+    created = admin.post(PATHS, json={**NEW, "cover_url": cover})
+    assert created.status_code == 422 and created.json()["fields"] == {"cover_url": "invalid_url"}
+    patched = admin.patch(f"{PATHS}/{WEB}", json={"cover_url": cover})
+    assert patched.status_code == 422 and patched.json()["fields"] == {"cover_url": "invalid_url"}
+
+
+def test_patch_sets_and_clears_a_cover(admin: TestClient) -> None:
+    set_ = admin.patch(f"{PATHS}/{WEB}", json={"cover_url": "seed/other/640/360"})
+    assert set_.status_code == 200 and set_.json()["cover_url"] == f"{MEDIA}/seed/other/640/360"
+    cleared = admin.patch(f"{PATHS}/{WEB}", json={"cover_url": None})
+    assert cleared.status_code == 200 and cleared.json()["cover_url"] is None
+    assert _row(admin, WEB)["cover_url"] is None
+
+
+def test_a_stored_cover_that_fails_the_media_check_is_null_and_logged(
+    admin: TestClient, db_session: Session, caplog: pytest.LogCaptureFixture
+) -> None:
+    db_session.execute(
+        update(Path).where(Path.slug == WEB).values(cover_url="http://evil.example.com/a.jpg")
+    )
+    db_session.flush()
+    with caplog.at_level(logging.WARNING):
+        listed = admin.get("/api/paths").json()
+        assert admin.get(f"{PATHS}?limit=100").status_code == 200
+    web = next(item for item in listed["items"] if item["slug"] == WEB)
+    assert web["cover_url"] is None
+    assert "evil.example.com" not in caplog.text and WEB in caplog.text

@@ -17,6 +17,7 @@ from app.admin_paths.schemas import (
 from app.core import clock
 from app.core.errors import ApiError
 from app.core.i18n import Localized
+from app.core.media import cover_url_or_none
 from app.core.pagination import Page, PageParams
 from app.fields.models import Field
 from app.fields.service import field_ref, get_field_by_slug
@@ -83,7 +84,7 @@ def create_path(session: Session, form: AdminPathCreateForm, actor_id: int) -> A
         summary_ar=form.summary.ar,
         summary_en=form.summary.en,
         status="draft",
-        cover_kind=form.cover_kind,
+        cover_url=form.cover_url,
         field_id=field_id,
         display_order=last_order + 1,
         created_at=now,
@@ -141,6 +142,7 @@ def _row(
         title=Localized(ar=path.title_ar, en=path.title_en),
         status=path.status,
         field=field_ref(field),
+        cover_url=cover_url_or_none(path.cover_url, f"path {path.slug}"),
         owner=trainer_option(owner),
         backup_owner=trainer_option(backup),
         audience=path.audience,

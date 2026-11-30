@@ -41,6 +41,8 @@ def update_path(
         path.backup_owner_id = _trainer_id(session, form.backup_owner)
     if form.field is not None:
         path.field_id = service.field_id_for(session, form.field)
+    if "cover_url" in form.model_fields_set:
+        path.cover_url = form.cover_url
     if form.status is not None:
         path.status = form.status
     if form.audience is not None:

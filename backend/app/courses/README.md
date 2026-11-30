@@ -12,7 +12,7 @@ Trainer-made courses (P04 catalogue; P05 and tracking come in later features of 
   `lessons` (`position`, `title`, `duration_seconds`, `video_url`). Slug is validated (422 if malformed);
   an unknown or unpublished course is 404 `course_not_found`. `video_url` is null (and logged by course
   slug and position) unless it passes `embed_url_allowed`.
-- `CourseCard`: `slug`, `title`, `summary`, `cover_kind`, `lesson_count`, `duration_minutes`,
+- `CourseCard`: `slug`, `title`, `summary`, `cover_url` (full URL or null), `lesson_count`, `duration_minutes`,
   `trainer` (same `Owner` shape as roadmaps), `path` (first linked path, or null). No ids or timestamps.
 
 ## Tracking endpoints (signed in, `require_student`; 401 `not_signed_in` signed out, CSRF on writes)

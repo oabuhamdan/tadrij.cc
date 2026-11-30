@@ -29,7 +29,7 @@ def _insert_path(session: Session, **overrides: Any) -> Path:
         "summary_en": "Summary",
         "status": "live",
         "audience": "beginner",
-        "cover_kind": "web",
+        "cover_url": None,
         "field_id": field_id(session),
         "owner_id": owner.id,
         "hours_essentials": 5,
@@ -62,7 +62,8 @@ def test_the_seeded_catalogue_lists_live_before_coming_soon(client: TestClient) 
     assert web["title"] == {"ar": "تطوير الويب", "en": "Web Development"}
     assert web["status"] == "live"
     assert web["audience"] == "beginner"
-    assert web["cover_kind"] == "web"
+    assert web["cover_url"] == "https://picsum.photos/seed/web-development/640/360"
+    assert "cover_kind" not in web
     assert web["field"] == {
         "slug": "software",
         "name": {"ar": "تطوير البرمجيات", "en": "Software development"},
@@ -255,7 +256,6 @@ def test_seeding_twice_changes_nothing(db_session: Session) -> None:
         {"title_ar": ""},
         {"summary_en": " "},
         {"status": "archived"},
-        {"cover_kind": "rust"},
         {"audience": "expert"},
         {"slug": "Bad Slug"},
         {"slug": "-bad"},
