@@ -33,10 +33,10 @@ load_env = [ -f .env ] || cp .env.example .env; \
   done < .env;
 
 .PHONY: help env db-up setup migrate seed db-reset check-backend gen-api check-frontend e2e dev \
-  check audit deploy-check
+  check audit deploy-check load-check
 
 help:
-	@echo "Targets: env db-up setup dev migrate seed db-reset check-backend gen-api check-frontend e2e check audit deploy-check (SLOT=$(SLOT)); see CLAUDE.md"
+	@echo "Targets: env db-up setup dev migrate seed db-reset check-backend gen-api check-frontend e2e check audit deploy-check load-check (SLOT=$(SLOT)); see CLAUDE.md"
 
 # Append keys that .env.example gained since .env was copied (never edits a value).
 env:
@@ -142,3 +142,17 @@ deploy-check:
 	  "$$($(DEPLOY_COMPOSE) config --format json | python3 -c 'import json,sys; print(json.load(sys.stdin)["services"]["web"]["image"])')" \
 	  nginx -t -q -c /tmp/nginx/nginx.conf
 	@echo "deploy-check: compose file valid, images built, nginx config valid"
+
+# 20 concurrent clients for 10 s over the public and student reads against a throw-away API on
+# $(E2E_API_PORT) and database $(E2E_DB) (frozen clock, same recipe as e2e); fails on any 5xx, 429
+# or p95 above LOAD_P95_MS (default 500). Stops the API afterwards.
+load-check: env db-up
+	@$(load_env) export DATABASE_URL="$${DATABASE_URL%/*}/$(E2E_DB)" MASAR_ENV=test MAIL_BACKEND=memory \
+	  MASAR_NOW=$(FROZEN_NOW) MASAR_TZ=$(FROZEN_TZ) API_PORT=$(E2E_API_PORT) \
+	  AUTH_ATTEMPTS_PER_MINUTE=1000 SIGN_IN_PER_EMAIL_PER_MINUTE=1000; \
+	cd backend && $(PY)/python -m app.core.db_admin recreate --require-prefix $(E2E_DB_PREFIX) \
+	  && $(PY)/alembic upgrade head && $(PY)/python -m app.seed \
+	  && { $(PY)/uvicorn app.main:app --host 127.0.0.1 --port $(E2E_API_PORT) --no-access-log >/dev/null 2>&1 & \
+	  api=$$!; trap 'kill $$api 2>/dev/null; wait $$api 2>/dev/null || true' EXIT; \
+	  for _ in $$(seq 60); do curl -fs http://127.0.0.1:$(E2E_API_PORT)/api/health >/dev/null && break; sleep 0.5; done; \
+	  $(PY)/python -m tools.load_check http://127.0.0.1:$(E2E_API_PORT); }

@@ -51,11 +51,13 @@ ignore = ["S101"]
 "app/core/clock.py" = ["TID251", "DTZ"]
 "migrations/versions/*.py" = ["E501"]
 # Tests build throw-away databases with known names and run ruff/pytest as subprocesses.
+# The load check opens the one http base URL its operator passes (checked in `main`).
+"tools/**" = ["S310"]
 "tests/**" = ["S105", "S106", "S603", "S607", "S608"]
 
 [tool.mypy]
 strict = true
-files = ["app", "tests", "migrations"]
+files = ["app", "tests", "migrations", "tools"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
