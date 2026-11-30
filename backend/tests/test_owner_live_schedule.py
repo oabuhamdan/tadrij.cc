@@ -381,7 +381,9 @@ def test_extra_fields_and_missing_owner_are_refused(
     layla = sign_in("layla")
     assert layla.post(SESSIONS, json=_body(trainer_id=1)).status_code == 422
     db_session.execute(
-        update(Path).where(Path.slug == WEB).values(owner_id=None, status="coming_soon")
+        update(Path)
+        .where(Path.slug == WEB)
+        .values(owner_id=None, backup_owner_id=None, status="coming_soon")
     )
     db_session.flush()
     _refused(sign_in("muna").post(SESSIONS, json=_body()), "path_has_no_owner")

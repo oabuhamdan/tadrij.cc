@@ -27,14 +27,14 @@ def upgrade() -> None:
     )
     op.create_index("ix_paths_backup_owner_id", "paths", ["backup_owner_id"])
     op.create_check_constraint(
-        "ck_paths_backup_distinct",
+        "backup_distinct",
         "paths",
         "backup_owner_id IS NULL OR (owner_id IS NOT NULL AND backup_owner_id <> owner_id)",
     )
 
 
 def downgrade() -> None:
-    op.drop_constraint("ck_paths_backup_distinct", "paths", type_="check")
+    op.drop_constraint("backup_distinct", "paths", type_="check")
     op.drop_index("ix_paths_backup_owner_id", table_name="paths")
     op.drop_constraint("fk_paths_backup_owner_id_trainers", "paths", type_="foreignkey")
     op.drop_column("paths", "backup_owner_id")
