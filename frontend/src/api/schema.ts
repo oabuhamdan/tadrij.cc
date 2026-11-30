@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/admin/contributions/{contribution_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Contribution
+         * @description Make a hidden contribution public again.
+         */
+        post: operations["restore_contribution_api_admin_contributions__contribution_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/overview": {
         parameters: {
             query?: never;
@@ -18,6 +38,86 @@ export interface paths {
         get: operations["get_overview_api_admin_overview_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Reports
+         * @description Reports open first then newest, with the contribution, its author's name and the reason.
+         */
+        get: operations["list_reports_api_admin_reports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/reports/{report_id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hide Report
+         * @description Hide the contribution and resolve its open reports as hidden.
+         */
+        post: operations["hide_report_api_admin_reports__report_id__hide_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/reports/{report_id}/keep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep Report
+         * @description Resolve this report as kept; the contribution stays public.
+         */
+        post: operations["keep_report_api_admin_reports__report_id__keep_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/reports/{report_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reopen Report
+         * @description Undo a hide or a keep.
+         */
+        post: operations["reopen_report_api_admin_reports__report_id__reopen_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -160,6 +260,29 @@ export interface paths {
          *     already has an account.
          */
         post: operations["sign_up_api_auth_sign_up_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/community/contributions/{contribution_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report Contribution
+         * @description Report an accepted contribution of someone else; one report per account.
+         *
+         *     Throttled per address (dependency) and per account (here, once signed in), so shared
+         *     addresses do not throttle each other and one account cannot rotate addresses.
+         */
+        post: operations["report_contribution_api_community_contributions__contribution_id__report_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1532,6 +1655,89 @@ export interface components {
             token: string;
         };
         /**
+         * AdminContribAuthor
+         * @description The author's display name only.
+         */
+        AdminContribAuthor: {
+            /** Name */
+            name: string;
+        };
+        /**
+         * AdminContribRef
+         * @description A slug and its bilingual title (a path or a topic).
+         */
+        AdminContribRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * AdminContribReport
+         * @description One report: its state, the reporter's reason and the contribution; no reporter.
+         */
+        AdminContribReport: {
+            contribution: components["schemas"]["AdminContribTarget"];
+            /** Id */
+            id: number;
+            /** Reason */
+            reason: string;
+            /**
+             * Reported At
+             * Format: date-time
+             */
+            reported_at: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "open" | "hidden" | "kept";
+        };
+        /**
+         * AdminContribReportPage
+         * @description A page of reports plus `open`, the number of open reports whatever the filter.
+         */
+        AdminContribReportPage: {
+            /** Items */
+            items: components["schemas"]["AdminContribReport"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Open */
+            open: number;
+            /** Total */
+            total: number;
+        };
+        /**
+         * AdminContribRestored
+         * @description The answer to a restore.
+         */
+        AdminContribRestored: {
+            /**
+             * Hidden
+             * @default false
+             * @constant
+             */
+            hidden: false;
+            /** Id */
+            id: number;
+        };
+        /**
+         * AdminContribTarget
+         * @description The reported contribution as the admin sees it; `hidden` is its current state.
+         */
+        AdminContribTarget: {
+            author: components["schemas"]["AdminContribAuthor"];
+            /** Hidden */
+            hidden: boolean;
+            /** Id */
+            id: number;
+            path: components["schemas"]["AdminContribRef"];
+            /** Title */
+            title: string;
+            topic: components["schemas"]["AdminContribRef"];
+        };
+        /**
          * AdminUser
          * @description One account as an admin sees it; the only place an email leaves the API besides sign-in.
          */
@@ -1741,6 +1947,26 @@ export interface components {
             depth: components["schemas"]["Depth"] | null;
             /** Slug */
             slug: string;
+        };
+        /**
+         * ContribReportAck
+         * @description The answer to a report: it was stored.
+         */
+        ContribReportAck: {
+            /**
+             * Status
+             * @default reported
+             * @constant
+             */
+            status: "reported";
+        };
+        /**
+         * ContribReportForm
+         * @description What a learner sends to report a contribution: a plain-text reason of 5 to 300 characters.
+         */
+        ContribReportForm: {
+            /** Reason */
+            reason: string;
         };
         /**
          * ContributionCounts
@@ -3602,6 +3828,12 @@ export interface components {
             registered: boolean;
         };
         /**
+         * ReportStateFilter
+         * @description The `state` filter of the reports list.
+         * @enum {string}
+         */
+        ReportStateFilter: "all" | "open" | "resolved";
+        /**
          * ResourceBody
          * @description Create or replace a resource; `url` is required unless the kind is `project`.
          */
@@ -4316,6 +4548,46 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    restore_contribution_api_admin_contributions__contribution_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contribution_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminContribRestored"];
+                };
+            };
+            /** @description contribution_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     get_overview_api_admin_overview_get: {
         parameters: {
             query?: {
@@ -4335,6 +4607,177 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Overview"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_reports_api_admin_reports_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                state?: components["schemas"]["ReportStateFilter"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminContribReportPage"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    hide_report_api_admin_reports__report_id__hide_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminContribReport"];
+                };
+            };
+            /** @description report_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description report_already_resolved */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    keep_report_api_admin_reports__report_id__keep_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminContribReport"];
+                };
+            };
+            /** @description report_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description report_already_resolved */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    reopen_report_api_admin_reports__report_id__reopen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminContribReport"];
+                };
+            };
+            /** @description report_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
             /** @description Error envelope */
@@ -4590,6 +5033,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ViewerOut"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    report_contribution_api_community_contributions__contribution_id__report_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contribution_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContribReportForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContribReportAck"];
+                };
+            };
+            /** @description contribution_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description already_reported */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description rate_limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
             /** @description Error envelope */

@@ -88,7 +88,7 @@ An account with the trainer role may be linked to one profile (`trainers.user_id
 _Avoid_: teacher, instructor, user
 
 **Path owner**:
-A trainer who owns a path (and may have a backup owner). Edits only their path, reviews its contributions, schedules its live sessions. Keeps the student panel.
+A trainer who owns a path (and may have a backup owner, named by an admin; the backup is informational in v1). Edits only their path, reviews its contributions, schedules its live sessions. Keeps the student panel.
 _Avoid_: admin, author
 
 **Publish** (path editor):
@@ -134,6 +134,14 @@ _Avoid_: recommendation (in code)
 **Contribution**:
 A resource a signed-in learner suggests for a topic level. States: in review, accepted, changes requested, duplicate, snoozed, declined (with a reason). Accepted contributions show under "From the community" with the author's name. An admin may hide a reported one.
 _Avoid_: submission, suggestion (in code)
+
+**Report**:
+One signed-in learner's note, with a reason, that an accepted contribution should not be public. Open until an admin hides the contribution (`hidden`) or keeps it (`kept`); both can be undone. The reporter is never shown to anyone.
+_Avoid_: flag, complaint
+
+**Hidden contribution**:
+A contribution an admin took out of every public and owner view (`hidden_at`). It keeps its review status; an admin can restore it.
+_Avoid_: deleted, removed
 
 **Useful vote**:
 A signed-in person's mark that an accepted contribution helped; one per person, never on your own.
