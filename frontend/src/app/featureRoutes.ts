@@ -15,7 +15,7 @@ function normalize(path: string): string {
 }
 
 /** Every full path a route tree claims (index routes claim their parent's path). */
-function claimedPaths(routes: RouteObject[], parent = ""): string[] {
+export function claimedPaths(routes: RouteObject[], parent = ""): string[] {
   return routes.flatMap((route) => {
     const own = route.index ? parent : [parent, normalize(route.path ?? "")].filter(Boolean).join("/");
     const children = route.children ? claimedPaths(route.children, own) : [];

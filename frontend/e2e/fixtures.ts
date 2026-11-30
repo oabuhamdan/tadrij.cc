@@ -77,8 +77,28 @@ export const test = base.extend<E2eOptions & Fixtures>({
   ],
 });
 
+const ANIMATION_WAIT_MS = 2000;
+
+/**
+ * Waits (at most 2 s) until no finite animation or transition is running, so axe never samples a
+ * half-faded colour (the old contrast flake). Endless animations such as spinners are ignored.
+ */
+export async function waitForFiniteAnimations(page: Page): Promise<void> {
+  await page
+    .waitForFunction(
+      () =>
+        document
+          .getAnimations()
+          .every((animation) => animation.effect?.getComputedTiming().iterations === Infinity),
+      undefined,
+      { timeout: ANIMATION_WAIT_MS },
+    )
+    .catch(() => undefined);
+}
+
 /** Fails on any axe violation of serious or critical impact on the current page. */
 export async function expectNoSeriousA11yViolations(page: Page): Promise<void> {
+  await waitForFiniteAnimations(page);
   const results = await new AxeBuilder({ page }).analyze();
   const serious = results.violations
     .filter((violation) => violation.impact === "serious" || violation.impact === "critical")
