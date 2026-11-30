@@ -14,12 +14,12 @@ from sqlalchemy import (
     String,
     UniqueConstraint,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
+from app.fields.models import Field
 
 SLUG_PATTERN = "^[a-z0-9]+(-[a-z0-9]+)*$"
-SPECIALTIES = ("frontend", "backend", "data", "devops")
 LINK_KINDS = ("linkedin", "github", "x", "youtube", "website")
 
 
@@ -42,7 +42,6 @@ class Trainer(Base):
         ),
         CheckConstraint("length(trim(role_ar)) >= 1", name="role_ar_not_blank"),
         CheckConstraint("length(trim(role_en)) >= 1", name="role_en_not_blank"),
-        CheckConstraint(_one_of("specialty", SPECIALTIES), name="specialty_known"),
         CheckConstraint(
             "years_experience IS NULL OR (years_experience >= 0 AND years_experience <= 60)",
             name="years_experience_range",
@@ -65,7 +64,9 @@ class Trainer(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     role_ar: Mapped[str] = mapped_column(String(80), nullable=False)
     role_en: Mapped[str] = mapped_column(String(80), nullable=False)
-    specialty: Mapped[str] = mapped_column(String(16), nullable=False)
+    field_id: Mapped[int] = mapped_column(
+        ForeignKey("fields.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
     years_experience: Mapped[int | None] = mapped_column(SmallInteger)
     bio_ar: Mapped[str | None] = mapped_column(String(1200))
     bio_en: Mapped[str | None] = mapped_column(String(1200))
@@ -75,9 +76,11 @@ class Trainer(Base):
         BigInteger, ForeignKey("account.id", ondelete="SET NULL"), unique=True
     )
 
+    field: Mapped[Field] = relationship(lazy="raise")
+
 
 class TrainerExpertise(Base):
-    """One free-label expertise tag of a trainer, in display order (not the specialty filter)."""
+    """One free-label expertise tag of a trainer, in display order (not the field filter)."""
 
     __tablename__ = "trainer_expertise"
     __table_args__ = (

@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict
 
 from app.core.i18n import Localized
+from app.fields.schemas import FieldRef
 
 Audience = Literal["beginner", "intermediate", "advanced"]
 CoverKind = Literal["web", "js", "git", "react", "node", "sql", "python", "bi", "mobile", "deploy"]
@@ -60,6 +61,7 @@ class PathCard(BaseModel):
     title: Localized
     summary: Localized
     status: Literal["live", "coming_soon"]
+    field: FieldRef
     audience: Audience | None
     cover_kind: CoverKind
     hours: Hours | None

@@ -5,8 +5,8 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict
 
 from app.core.i18n import Localized
+from app.fields.schemas import FieldRef
 
-Specialty = Literal["frontend", "backend", "data", "devops"]
 LinkKind = Literal["linkedin", "github", "x", "youtube", "website"]
 Portrait = Literal[
     "p01", "p02", "p03", "p04", "p05", "p06", "p07", "p08", "p09", "p10", "p11", "p12"
@@ -30,7 +30,7 @@ class _TrainerBase(BaseModel):
     slug: str
     name: Localized
     role: Localized
-    specialty: Specialty
+    field: FieldRef
     portrait: Portrait | None
     photo_url: str | None
     expertise: list[Localized]

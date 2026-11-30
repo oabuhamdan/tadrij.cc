@@ -3,30 +3,38 @@
 import logging
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.i18n import Localized
 from app.core.media import InvalidMediaError, media_url
 from app.core.pagination import Page, PageParams
+from app.fields.models import Field
+from app.fields.service import field_ref
 from app.roadmaps.models import Path
 from app.trainers.models import Trainer, TrainerExpertise
-from app.trainers.schemas import OwnedPathRef, Specialty, TrainerCard
+from app.trainers.schemas import OwnedPathRef, TrainerCard
 
 logger = logging.getLogger(__name__)
 
 
 def list_trainer_cards(
-    session: Session, specialty: Specialty | None, page: PageParams
+    session: Session, field_slug: str | None, page: PageParams
 ) -> Page[TrainerCard]:
-    """One page of trainers, optionally of one specialty, in the team's display order.
+    """One page of trainers, optionally of one field, in the team's display order.
 
-    Expertise tags and owned paths load in one query each for the whole page. A trainer owns a
-    path only while it is `live`; coming-soon and draft paths show no owner (roadmaps rule).
+    An unknown field slug gives an empty page. Expertise tags and owned paths load in one query
+    each for the whole page. A trainer owns a path only while it is `live`; coming-soon and draft
+    paths show no owner (roadmaps rule).
     """
-    wanted = [Trainer.specialty == specialty] if specialty else []
-    total = session.scalar(select(func.count()).select_from(Trainer).where(*wanted)) or 0
+    wanted = [Field.slug == field_slug] if field_slug else []
+    total = (
+        session.scalar(select(func.count()).select_from(Trainer).join(Trainer.field).where(*wanted))
+        or 0
+    )
     trainers = session.scalars(
         select(Trainer)
+        .join(Trainer.field)
+        .options(joinedload(Trainer.field))
         .where(*wanted)
         .order_by(Trainer.display_order, Trainer.slug)
         .limit(page.limit)
@@ -86,7 +94,7 @@ def _card(
         slug=trainer.slug,
         name=Localized(ar=trainer.name_ar, en=trainer.name_en),
         role=Localized(ar=trainer.role_ar, en=trainer.role_en),
-        specialty=trainer.specialty,
+        field=field_ref(trainer.field),
         portrait=trainer.portrait,
         photo_url=photo_url(trainer),
         expertise=expertise,

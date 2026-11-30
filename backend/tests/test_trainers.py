@@ -15,6 +15,7 @@ from app.core import clock
 from app.core.discovery import discover_seeds
 from app.roadmaps.models import Path, Topic
 from app.trainers.models import Trainer, TrainerExpertise, TrainerLink
+from tests.conftest import field_id
 
 ALL_SLUGS = [
     "layla-haddad",
@@ -48,7 +49,7 @@ def _new_trainer(session: Session, **overrides: Any) -> Trainer:
         "name_en": "M",
         "role_ar": "مدرّب",
         "role_en": "Trainer",
-        "specialty": "data",
+        "field_id": field_id(session, "data"),
         "display_order": 50,
         "created_at": clock.now(),
     } | overrides
@@ -69,7 +70,10 @@ def test_the_directory_lists_the_six_trainers_signed_out(client: TestClient) -> 
         "slug": "layla-haddad",
         "name": {"ar": "ليلى حدّاد", "en": "Layla Haddad"},
         "role": {"ar": "مهندسة واجهات أمامية", "en": "Front-end engineer"},
-        "specialty": "frontend",
+        "field": {
+            "slug": "software",
+            "name": {"ar": "تطوير البرمجيات", "en": "Software development"},
+        },
         "portrait": "p01",
         "photo_url": None,
         "expertise": [
@@ -84,18 +88,18 @@ def test_the_directory_lists_the_six_trainers_signed_out(client: TestClient) -> 
 
 
 @pytest.mark.parametrize(
-    ("specialty", "expected"),
+    ("field", "expected"),
     [
-        ("frontend", ["layla-haddad"]),
-        ("backend", ["omar-khatib"]),
+        ("software", ["layla-haddad", "omar-khatib", "yousef-ali"]),
         ("data", ["sara-mansour", "reem-zoubi", "khaled-nasser"]),
-        ("devops", ["yousef-ali"]),
+        ("mechanical-engineering", []),
+        ("no-such-field", []),
     ],
 )
-def test_the_specialty_filter_keeps_one_specialty(
-    client: TestClient, specialty: str, expected: list[str]
+def test_the_field_filter_keeps_one_field(
+    client: TestClient, field: str, expected: list[str]
 ) -> None:
-    body = client.get(f"/api/trainers?specialty={specialty}").json()
+    body = client.get(f"/api/trainers?field={field}").json()
     assert [item["slug"] for item in body["items"]] == expected
     assert body["total"] == len(expected)
 
@@ -109,7 +113,9 @@ def test_sara_owns_the_data_path_and_others_own_none(client: TestClient) -> None
     assert owned["omar-khatib"] == []
 
 
-@pytest.mark.parametrize("query", ["specialty=design", "limit=101", "limit=0", "offset=-1"])
+@pytest.mark.parametrize(
+    "query", ["field=Not_A_Slug", "field=", "limit=101", "limit=0", "offset=-1"]
+)
 def test_a_bad_query_is_a_validation_error_in_the_envelope(client: TestClient, query: str) -> None:
     response = client.get(f"/api/trainers?{query}")
     assert response.status_code == 422
@@ -136,14 +142,16 @@ def test_a_coming_soon_or_draft_path_is_never_an_owned_path(
                 summary_en="S",
                 status=status,
                 cover_kind="web",
+                field_id=field_id(db_session),
                 owner_id=owner.id,
                 created_at=clock.now(),
                 updated_at=clock.now(),
             )
         )
     db_session.flush()
-    items = client.get("/api/trainers?specialty=backend").json()["items"]
-    assert items[0]["owned_paths"] == []
+    items = client.get("/api/trainers?field=software").json()["items"]
+    omar = next(item for item in items if item["slug"] == "omar-khatib")
+    assert omar["owned_paths"] == []
 
 
 def test_the_response_schema_has_no_ids_timestamps_or_display_order(client: TestClient) -> None:
@@ -206,7 +214,7 @@ def test_seeding_twice_changes_nothing(db_session: Session) -> None:
         tags = db_session.scalars(select(TrainerExpertise).order_by(TrainerExpertise.id)).all()
         links = db_session.scalars(select(TrainerLink).order_by(TrainerLink.id)).all()
         return [
-            *((t.id, t.slug, t.role_en, t.specialty, t.display_order, t.bio_en) for t in trainers),
+            *((t.id, t.slug, t.role_en, t.field_id, t.display_order, t.bio_en) for t in trainers),
             *((e.id, e.trainer_id, e.position, e.label_en) for e in tags),
             *((link.id, link.trainer_id, link.kind, link.url) for link in links),
         ]
@@ -224,7 +232,7 @@ def test_seeding_twice_changes_nothing(db_session: Session) -> None:
     [
         {"role_en": " "},
         {"role_ar": ""},
-        {"specialty": "design"},
+        {"field_id": 999_999},
         {"years_experience": 61},
         {"years_experience": -1},
         {"bio_ar": "نبذة", "bio_en": None},
@@ -346,6 +354,7 @@ def test_only_live_paths_and_topic_stops_are_returned(
             summary_en="S",
             status=status,
             cover_kind="web",
+            field_id=field_id(db_session),
             owner_id=owner.id,
             **(LIVE_FIELDS if status == "live" else {}),
             created_at=clock.now(),
@@ -389,6 +398,7 @@ def test_the_profile_statement_count_does_not_grow_with_paths(
             summary_en="S",
             status="live",
             cover_kind="web",
+            field_id=field_id(db_session),
             owner_id=owner.id,
             **LIVE_FIELDS,
             created_at=clock.now(),

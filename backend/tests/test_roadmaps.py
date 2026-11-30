@@ -15,7 +15,7 @@ from app.core import clock
 from app.core.discovery import discover_seeds
 from app.roadmaps.models import Path, Topic
 from app.trainers.models import Trainer
-from tests.conftest import AppFactory, client_for, with_csrf
+from tests.conftest import AppFactory, client_for, field_id, with_csrf
 
 
 def _insert_path(session: Session, **overrides: Any) -> Path:
@@ -30,6 +30,7 @@ def _insert_path(session: Session, **overrides: Any) -> Path:
         "status": "live",
         "audience": "beginner",
         "cover_kind": "web",
+        "field_id": field_id(session),
         "owner_id": owner.id,
         "hours_essentials": 5,
         "hours_practitioner": 10,
@@ -62,6 +63,10 @@ def test_the_seeded_catalogue_lists_live_before_coming_soon(client: TestClient) 
     assert web["status"] == "live"
     assert web["audience"] == "beginner"
     assert web["cover_kind"] == "web"
+    assert web["field"] == {
+        "slug": "software",
+        "name": {"ar": "تطوير البرمجيات", "en": "Software development"},
+    }
     assert web["hours"] == {"essentials": 22, "practitioner": 85, "mastery": 160}
     assert web["owner"] == {
         "slug": "layla-haddad",
@@ -70,6 +75,29 @@ def test_the_seeded_catalogue_lists_live_before_coming_soon(client: TestClient) 
         "photo_url": None,
     }
     assert body["items"][1]["hours"] == {"essentials": 18, "practitioner": 60, "mastery": 120}
+
+
+@pytest.mark.parametrize(
+    ("field", "expected"),
+    [
+        ("software", ["web-development", "mobile-development"]),
+        ("data", ["data-analysis"]),
+        ("mechanical-engineering", []),
+        ("no-such-field", []),
+    ],
+)
+def test_the_field_filter_keeps_one_field_and_an_unknown_one_is_empty(
+    client: TestClient, field: str, expected: list[str]
+) -> None:
+    response = client.get(f"/api/paths?field={field}")
+    assert response.status_code == 200
+    assert [item["slug"] for item in response.json()["items"]] == expected
+    assert response.json()["total"] == len(expected)
+
+
+@pytest.mark.parametrize("query", ["field=", "field=Not_A_Slug", f"field={'a' * 65}"])
+def test_a_malformed_field_filter_is_a_validation_error(client: TestClient, query: str) -> None:
+    assert client.get(f"/api/paths?{query}").status_code == 422
 
 
 def test_a_coming_soon_card_shows_no_audience_hours_or_owner(
@@ -254,7 +282,7 @@ def test_the_database_refuses_an_invalid_trainer(db_session: Session) -> None:
             "portrait": "p03",
             "role_ar": "مدرّب",
             "role_en": "Trainer",
-            "specialty": "data",
+            "field_id": field_id(db_session, "data"),
             "created_at": clock.now(),
         } | bad
         with pytest.raises(IntegrityError), db_session.begin_nested():

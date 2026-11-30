@@ -15,7 +15,7 @@ from alembic import command
 from alembic.config import Config
 from fastapi import APIRouter, FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import Connection, Engine, create_engine, delete
+from sqlalchemy import Connection, Engine, create_engine, delete, select
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
@@ -26,6 +26,7 @@ from app.core.discovery import discover_models
 from app.core.seeding import run_seeds
 from app.core.settings import Settings
 from app.courses.models import CourseEnrollment, LessonCompletion
+from app.fields.models import Field
 from app.live.models import LiveRegistration
 from app.onboarding.models import PathTarget
 
@@ -36,6 +37,11 @@ FROZEN_NOW = "2026-10-20T17:00:00+03:00"
 FROZEN_TZ = "Asia/Amman"
 
 AppFactory = Callable[..., FastAPI]
+
+
+def field_id(session: Session, slug: str = "software") -> int:
+    """The id of a seeded field, for tests that insert paths and trainers directly."""
+    return session.scalars(select(Field.id).where(Field.slug == slug)).one()
 
 
 def throwaway_database_url() -> str:

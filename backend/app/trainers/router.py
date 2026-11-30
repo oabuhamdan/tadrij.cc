@@ -8,7 +8,8 @@ from app.core.access import public
 from app.core.db import SessionDep
 from app.core.pagination import Page, PageParams
 from app.trainers import profile_service, service
-from app.trainers.schemas import Specialty, TrainerCard, TrainerProfile
+from app.trainers.models import SLUG_PATTERN
+from app.trainers.schemas import TrainerCard, TrainerProfile
 
 router = APIRouter(tags=["trainers"], dependencies=[Depends(public)])
 
@@ -17,10 +18,10 @@ router = APIRouter(tags=["trainers"], dependencies=[Depends(public)])
 def list_trainers(
     session: SessionDep,
     page: Annotated[PageParams, Depends()],
-    specialty: Annotated[Specialty | None, Query()] = None,
+    field: Annotated[str | None, Query(min_length=1, max_length=64, pattern=SLUG_PATTERN)] = None,
 ) -> Page[TrainerCard]:
-    """The trainers, optionally of one specialty, in display order, paginated."""
-    return service.list_trainer_cards(session, specialty, page)
+    """The trainers, optionally of one field, in display order, paginated."""
+    return service.list_trainer_cards(session, field, page)
 
 
 @router.get("/trainers/{slug}")

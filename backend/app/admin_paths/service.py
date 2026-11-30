@@ -15,8 +15,11 @@ from app.admin_paths.schemas import (
     AdminPathTrainerOption,
 )
 from app.core import clock
+from app.core.errors import ApiError
 from app.core.i18n import Localized
 from app.core.pagination import Page, PageParams
+from app.fields.models import Field
+from app.fields.service import field_ref, get_field_by_slug
 from app.path_editor.topics_service import slugify
 from app.roadmap_map.models import PathProfile
 from app.roadmaps.models import Path
@@ -68,6 +71,7 @@ def list_owner_options(session: Session, page: PageParams) -> Page[AdminPathTrai
 
 def create_path(session: Session, form: AdminPathCreateForm, actor_id: int) -> AdminPathRow:
     """Start a draft path at the end of the catalogue; its slug comes from the English title."""
+    field_id = field_id_for(session, form.field)
     session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": NEW_PATH_LOCK})
     taken = set(session.scalars(select(Path.slug)))
     last_order = session.scalar(select(func.max(Path.display_order))) or 0
@@ -80,6 +84,7 @@ def create_path(session: Session, form: AdminPathCreateForm, actor_id: int) -> A
         summary_en=form.summary.en,
         status="draft",
         cover_kind=form.cover_kind,
+        field_id=field_id,
         display_order=last_order + 1,
         created_at=now,
         updated_at=now,
@@ -92,11 +97,22 @@ def create_path(session: Session, form: AdminPathCreateForm, actor_id: int) -> A
     return get_row(session, path.id)
 
 
+def field_id_for(session: Session, slug: str) -> int:
+    """The id of the field `slug`; 422 `validation_error` with `field = invalid_choice` if none."""
+    field = get_field_by_slug(session, slug)
+    if field is None:
+        raise ApiError(
+            422, "validation_error", "Choose an existing field.", {"field": "invalid_choice"}
+        )
+    return field.id
+
+
 def _rows(session: Session, paths: Select[Any]) -> list[AdminPathRow]:
     """Turn a path query into rows: one statement for the paths, one per count."""
     owner, backup = aliased(Trainer), aliased(Trainer)
     found = session.execute(
-        paths.add_columns(PathProfile.last_reviewed_on, owner, backup)
+        paths.add_columns(PathProfile.last_reviewed_on, owner, backup, Field)
+        .join(Field, Field.id == Path.field_id)
         .outerjoin(PathProfile, PathProfile.path_id == Path.id)
         .outerjoin(owner, owner.id == Path.owner_id)
         .outerjoin(backup, backup.id == Path.backup_owner_id)
@@ -105,13 +121,14 @@ def _rows(session: Session, paths: Select[Any]) -> list[AdminPathRow]:
     students, topics = counts.student_counts(session, ids), counts.topic_counts(session, ids)
     today = clock.today()
     return [
-        _row(path, reviewed, owner_row, backup_row, today, students.get(path.id, 0), topics)
-        for path, reviewed, owner_row, backup_row in found
+        _row(path, field, reviewed, owner_row, backup_row, today, students.get(path.id, 0), topics)
+        for path, reviewed, owner_row, backup_row, field in found
     ]
 
 
 def _row(
     path: Path,
+    field: Field,
     reviewed: date | None,
     owner: Trainer | None,
     backup: Trainer | None,
@@ -123,6 +140,7 @@ def _row(
         slug=path.slug,
         title=Localized(ar=path.title_ar, en=path.title_en),
         status=path.status,
+        field=field_ref(field),
         owner=trainer_option(owner),
         backup_owner=trainer_option(backup),
         audience=path.audience,

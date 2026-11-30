@@ -124,6 +124,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Admin Fields
+         * @description Every field with its trainer and draft-path counts.
+         */
+        get: operations["list_admin_fields_api_admin_fields_get"];
+        put?: never;
+        /**
+         * Create Field
+         * @description Add a field after the others.
+         */
+        post: operations["create_field_api_admin_fields_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/fields/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Field
+         * @description Delete a field that no path or trainer uses.
+         */
+        delete: operations["delete_field_api_admin_fields__slug__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Field
+         * @description Rename a field or move it in the order.
+         */
+        patch: operations["update_field_api_admin_fields__slug__patch"];
+        trace?: never;
+    };
     "/api/admin/live": {
         parameters: {
             query?: never;
@@ -679,6 +727,26 @@ export interface paths {
          *     Keeping a valid token means two open tabs never invalidate each other's token.
          */
         get: operations["csrf_token_api_csrf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Fields
+         * @description The fields in display order with the number of their live and coming-soon paths.
+         */
+        get: operations["list_fields_api_fields_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1577,7 +1645,7 @@ export interface paths {
         };
         /**
          * List Paths
-         * @description The live and coming-soon paths, live first, paginated.
+         * @description The live and coming-soon paths, optionally of one field, live first, paginated.
          */
         get: operations["list_paths_api_paths_get"];
         put?: never;
@@ -1760,7 +1828,7 @@ export interface paths {
         };
         /**
          * List Trainers
-         * @description The trainers, optionally of one specialty, in display order, paginated.
+         * @description The trainers, optionally of one field, in display order, paginated.
          */
         get: operations["list_trainers_api_trainers_get"];
         put?: never;
@@ -2053,6 +2121,23 @@ export interface components {
             slug: string;
         };
         /**
+         * AdminFieldRow
+         * @description A field in the admin list, with what keeps it from being deleted.
+         */
+        AdminFieldRow: {
+            /** Display Order */
+            display_order: number;
+            /** Draft Path Count */
+            draft_path_count: number;
+            name: components["schemas"]["Localized"];
+            /** Path Count */
+            path_count: number;
+            /** Slug */
+            slug: string;
+            /** Trainer Count */
+            trainer_count: number;
+        };
+        /**
          * AdminLiveRow
          * @description One live session in the admin list; never the join link or the recording.
          */
@@ -2091,6 +2176,8 @@ export interface components {
              * @enum {string}
              */
             cover_kind: "web" | "js" | "git" | "react" | "node" | "sql" | "python" | "bi" | "mobile" | "deploy";
+            /** Field */
+            field: string;
             summary: components["schemas"]["AdminPathSummary"];
             title: components["schemas"]["AdminPathTitle"];
         };
@@ -2114,6 +2201,7 @@ export interface components {
             /** Audience */
             audience: ("beginner" | "intermediate" | "advanced") | null;
             backup_owner: components["schemas"]["AdminPathTrainerOption"] | null;
+            field: components["schemas"]["FieldRef"];
             hours: components["schemas"]["AdminPathHours"] | null;
             /** Last Reviewed On */
             last_reviewed_on: string | null;
@@ -2175,6 +2263,8 @@ export interface components {
             audience?: ("beginner" | "intermediate" | "advanced") | null;
             /** Backup Owner */
             backup_owner?: string | null;
+            /** Field */
+            field?: string | null;
             hours?: components["schemas"]["AdminPathHours"] | null;
             /** Owner */
             owner?: string | null;
@@ -2888,6 +2978,52 @@ export interface components {
          * @enum {string}
          */
         Experience: "beginner" | "some" | "intermediate";
+        /**
+         * FieldCreateForm
+         * @description What an admin sends to add a field.
+         */
+        FieldCreateForm: {
+            name: components["schemas"]["FieldName"];
+        };
+        /**
+         * FieldName
+         * @description The field name in both languages: one line of 1 to 60 characters each.
+         */
+        FieldName: {
+            /** Ar */
+            ar: string;
+            /** En */
+            en: string;
+        };
+        /**
+         * FieldRef
+         * @description A field as a path or trainer card names it.
+         */
+        FieldRef: {
+            name: components["schemas"]["Localized"];
+            /** Slug */
+            slug: string;
+        };
+        /**
+         * FieldRow
+         * @description A field in the public list; `path_count` counts live and coming-soon paths.
+         */
+        FieldRow: {
+            name: components["schemas"]["Localized"];
+            /** Path Count */
+            path_count: number;
+            /** Slug */
+            slug: string;
+        };
+        /**
+         * FieldUpdateForm
+         * @description What an admin may change: the name, the position, or both; at least one.
+         */
+        FieldUpdateForm: {
+            /** Display Order */
+            display_order?: number | null;
+            name?: components["schemas"]["FieldName"] | null;
+        };
         /**
          * Focus
          * @description The path the dashboard continues: target, progress, next step and the stop strip.
@@ -3941,6 +4077,17 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[AdminFieldRow] */
+        Page_AdminFieldRow_: {
+            /** Items */
+            items: components["schemas"]["AdminFieldRow"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
         /** Page[AdminLiveRow] */
         Page_AdminLiveRow_: {
             /** Items */
@@ -3989,6 +4136,17 @@ export interface components {
         Page_EditorOwnedPath_: {
             /** Items */
             items: components["schemas"]["EditorOwnedPath"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[FieldRow] */
+        Page_FieldRow_: {
+            /** Items */
+            items: components["schemas"]["FieldRow"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -4088,6 +4246,7 @@ export interface components {
              * @enum {string}
              */
             cover_kind: "web" | "js" | "git" | "react" | "node" | "sql" | "python" | "bi" | "mobile" | "deploy";
+            field: components["schemas"]["FieldRef"];
             hours: components["schemas"]["Hours"] | null;
             owner: components["schemas"]["Owner"] | null;
             /** Slug */
@@ -4895,6 +5054,7 @@ export interface components {
         TrainerCard: {
             /** Expertise */
             expertise: components["schemas"]["Localized"][];
+            field: components["schemas"]["FieldRef"];
             name: components["schemas"]["Localized"];
             /** Owned Paths */
             owned_paths: components["schemas"]["OwnedPathRef"][];
@@ -4905,11 +5065,6 @@ export interface components {
             role: components["schemas"]["Localized"];
             /** Slug */
             slug: string;
-            /**
-             * Specialty
-             * @enum {string}
-             */
-            specialty: "frontend" | "backend" | "data" | "devops";
         };
         /**
          * TrainerLinkOut
@@ -4946,6 +5101,7 @@ export interface components {
             bio: components["schemas"]["Localized"] | null;
             /** Expertise */
             expertise: components["schemas"]["Localized"][];
+            field: components["schemas"]["FieldRef"];
             /** Links */
             links: components["schemas"]["TrainerLinkOut"][];
             name: components["schemas"]["Localized"];
@@ -4958,11 +5114,6 @@ export interface components {
             role: components["schemas"]["Localized"];
             /** Slug */
             slug: string;
-            /**
-             * Specialty
-             * @enum {string}
-             */
-            specialty: "frontend" | "backend" | "data" | "devops";
             /** Years Experience */
             years_experience: number | null;
         };
@@ -5290,6 +5441,162 @@ export interface operations {
             };
             /** @description course_not_in_review or course_incomplete */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_admin_fields_api_admin_fields_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AdminFieldRow_"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    create_field_api_admin_fields_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FieldCreateForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminFieldRow"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    delete_field_api_admin_fields__slug__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description field_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description field_in_use */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    update_field_api_admin_fields__slug__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FieldUpdateForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminFieldRow"];
+                };
+            };
+            /** @description field_not_found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6413,6 +6720,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CsrfTokenOut"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_fields_api_fields_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_FieldRow_"];
                 };
             };
             /** @description Error envelope */
@@ -8752,6 +9091,7 @@ export interface operations {
     list_paths_api_paths_get: {
         parameters: {
             query?: {
+                field?: string | null;
                 limit?: number;
                 offset?: number;
             };
@@ -9068,9 +9408,9 @@ export interface operations {
     list_trainers_api_trainers_get: {
         parameters: {
             query?: {
+                field?: string | null;
                 limit?: number;
                 offset?: number;
-                specialty?: ("frontend" | "backend" | "data" | "devops") | null;
             };
             header?: never;
             path?: never;

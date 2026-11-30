@@ -239,7 +239,7 @@ def test_profile_options_query_count_is_fixed(admin: TestClient, db_session: Ses
                 created_at=template.created_at,
                 role_ar=template.role_ar,
                 role_en=template.role_en,
-                specialty=template.specialty,
+                field_id=template.field_id,
             )
         )
     db_session.flush()

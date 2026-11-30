@@ -2,12 +2,14 @@
 
 import logging
 
-from sqlalchemy import case, func, select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy import ColumnElement, case, func, select
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.core.i18n import Localized
 from app.core.media import InvalidMediaError, media_url
 from app.core.pagination import Page, PageParams
+from app.fields.models import Field
+from app.fields.service import field_ref
 from app.roadmaps.models import Path, Topic
 from app.roadmaps.schemas import Hours, Owner, PathCard, Step, StopTopic
 from app.trainers.models import Trainer
@@ -17,22 +19,29 @@ logger = logging.getLogger(__name__)
 PUBLIC_STATUSES = ("live", "coming_soon")
 
 
-def list_path_cards(session: Session, page: PageParams) -> Page[PathCard]:
+def list_path_cards(
+    session: Session, page: PageParams, field_slug: str | None = None
+) -> Page[PathCard]:
     """One page of the catalogue: decides visibility, order and what a coming-soon card shows.
 
     Drafts are never listed; live paths come first, then the team's `display_order`, then slug.
     A coming-soon card carries no audience, hours or owner even if its row has them, so an
     unopened path never shows made-up numbers (spec "Feature 1"). It also decides the stops shown:
     only topics of kind `topic`, grouped by step, none while coming soon. Owners and stops load
-    in one query each for the whole page.
+    in one query each for the whole page. A field filter that names no field gives an empty page.
     """
-    is_public = Path.status.in_(PUBLIC_STATUSES)
-    total = session.scalar(select(func.count()).select_from(Path).where(is_public)) or 0
+    wanted: list[ColumnElement[bool]] = [Path.status.in_(PUBLIC_STATUSES)]
+    if field_slug is not None:
+        wanted.append(Field.slug == field_slug)
+    total = (
+        session.scalar(select(func.count()).select_from(Path).join(Path.field).where(*wanted)) or 0
+    )
     live_first = case((Path.status == "live", 0), else_=1)
     paths = session.scalars(
         select(Path)
-        .where(is_public)
-        .options(selectinload(Path.owner))
+        .join(Path.field)
+        .where(*wanted)
+        .options(selectinload(Path.owner), joinedload(Path.field))
         .order_by(live_first, Path.display_order, Path.slug)
         .limit(page.limit)
         .offset(page.offset)
@@ -83,6 +92,7 @@ def _card(path: Path, topics: list[Topic]) -> PathCard:
         title=Localized(ar=path.title_ar, en=path.title_en),
         summary=Localized(ar=path.summary_ar, en=path.summary_en),
         status="live" if is_live else "coming_soon",
+        field=field_ref(path.field),
         audience=path.audience if is_live else None,
         cover_kind=path.cover_kind,
         hours=_hours(path) if is_live else None,

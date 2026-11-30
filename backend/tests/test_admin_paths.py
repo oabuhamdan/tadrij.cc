@@ -18,14 +18,18 @@ from app.core.settings import get_settings
 from app.roadmap_map.models import PathProfile
 from app.roadmaps.models import Path, Topic
 from app.trainers.models import Trainer
-from tests.conftest import AppFactory, client_for, with_csrf
+from tests.conftest import AppFactory, client_for, field_id, with_csrf
 
 BUCKETS = ("sign-in", "sign-in-email", "admin-write")
 PATHS = "/api/admin/paths"
 WEB = "web-development"
 FULL = {"owner": "layla-haddad", "audience": "beginner"}
 HOURS = {"essentials": 10, "practitioner": 20, "mastery": 40}
-NEW = {"title": {"ar": "مسار جديد", "en": "Brand new path"}, "summary": {"ar": "ملخص", "en": "Sum"}}
+NEW = {
+    "title": {"ar": "مسار جديد", "en": "Brand new path"},
+    "summary": {"ar": "ملخص", "en": "Sum"},
+    "field": "software",
+}
 
 
 def _clear(engine: Engine) -> None:
@@ -68,6 +72,7 @@ def _make_path(db_session: Session, slug: str, status: str, order: int) -> int:
         summary_en="S",
         status=status,
         cover_kind="web",
+        field_id=field_id(db_session),
         display_order=order,
         created_at=now,
         updated_at=now,
@@ -214,8 +219,42 @@ def test_the_longest_texts_are_accepted(admin: TestClient, size: tuple[int, int]
         "title": {"ar": "ع" * title, "en": "a" * title},
         "summary": {"ar": "م" * summary, "en": "s" * summary},
         "cover_kind": "bi",
+        "field": "data",
     }
     assert admin.post(PATHS, json=body).status_code == 201
+
+
+def test_rows_carry_their_field_and_create_files_the_path_in_the_chosen_one(
+    admin: TestClient,
+) -> None:
+    assert _row(admin, "data-analysis")["field"] == {
+        "slug": "data",
+        "name": {"ar": "البيانات", "en": "Data"},
+    }
+    created = admin.post(PATHS, json={**NEW, "field": "mechanical-engineering"}).json()
+    assert created["field"]["slug"] == "mechanical-engineering"
+
+
+@pytest.mark.parametrize("field", ["no-such-field", "Bad_Slug", ""])
+def test_create_with_an_unknown_field_is_422_invalid_choice(admin: TestClient, field: str) -> None:
+    response = admin.post(PATHS, json={**NEW, "field": field})
+    assert response.status_code == 422
+    assert response.json()["code"] == "validation_error"
+    assert response.json()["fields"] == {"field": "invalid_choice"}
+
+
+def test_create_without_a_field_is_422(admin: TestClient) -> None:
+    body = {key: value for key, value in NEW.items() if key != "field"}
+    assert admin.post(PATHS, json=body).status_code == 422
+
+
+def test_patch_moves_a_path_to_another_field(admin: TestClient) -> None:
+    moved = admin.patch(f"{PATHS}/{WEB}", json={"field": "data"})
+    assert moved.status_code == 200 and moved.json()["field"]["slug"] == "data"
+    assert _row(admin, WEB)["field"]["slug"] == "data"
+    unknown = admin.patch(f"{PATHS}/{WEB}", json={"field": "no-such-field"})
+    assert unknown.status_code == 422 and unknown.json()["fields"] == {"field": "invalid_choice"}
+    assert admin.patch(f"{PATHS}/{WEB}", json={"field": None}).status_code == 422
 
 
 def test_changing_the_owner_moves_owner_panel_access(

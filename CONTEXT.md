@@ -14,6 +14,10 @@ _Avoid_: Roadmap (the product), Path (as the product name)
 One subject's map of topics, curated by an owner, with a status (live, coming soon) and a review date. Shown as a card on the Roadmaps screen and as a map.
 _Avoid_: course (a different thing), track
 
+**Field**:
+A subject area (Software development, Mechanical engineering) that groups paths and trainers, with a name in both languages. Admin-managed data, not a fixed list; a path and a trainer each belong to exactly one. The catalogue and the trainers page filter by it.
+_Avoid_: category, specialty, track
+
 **Topic** (node, stop):
 One stop on a path's map. Has a position, "comes after" links to earlier topics, and up to three levels. The Roadmaps screen counts a path's topics as its "stops on the way".
 _Avoid_: lesson, module, station

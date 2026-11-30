@@ -4,11 +4,12 @@ import logging
 import re
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.errors import ApiError
 from app.core.i18n import Localized
 from app.core.media import InvalidUserUrlError, validate_user_url
+from app.fields.service import field_ref
 from app.roadmaps.models import Path, Topic
 from app.trainers import service
 from app.trainers.models import LINK_KINDS, SLUG_PATTERN, Trainer, TrainerLink
@@ -30,7 +31,7 @@ def get_trainer_profile(session: Session, slug: str) -> TrainerProfile:
         slug=trainer.slug,
         name=Localized(ar=trainer.name_ar, en=trainer.name_en),
         role=Localized(ar=trainer.role_ar, en=trainer.role_en),
-        specialty=trainer.specialty,
+        field=field_ref(trainer.field),
         portrait=trainer.portrait,
         photo_url=service.photo_url(trainer),
         expertise=service.expertise_for(session, trainer),
@@ -45,7 +46,9 @@ def _find(session: Session, slug: str) -> Trainer:
     """The trainer, or the not-found error (a malformed slug never reaches the database)."""
     trainer = None
     if len(slug) <= MAX_SLUG_LENGTH and re.fullmatch(SLUG_PATTERN, slug):
-        trainer = session.scalar(select(Trainer).where(Trainer.slug == slug))
+        trainer = session.scalar(
+            select(Trainer).options(joinedload(Trainer.field)).where(Trainer.slug == slug)
+        )
     if trainer is None:
         raise ApiError(404, "trainer_not_found", "This trainer was not found.")
     return trainer

@@ -16,6 +16,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
+from app.fields.models import Field
 from app.trainers.models import SLUG_PATTERN, Trainer
 
 COVER_KINDS = ("web", "js", "git", "react", "node", "sql", "python", "bi", "mobile", "deploy")
@@ -71,6 +72,9 @@ class Path(Base):
     status: Mapped[str] = mapped_column(String(16), nullable=False)
     audience: Mapped[str | None] = mapped_column(String(16))
     cover_kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    field_id: Mapped[int] = mapped_column(
+        ForeignKey("fields.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
     owner_id: Mapped[int | None] = mapped_column(
         ForeignKey("trainers.id", ondelete="RESTRICT"), index=True
     )
@@ -85,6 +89,7 @@ class Path(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
     owner: Mapped[Trainer | None] = relationship(lazy="raise", foreign_keys=[owner_id])
+    field: Mapped[Field] = relationship(lazy="raise")
 
 
 class Topic(Base):

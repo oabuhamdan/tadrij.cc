@@ -6,7 +6,10 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.core import clock
+from app.fields.models import Field
 from app.trainers.models import Trainer, TrainerExpertise, TrainerLink
+
+DEPENDS_ON = ("fields",)
 
 
 @dataclass(frozen=True)
@@ -19,7 +22,7 @@ class SampleTrainer:
     portrait: str
     role_ar: str
     role_en: str
-    specialty: str
+    field_slug: str
     tags: tuple[tuple[str, str], ...]
     years: int | None = None
     bio_ar: str | None = None
@@ -35,7 +38,7 @@ SAMPLE_TRAINERS = (
         "p01",
         "مهندسة واجهات أمامية",
         "Front-end engineer",
-        "frontend",
+        "software",
         (("JavaScript", "JavaScript"), ("React", "React"), ("إمكانية الوصول", "Accessibility")),
         9,
         "بدأت ليلى تعلّم البرمجة وحدها، وتعرف تماماً شعور «من أين أبدأ؟». تعمل اليوم على واجهات"
@@ -65,7 +68,7 @@ SAMPLE_TRAINERS = (
         "p03",
         "مطوّر واجهات خلفية",
         "Back-end developer",
-        "backend",
+        "software",
         (("Node.js", "Node.js"), ("APIs", "APIs")),
     ),
     SampleTrainer(
@@ -75,7 +78,7 @@ SAMPLE_TRAINERS = (
         "p04",
         "مهندس DevOps",
         "DevOps engineer",
-        "devops",
+        "software",
         (("Git", "Git"), ("النشر", "Deployment")),
     ),
     SampleTrainer(
@@ -101,6 +104,11 @@ SAMPLE_TRAINERS = (
 )
 
 
+def field_id_for(session: Session, slug: str) -> int:
+    """The id of the seeded field `slug` (the `fields` seed runs first)."""
+    return session.scalars(select(Field.id).where(Field.slug == slug)).one()
+
+
 def seed(session: Session) -> None:
     """Upsert the sample trainers on `slug`, their tags on position and links on kind."""
     for order, sample in enumerate(SAMPLE_TRAINERS, start=1):
@@ -110,7 +118,7 @@ def seed(session: Session) -> None:
         trainer.name_ar, trainer.name_en = sample.name_ar, sample.name_en
         trainer.portrait = sample.portrait
         trainer.role_ar, trainer.role_en = sample.role_ar, sample.role_en
-        trainer.specialty = sample.specialty
+        trainer.field_id = field_id_for(session, sample.field_slug)
         trainer.years_experience = sample.years
         trainer.bio_ar, trainer.bio_en = sample.bio_ar, sample.bio_en
         trainer.display_order = order

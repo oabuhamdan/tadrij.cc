@@ -7,9 +7,11 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from app.contributions.text import clean_text
 from app.core.i18n import Localized
+from app.fields.schemas import FieldRef
 
 MAX_TITLE = 120
 MAX_SUMMARY = 400
+MAX_FIELD_SLUG = 64
 RAW_TEXT_LIMIT = 2000  # bounds the work on a hostile body before the real limit applies
 FIRST_REVIEW_DATE = date(2020, 1, 1)
 
@@ -46,6 +48,7 @@ class AdminPathRow(BaseModel):
     slug: str
     title: Localized
     status: PathStatus
+    field: FieldRef
     owner: AdminPathTrainerOption | None
     backup_owner: AdminPathTrainerOption | None
     audience: PathAudience | None
@@ -91,6 +94,7 @@ class AdminPathCreateForm(BaseModel):
 
     title: AdminPathTitle
     summary: AdminPathSummary
+    field: str = Field(max_length=MAX_FIELD_SLUG)
     cover_kind: CoverKind = "web"
 
 
@@ -105,12 +109,13 @@ class AdminPathUpdateForm(BaseModel):
     audience: PathAudience | None = None
     hours: AdminPathHours | None = None
     reviewed_on: date | None = None
+    field: str | None = Field(default=None, max_length=MAX_FIELD_SLUG)
 
     @model_validator(mode="after")
     def _something_to_change(self) -> Self:
         if not self.model_fields_set:
             raise ValueError("send at least one field")
-        required = ("status", "audience", "hours", "reviewed_on")
+        required = ("status", "audience", "hours", "reviewed_on", "field")
         for name in required:
             if name in self.model_fields_set and getattr(self, name) is None:
                 raise ValueError(f"{name} cannot be empty")

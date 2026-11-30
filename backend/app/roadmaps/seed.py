@@ -6,10 +6,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core import clock
+from app.fields.models import Field
 from app.roadmaps.models import Path, Topic
 from app.trainers.models import Trainer
 
-DEPENDS_ON = ("trainers",)
+DEPENDS_ON = ("trainers", "fields")
 
 
 @dataclass(frozen=True)
@@ -24,6 +25,7 @@ class SamplePath:
     status: str
     audience: str | None
     cover_kind: str
+    field_slug: str
     owner_slug: str | None
     hours: tuple[int, int, int] | None
     display_order: int
@@ -40,6 +42,7 @@ SAMPLE_PATHS = (
         "live",
         "beginner",
         "web",
+        "software",
         "layla-haddad",
         (22, 85, 160),
         1,
@@ -53,6 +56,7 @@ SAMPLE_PATHS = (
         "live",
         "beginner",
         "bi",
+        "data",
         "sara-mansour",
         (18, 60, 120),
         2,
@@ -66,6 +70,7 @@ SAMPLE_PATHS = (
         "coming_soon",
         None,
         "mobile",
+        "software",
         None,
         None,
         3,
@@ -159,6 +164,7 @@ def _apply(session: Session, path: Path, sample: SamplePath) -> None:
     if sample.owner_slug is not None:
         owner_id = session.scalar(select(Trainer.id).where(Trainer.slug == sample.owner_slug))
     hours = sample.hours or (None, None, None)
+    path.field_id = session.scalars(select(Field.id).where(Field.slug == sample.field_slug)).one()
     path.title_ar, path.title_en = sample.title_ar, sample.title_en
     path.summary_ar, path.summary_en = sample.summary_ar, sample.summary_en
     path.status, path.audience, path.cover_kind = sample.status, sample.audience, sample.cover_kind
