@@ -98,3 +98,50 @@ class ReportStateFilter(StrEnum):
     all = "all"
     open = "open"
     resolved = "resolved"
+
+
+class AdminContribOwner(BaseModel):
+    """A path owner's bilingual display name."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: Localized
+
+
+class AdminContribPathCard(BaseModel):
+    """One live path's review speed: counts, average days to decide and acceptance (A05 cards)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    slug: str
+    title: Localized
+    owner: AdminContribOwner | None
+    accepted: int
+    pending: int
+    avg_review_days: float | None
+    acceptance_percent: int | None
+    waiting_over_5_days: int
+
+
+class ContribStatusFilter(StrEnum):
+    """The `status` filter of the all-contributions table."""
+
+    all = "all"
+    in_review = "in_review"
+    accepted = "accepted"
+    not_accepted = "not_accepted"
+    hidden = "hidden"
+
+
+class AdminContribRow(BaseModel):
+    """One contribution in the table: no link, reason, reviewer note or email."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: int
+    title: str
+    author: AdminContribAuthor
+    path: AdminContribRef
+    topic: AdminContribRef
+    state: Literal["hidden", "in_review", "accepted", "changes_requested", "not_accepted"]
+    date: datetime

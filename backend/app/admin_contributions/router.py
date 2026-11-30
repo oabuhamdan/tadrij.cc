@@ -4,20 +4,29 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Path, Query, Request
 
-from app.admin_contributions import reports_service, reports_submission
+from app.admin_contributions import (
+    overview_cards,
+    overview_table,
+    reports_service,
+    reports_submission,
+)
 from app.admin_contributions.schemas import (
+    AdminContribPathCard,
     AdminContribReport,
     AdminContribReportPage,
     AdminContribRestored,
+    AdminContribRow,
     ContribReportAck,
     ContribReportForm,
+    ContribStatusFilter,
     ReportStateFilter,
 )
 from app.auth.policies import CurrentAccount, CurrentAccountDep, require_admin
 from app.core.db import SessionDep
 from app.core.errors import ApiErrorBody
-from app.core.pagination import PageParams
+from app.core.pagination import Page, PageParams
 from app.core.rate_limit import enforce_limit, rate_limit
+from app.trainers.models import SLUG_PATTERN
 
 router = APIRouter(tags=["admin-contributions"])
 
@@ -114,3 +123,22 @@ def restore_contribution(
 ) -> AdminContribRestored:
     """Make a hidden contribution public again."""
     return reports_service.restore(session, contribution_id, actor.id)
+
+
+@router.get("/admin/contributions/paths", dependencies=[Depends(require_admin)])
+def list_contribution_cards(
+    session: SessionDep, page: Annotated[PageParams, Depends()]
+) -> Page[AdminContribPathCard]:
+    """Per live path: accepted, waiting, average days to review, acceptance and slow rows."""
+    return overview_cards.list_cards(session, page)
+
+
+@router.get("/admin/contributions", dependencies=[Depends(require_admin)])
+def list_contributions(
+    session: SessionDep,
+    page: Annotated[PageParams, Depends()],
+    status: Annotated[ContribStatusFilter, Query()] = ContribStatusFilter.all,
+    path: Annotated[str | None, Query(min_length=1, max_length=64, pattern=SLUG_PATTERN)] = None,
+) -> Page[AdminContribRow]:
+    """Contributions of every path, newest first; `path` narrows to one slug (unknown: empty)."""
+    return overview_table.list_contributions(session, status, path, page)

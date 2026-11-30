@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/admin/contributions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Contributions
+         * @description Contributions of every path, newest first; `path` narrows to one slug (unknown: empty).
+         */
+        get: operations["list_contributions_api_admin_contributions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/contributions/{contribution_id}/restore": {
         parameters: {
             query?: never;
@@ -18,6 +38,26 @@ export interface paths {
          * @description Make a hidden contribution public again.
          */
         post: operations["restore_contribution_api_admin_contributions__contribution_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/contributions/paths": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Contribution Cards
+         * @description Per live path: accepted, waiting, average days to review, acceptance and slow rows.
+         */
+        get: operations["list_contribution_cards_api_admin_contributions_paths_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1743,6 +1783,33 @@ export interface components {
             name: string;
         };
         /**
+         * AdminContribOwner
+         * @description A path owner's bilingual display name.
+         */
+        AdminContribOwner: {
+            name: components["schemas"]["Localized"];
+        };
+        /**
+         * AdminContribPathCard
+         * @description One live path's review speed: counts, average days to decide and acceptance (A05 cards).
+         */
+        AdminContribPathCard: {
+            /** Acceptance Percent */
+            acceptance_percent: number | null;
+            /** Accepted */
+            accepted: number;
+            /** Avg Review Days */
+            avg_review_days: number | null;
+            owner: components["schemas"]["AdminContribOwner"] | null;
+            /** Pending */
+            pending: number;
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+            /** Waiting Over 5 Days */
+            waiting_over_5_days: number;
+        };
+        /**
          * AdminContribRef
          * @description A slug and its bilingual title (a path or a topic).
          */
@@ -1801,6 +1868,29 @@ export interface components {
             hidden: false;
             /** Id */
             id: number;
+        };
+        /**
+         * AdminContribRow
+         * @description One contribution in the table: no link, reason, reviewer note or email.
+         */
+        AdminContribRow: {
+            author: components["schemas"]["AdminContribAuthor"];
+            /**
+             * Date
+             * Format: date-time
+             */
+            date: string;
+            /** Id */
+            id: number;
+            path: components["schemas"]["AdminContribRef"];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "hidden" | "in_review" | "accepted" | "changes_requested" | "not_accepted";
+            /** Title */
+            title: string;
+            topic: components["schemas"]["AdminContribRef"];
         };
         /**
          * AdminContribTarget
@@ -2157,6 +2247,12 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /**
+         * ContribStatusFilter
+         * @description The `status` filter of the all-contributions table.
+         * @enum {string}
+         */
+        ContribStatusFilter: "all" | "in_review" | "accepted" | "not_accepted" | "hidden";
         /**
          * ContributionCounts
          * @description The author's tab counts; `in_review` includes snoozed rows. They ignore the status filter.
@@ -3656,6 +3752,28 @@ export interface components {
             slug: string;
             title: components["schemas"]["Localized"];
         };
+        /** Page[AdminContribPathCard] */
+        Page_AdminContribPathCard_: {
+            /** Items */
+            items: components["schemas"]["AdminContribPathCard"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[AdminContribRow] */
+        Page_AdminContribRow_: {
+            /** Items */
+            items: components["schemas"]["AdminContribRow"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
         /** Page[AdminLiveRow] */
         Page_AdminLiveRow_: {
             /** Items */
@@ -4760,6 +4878,40 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_contributions_api_admin_contributions_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                path?: string | null;
+                status?: components["schemas"]["ContribStatusFilter"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AdminContribRow_"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     restore_contribution_api_admin_contributions__contribution_id__restore_post: {
         parameters: {
             query?: never;
@@ -4787,6 +4939,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_contribution_cards_api_admin_contributions_paths_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AdminContribPathCard_"];
                 };
             };
             /** @description Error envelope */

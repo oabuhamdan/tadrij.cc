@@ -31,3 +31,18 @@ A learner reports an accepted contribution; an admin hides it, keeps it, or undo
 - Logs carry ids only (`contribution.reported`, `admin.report_hidden|kept|reopened`,
   `admin.contribution_restored`).
 - Seed (dev and test): two open reports by `muna` and `nour`; nothing hidden.
+
+## Overview (spec feature 3 `contribution-overview`)
+- `GET /api/admin/contributions/paths?limit&offset` (admin): one card per `live` path in
+  `display_order, slug`: `owner.name`, `accepted`, `pending` (in review and snoozed),
+  `avg_review_days` (one decimal, mean of `decided_at - submitted_at` over accepted, declined and
+  duplicate), `acceptance_percent` (accepted over those three, half rounded up), and
+  `waiting_over_5_days` (in review, `COALESCE(resubmitted_at, submitted_at)` strictly more than 5
+  days old on the app clock; snoozed never waits). Null average and percent with nothing decided.
+  Hidden rows count in nothing. Two statements.
+- `GET /api/admin/contributions?status=all|in_review|accepted|not_accepted|hidden&path=<slug>&limit&offset`
+  (admin): newest first by `COALESCE(decided_at, submitted_at)`, `id`. `state` is `hidden` when
+  hidden, else `in_review` (also snoozed), `accepted`, `changes_requested`, `not_accepted`
+  (declined, duplicate). `all` and `hidden` include hidden rows; the other filters exclude them.
+  Unknown `path` slug gives an empty page, a malformed one 422. No link, reason, note or email.
+- Modules: `overview_cards.py`, `overview_table.py`. No new table or migration.
