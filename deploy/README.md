@@ -1,11 +1,18 @@
-# Deploy (stub; roadmap item 21 completes this guide)
+# Deploy guide
+
+This guide takes an operator who has never seen the repo from an empty Linux server to a running, backed-up site. `docs/security-review.md` records what the production setup defends against.
 
 The production stack in `docker-compose.yml`: `db` (Postgres 16, named volume, no published
 port), `migrate` (the API image, one-shot `alembic upgrade head`), `api` (uvicorn, no published
 port) and `web` (nginx: the built web app, `/api/` proxied to `api`). Only `web` publishes a
 port (`WEB_PUBLIC_PORT`, default 8080); put your TLS proxy or load balancer in front of it.
 
-## Build and run
+## Prerequisites
+- A Linux host with Docker Engine and the Compose plugin (`docker compose version` works), `git`, `curl` and `openssl`.
+- A domain name pointing at the host, with ports 80 and 443 open, and a TLS proxy (see "TLS").
+- An SMTP relay you control (see "SMTP relay"), a media CDN and a contact inbox.
+
+## Build and run (first deploy)
 ```
 cp deploy/.env.example deploy/.env      # then replace every CHANGE ME value
 docker compose -f deploy/docker-compose.yml up -d --build --wait
@@ -49,5 +56,156 @@ nginx sends the address it sees as `X-Forwarded-For`, which the API uses for rat
 (`TRUST_PROXY_HEADERS=true`). Behind a proxy, set `REAL_IP_FROM` to the proxy's CIDRs so
 nginx takes the client address from that proxy's `X-Forwarded-For`.
 
-Not yet covered (item 21): backups and restore, TLS setup examples, upgrades and rollbacks.
 Seeds (design sample data) are never run in production.
+
+## Settings reference
+Every key of `deploy/.env.example`; the file is the source, the guide only explains it. Keys
+marked *CHANGE ME* are refused in production while they keep the placeholder.
+
+| Key | Meaning |
+|---|---|
+| `POSTGRES_USER`, `POSTGRES_DB` | Database role and name used by the `db` and API services. |
+| `POSTGRES_PASSWORD` | *CHANGE ME.* Database password; the dev value is refused. |
+| `SECRET_KEY` | *CHANGE ME.* At least 32 random characters; signs CSRF tokens and rate-limit keys. |
+| `CORS_ORIGINS` | *CHANGE ME.* Public https origin(s) of the site, comma separated. |
+| `MEDIA_BASE_URL` | https base of your media CDN; stored media keys resolve against it. |
+| `MEDIA_ALLOWED_HOSTS` | Comma list of embed and CDN hosts; the web server's CSP allows media from exactly these. |
+| `CONTACT_EMAIL` | *CHANGE ME.* Real inbox shown in the footer and receiving Contact Us mail; example domains are refused. |
+| `SMTP_HOST`, `MAIL_FROM` | *CHANGE ME.* Relay host and a sender address the relay accepts. |
+| `SMTP_PORT`, `SMTP_SECURITY` | `587` with `starttls`, or `465` with `tls`; never `none`. |
+| `SMTP_USERNAME`, `SMTP_PASSWORD` | Relay login; empty when the relay needs none. |
+| `SMTP_TIMEOUT_SECONDS` | Timeout for each mail delivery. |
+| `PUBLIC_BASE_URL` | *CHANGE ME.* https origin invitation emails link to. |
+| `MASAR_TZ` | Platform time zone (default `Asia/Amman`). |
+| `MAX_REQUEST_BYTES` | Request body limit, 1024 to 10485760; the API and nginx share it. |
+| `RATE_LIMIT_WRITES_PER_MINUTE` | Public write requests per client address per minute. |
+| `RATE_LIMIT_ACCOUNT_WRITES_PER_MINUTE` | Writes per signed-in account per minute across all routes (1 to 1000, default 60). Over the limit the API answers 429 `rate_limited` with `Retry-After`. |
+| `AUTH_ATTEMPTS_PER_MINUTE` | Sign-in and sign-up attempts per client address per minute. |
+| `SIGN_IN_PER_EMAIL_PER_MINUTE` | Sign-in attempts per email per minute, from any address. |
+| `DEMO_ACCOUNT_PASSWORD` | Unused in production (no demo accounts are seeded); leave as is. |
+| `LOG_LEVEL` | `INFO` by default. |
+| `API_WORKERS` | uvicorn worker processes. |
+| `WEB_PUBLIC_PORT` | Host port `web` is published on (default 8080). |
+| `REAL_IP_FROM` | Proxy CIDRs, see "Client address". |
+
+Backup settings are not in `deploy/.env`: they are environment variables of `deploy/backup.sh`
+(`BACKUP_DIR`, `BACKUP_KEEP`), described under "Backups". Check your file before starting:
+```
+docker compose -f deploy/docker-compose.yml config --quiet
+```
+It prints nothing when valid and names the missing `deploy/.env` key otherwise.
+
+## First admin
+No account exists after the first deploy. Create the admin on the server; the password is typed
+without echo (twice) and never lands in a file or the shell history:
+```
+docker compose -f deploy/docker-compose.yml run --rm api python -m app.auth.create_admin --email you@your-domain.example --name "Your Name"
+```
+If that email already signed up, add `--existing` and type that account's current password.
+Exit status 0 means the admin can sign in.
+
+## SMTP relay
+Contact Us and invitation emails go through `SMTP_HOST` (`MAIL_BACKEND` is fixed to `smtp` by
+the compose file). Use a transactional relay, put SPF and DKIM on the domain of `MAIL_FROM`,
+and use port 587 with `starttls` (or 465 with `tls`). Delivery uses `SMTP_TIMEOUT_SECONDS`, so
+a slow relay cannot hang a request. Test by sending a message through the Contact page and
+checking the `CONTACT_EMAIL` inbox.
+
+## TLS
+`web` speaks plain HTTP on `WEB_PUBLIC_PORT`; terminate TLS in a proxy on the same host and set
+`REAL_IP_FROM` to that proxy's address (`127.0.0.1/32` when it runs on the host or `172.16.0.0/12`
+for Docker bridge traffic) so rate limits see the visitor, not the proxy. The compose file sets
+`TRUST_PROXY_HEADERS=true` for the API because nginx in `web` already rewrites
+`X-Forwarded-For`. Both examples use the example domain `masar.example.org`.
+
+Caddy (automatic certificates), `/etc/caddy/Caddyfile`:
+```
+masar.example.org {
+    reverse_proxy 127.0.0.1:8080
+}
+```
+nginx with certbot, `/etc/nginx/conf.d/masar.conf` after `certbot --nginx -d masar.example.org`:
+```
+server {
+    listen 80;
+    server_name masar.example.org;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name masar.example.org;
+    # certbot adds ssl_certificate and ssl_certificate_key here
+    client_max_body_size 1m;
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+}
+```
+Session cookies are `Secure` in production, so sign-in only works over https.
+Set `CORS_ORIGINS` and `PUBLIC_BASE_URL` to `https://masar.example.org`, then check
+`curl -fsS https://masar.example.org/api/health`.
+
+## Logs and health
+- `GET /api/health` answers 200 when the API and database are up (also the container healthcheck).
+- `docker compose -f deploy/docker-compose.yml ps` shows service state; `logs -f api` and
+  `logs -f web` follow the structured JSON logs. Each line carries a request id; send
+  `X-Request-ID` to trace a request across the proxy. Logs hold no personal data or secrets.
+- `LOG_LEVEL` raises or lowers detail; restart with `up -d` after changing `deploy/.env`.
+
+## Backups
+`deploy/backup.sh` dumps the live database (custom format, mode 0600) into `BACKUP_DIR`
+(default `deploy/backups`, gitignored, directory mode 0700) as `masar-<UTC timestamp>.dump`
+and keeps the newest `BACKUP_KEEP` dumps (default 14, a positive integer). A failed run leaves
+no partial file. It runs inside the `db` container, so no password is passed anywhere.
+Schedule it daily with cron, then copy the directory off the host:
+```
+17 2 * * * cd /srv/masar && BACKUP_DIR=/var/backups/masar BACKUP_KEEP=14 deploy/backup.sh >> /var/log/masar-backup.log 2>&1
+```
+A backup that was never restored is a hope, not a backup. Run the drill monthly:
+```
+deploy/restore.sh /var/backups/masar/<file>.dump --into masar_drill
+```
+It restores into a new scratch database and prints `restored into new database masar_drill`;
+inspect it, then drop it with
+`docker compose -f deploy/docker-compose.yml exec db sh -c 'dropdb -U "$POSTGRES_USER" masar_drill'`.
+Developers can prove the round trip on the dev database with `make backup-check`.
+
+Restore over the live database (data loss since the dump):
+```
+deploy/restore.sh /var/backups/masar/<file>.dump --over-live --yes
+```
+It first takes a safety backup (and stops if that fails), stops `api`, restores in one
+transaction and restarts `api`.
+
+## Upgrade
+```
+git pull
+deploy/backup.sh
+docker compose -f deploy/docker-compose.yml up -d --build --wait
+curl -fsS http://127.0.0.1:8080/api/health
+```
+`migrate` runs `alembic upgrade head` before `api` starts; a failed migration keeps the new
+`api` from starting. Read the commit log for settings added to `deploy/.env.example` and copy
+them into `deploy/.env` (defaults apply when a key is missing, except the CHANGE ME ones).
+
+## Rollback
+Migrations are reversible, but the safe rollback is the backup taken before the upgrade:
+```
+git checkout <previous-tag-or-commit>
+docker compose -f deploy/docker-compose.yml up -d --build --wait
+deploy/restore.sh /var/backups/masar/<file-before-upgrade>.dump --over-live --yes
+```
+Skip the restore step when the upgrade ran no migration.
+
+## Pre-launch checklist
+- [ ] `deploy/.env` has no CHANGE ME placeholder; secrets from `openssl rand -hex 32`; file not in git.
+- [ ] `docker compose -f deploy/docker-compose.yml config --quiet` prints nothing.
+- [ ] `/api/health` answers 200 through the public https address; HTTP redirects to https.
+- [ ] First admin created; sign-in works; a Contact Us message reaches `CONTACT_EMAIL`.
+- [ ] `REAL_IP_FROM` set to the proxy; the proxy overwrites `X-Forwarded-For`.
+- [ ] Backup cron installed, one dump copied off the host, restore drill run once.
+- [ ] `make audit` clean; findings in `docs/security-review.md` read.
