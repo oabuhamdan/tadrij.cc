@@ -1,0 +1,70 @@
+{
+  "page": {
+    "title": "Courses and live sessions",
+    "back": "Control panel",
+    "subtitle": "Approve courses before everyone sees them, and follow the live sessions. \"Contact us\" messages go straight to the team's inbox."
+  },
+  "tabs": {
+    "label": "Sections",
+    "courses": "Courses",
+    "coursesWaiting": "Courses ({{count}} waiting)",
+    "lives": "Live sessions"
+  },
+  "state": {
+    "in_review": "Waiting for approval",
+    "published": "Published",
+    "draft": "Draft"
+  },
+  "row": {
+    "meta_other": "{{trainer}} · {{count}} lessons · {{where}}",
+    "meta_one": "{{trainer}} · {{count}} lesson · {{where}}",
+    "moreTopics_other": "and {{count}} more topics",
+    "moreTopics_one": "and {{count}} more topic",
+    "noTopic": "Not in any topic yet",
+    "sentBack": "Sent back:",
+    "approve": "Approve and publish",
+    "approveNamed": "Approve and publish: {{title}}",
+    "changes": "Ask for changes",
+    "changesNamed": "Ask for changes: {{title}}",
+    "view": "View",
+    "viewNamed": "View: {{title}}"
+  },
+  "changes": {
+    "title": "Ask for changes: {{title}}",
+    "note": "What should the trainer change?",
+    "required": "Write a note for the trainer.",
+    "counter": "{{count}} / {{max}}",
+    "send": "Send back to draft",
+    "sending": "Sending",
+    "cancel": "Cancel"
+  },
+  "toast": {
+    "approved": "Published: students can see it now",
+    "sentBack": "Sent back to the trainer as a draft"
+  },
+  "courses": {
+    "loading": "Loading courses",
+    "error": { "title": "Courses could not load" },
+    "empty": { "title": "No courses waiting", "body": "Courses sent for approval appear here." }
+  },
+  "lives": {
+    "loading": "Loading live sessions",
+    "error": { "title": "Live sessions could not load" },
+    "empty": { "title": "No live sessions", "body": "Scheduled sessions appear here." }
+  },
+  "live": {
+    "meta_one": "{{when}} · {{platform}} · {{trainer}} · {{count}} registered",
+    "meta_other": "{{when}} · {{platform}} · {{trainer}} · {{count}} registered",
+    "state": {
+      "today": "Today",
+      "upcoming": "Upcoming",
+      "ended_recorded": "Recording added",
+      "ended_no_recording": "No recording"
+    },
+    "details": "Details",
+    "detailsNamed": "Details: {{title}}"
+  },
+  "error": { "body": "Nothing was changed. Try again." },
+  "more": "Show more",
+  "failed": "The change could not be saved. Try again."
+}

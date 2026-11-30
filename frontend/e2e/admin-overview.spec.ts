@@ -103,6 +103,10 @@ test.describe("as the seeded admin", () => {
     lang,
   }) => {
     const copy = COPY[lang];
+    // The seed now holds two courses waiting for approval (admin-content); this journey is the quiet state.
+    await serveEdited(page, (body) => {
+      body.attention.courses_in_review = 0;
+    });
     await page.goto("/admin");
     await expect(page).toHaveTitle(copy.title);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(copy.greeting);

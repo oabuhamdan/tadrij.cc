@@ -1,0 +1,23 @@
+/* A04 content column: heading, tabs and the list card. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-inline-size: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 28px;
+}
+
+.lead {
+  margin: 4px 0 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-lead);
+}
+
+.panel {
+  min-inline-size: 0;
+}

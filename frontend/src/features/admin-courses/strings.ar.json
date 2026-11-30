@@ -1,0 +1,82 @@
+{
+  "page": {
+    "title": "الدورات والجلسات",
+    "back": "لوحة التحكّم",
+    "subtitle": "وافق على الدورات قبل ظهورها للجميع، وتابع الجلسات المباشرة. رسائل «تواصل معنا» تصل إلى بريد الفريق مباشرة."
+  },
+  "tabs": {
+    "label": "الأقسام",
+    "courses": "الدورات",
+    "coursesWaiting": "الدورات ({{count}} بانتظارك)",
+    "lives": "الجلسات المباشرة"
+  },
+  "state": {
+    "in_review": "بانتظار الموافقة",
+    "published": "منشورة",
+    "draft": "مسودة"
+  },
+  "row": {
+    "meta_zero": "{{trainer}} · بلا دروس · {{where}}",
+    "meta_one": "{{trainer}} · درس واحد · {{where}}",
+    "meta_two": "{{trainer}} · درسان · {{where}}",
+    "meta_few": "{{trainer}} · {{count}} دروس · {{where}}",
+    "meta_many": "{{trainer}} · {{count}} درساً · {{where}}",
+    "meta_other": "{{trainer}} · {{count}} درس · {{where}}",
+    "moreTopics_zero": "ولا مواضيع أخرى",
+    "moreTopics_one": "وموضوع آخر",
+    "moreTopics_two": "وموضوعان آخران",
+    "moreTopics_few": "و{{count}} مواضيع أخرى",
+    "moreTopics_many": "و{{count}} موضوعاً آخر",
+    "moreTopics_other": "و{{count}} موضوع آخر",
+    "noTopic": "ليست في أي موضوع بعد",
+    "sentBack": "أُعيدت بملاحظة:",
+    "approve": "وافق وانشر",
+    "approveNamed": "وافق وانشر: {{title}}",
+    "changes": "اطلب تعديلات",
+    "changesNamed": "اطلب تعديلات: {{title}}",
+    "view": "عرض",
+    "viewNamed": "عرض: {{title}}"
+  },
+  "changes": {
+    "title": "اطلب تعديلات: {{title}}",
+    "note": "ماذا يجب أن يغيّر المدرّب؟",
+    "required": "اكتب ملاحظة للمدرّب.",
+    "counter": "{{count}} / {{max}}",
+    "send": "أعدها إلى المسودة",
+    "sending": "جارٍ الإرسال",
+    "cancel": "إلغاء"
+  },
+  "toast": {
+    "approved": "نُشرت: يراها الطلاب الآن",
+    "sentBack": "أُعيدت إلى المدرّب كمسودة"
+  },
+  "courses": {
+    "loading": "جارٍ تحميل الدورات",
+    "error": { "title": "تعذّر تحميل الدورات" },
+    "empty": { "title": "لا دورات بانتظارك", "body": "الدورات المرسلة للموافقة تظهر هنا." }
+  },
+  "lives": {
+    "loading": "جارٍ تحميل الجلسات المباشرة",
+    "error": { "title": "تعذّر تحميل الجلسات المباشرة" },
+    "empty": { "title": "لا جلسات مباشرة", "body": "الجلسات المجدولة تظهر هنا." }
+  },
+  "live": {
+    "meta_zero": "{{when}} · {{platform}} · {{trainer}} · بلا مسجّلين",
+    "meta_one": "{{when}} · {{platform}} · {{trainer}} · مسجّل واحد",
+    "meta_two": "{{when}} · {{platform}} · {{trainer}} · مسجّلان",
+    "meta_few": "{{when}} · {{platform}} · {{trainer}} · {{count}} مسجّلين",
+    "meta_many": "{{when}} · {{platform}} · {{trainer}} · {{count}} مسجّلاً",
+    "meta_other": "{{when}} · {{platform}} · {{trainer}} · {{count}} مسجّل",
+    "state": {
+      "today": "اليوم",
+      "upcoming": "قادمة",
+      "ended_recorded": "أُضيف التسجيل",
+      "ended_no_recording": "بلا تسجيل"
+    },
+    "details": "تفاصيل",
+    "detailsNamed": "تفاصيل: {{title}}"
+  },
+  "error": { "body": "لم يتغيّر شيء. حاول مجدداً." },
+  "more": "اعرض المزيد",
+  "failed": "تعذّر حفظ التغيير. حاول مجدداً."
+}

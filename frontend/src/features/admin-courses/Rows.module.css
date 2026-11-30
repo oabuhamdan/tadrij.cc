@@ -1,0 +1,78 @@
+/* A04 list card and its rows (course and live): white, hairline border, 18px radius. */
+.list {
+  margin: 0;
+  padding: 6px 18px;
+  border: 1px solid var(--color-neutral-100);
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-block-end: 1px solid var(--color-ground);
+  list-style: none;
+}
+
+.row:last-child {
+  border-block-end: 0;
+}
+
+.text {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: 3px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font-size: var(--font-size-body);
+}
+
+.meta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.note {
+  color: var(--color-error-text);
+  font-size: var(--font-size-small);
+}
+
+.chip {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-micro);
+  font-weight: var(--font-weight-bold);
+}
+
+.waiting {
+  background: var(--color-amber-soft);
+  color: var(--color-amber-text);
+}
+
+.good {
+  background: var(--color-mist);
+  color: var(--color-brand-deep);
+}
+
+.warn {
+  background: var(--color-error-soft);
+  color: var(--color-error-text);
+}
+
+.draft {
+  background: var(--color-ground);
+  color: var(--color-text-soft);
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  padding: 12px 0;
+}
