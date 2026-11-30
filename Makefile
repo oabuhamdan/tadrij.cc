@@ -33,10 +33,10 @@ load_env = [ -f .env ] || cp .env.example .env; \
   done < .env;
 
 .PHONY: help env db-up setup migrate seed db-reset check-backend gen-api check-frontend e2e dev \
-  check audit deploy-check load-check
+  check audit deploy-check load-check backup-check
 
 help:
-	@echo "Targets: env db-up setup dev migrate seed db-reset check-backend gen-api check-frontend e2e check audit deploy-check load-check (SLOT=$(SLOT)); see CLAUDE.md"
+	@echo "Targets: env db-up setup dev migrate seed db-reset check-backend gen-api check-frontend e2e check audit deploy-check load-check backup-check (SLOT=$(SLOT)); see CLAUDE.md"
 
 # Append keys that .env.example gained since .env was copied (never edits a value).
 env:
@@ -156,3 +156,13 @@ load-check: env db-up
 	  api=$$!; trap 'kill $$api 2>/dev/null; wait $$api 2>/dev/null || true' EXIT; \
 	  for _ in $$(seq 60); do curl -fs http://127.0.0.1:$(E2E_API_PORT)/api/health >/dev/null && break; sleep 0.5; done; \
 	  $(PY)/python -m tools.load_check http://127.0.0.1:$(E2E_API_PORT); }
+
+# Round trip on the dev Postgres container using databases masar_test_$(SLOT) and its _restore
+# scratch twin only: seed, dump, restore, compare row counts and the alembic head, clean up.
+backup-check: env db-up
+	@$(load_env) export DATABASE_URL="$${DATABASE_URL%/*}/$(TEST_DB)" MASAR_ENV=test MAIL_BACKEND=memory \
+	  MASAR_NOW=$(FROZEN_NOW) MASAR_TZ=$(FROZEN_TZ); \
+	cd backend && $(PY)/python -m app.core.db_admin recreate --require-prefix $(TEST_DB_PREFIX) \
+	  && $(PY)/alembic upgrade head > /dev/null 2>&1 && $(PY)/python -m app.seed > /dev/null \
+	  && cd .. && MASAR_COMPOSE_FILE=docker-compose.yml MASAR_COMPOSE_ENV_FILE=.env MASAR_DB_NAME=$(TEST_DB) \
+	  deploy/backup-check.sh

@@ -32,3 +32,4 @@ deploy/backups/
 
 # local copies of the design (the link is the source of truth, never commit them)
 .design-cache/
+backups/
