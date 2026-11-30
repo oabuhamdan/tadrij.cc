@@ -1,0 +1,105 @@
+{
+  "page": {
+    "title": "Paths and owners",
+    "back": "Control panel",
+    "subtitle": "Every path has an owner and a backup, reviewed at least every 90 days.",
+    "new": "+ New path"
+  },
+  "status": { "live": "Live", "coming_soon": "Coming soon", "draft": "Draft" },
+  "audience": { "beginner": "Beginner", "intermediate": "Intermediate", "advanced": "Advanced" },
+  "depth": { "essentials": "Essentials (hours)", "practitioner": "Practitioner (hours)", "mastery": "Mastery (hours)" },
+  "card": {
+    "owner": "Owner",
+    "backup": "Backup owner",
+    "review": "Last review",
+    "usage": "Students · Topics",
+    "unset": "Not set",
+    "neverReviewed": "Never reviewed",
+    "reviewLate_one": "{{date}} · {{count}} day late",
+    "reviewLate_other": "{{date}} · {{count}} days late",
+    "openEditor": "Open editor",
+    "openEditorNamed": "Open editor: {{title}}"
+  },
+  "owner": { "noSignIn": "no sign-in yet" },
+  "action": {
+    "assign": "Assign owner",
+    "assignNamed": "Assign owner: {{title}}",
+    "review": "Set review date",
+    "reviewNamed": "Set review date: {{title}}",
+    "change": "Change owner",
+    "changeNamed": "Change owner: {{title}}"
+  },
+  "settings": {
+    "title": "Settings: {{title}}",
+    "owner": "Owner",
+    "backup": "Backup owner",
+    "noOwner": "No one",
+    "status": "Status",
+    "confirmDown": "I understand that students will no longer see {{title}}.",
+    "confirmRequired": "Confirm that you want to take this path down.",
+    "audience": "Audience",
+    "audienceNone": "Not set",
+    "hours": "Estimated hours per depth",
+    "reviewedOn": "Review took place on",
+    "save": "Save changes",
+    "saving": "Saving",
+    "cancel": "Cancel",
+    "saved": "Saved: {{title}}",
+    "optionsFailed": "The list of trainers could not load.",
+    "notReady": "This path cannot be live yet. Missing: {{fields}}.",
+    "listSeparator": ", ",
+    "fieldName": { "owner": "an owner", "audience": "an audience", "hours": "hours" },
+    "incomplete": {
+      "owner": "A live path needs an owner.",
+      "audience": "A live path needs an audience.",
+      "hours": "A live path needs hours."
+    },
+    "problem": {
+      "backupWithoutOwner": "Choose an owner before a backup.",
+      "backupSameAsOwner": "The backup must be a different trainer.",
+      "hours": "Hours must be whole numbers from 1 to 2000, never smaller at a deeper depth.",
+      "reviewFuture": "The review date cannot be after today.",
+      "reviewOld": "The review date cannot be before 1 January 2020."
+    },
+    "error": {
+      "trainer_not_found": "That trainer no longer exists. Pick another.",
+      "path_not_found": "This path no longer exists."
+    }
+  },
+  "create": {
+    "title": "New path",
+    "titleAr": "Title in Arabic",
+    "titleEn": "Title in English",
+    "summaryAr": "Summary in Arabic",
+    "summaryEn": "Summary in English",
+    "cover": "Cover illustration",
+    "save": "Create draft",
+    "saving": "Creating",
+    "created": "Draft created. Assign an owner when it is ready.",
+    "problem": {
+      "missing": "This field is required.",
+      "tooLong": "Use at most {{max}} characters.",
+      "invalid": "This text is not valid."
+    }
+  },
+  "cover": {
+    "web": "Web",
+    "js": "JavaScript",
+    "git": "Git",
+    "react": "React",
+    "node": "Node",
+    "sql": "SQL",
+    "python": "Python",
+    "bi": "Dashboards",
+    "mobile": "Mobile",
+    "deploy": "Deployment"
+  },
+  "list": {
+    "label": "Paths",
+    "loading": "Loading paths",
+    "error": { "title": "Paths could not load", "body": "Nothing was changed. Try again." },
+    "empty": { "title": "No paths yet", "body": "Create the first path with New path." },
+    "more": "Show more"
+  },
+  "retry": "Try again"
+}
