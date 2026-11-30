@@ -35,5 +35,72 @@
       "reopen": "Back to open"
     },
     "failed": "The change could not be saved. Try again."
+  },
+  "cards": {
+    "label": "Review speed per path",
+    "loading": "Loading path cards",
+    "error": {
+      "title": "Path cards could not load",
+      "body": "Nothing was changed. Try again."
+    },
+    "empty": {
+      "title": "No live paths",
+      "body": "Review speed shows here once a path is live."
+    },
+    "owner": "Owner: {{name}}",
+    "noOwner": "No owner yet",
+    "accepted": "Accepted",
+    "pending": "Waiting",
+    "days": "Days to review",
+    "rate": "Acceptance rate",
+    "none": "—",
+    "warning_one": "{{count}} contribution has waited more than 5 days.",
+    "warning_other": "{{count}} contributions have waited more than 5 days."
+  },
+  "table": {
+    "title": "All contributions",
+    "filterLabel": "Status",
+    "loading": "Loading contributions",
+    "error": {
+      "title": "Contributions could not load",
+      "body": "Nothing was changed. Try again."
+    },
+    "empty": {
+      "title": "No contributions here",
+      "body": "Nothing matches this status."
+    },
+    "filter": {
+      "all": "All",
+      "in_review": "In review",
+      "accepted": "Accepted",
+      "not_accepted": "Not accepted",
+      "hidden": "Hidden"
+    },
+    "col": {
+      "title": "Contribution",
+      "author": "Author",
+      "where": "Path and topic",
+      "state": "Status",
+      "date": "Date",
+      "actions": "Actions"
+    },
+    "state": {
+      "in_review": "In review",
+      "accepted": "Accepted",
+      "changes_requested": "Changes requested",
+      "not_accepted": "Not accepted",
+      "hidden": "Hidden"
+    },
+    "restore": "Restore",
+    "restoreNamed": "Restore: {{title}}",
+    "restored": "Restored: it shows on the path again",
+    "restoreFailed": "The contribution could not be restored. Try again.",
+    "where": "{{path}}, {{topic}}",
+    "pager": {
+      "label": "Contributions pages",
+      "range": "Showing {{from}} to {{to}} of {{total}}",
+      "previous": "Previous",
+      "next": "Next"
+    }
   }
 }

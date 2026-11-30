@@ -1,0 +1,140 @@
+/* A05 path cards: white, 22px radius, 20px padding, three counters, 8px acceptance bar. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+}
+
+.inner {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-inline-size: 0;
+  padding: 20px;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.title {
+  font-size: 17px;
+}
+
+.owner {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.counters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  text-align: center;
+}
+
+.counter {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 10px 4px;
+  border-radius: var(--radius-md);
+}
+
+.accepted {
+  background: var(--color-mist);
+  color: var(--color-brand-deep);
+}
+
+.pending {
+  background: var(--color-amber-soft);
+  color: var(--color-amber-text);
+}
+
+.days {
+  background: var(--color-neutral-100);
+  color: var(--color-ink);
+}
+
+.value {
+  margin: 0;
+  font-size: 22px;
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  color: var(--color-text);
+  font-size: var(--font-size-micro);
+}
+
+.rate {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rateRow {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--font-size-caption);
+}
+
+.track {
+  display: flex;
+  overflow: hidden;
+  block-size: 8px;
+  border-radius: 4px;
+  background: var(--color-neutral-100);
+}
+
+.bar {
+  border-radius: 4px;
+  background: var(--color-brand);
+  transform-origin: 0 50%;
+  animation: grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+:dir(rtl) .bar {
+  transform-origin: 100% 50%;
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    animation: none;
+  }
+}
+
+.warning {
+  color: var(--color-error-text);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+}

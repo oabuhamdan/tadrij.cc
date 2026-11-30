@@ -1,0 +1,160 @@
+/* A05 "all contributions": white card, 22px radius; the table scrolls inside its own region under 760px. */
+.section {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px 20px 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: 19px;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill {
+  block-size: 36px;
+  padding-inline: 12px;
+  border: 1.5px solid var(--color-neutral-300);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.pill[aria-pressed="true"] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.scroll {
+  overflow-inline: auto;
+  max-inline-size: 100%;
+}
+
+.table {
+  inline-size: 100%;
+  min-inline-size: 760px;
+  border-collapse: collapse;
+  font-size: var(--font-size-small);
+}
+
+.table th {
+  position: sticky;
+  inset-block-start: 0;
+  padding: 10px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+  text-align: start;
+}
+
+.table td {
+  padding: 12px 10px;
+  border-block-start: 1px solid var(--color-neutral-100);
+  text-align: start;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-inline-start: 20px;
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-inline-end: 20px;
+}
+
+.titleCell {
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.date {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--radius-xs);
+  font-size: var(--font-size-micro);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+.accepted {
+  background: var(--color-mist);
+  color: var(--color-brand-deep);
+}
+
+.in_review {
+  background: var(--color-amber-soft);
+  color: var(--color-amber-text);
+}
+
+.changes_requested,
+.hidden {
+  background: var(--color-error-soft);
+  color: var(--color-error-text);
+}
+
+.not_accepted {
+  background: var(--color-neutral-100);
+  color: var(--color-text-soft);
+}
+
+.visuallyHidden {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 20px;
+  border-block-start: 1px solid var(--color-neutral-100);
+}
+
+.range {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.pagerButtons {
+  display: flex;
+  gap: 8px;
+}

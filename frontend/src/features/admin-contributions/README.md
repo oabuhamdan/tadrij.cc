@@ -10,3 +10,9 @@ Admin screen A05 `/admin/contributions` (roadmap item 20). Backend in `backend/a
 - Titles, authors and reasons are text (`dir="auto"`); chips carry words, not colour alone.
 - Strings: namespace `admin-contributions` (`page.*`, `reports.*`). Journeys: `frontend/e2e/admin-contributions.spec.ts`.
 - The "Report" link on community cards lives in `features/contributions` (`ReportLink`).
+
+## Contribution overview (feature `contribution-overview`)
+- Path cards (`PathCards`, `PathCard`; `useContribCards`, key `["admin-contrib-cards"]`): `GET /api/admin/contributions/paths?limit=50`. Owner, accepted, waiting, days to review, acceptance bar (grow animation off under reduced motion), and the "waited more than 5 days" line only above zero. `null` values show a dash.
+- Table (`ContributionsTable`, `ContribRowView`, `ContribPager`; `useAdminContributions`, key `["admin-contributions", status, page]`): `GET /api/admin/contributions?status=&limit=10&offset=`. Filter pills (role `group`, `aria-pressed`) live in `?status=`, the pager in `?page=`. The table has a 760px minimum width and scrolls inside its own focusable region.
+- Restore (`useRestoreContribution`): `POST /api/admin/contributions/{id}/restore` on hidden rows; refetches the table, cards, reports and `admin-overview`, and toasts.
+- Each block has its own loading, empty and error state. Strings: `cards.*`, `table.*`. Journeys: `frontend/e2e/admin-contribution-overview.spec.ts` (pager and restore run on intercepted answers, so seeded data is untouched).

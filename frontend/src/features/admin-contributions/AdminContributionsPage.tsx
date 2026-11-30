@@ -1,7 +1,9 @@
-/** Contributions and reports (A05) in the admin panel: for now the reports section; path cards and the table follow in later features. */
+/** Contributions and reports (A05) in the admin panel: path cards, reports and the all-contributions table. */
 import { useTranslation } from "react-i18next";
 import { PanelLayout, useViewer, usePageTitle } from "../../app/shell";
 import styles from "./AdminContributionsPage.module.css";
+import { ContributionsTable } from "./ContributionsTable";
+import { PathCards } from "./PathCards";
 import { ReportsSection } from "./ReportsSection";
 
 export function AdminContributionsPage() {
@@ -28,5 +30,12 @@ export function AdminContributionsPage() {
 /** The panel guard stands in front for everyone else; this only keeps the request from running before the viewer is known. */
 function AdminOnly() {
   const { viewer } = useViewer();
-  return <ReportsSection enabled={viewer?.panels.includes("admin") === true} />;
+  const enabled = viewer?.panels.includes("admin") === true;
+  return (
+    <>
+      <PathCards enabled={enabled} />
+      <ReportsSection enabled={enabled} />
+      <ContributionsTable enabled={enabled} />
+    </>
+  );
 }
