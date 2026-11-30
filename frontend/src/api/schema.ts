@@ -1212,6 +1212,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/onboarding/goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Goals
+         * @description The live and coming-soon paths offered as goals in the first question (public).
+         */
+        get: operations["get_goals_api_onboarding_goals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/owner/paths": {
         parameters: {
             query?: never;
@@ -3042,11 +3062,28 @@ export interface components {
             fork: string;
         };
         /**
-         * Goal
-         * @description What the person wants to become or learn (design screen S01, first question).
-         * @enum {string}
+         * GoalList
+         * @description Answer of `GET /api/onboarding/goals`: one page of goal paths.
          */
-        Goal: "web" | "data" | "mobile" | "ui" | "cloud" | "unsure";
+        GoalList: {
+            /** Items */
+            items: components["schemas"]["GoalPath"][];
+        };
+        /**
+         * GoalPath
+         * @description A path offered as a goal in the first question.
+         */
+        GoalPath: {
+            field: components["schemas"]["FieldRef"];
+            /** Slug */
+            slug: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "live" | "coming_soon";
+            title: components["schemas"]["Localized"];
+        };
         /**
          * HealthOut
          * @description The API is up and the database answers.
@@ -3627,7 +3664,8 @@ export interface components {
         OnboardingForm: {
             depth?: components["schemas"]["Depth"] | null;
             experience?: components["schemas"]["Experience"] | null;
-            goal?: components["schemas"]["Goal"] | null;
+            /** Goal */
+            goal?: string | null;
             /** Path */
             path?: string | null;
         };
@@ -3649,7 +3687,8 @@ export interface components {
             completed: boolean;
             depth: components["schemas"]["Depth"] | null;
             experience: components["schemas"]["Experience"] | null;
-            goal: components["schemas"]["Goal"] | null;
+            /** Goal */
+            goal: string | null;
             /** Path */
             path: string | null;
             /** Skipped */
@@ -7576,6 +7615,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OnboardingResult"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_goals_api_onboarding_goals_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalList"];
                 };
             };
             /** @description Error envelope */

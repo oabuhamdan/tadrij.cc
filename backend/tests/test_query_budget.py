@@ -40,6 +40,7 @@ def _grow_live_sessions(db: Session, rows: int) -> None:
     ("url", "grow"),
     [
         ("/api/paths?limit=100", _grow_paths),
+        ("/api/onboarding/goals?limit=50", _grow_paths),
         ("/api/trainers?limit=100", _grow_trainers),
         ("/api/live/sessions?limit=100", _grow_live_sessions),
     ],

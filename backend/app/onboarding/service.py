@@ -1,18 +1,24 @@
 """Onboarding rules shared by the routes of this feature."""
 
 import logging
+from typing import Literal
 
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.core import clock
+from app.core.errors import ApiError
+from app.core.i18n import Localized
+from app.core.pagination import PageParams
+from app.fields.service import field_ref
 from app.onboarding import targets
 from app.onboarding.models import OnboardingAnswer
 from app.onboarding.schemas import (
     Depth,
     Experience,
-    Goal,
+    GoalList,
+    GoalPath,
     OnboardingForm,
     OnboardingResult,
     OnboardingState,
@@ -22,8 +28,7 @@ from app.roadmaps.models import Path
 
 logger = logging.getLogger(__name__)
 
-# design note n_S01 and spec "Feature 2": the goals that have a live path today.
-GOAL_PATHS: dict[Goal, str] = {Goal.web: "web-development", Goal.data: "data-analysis"}
+GOAL_STATUSES = ("live", "coming_soon")  # draft paths are never offered as a goal
 
 
 def live_path_by_slug(session: Session, slug: str) -> Path | None:
@@ -41,26 +46,60 @@ def _first_live_path(session: Session) -> Path | None:
     ).one_or_none()
 
 
+def goal_paths(session: Session, page: PageParams) -> GoalList:
+    """One page of the paths offered as goals (live and coming soon) in `(display_order, slug)`
+    order, with their field, in one query."""
+    paths = session.scalars(
+        select(Path)
+        .where(Path.status.in_(GOAL_STATUSES))
+        .options(joinedload(Path.field))
+        .order_by(Path.display_order, Path.slug)
+        .limit(page.limit)
+        .offset(page.offset)
+    ).all()
+    return GoalList(items=[_goal_path(path) for path in paths])
+
+
+def _goal_path(path: Path) -> GoalPath:
+    status: Literal["live", "coming_soon"] = "live" if path.status == "live" else "coming_soon"
+    return GoalPath(
+        slug=path.slug,
+        title=Localized(ar=path.title_ar, en=path.title_en),
+        status=status,
+        field=field_ref(path.field),
+    )
+
+
+def goal_path_by_slug(session: Session, slug: str) -> Path:
+    """The live or coming-soon path with this slug; anything else is 422 `fields.goal`."""
+    path = session.scalars(
+        select(Path).where(Path.slug == slug, Path.status.in_(GOAL_STATUSES))
+    ).one_or_none()
+    if path is None:
+        raise ApiError(
+            422, "validation_error", "Some fields are invalid.", {"goal": "invalid_choice"}
+        )
+    return path
+
+
 def suggest_path(
-    session: Session, goal: Goal | None, carried_slug: str | None
+    session: Session, goal: Path | None, carried_slug: str | None
 ) -> tuple[Path, bool] | None:
     """Choose the suggested path and whether it matches what the person asked for.
 
-    Order (note `n_S01`, spec "Feature 2"): a carried live path; the live path of the goal; the
-    first live path for "not sure" or no goal; for a goal without a live path (mobile, ui, cloud)
-    the first live path, unmatched. None when no path is live. At most 3 queries.
+    Order (note `n_S01`, spec "Feature 3"): a carried live path; the goal's path when live; the
+    first live path for "not sure" or no goal (matched); for a coming-soon goal the first live
+    path, unmatched. None when no path is live. At most 2 queries.
     """
     carried = live_path_by_slug(session, carried_slug) if carried_slug else None
     if carried is not None:
         return carried, True
-    goal_slug = GOAL_PATHS.get(goal) if goal else None
-    goal_path = live_path_by_slug(session, goal_slug) if goal_slug else None
-    if goal_path is not None:
-        return goal_path, True
+    if goal is not None and goal.status == "live":
+        return goal, True
     first = _first_live_path(session)
     if first is None:
         return None
-    return first, goal in (None, Goal.unsure)
+    return first, goal is None
 
 
 def save_answers(session: Session, account_id: int, form: OnboardingForm) -> OnboardingResult:
@@ -69,11 +108,12 @@ def save_answers(session: Session, account_id: int, form: OnboardingForm) -> Onb
     A skipped depth question (`depth` null) counts as Essentials (note `n_S01`).
     """
     depth = form.depth or Depth.essentials
-    found = suggest_path(session, form.goal, form.path)
+    goal = goal_path_by_slug(session, form.goal) if form.goal else None
+    found = suggest_path(session, goal, form.path)
     path = found[0] if found else None
     now = clock.now()
     values = {
-        "goal": form.goal.value if form.goal else None,
+        "goal_path_id": goal.id if goal else None,
         "experience": form.experience.value if form.experience else None,
         "depth": depth.number,
         "skipped": form.depth is None,
@@ -111,9 +151,10 @@ def state_of(session: Session, account_id: int) -> OnboardingState:
             completed=False, goal=None, experience=None, depth=None, skipped=False, path=None
         )
     path = session.get(Path, row.path_id) if row.path_id else None
+    goal = session.get(Path, row.goal_path_id) if row.goal_path_id else None
     return OnboardingState(
         completed=True,
-        goal=Goal(row.goal) if row.goal else None,
+        goal=goal.slug if goal and goal.status in GOAL_STATUSES else None,
         experience=Experience(row.experience) if row.experience else None,
         depth=None if row.skipped else Depth.from_number(row.depth),
         skipped=row.skipped,

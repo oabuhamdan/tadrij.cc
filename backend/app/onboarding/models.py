@@ -15,7 +15,6 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
 
-GOALS = ("web", "data", "mobile", "ui", "cloud", "unsure")
 EXPERIENCES = ("beginner", "some", "intermediate")
 
 
@@ -44,7 +43,6 @@ class OnboardingAnswer(Base):
 
     __tablename__ = "onboarding_answer"
     __table_args__ = (
-        CheckConstraint(f"goal IS NULL OR {_one_of('goal', GOALS)}", name="goal_known"),
         CheckConstraint(
             f"experience IS NULL OR {_one_of('experience', EXPERIENCES)}", name="experience_known"
         ),
@@ -54,7 +52,9 @@ class OnboardingAnswer(Base):
     account_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("account.id", ondelete="CASCADE"), primary_key=True
     )
-    goal: Mapped[str | None] = mapped_column(String(16))
+    goal_path_id: Mapped[int | None] = mapped_column(
+        ForeignKey("paths.id", ondelete="SET NULL"), index=True
+    )
     experience: Mapped[str | None] = mapped_column(String(16))
     depth: Mapped[int] = mapped_column(SmallInteger, nullable=False)
     skipped: Mapped[bool] = mapped_column(Boolean, nullable=False)

@@ -68,6 +68,7 @@ PUBLIC_ROUTES = frozenset(
         "GET /api/live/sessions",
         "GET /api/live/sessions/{slug}",
         "GET /api/live/sessions/{slug}/calendar.ics",
+        "GET /api/onboarding/goals",
         "GET /api/paths",
         "GET /api/paths/{slug}/contributions",
         "GET /api/paths/{slug}/contributions/overview",

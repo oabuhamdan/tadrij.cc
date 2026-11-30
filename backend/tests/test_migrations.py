@@ -57,7 +57,12 @@ def test_migrations_upgrade_downgrade_and_upgrade_again(
 
 def _is_modelled(_object: object, name: str | None, type_: str, *_rest: object) -> bool:
     """The downgrade-only backup table is deliberately not a model."""
-    backups = {"trainers_specialty_backup", "paths_cover_kind_backup", "courses_cover_kind_backup"}
+    backups = {
+        "trainers_specialty_backup",
+        "paths_cover_kind_backup",
+        "courses_cover_kind_backup",
+        "onboarding_goal_backup",
+    }
     return not (type_ == "table" and name in backups)
 
 
@@ -249,3 +254,83 @@ def _insert_path_after_fields(engine: Engine, slug: str, cover_kind: str) -> Non
             ),
             {"slug": slug, "cover": cover_kind},
         )
+
+
+GOAL_PATH_REVISION = "202612011300_goal_path"
+
+
+def _insert_path_after_covers(engine: Engine, slug: str) -> None:
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO paths (slug, title_ar, title_en, summary_ar, summary_en, status,"
+                " field_id, created_at, updated_at)"
+                " SELECT :slug, 'م', 'P', 'م', 'S', 'draft', min(id), now(), now()"
+                " FROM fields"
+            ),
+            {"slug": slug},
+        )
+
+
+def _insert_answer(engine: Engine, email: str, goal: str | None) -> int:
+    with engine.begin() as connection:
+        account_id = connection.scalar(
+            text(
+                "INSERT INTO account (email, display_name, password_hash, created_at) VALUES"
+                " (:email, 'N', 'x', now()) RETURNING id"
+            ),
+            {"email": email},
+        )
+        connection.execute(
+            text(
+                "INSERT INTO onboarding_answer (account_id, goal, depth, skipped, completed_at,"
+                " updated_at) VALUES (:id, :goal, 1, false, now(), now())"
+            ),
+            {"id": account_id, "goal": goal},
+        )
+    assert isinstance(account_id, int)
+    return account_id
+
+
+def _answer_values(engine: Engine, column: str) -> dict[int, object]:
+    with engine.connect() as connection:
+        rows = connection.execute(text(f"SELECT account_id, {column} FROM onboarding_answer"))
+        return {account_id: value for account_id, value in rows}
+
+
+def test_the_goal_migration_turns_goals_into_paths_and_restores_every_goal_on_downgrade(
+    scratch_engine: tuple[str, Engine],
+) -> None:
+    url, engine = scratch_engine
+    config = alembic_config(url)
+    command.upgrade(config, COVERS_REVISION)
+    for slug in ("web-development", "data-analysis", "mobile-development"):
+        _insert_path_after_covers(engine, slug)
+    goals = ("web", "data", "mobile", "ui", "cloud", "unsure", None)
+    accounts = {
+        goal: _insert_answer(engine, f"goal-{goal}@example.com".lower(), goal) for goal in goals
+    }
+
+    command.upgrade(config, GOAL_PATH_REVISION)
+    schema = inspect(engine)
+    assert "goal" not in {c["name"] for c in schema.get_columns("onboarding_answer")}
+    with engine.connect() as connection:
+        rows = connection.execute(
+            text(
+                "SELECT a.account_id, p.slug FROM onboarding_answer a"
+                " JOIN paths p ON p.id = a.goal_path_id"
+            )
+        )
+        slugs = {account_id: slug for account_id, slug in rows}
+    assert slugs == {
+        accounts["web"]: "web-development",
+        accounts["data"]: "data-analysis",
+        accounts["mobile"]: "mobile-development",
+    }
+    assert len(_answer_values(engine, "goal_path_id")) == len(goals)
+
+    command.downgrade(config, COVERS_REVISION)
+    assert not inspect(engine).has_table("onboarding_goal_backup")
+    assert _answer_values(engine, "goal") == {accounts[goal]: goal for goal in goals}
+
+    command.upgrade(config, "head")

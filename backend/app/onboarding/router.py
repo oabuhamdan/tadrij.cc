@@ -1,14 +1,18 @@
 """Target depth endpoints (design note `n_depth`): `GET`/`PUT /api/me/paths/{slug}/target`."""
 
 import re
+from typing import Annotated
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, Query
 
 from app.auth.policies import CurrentAccountDep
+from app.core.access import public
 from app.core.db import SessionDep
 from app.core.errors import ApiError
+from app.core.pagination import MAX_OFFSET, PageParams
 from app.onboarding import service, targets
 from app.onboarding.schemas import (
+    GoalList,
     OnboardingForm,
     OnboardingResult,
     OnboardingState,
@@ -21,6 +25,7 @@ router = APIRouter(tags=["onboarding"])
 
 _SLUG = re.compile(SLUG_PATTERN)
 MAX_SLUG_LENGTH = 64
+MAX_GOALS = 50
 
 
 def _live_path_id(session: SessionDep, slug: str) -> int:
@@ -65,3 +70,14 @@ def put_onboarding(
 def get_onboarding(session: SessionDep, account: CurrentAccountDep) -> OnboardingState:
     """The signed-in account's saved answers (all null before the first save)."""
     return service.state_of(session, account.id)
+
+
+@router.get("/onboarding/goals", dependencies=[Depends(public)])
+def get_goals(
+    session: SessionDep,
+    limit: Annotated[int, Query(ge=1, le=MAX_GOALS)] = 24,
+    offset: Annotated[int, Query(ge=0, le=MAX_OFFSET)] = 0,
+) -> GoalList:
+    """The live and coming-soon paths offered as goals in the first question (public)."""
+    page = PageParams(limit=limit, offset=offset)
+    return service.goal_paths(session, page)
