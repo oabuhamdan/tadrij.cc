@@ -17,7 +17,7 @@ export function CourseCard({ course }: { course: CourseCardData }) {
   return (
     <Card to={coursePath(course.slug)}>
       <div className={styles.cover}>
-        <Thumb kind={course.cover_kind} height={170} decorative />
+        <Thumb coverUrl={course.cover_url} height={170} decorative />
         <span className={styles.play} aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24">
             <path d="M8 5v14l11-7z" className={styles.playIcon} />

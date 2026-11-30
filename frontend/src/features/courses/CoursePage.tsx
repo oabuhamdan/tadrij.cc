@@ -136,7 +136,7 @@ function CourseView({ course }: { course: CourseDetailData }) {
             <>
               <CoursePlayer
                 key={lesson.position}
-                coverKind={course.cover_kind}
+                coverUrl={course.cover_url}
                 lessonTitle={lessonTitle}
                 videoUrl={lesson.video_url}
                 length={formatLessonLength(lesson.duration_seconds)}

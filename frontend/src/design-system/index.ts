@@ -20,5 +20,4 @@ export { Tag, type TagTone } from "./Tag";
 export { Thumb } from "./Thumb";
 export type { ToastAction, ToastOptions } from "./toastContext";
 export { ToastProvider } from "./ToastProvider";
-export { TOPIC_KINDS, type TopicKind } from "./topicIllustrations";
 export { useToast } from "./useToast";

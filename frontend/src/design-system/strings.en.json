@@ -17,15 +17,6 @@
     "illustrated": "Illustrated portrait: {{name}}"
   },
   "thumb": {
-    "web": "Illustration: browser window",
-    "js": "Illustration: JavaScript logo",
-    "git": "Illustration: Git branches",
-    "react": "Illustration: React atom",
-    "node": "Illustration: servers",
-    "sql": "Illustration: data table",
-    "python": "Illustration: a chart in Python",
-    "bi": "Illustration: dashboard",
-    "mobile": "Illustration: phone",
-    "deploy": "Illustration: launch rocket"
+    "placeholder": "Illustration: a trail with three stops"
   }
 }

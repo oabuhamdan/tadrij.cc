@@ -1,23 +1,25 @@
 /** The create dialog's checks, the same limits as the server (titles 1 to 120, summaries 1 to 400 per language, no control characters). */
+import { httpsUrlOrNull } from "../../design-system/media";
 import type { NewPath } from "./useCreatePath";
 
 export const TITLE_MAX = 120;
 export const SUMMARY_MAX = 400;
-export const COVER_KINDS = ["web", "js", "git", "react", "node", "sql", "python", "bi", "mobile", "deploy"] as const;
+export const COVER_URL_MAX = 2048;
 
 export interface CreateValues {
   titleAr: string;
   titleEn: string;
   summaryAr: string;
   summaryEn: string;
-  cover: NewPath["cover_kind"];
+  /** The cover image link; empty means the neutral placeholder. */
+  cover: string;
   /** The chosen field's slug; empty until one is picked. */
   field: string;
 }
 
-export const EMPTY_CREATE: CreateValues = { titleAr: "", titleEn: "", summaryAr: "", summaryEn: "", cover: "web", field: "" };
+export const EMPTY_CREATE: CreateValues = { titleAr: "", titleEn: "", summaryAr: "", summaryEn: "", cover: "", field: "" };
 
-export type CreateField = "titleAr" | "titleEn" | "summaryAr" | "summaryEn" | "field";
+export type CreateField = "titleAr" | "titleEn" | "summaryAr" | "summaryEn" | "cover" | "field";
 export type CreateProblems = Partial<Record<CreateField, "missing" | "tooLong" | "invalid">>;
 
 // eslint-disable-next-line no-control-regex -- the point is to find control characters
@@ -33,6 +35,13 @@ function problemOf(value: string, max: number, oneLine: boolean): "missing" | "t
   return undefined;
 }
 
+/** A cover link is blank or an https URL of at most 2048 characters (the server also checks the host list). */
+export function coverProblem(value: string): "invalid" | undefined {
+  const link = value.trim();
+  if (link === "") return undefined;
+  return link.length > COVER_URL_MAX || httpsUrlOrNull(link) === null ? "invalid" : undefined;
+}
+
 /** The field problems, none when the form can be sent. */
 export function createProblems(values: CreateValues): CreateProblems {
   const found: CreateProblems = {
@@ -40,6 +49,7 @@ export function createProblems(values: CreateValues): CreateProblems {
     titleEn: problemOf(values.titleEn, TITLE_MAX, true),
     summaryAr: problemOf(values.summaryAr, SUMMARY_MAX, false),
     summaryEn: problemOf(values.summaryEn, SUMMARY_MAX, false),
+    cover: coverProblem(values.cover),
     field: values.field === "" ? "missing" : undefined,
   };
   return Object.fromEntries(Object.entries(found).filter(([, problem]) => problem !== undefined));
@@ -50,7 +60,7 @@ export function createBody(values: CreateValues): NewPath {
   return {
     title: { ar: clean(values.titleAr), en: clean(values.titleEn) },
     summary: { ar: clean(values.summaryAr), en: clean(values.summaryEn) },
-    cover_kind: values.cover,
+    ...(values.cover.trim() === "" ? {} : { cover_url: values.cover.trim() }),
     field: values.field,
   };
 }

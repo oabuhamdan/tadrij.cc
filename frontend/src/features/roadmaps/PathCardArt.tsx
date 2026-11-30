@@ -1,4 +1,6 @@
-/** The card's decorative drawing: faint contour lines and the dotted trail on the path's cover colour. */
+/** The card's decorative art: the path's cover image, or faint contour lines and the dotted trail on the neutral cover colour. */
+import { useState } from "react";
+import { httpsUrlOrNull } from "../../design-system/media";
 import { useLanguage } from "../../i18n/useLanguage";
 import type { PathCardData } from "./usePathCards";
 import styles from "./PathCardArt.module.css";
@@ -7,10 +9,20 @@ import { trailFor } from "./trail";
 /** Mirrored in English so the trail starts at the inline start (top left), as in Arabic (top right). */
 export function PathCardArt({ path }: { path: PathCardData }) {
   const { dir } = useLanguage();
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const cover = httpsUrlOrNull(path.cover_url);
+  if (cover && cover !== failedUrl) {
+    // The card names the path, so the image is decorative (empty alt).
+    return (
+      <div className={styles.art}>
+        <img className={styles.image} src={cover} alt="" loading="lazy" decoding="async" onError={() => { setFailedUrl(cover); }} />
+      </div>
+    );
+  }
   const trail = trailFor(path.slug, path.status === "coming_soon");
   const lastIndex = trail.dots.length - 1;
   return (
-    <div className={styles.art} style={{ background: `var(--illus-cover-${path.cover_kind})` }}>
+    <div className={styles.art} style={{ background: "var(--illus-cover-neutral)" }}>
       <svg viewBox="0 0 300 160" aria-hidden="true" className={dir === "ltr" ? styles.mirrored : styles.svg}>
         <g className={styles.contours}>
           <path d="M-10 130 C 60 100 120 150 190 110 S 280 80 310 90" />

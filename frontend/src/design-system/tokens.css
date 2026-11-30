@@ -179,16 +179,7 @@
   --illus-smile: #7A3B2E;
   --illus-cheek: #E07A6A;
   --illus-shadow: #000000;
-  --illus-cover-web: #0E6B6B;
-  --illus-cover-js: #0F3B3A;
-  --illus-cover-git: #2E5E73;
-  --illus-cover-react: #0A4F50;
-  --illus-cover-node: #3E5257;
-  --illus-cover-sql: #3D5A80;
-  --illus-cover-python: #5B4B8A;
-  --illus-cover-bi: #2F4F6F;
-  --illus-cover-mobile: #8FA19D;
-  --illus-cover-deploy: #7A4208;
+  --illus-cover-neutral: #3E5257;
 
   /* type: Latin glyphs and digits from IBM Plex Sans, Arabic falls through to IBM Plex Sans
      Arabic (Main.dc.html: "Latin terms and numbers take IBM Plex Sans"); both bundled. */

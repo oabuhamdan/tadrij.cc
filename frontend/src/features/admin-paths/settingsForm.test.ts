@@ -8,6 +8,7 @@ const row: AdminPath = {
   slug: "web",
   title: { ar: "ويب", en: "Web" },
   status: "live",
+  cover_url: null,
   field: { slug: "software", name: { ar: "البرمجيات", en: "Software" } },
   owner: layla,
   backup_owner: omar,
@@ -27,6 +28,16 @@ describe("changesOf", () => {
   });
   it("sends the field slug when another field is chosen", () => {
     expect(changesOf(row, { ...valuesOf(row, "change", TODAY), field: "data" })).toEqual({ field: "data" });
+  });
+  it("sends the cover link, and null to clear it", () => {
+    const values = { ...valuesOf(row, "change", TODAY), cover: " https://picsum.photos/seed/x/640/360 " };
+    expect(changesOf(row, values)).toEqual({ cover_url: "https://picsum.photos/seed/x/640/360" });
+    const covered = { ...row, cover_url: "https://picsum.photos/seed/x/640/360" };
+    expect(changesOf(covered, { ...valuesOf(covered, "change", TODAY), cover: "" })).toEqual({ cover_url: null });
+  });
+  it("refuses a cover link that is not https", () => {
+    const values = { ...valuesOf(row, "change", TODAY), cover: "http://picsum.photos/x.png" };
+    expect(problemsOf(row, values, TODAY).cover).toBe("invalid");
   });
   it("sends only the changed owner, and null to clear the backup", () => {
     const values = { ...valuesOf(row, "change", TODAY), owner: "omar", backup: "" };

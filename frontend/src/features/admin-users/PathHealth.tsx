@@ -57,7 +57,7 @@ function PathRowView({ path }: { path: PathRow }) {
     <tr>
       <th scope="row" className={styles.path}>
         <span className={styles.cover}>
-          <Thumb kind={path.cover_kind} height={36} decorative />
+          <Thumb coverUrl={path.cover_url} height={36} decorative />
         </span>
         <strong>{path.title[lang]}</strong>
       </th>

@@ -45,7 +45,7 @@ export function ReviewDetail({ item, flow }: { item: ReviewItem; flow: DecisionF
 
       <div className={styles.resource}>
         <div className={styles.thumb}>
-          <Thumb kind={item.cover_kind} height={96} decorative />
+          <Thumb coverUrl={item.cover_url} height={96} decorative />
         </div>
         <div className={styles.about}>
           <span className={styles.chip}>{t(`contributions:kind.${item.kind}`)}</span>

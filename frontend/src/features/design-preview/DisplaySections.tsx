@@ -1,7 +1,7 @@
 /** Preview of the display components: portraits, photos, covers, the depth switch, stat tiles. */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Avatar, AvatarStack, DepthSwitch, PORTRAIT_KEYS, StatTile, Thumb, TOPIC_KINDS, type Depth } from "../../design-system";
+import { Avatar, AvatarStack, DepthSwitch, PORTRAIT_KEYS, StatTile, Thumb, type Depth } from "../../design-system";
 import styles from "./DesignPreview.module.css";
 import { PreviewSection } from "./PreviewSection";
 
@@ -14,6 +14,7 @@ export const SAMPLE_MEDIA = {
   brokenPhoto: "https://picsum.photos/id/0/broken.jpg",
   insecurePhoto: "http://picsum.photos/id/65/160/160",
   cover: "https://picsum.photos/id/180/640/360",
+  brokenCover: "https://picsum.photos/id/0/broken-cover.jpg",
 } as const;
 
 /** All twelve portraits at the board's 84px. */
@@ -57,24 +58,28 @@ export function PhotosSection() {
   );
 }
 
-/** All ten topic drawings and one cover photo. */
+/** A cover image, a cover that fails to load and the neutral placeholder. */
 export function CoversSection() {
   const { t } = useTranslation();
+  const covers = [
+    { key: "photo", coverUrl: SAMPLE_MEDIA.cover },
+    { key: "broken", coverUrl: SAMPLE_MEDIA.brokenCover },
+    { key: "placeholder", coverUrl: null },
+  ] as const;
   return (
     <PreviewSection id="preview-covers" title={t("design-preview:display.coversTitle")}>
       <ul className={styles.covers}>
-        {TOPIC_KINDS.map((kind) => (
-          <li key={kind} className={styles.cover}>
-            <Thumb kind={kind} height={120} />
+        {covers.map(({ key, coverUrl }) => (
+          <li key={key}>
+            <figure className={styles.figure}>
+              <div className={styles.cover}>
+                <Thumb height={150} coverUrl={coverUrl} label={key === "photo" ? t("design-preview:display.coverPhoto") : t("design-system:thumb.placeholder")} />
+              </div>
+              <figcaption className={styles.small}>{t(`design-preview:display.coverCaption.${key}`)}</figcaption>
+            </figure>
           </li>
         ))}
       </ul>
-      <figure className={styles.figure}>
-        <div className={styles.cover}>
-          <Thumb kind="web" height={150} coverUrl={SAMPLE_MEDIA.cover} label={t("design-preview:display.coverPhoto")} />
-        </div>
-        <figcaption className={styles.small}>{t("design-preview:display.coverCaption")}</figcaption>
-      </figure>
     </PreviewSection>
   );
 }

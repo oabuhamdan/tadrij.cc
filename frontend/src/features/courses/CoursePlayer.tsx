@@ -7,7 +7,7 @@ import styles from "./CoursePlayer.module.css";
 import type { CourseDetailData } from "./useCourse";
 
 interface CoursePlayerProps {
-  coverKind: CourseDetailData["cover_kind"];
+  coverUrl: CourseDetailData["cover_url"];
   lessonTitle: string;
   videoUrl: string | null;
   length: string;
@@ -15,7 +15,7 @@ interface CoursePlayerProps {
 
 /** Remount with `key` per lesson so a new lesson starts at the poster. */
 export function CoursePlayer({
-  coverKind,
+  coverUrl,
   lessonTitle,
   videoUrl,
   length,
@@ -44,7 +44,7 @@ export function CoursePlayer({
   return (
     <div className={styles.box}>
       <div className={styles.poster} aria-hidden="true">
-        <Thumb kind={coverKind} height={400} decorative />
+        <Thumb coverUrl={coverUrl} height={400} decorative />
       </div>
       {url ? (
         <button

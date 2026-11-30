@@ -131,6 +131,8 @@ test("the video frame loads only after the play button and resets on a new lesso
   const copy = COPY[lang];
   const foreign: string[] = [];
   page.on("request", (request) => {
+    // Cover images come from the media host; the point here is that no video host is called early.
+    if (request.resourceType() === "image") return;
     if (new URL(request.url()).origin !== new URL(baseURL ?? "").origin)
       foreign.push(request.url());
   });

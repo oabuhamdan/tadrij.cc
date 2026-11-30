@@ -18,11 +18,6 @@ interface MyContributionRowProps {
   ownerName: string | null;
 }
 
-/** The topic's drawing: a topic that has its own drawing, else the generic web one. */
-function drawingFor(topicSlug: string): string {
-  return topicSlug === "javascript" ? "js" : topicSlug;
-}
-
 export function MyContributionRow({ contribution, ownerName }: MyContributionRowProps) {
   const { t } = useTranslation("contributions");
   const { lang } = useLanguage();
@@ -42,7 +37,7 @@ export function MyContributionRow({ contribution, ownerName }: MyContributionRow
   return (
     <li className={styles.row}>
       <div className={styles.thumb}>
-        <Thumb kind={drawingFor(contribution.topic.slug)} height={150} decorative />
+        <Thumb height={150} decorative />
       </div>
       <div className={styles.body}>
         <div className={styles.meta}>

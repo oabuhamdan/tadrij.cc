@@ -6,6 +6,8 @@
 import type { Page, Route } from "@playwright/test";
 import { expect, expectNoSeriousA11yViolations, test, type Language } from "./fixtures";
 
+const COVER = "https://picsum.photos/seed/new-path/640/360";
+
 const COPY = {
   ar: {
     title: "المسارات والمالكون · مسار",
@@ -30,6 +32,9 @@ const COPY = {
     notReady: "لا يمكن نشر هذا المسار بعد. الناقص: مالك، ساعات.",
     createTitle: "مسار جديد",
     createSave: "أنشئ مسودة",
+    coverLabel: "رابط صورة الغلاف (https)",
+    coverClear: "امسح رابط الغلاف",
+    coverInvalid: "استخدم رابط https لصورة على مضيف مسموح.",
     titleAr: "العنوان بالعربية",
     titleEn: "العنوان بالإنجليزية",
     summaryAr: "الملخّص بالعربية",
@@ -66,6 +71,9 @@ const COPY = {
     notReady: "This path cannot be live yet. Missing: an owner, hours.",
     createTitle: "New path",
     createSave: "Create draft",
+    coverLabel: "Cover image link (https)",
+    coverClear: "Clear cover link",
+    coverInvalid: "Use an https link to an image on an allowed host.",
     titleAr: "Title in Arabic",
     titleEn: "Title in English",
     summaryAr: "Summary in Arabic",
@@ -90,6 +98,7 @@ interface Trainer {
   has_account: boolean;
 }
 interface PathRow {
+  cover_url: string | null;
   slug: string;
   title: { ar: string; en: string };
   status: "draft" | "coming_soon" | "live";
@@ -280,6 +289,7 @@ test("create checks both languages, then shows the new draft focused", async ({ 
     slug: "new-path",
     title: { ar: "مسار جديد للاختبار", en: "Brand new path" },
     status: "draft",
+    cover_url: COVER,
     field: rows[0]?.field as PathRow["field"],
     owner: null,
     backup_owner: null,
@@ -312,9 +322,16 @@ test("create checks both languages, then shows the new draft focused", async ({ 
   await dialog.getByLabel(copy.summaryAr).fill("وصف");
   await dialog.getByLabel(copy.summaryEn).fill("About");
   await dialog.getByLabel(copy.field, { exact: true }).selectOption(created.field.slug);
+  const cover = dialog.getByLabel(copy.coverLabel);
+  await cover.fill("http://insecure.example/cover.png");
+  await dialog.getByRole("button", { name: copy.createSave }).click();
+  await expect(dialog.getByText(copy.coverInvalid)).toBeVisible();
+  await dialog.getByRole("button", { name: copy.coverClear }).click();
+  await expect(cover).toHaveValue("");
+  await cover.fill(COVER);
   await dialog.getByRole("button", { name: copy.createSave }).click();
   await expect(dialog).toBeHidden();
-  expect(sent).toEqual({ title: created.title, summary: { ar: "وصف", en: "About" }, cover_kind: "web", field: created.field.slug });
+  expect(sent).toEqual({ title: created.title, summary: { ar: "وصف", en: "About" }, cover_url: COVER, field: created.field.slug });
   await expect(page.getByText(copy.created)).toBeVisible();
   const card = page.getByRole("article", { name: created.title[lang] });
   await expect(card).toBeFocused();

@@ -28,7 +28,7 @@ export function ContributionCard({ contribution, ownerName, signedIn, onToggle }
   return (
     <Card interactive className={styles.card}>
       <div className={styles.cover}>
-        <Thumb kind={contribution.cover_kind} height={110} decorative />
+        <Thumb coverUrl={contribution.cover_url} height={110} decorative />
         <span className={styles.kind}>{t(`kind.${contribution.kind}`)}</span>
       </div>
       <div className={styles.body}>

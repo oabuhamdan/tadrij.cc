@@ -34,7 +34,7 @@ export function CourseRow({ course }: { course: MyCourseData }) {
   return (
     <li className={styles.row}>
       <span className={styles.cover}>
-        <Thumb kind={course.cover_kind} height={64} decorative />
+        <Thumb coverUrl={course.cover_url} height={64} decorative />
       </span>
       <div className={styles.body}>
         <strong className={styles.title}>{title}</strong>

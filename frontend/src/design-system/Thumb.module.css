@@ -5,3 +5,24 @@
   object-fit: cover;
   overflow: hidden;
 }
+
+/* The neutral placeholder drawing, from palette tokens. */
+.white {
+  fill: var(--color-surface);
+}
+
+.amber {
+  fill: var(--color-amber);
+}
+
+.shadow {
+  fill: var(--illus-shadow);
+}
+
+.trail {
+  fill: none;
+  stroke: var(--color-amber);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 9;
+}

@@ -3,6 +3,7 @@ import { expect, expectNoSeriousA11yViolations, test, type Language } from "./fi
 
 const PREVIEW = "/design-system";
 const BROKEN_PHOTO = "https://picsum.photos/id/0/broken.jpg";
+const BROKEN_COVER = "https://picsum.photos/id/0/broken-cover.jpg";
 
 const COPY = {
   ar: {
@@ -14,7 +15,7 @@ const COPY = {
     initialName: "رنا",
     initial: "ر",
     stack: "5 متعلّمين في هذا المسار",
-    covers: ["رسم: نافذة متصفّح", "رسم: شعار JavaScript", "رسم: فروع Git", "رسم: ذرّة React", "رسم: خوادم", "رسم: جدول بيانات", "رسم: رسم بياني في Python", "رسم: لوحة مؤشرات", "رسم: هاتف", "رسم: صاروخ إطلاق"],
+    placeholder: "رسم: مسار بثلاث محطات",
     coverPhoto: "حاسوب محمول على مكتب",
     depth: "العمق",
     essentials: "الأساسيات",
@@ -32,18 +33,7 @@ const COPY = {
     initialName: "Rana",
     initial: "R",
     stack: "5 learners on this path",
-    covers: [
-      "Illustration: browser window",
-      "Illustration: JavaScript logo",
-      "Illustration: Git branches",
-      "Illustration: React atom",
-      "Illustration: servers",
-      "Illustration: data table",
-      "Illustration: a chart in Python",
-      "Illustration: dashboard",
-      "Illustration: phone",
-      "Illustration: launch rocket",
-    ],
+    placeholder: "Illustration: a trail with three stops",
     coverPhoto: "A laptop on a desk",
     depth: "Depth",
     essentials: "Essentials",
@@ -57,6 +47,7 @@ const COPY = {
 test("portraits, photos and covers carry their labels and fall back without a broken image", async ({ page, lang }) => {
   // The media host answers this one photo with something that is not an image: it fails to load.
   await page.route(BROKEN_PHOTO, (route) => route.fulfill({ status: 200, contentType: "text/plain", body: "not an image" }));
+  await page.route(BROKEN_COVER, (route) => route.fulfill({ status: 200, contentType: "text/plain", body: "not an image" }));
   await page.goto(PREVIEW);
   const copy = COPY[lang];
   const portraits = page.getByRole("region", { name: lang === "ar" ? "صور توضيحية" : "Illustrated portraits" });
@@ -75,12 +66,16 @@ test("portraits, photos and covers carry their labels and fall back without a br
   await expect(photos.getByRole("img", { name: copy.initialName, exact: true })).toHaveText(copy.initial);
   await expect(photos.getByText(copy.stack)).toBeVisible();
 
-  for (const label of copy.covers) await expect(page.getByRole("img", { name: label }).first()).toBeVisible();
-  const cover = page.getByRole("img", { name: copy.coverPhoto });
+  const covers = page.getByRole("region", { name: lang === "ar" ? "الأغلفة" : "Covers" });
+  const cover = covers.getByRole("img", { name: copy.coverPhoto });
   await cover.scrollIntoViewIfNeeded();
+  await expect(cover).toHaveAttribute("loading", "lazy");
+  // The broken cover and the missing one both end as the one placeholder.
+  const placeholders = covers.getByRole("img", { name: copy.placeholder });
+  await expect(placeholders).toHaveCount(2);
   await expect(cover).toHaveAttribute("src", /^https:\/\//);
   await expect(cover).toHaveCSS("object-fit", "cover");
-  await expect(page.getByRole("img", { name: copy.covers[0] }).first()).toHaveCSS("transform", "none");
+  await expect(placeholders.first()).toHaveCSS("transform", "none");
 
   await expectNoSeriousA11yViolations(page);
 });

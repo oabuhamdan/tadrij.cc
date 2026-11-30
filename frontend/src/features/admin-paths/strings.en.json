@@ -73,7 +73,6 @@
     "titleEn": "Title in English",
     "summaryAr": "Summary in Arabic",
     "summaryEn": "Summary in English",
-    "cover": "Cover illustration",
     "save": "Create draft",
     "saving": "Creating",
     "created": "Draft created. Assign an owner when it is ready.",
@@ -84,16 +83,10 @@
     }
   },
   "cover": {
-    "web": "Web",
-    "js": "JavaScript",
-    "git": "Git",
-    "react": "React",
-    "node": "Node",
-    "sql": "SQL",
-    "python": "Python",
-    "bi": "Dashboards",
-    "mobile": "Mobile",
-    "deploy": "Deployment"
+    "label": "Cover image link (https)",
+    "hint": "Leave empty to show the neutral placeholder.",
+    "clear": "Clear cover link",
+    "invalid": "Use an https link to an image on an allowed host."
   },
   "list": {
     "label": "Paths",

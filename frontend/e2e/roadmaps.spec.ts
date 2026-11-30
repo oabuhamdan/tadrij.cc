@@ -226,7 +226,10 @@ test("on a phone the drawing stacks above the text and nothing scrolls sideways"
   await page.goto("/roadmaps");
   const web = card(page, copy.web);
   await expect(web).toBeVisible();
-  const art = await web.locator("svg[viewBox='0 0 300 160']").boundingBox();
+  const image = web.locator("img");
+  await expect(image).toHaveAttribute("alt", "");
+  await expect(image).toHaveAttribute("loading", "lazy");
+  const art = await web.locator("img, svg[viewBox='0 0 300 160']").first().boundingBox();
   const title = await web.getByRole("heading").boundingBox();
   expect(art && title && art.y + art.height <= title.y).toBe(true);
   await expectNoHorizontalScroll(page);

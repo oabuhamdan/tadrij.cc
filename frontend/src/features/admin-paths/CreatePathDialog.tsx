@@ -3,9 +3,10 @@ import { useState, type SubmitEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, errorKey } from "../../api/ApiError";
 import { Alert, Button, Field, Modal, useToast } from "../../design-system";
-import { COVER_KINDS, createBody, createProblems, EMPTY_CREATE, SUMMARY_MAX, TITLE_MAX, type CreateField, type CreateProblems, type CreateValues } from "./createForm";
+import { createBody, createProblems, EMPTY_CREATE, SUMMARY_MAX, TITLE_MAX, type CreateField, type CreateProblems, type CreateValues } from "./createForm";
 import styles from "./PathSettingsDialog.module.css";
 import { FieldSelect } from "../admin-fields/FieldSelect";
+import { CoverInput } from "./CoverInput";
 import { useCreatePath } from "./useCreatePath";
 
 interface Props {
@@ -25,12 +26,14 @@ export function CreatePathDialog({ open, onClose, onCreated }: Props) {
   );
 }
 
+/** `invalid` for the cover reads "invalid_url" text. */
 const SERVER_FIELDS: Record<string, CreateField> = {
   "title.ar": "titleAr",
   "title.en": "titleEn",
   "summary.ar": "summaryAr",
   "summary.en": "summaryEn",
   field: "field",
+  cover_url: "cover",
 };
 
 function CreateForm({ onClose, onCreated }: Omit<Props, "open">) {
@@ -95,11 +98,7 @@ function CreateForm({ onClose, onCreated }: Omit<Props, "open">) {
       {field("summaryAr", t("create.summaryAr"), SUMMARY_MAX, "rtl", true)}
       {field("summaryEn", t("create.summaryEn"), SUMMARY_MAX, "ltr", true)}
       <FieldSelect id="create-field" value={values.field} error={fieldText} onChange={(slug) => { set("field", slug); }} />
-      <Field as="select" label={t("create.cover")} value={values.cover} onChange={(event) => { set("cover", event.target.value as CreateValues["cover"]); }}>
-        {COVER_KINDS.map((kind) => (
-          <option key={kind} value={kind}>{t(`cover.${kind}`)}</option>
-        ))}
-      </Field>
+      <CoverInput value={values.cover} error={shown.cover ? t("cover.invalid") : undefined} onChange={(link) => { set("cover", link); }} />
       {generic ? <Alert tone="error" title={generic} /> : null}
       <div className={styles.actions}>
         <Button type="submit" size="md" aria-busy={create.isPending}>

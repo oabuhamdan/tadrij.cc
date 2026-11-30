@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatDayMonthYear, intlLocale } from "../../clock/format";
 import { toDate } from "../../clock/clockSource";
-import { Button, ButtonLink } from "../../design-system";
+import { Button, ButtonLink, Thumb } from "../../design-system";
 import { useLanguage } from "../../i18n/useLanguage";
 import styles from "./PathCard.module.css";
 import { PathSettingsDialog } from "./PathSettingsDialog";
@@ -59,6 +59,9 @@ export function PathCard({ path, focused }: Props) {
 
   return (
     <article ref={card} tabIndex={-1} aria-label={title} className={`${styles.card} ${path.status === "draft" ? styles.draft : ""}`}>
+      <div className={styles.cover}>
+        <Thumb coverUrl={path.cover_url} height={96} decorative />
+      </div>
       <div className={styles.head}>
         <strong dir="auto" className={styles.name}>
           {title}

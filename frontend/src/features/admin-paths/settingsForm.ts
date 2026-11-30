@@ -1,4 +1,5 @@
 /** The settings dialog's form as plain logic: starting values, the fields that changed, and the checks the server also makes. */
+import { coverProblem } from "./createForm";
 import type { PathAction } from "./pathRow";
 import type { PathChanges } from "./useUpdatePath";
 import type { AdminPath, PathStatus } from "./useAdminPaths";
@@ -11,6 +12,8 @@ export interface SettingsValues {
   backup: string;
   /** The slug of the chosen field. */
   field: string;
+  /** The cover image link; empty means the neutral placeholder. */
+  cover: string;
   status: PathStatus;
   audience: string;
   essentials: string;
@@ -19,7 +22,7 @@ export interface SettingsValues {
   reviewedOn: string;
 }
 
-export type SettingsField = "owner" | "backup" | "field" | "audience" | "hours" | "reviewedOn";
+export type SettingsField = "owner" | "backup" | "field" | "cover" | "audience" | "hours" | "reviewedOn";
 
 /** A field's problem, as a key under `settings.problem.*`. */
 export type SettingsProblems = Partial<Record<SettingsField, string>>;
@@ -32,6 +35,7 @@ export function valuesOf(row: AdminPath, action: PathAction, today: string): Set
     owner: row.owner?.slug ?? "",
     backup: row.backup_owner?.slug ?? "",
     field: row.field.slug,
+    cover: row.cover_url ?? "",
     status: row.status,
     audience: row.audience ?? "",
     essentials: text(row.hours?.essentials),
@@ -58,6 +62,8 @@ const hoursBlank = (values: SettingsValues): boolean => [values.essentials, valu
 export function problemsOf(row: AdminPath, values: SettingsValues, today: string): SettingsProblems {
   const problems: SettingsProblems = {};
   if (values.field === "") problems.field = "missing";
+  const cover = coverProblem(values.cover);
+  if (cover) problems.cover = cover;
   if (values.backup !== "" && values.owner === "") problems.backup = "backupWithoutOwner";
   else if (values.backup !== "" && values.backup === values.owner) problems.backup = "backupSameAsOwner";
   const hours = hoursOf(values);
@@ -78,6 +84,7 @@ export function changesOf(row: AdminPath, values: SettingsValues): PathChanges {
   if (values.owner !== (row.owner?.slug ?? "")) changes.owner = values.owner === "" ? null : values.owner;
   if (values.backup !== (row.backup_owner?.slug ?? "")) changes.backup_owner = values.backup === "" ? null : values.backup;
   if (values.field !== row.field.slug) changes.field = values.field;
+  if (values.cover.trim() !== (row.cover_url ?? "")) changes.cover_url = values.cover.trim() === "" ? null : values.cover.trim();
   if (values.status !== row.status) changes.status = values.status;
   if (values.audience !== "" && values.audience !== (row.audience ?? "")) {
     changes.audience = values.audience as NonNullable<AdminPath["audience"]>;

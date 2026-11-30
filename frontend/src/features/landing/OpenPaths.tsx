@@ -56,7 +56,7 @@ function OpenPathCard({ path }: { path: PathCardData }) {
   return (
     <Card to={roadmapPath(path.slug)} radius="card-lg" className={styles.card}>
       <div className={styles.cover}>
-        <Thumb kind={path.cover_kind} height={210} decorative />
+        <Thumb coverUrl={path.cover_url} height={210} decorative />
         {path.audience ? (
           <span className={styles.tag}>
             <Tag tone="level">{t(`audience.${path.audience}`)}</Tag>
