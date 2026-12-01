@@ -3,6 +3,7 @@
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app.fields import sample_hvac
 from app.roadmap_map.level_samples import (
     DETAILED,
     LEVEL_COUNTS,
@@ -23,13 +24,19 @@ from app.roadmaps.models import Path, Topic
 
 def seed_levels(session: Session) -> None:
     """Upsert each sample topic's levels on `(topic, depth)` and their children by position."""
-    for (path_slug, topic_slug), count in LEVEL_COUNTS.items():
+    counts = LEVEL_COUNTS | {
+        (sample_hvac.PATH_SLUG, slug): len(levels) for slug, levels in sample_hvac.LEVELS.items()
+    }
+    detailed = DETAILED | {
+        (sample_hvac.PATH_SLUG, slug): levels for slug, levels in sample_hvac.LEVELS.items()
+    }
+    for (path_slug, topic_slug), count in counts.items():
         topic = session.scalars(
             select(Topic)
             .join(Path, Path.id == Topic.path_id)
             .where(Path.slug == path_slug, Topic.slug == topic_slug)
         ).one()
-        levels = DETAILED.get((path_slug, topic_slug)) or placeholder_levels(
+        levels = detailed.get((path_slug, topic_slug)) or placeholder_levels(
             topic_slug, (topic.title_ar, topic.title_en), count
         )
         for depth, sample in enumerate(levels, start=1):

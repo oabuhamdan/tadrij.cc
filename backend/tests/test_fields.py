@@ -85,7 +85,7 @@ def test_the_public_list_has_the_three_seeded_fields_with_visible_path_counts(
         {
             "slug": "mechanical-engineering",
             "name": {"ar": "الهندسة الميكانيكية", "en": "Mechanical engineering"},
-            "path_count": 0,
+            "path_count": 1,
         },
     ]
 
@@ -109,9 +109,9 @@ def test_a_draft_path_is_not_counted_publicly_but_is_counted_for_admins(
         )
     )
     db_session.flush()
-    assert client.get(FIELDS).json()["items"][2]["path_count"] == 0
+    assert client.get(FIELDS).json()["items"][2]["path_count"] == 1
     row = admin.get(ADMIN_FIELDS).json()["items"][2]
-    assert (row["path_count"], row["draft_path_count"], row["trainer_count"]) == (0, 1, 0)
+    assert (row["path_count"], row["draft_path_count"], row["trainer_count"]) == (1, 1, 1)
 
 
 @pytest.mark.parametrize("query", ["limit=0", "limit=101", "offset=-1"])
@@ -132,7 +132,7 @@ def test_the_admin_list_adds_trainer_and_draft_counts(admin: TestClient) -> None
     items = admin.get(ADMIN_FIELDS).json()["items"]
     assert [
         (i["slug"], i["path_count"], i["draft_path_count"], i["trainer_count"]) for i in items
-    ] == [("software", 2, 0, 3), ("data", 1, 0, 3), ("mechanical-engineering", 0, 0, 0)]
+    ] == [("software", 2, 0, 3), ("data", 1, 0, 3), ("mechanical-engineering", 1, 0, 1)]
 
 
 def test_list_statement_counts_do_not_grow_with_fields(
@@ -229,11 +229,29 @@ def test_an_unknown_or_malformed_slug_is_404(admin: TestClient, slug: str) -> No
         assert call.status_code == 404 and call.json()["code"] == "field_not_found"
 
 
+def _unused_field(db_session: Session) -> str:
+    """Add a field no path or trainer uses (the seeded three all have both) and return its slug."""
+    now = clock.now()
+    db_session.add(
+        Field(
+            slug="unused",
+            name_ar="ع",
+            name_en="Unused",
+            display_order=9,
+            created_at=now,
+            updated_at=now,
+        )
+    )
+    db_session.flush()
+    return "unused"
+
+
 def test_an_unused_field_is_deleted(admin: TestClient, db_session: Session) -> None:
-    response = admin.delete(f"{ADMIN_FIELDS}/mechanical-engineering")
+    slug = _unused_field(db_session)
+    response = admin.delete(f"{ADMIN_FIELDS}/{slug}")
     assert response.status_code == 204 and response.content == b""
-    assert "mechanical-engineering" not in _slugs(admin, FIELDS)
-    assert db_session.scalar(select(func.count()).select_from(Field)) == 2
+    assert slug not in _slugs(admin, FIELDS)
+    assert db_session.scalar(select(func.count()).select_from(Field)) == 3
 
 
 def test_a_field_in_use_is_refused_naming_what_uses_it(admin: TestClient) -> None:
@@ -248,6 +266,7 @@ def test_a_field_in_use_is_refused_naming_what_uses_it(admin: TestClient) -> Non
 def test_a_field_used_only_by_a_draft_path_is_still_in_use(
     admin: TestClient, db_session: Session
 ) -> None:
+    slug = _unused_field(db_session)
     now = clock.now()
     db_session.add(
         Path(
@@ -258,13 +277,13 @@ def test_a_field_used_only_by_a_draft_path_is_still_in_use(
             summary_en="S",
             status="draft",
             cover_url=None,
-            field_id=field_id(db_session, "mechanical-engineering"),
+            field_id=field_id(db_session, slug),
             created_at=now,
             updated_at=now,
         )
     )
     db_session.flush()
-    response = admin.delete(f"{ADMIN_FIELDS}/mechanical-engineering")
+    response = admin.delete(f"{ADMIN_FIELDS}/{slug}")
     assert response.status_code == 409 and response.json()["fields"] == {"paths": "1"}
 
 

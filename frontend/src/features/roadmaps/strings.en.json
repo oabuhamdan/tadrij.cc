@@ -13,6 +13,7 @@
   "hours_one": "hour at {{depth}}",
   "hours_other": "hours at {{depth}}",
   "curatedBy": "Curated by <owner>{{name}}</owner>",
+  "inField": "In {{field}}",
   "openMap": "Open the map",
   "notifyMe": "Notify me when it opens",
   "linkPath": ": {{title}}",

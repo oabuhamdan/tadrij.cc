@@ -6,6 +6,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.core import clock
+from app.fields import sample_hvac
 from app.fields.models import Field
 from app.trainers.models import Trainer, TrainerExpertise, TrainerLink
 
@@ -101,6 +102,7 @@ SAMPLE_TRAINERS = (
         "data",
         (("Power BI", "Power BI"),),
     ),
+    SampleTrainer(*sample_hvac.TRAINER),  # the non-tech sample (Decision "Any field")
 )
 
 

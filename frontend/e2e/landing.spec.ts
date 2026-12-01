@@ -5,15 +5,15 @@ import { expect, expectNoSeriousA11yViolations, test } from "./fixtures";
 
 const COPY = {
   ar: {
-    title: "مسار: تعلّم التقنية بخريطة واضحة",
+    title: "مسار: تعلّم أي شيء بخريطة واضحة",
     start: "ابدأ مسارك مجاناً",
     panel: "افتح لوحتي",
     map: "شاهد خريطة تطوير الويب",
-    who: "يرسمها مدرّبان عبر مساران مفتوحان",
+    who: "يرسمها 3 مدرّبين عبر 3 مسارات مفتوحة",
     stripLabels: [
-      "مساران مفتوحان",
+      "مسارات مفتوحة",
       "محطة على الخرائط",
-      "مدرّبان يرعيان المسارات",
+      "مدرّبون يرعون المسارات",
     ],
     pathsHeading: "مساران مفتوحان الآن",
     all: "كل المسارات",
@@ -28,11 +28,11 @@ const COPY = {
     retry: "أعد المحاولة",
   },
   en: {
-    title: "Masar: learn tech with a clear map",
+    title: "Masar: learn anything with a clear map",
     start: "Start your path for free",
     panel: "Open my panel",
     map: "See the Web Development map",
-    who: "Drawn by 2 trainers across 2 open paths",
+    who: "Drawn by 3 trainers across 3 open paths",
     stripLabels: ["Open paths", "Stops mapped", "Trainers curating"],
     pathsHeading: "Paths open now",
     all: "All roadmaps",
@@ -116,7 +116,7 @@ test("a visitor sees the headline, actions, real numbers and open paths", async 
     await expect(strip.getByRole("listitem").nth(index)).toContainText(label);
   }
   const values = strip.getByTestId("landing-stat-animated");
-  await expect(values).toHaveText(["2", "14", "2"]);
+  await expect(values).toHaveText(["3", "18", "3"]);
 
   const section = page.getByRole("region", { name: copy.pathsHeading });
   await expect(section.getByRole("listitem")).toHaveCount(2);
@@ -233,9 +233,9 @@ test.describe("reduced motion", () => {
   test("shows the numbers and the still hiker at once", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByTestId("landing-stat-animated")).toHaveText([
-      "2",
-      "14",
-      "2",
+      "3",
+      "18",
+      "3",
     ]);
   });
 });

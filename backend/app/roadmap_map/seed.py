@@ -10,6 +10,7 @@ from datetime import date
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app.fields import sample_hvac
 from app.roadmap_map.level_seed import seed_levels
 from app.roadmap_map.models import PathLink, PathProfile, TopicLink, TopicProfile
 from app.roadmaps.models import Path, Topic
@@ -254,7 +255,13 @@ DATA = MapSeed(
     ),
 )
 
-MAPS = {"web-development": WEB, "data-analysis": DATA}
+HVAC = MapSeed(
+    date(*sample_hvac.LAST_REVIEWED),
+    (),
+    tuple(Node(*node) for node in sample_hvac.NODES),
+)
+
+MAPS = {"web-development": WEB, "data-analysis": DATA, sample_hvac.PATH_SLUG: HVAC}
 
 
 def seed(session: Session) -> None:

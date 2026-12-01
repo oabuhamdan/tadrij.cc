@@ -36,3 +36,10 @@ Admin-managed subject areas (a Field, ADR 0010) that group paths and trainers. R
 - Seed (`seed.py`): `software`, `data`, `mechanical-engineering`, upserted on `slug`; runs before the
   `trainers` and `roadmaps` seeds.
 - Logs `admin.field_created|updated|deleted` carry ids and field names only.
+
+## Sample data
+
+`seed.py` seeds the three fields. `sample_hvac.py` holds the non-tech sample (Decision "Any field"):
+trainer `rami-zayed`, live path `hvac-basics` in `mechanical-engineering` (4 stops, one fork, one
+milestone, levels for the first two stops). The `trainers`, `roadmaps` and `roadmap_map` seeds
+build their own sample types from its tuples, so every seed stays idempotent.

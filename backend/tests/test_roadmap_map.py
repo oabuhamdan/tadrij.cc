@@ -71,7 +71,7 @@ def test_the_data_map_has_seven_nodes(client: TestClient) -> None:
 def test_the_seeded_trail_stays_inside_one_path_and_has_no_cycle(db_session: Session) -> None:
     topics = {t.id: t for t in db_session.scalars(select(Topic))}
     links = db_session.scalars(select(TopicLink)).all()
-    assert len(links) == 11 + 7
+    assert len(links) == 11 + 7 + 6
     after: dict[int, list[int]] = {}
     for link in links:
         assert topics[link.topic_id].path_id == topics[link.after_topic_id].path_id

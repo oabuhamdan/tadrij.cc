@@ -10,10 +10,12 @@ const COPY = {
     mastery: "الإتقان",
     web: "تطوير الويب",
     data: "تحليل البيانات",
+    hvac: "أنظمة التكييف والتبريد",
     mobile: "تطوير تطبيقات الجوال",
     filter: "المجال",
     all: "الكل",
     fieldData: "البيانات",
+    fieldMechanical: "الهندسة الميكانيكية",
     fieldSoftware: "تطوير البرمجيات",
     emptyField: "لا توجد مسارات في هذا المجال بعد",
     showAll: "اعرض الكل",
@@ -38,10 +40,12 @@ const COPY = {
     mastery: "Mastery",
     web: "Web Development",
     data: "Data Analysis",
+    hvac: "HVAC Systems",
     mobile: "Mobile App Development",
     filter: "Field",
     all: "All",
     fieldData: "Data",
+    fieldMechanical: "Mechanical engineering",
     fieldSoftware: "Software development",
     emptyField: "No paths in this field yet",
     showAll: "Show all",
@@ -78,7 +82,7 @@ async function expectNoHorizontalScroll(page: Page): Promise<void> {
   expect(overflow, "no horizontal scroll").toBeLessThanOrEqual(0);
 }
 
-test("the seeded catalogue shows three cards with Essentials hours and a working map link", async ({
+test("the seeded catalogue shows four cards with Essentials hours and a working map link", async ({
   page,
   lang,
 }) => {
@@ -98,6 +102,7 @@ test("the seeded catalogue shows three cards with Essentials hours and a working
   await expect(page.getByRole("heading", { level: 2 })).toHaveText([
     copy.web,
     copy.data,
+    copy.hvac,
     copy.mobile,
   ]);
 
@@ -164,7 +169,7 @@ test("field chips filter the cards, keep ?field= with ?depth= and an unknown fie
   const chip = (name: string) =>
     group.getByRole("button", { name, exact: true });
   await expect(chip(copy.all)).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("article")).toHaveCount(3);
+  await expect(page.getByRole("article")).toHaveCount(4);
 
   await chip(copy.fieldData).click();
   await expect(page).toHaveURL(/field=data/);
@@ -179,10 +184,14 @@ test("field chips filter the cards, keep ?field= with ?depth= and an unknown fie
   await chip(copy.fieldSoftware).click();
   await expect(page.getByRole("article")).toHaveCount(2);
   await expect(card(page, copy.mobile)).toBeVisible();
+  await chip(copy.fieldMechanical).click();
+  await expect(page).toHaveURL(/field=mechanical-engineering/);
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await expect(card(page, copy.hvac)).toBeVisible();
   await expectNoSeriousA11yViolations(page);
 
   await page.goto("/roadmaps?field=bogus");
-  await expect(page.getByRole("article")).toHaveCount(3);
+  await expect(page.getByRole("article")).toHaveCount(4);
   await expect(chip(copy.all)).toHaveAttribute("aria-pressed", "true");
 });
 
@@ -205,7 +214,7 @@ test("a field without visible paths shows the filtered empty state with Show all
   await page.getByRole("button", { name: copy.showAll }).click();
   await expect(page).not.toHaveURL(/field=/);
   await expect(page).toHaveURL(/depth=practitioner/);
-  await expect(page.getByRole("article")).toHaveCount(3);
+  await expect(page.getByRole("article")).toHaveCount(4);
 });
 
 test.describe("failing API", () => {
@@ -279,6 +288,8 @@ test.describe("failing API", () => {
     await expect(page.getByRole("heading", { level: 2 })).toHaveCount(2);
     await page.getByRole("button", { name: copy.more }).click();
     await expect(page.getByRole("heading", { level: 2 })).toHaveCount(3);
+    await page.getByRole("button", { name: copy.more }).click();
+    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(4);
     await expect(page.getByRole("button", { name: copy.more })).toHaveCount(0);
   });
 });
@@ -386,7 +397,7 @@ test("the coming-soon card shows no stops and a live card without steps no toggl
   });
   await page.goto("/roadmaps");
   await expect(card(page, copy.web)).toBeVisible();
-  await expect(page.getByRole("button", { name: stops.show })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: stops.show })).toHaveCount(2);
   await expect(card(page, copy.mobile).getByRole("button")).toHaveCount(0);
   await expect(
     card(page, copy.mobile).getByText(stops.label, { exact: true }),

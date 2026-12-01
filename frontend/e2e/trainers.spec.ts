@@ -8,6 +8,9 @@ const COPY = {
     filter: "المجال",
     data: "البيانات",
     software: "تطوير البرمجيات",
+    mechanical: "الهندسة الميكانيكية",
+    rami: "رامي زايد",
+    ramiBadge: "مالك مسار · أنظمة التكييف والتبريد",
     all: "الكل",
     layla: "ليلى حدّاد",
     sara: "سارة منصور",
@@ -23,6 +26,9 @@ const COPY = {
     filter: "Field",
     data: "Data",
     software: "Software development",
+    mechanical: "Mechanical engineering",
+    rami: "Rami Zayed",
+    ramiBadge: "Path owner · HVAC Systems",
     all: "All",
     layla: "Layla Haddad",
     sara: "Sara Mansour",
@@ -34,7 +40,7 @@ const COPY = {
   },
 } as const;
 
-test("the directory lists six trainers with the owner badge and opens a profile link", async ({
+test("the directory lists seven trainers with the owner badge and opens a profile link", async ({
   page,
   lang,
 }) => {
@@ -53,7 +59,7 @@ test("the directory lists six trainers with the owner badge and opens a profile 
   ).toHaveAttribute("href", "/trainers");
   await expect(
     page.getByRole("list", { name: copy.heading }).getByRole("link"),
-  ).toHaveCount(6);
+  ).toHaveCount(7);
   const layla = page.getByRole("link", { name: new RegExp(copy.layla) });
   await expect(layla).toHaveAttribute("href", "/trainers/layla-haddad");
   await expect(layla.getByText(copy.badge)).toBeVisible();
@@ -75,6 +81,7 @@ test("choosing a field filters the cards, keeps the URL and falls back to All", 
     };
   const dataCount = (await apiTrainers("field=data&limit=100")).items.length;
   const total = (await apiTrainers("limit=100")).items.length;
+  const softwareCount = (await apiTrainers("field=software&limit=100")).items.length;
   expect(dataCount).toBeGreaterThan(0);
   expect(dataCount).toBeLessThan(total);
 
@@ -101,7 +108,12 @@ test("choosing a field filters the cards, keeps the URL and falls back to All", 
   await expect(cards).toHaveCount(dataCount);
   await group.getByRole("button", { name: copy.software, exact: true }).click();
   await expect(page).toHaveURL(/field=software/);
-  await expect(cards).toHaveCount(total - dataCount);
+  await expect(cards).toHaveCount(softwareCount);
+  await group.getByRole("button", { name: copy.mechanical, exact: true }).click();
+  await expect(page).toHaveURL(/field=mechanical-engineering/);
+  await expect(cards).toHaveCount(1);
+  const rami = page.getByRole("link", { name: new RegExp(copy.rami) });
+  await expect(rami.getByText(copy.ramiBadge)).toBeVisible();
   await page.goto("/trainers?field=bogus");
   await expect(cards).toHaveCount(total);
   await expect(

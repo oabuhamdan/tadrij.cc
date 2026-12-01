@@ -6,6 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core import clock
+from app.fields import sample_hvac
 from app.fields.models import Field
 from app.roadmaps.models import Path, Topic
 from app.trainers.models import Trainer
@@ -75,6 +76,7 @@ SAMPLE_PATHS = (
         None,
         3,
     ),
+    SamplePath(*sample_hvac.PATH),  # the non-tech sample (Decision "Any field")
 )
 
 
@@ -131,6 +133,7 @@ SAMPLE_TOPICS: dict[str, tuple[SampleTopic, ...]] = {
         _t("power-bi", "Power BI", "Power BI", 4, 1),
         _t("statistics", "الإحصاء", "Statistics", 4, 2),
     ),
+    sample_hvac.PATH_SLUG: tuple(_t(*topic) for topic in sample_hvac.TOPICS),
 }
 
 

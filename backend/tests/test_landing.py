@@ -8,11 +8,11 @@ from app.core.app_factory import create_app
 from tests.conftest import make_settings, with_csrf
 from tests.test_roadmaps import _count_statements, _insert_path, _insert_topic
 
-SEEDED = {"live_paths": 2, "stops": 14, "trainers": 2}
+SEEDED = {"live_paths": 3, "stops": 18, "trainers": 3}
 
 
 def test_signed_out_visitor_gets_the_seeded_counts_uncached(client: TestClient) -> None:
-    """2 live paths, 14 stops (9+5), 2 trainers; coming-soon mobile adds nothing."""
+    """3 live paths, 18 stops (9+5+4), 3 trainers; coming-soon mobile adds nothing."""
     response = client.get("/api/landing/stats")
     assert response.status_code == 200
     assert response.json() == SEEDED
@@ -39,7 +39,7 @@ def test_fork_and_milestone_topics_do_not_count_as_stops(
 ) -> None:
     _insert_topic(db_session, "web-development", slug="a-fork", kind="fork")
     _insert_topic(db_session, "web-development", slug="a-milestone", kind="milestone", step=51)
-    assert client.get("/api/landing/stats").json()["stops"] == 14
+    assert client.get("/api/landing/stats").json()["stops"] == 18
 
 
 def test_a_second_live_path_of_the_same_trainer_counts_one_trainer(
@@ -48,9 +48,9 @@ def test_a_second_live_path_of_the_same_trainer_counts_one_trainer(
     _insert_path(db_session, slug="another-live")
     _insert_topic(db_session, "another-live", slug="stop")
     assert client.get("/api/landing/stats").json() == {
-        "live_paths": 3,
-        "stops": 15,
-        "trainers": 2,
+        "live_paths": 4,
+        "stops": 19,
+        "trainers": 3,
     }
 
 

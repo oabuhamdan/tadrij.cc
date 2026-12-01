@@ -20,6 +20,7 @@ export function PathCard({ path, depth }: PathCardProps) {
   const { lang } = useLanguage();
   const title = useLocalized(path.title);
   const summary = useLocalized(path.summary);
+  const fieldName = useLocalized(path.field.name);
   const ownerName = useLocalized(path.owner?.name ?? { ar: "", en: "" });
   const live = path.status === "live";
   const number = new Intl.NumberFormat(lang, { numberingSystem: "latn" });
@@ -41,6 +42,7 @@ export function PathCard({ path, depth }: PathCardProps) {
         <p className={styles.summary}>{summary}</p>
         {live ? (
           <div className={styles.facts}>
+            <span className={styles.field}>{t("roadmaps:inField", { field: fieldName })}</span>
             {hours !== undefined ? (
               <span className={styles.fact}>
                 <strong className={styles.number}>{number.format(hours)}</strong>

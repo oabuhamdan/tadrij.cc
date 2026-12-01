@@ -1,7 +1,7 @@
 {
-  "pageTitle": "Masar: learn tech with a clear map",
+  "pageTitle": "Masar: learn anything with a clear map",
   "hero": {
-    "title": "Learn tech with a clear map, one step at a time",
+    "title": "Learn any subject with a clear map, one step at a time",
     "intro": "Pick your destination, choose how deep you want to go, and learn from real trainers who draw the way and review your projects. Everything is open to browse without an account.",
     "start": "Start your path for free",
     "openPanel": "Open my panel",
@@ -15,7 +15,7 @@
     "openPaths_other": "{{count}} open paths"
   },
   "art": {
-    "finished": { "title": "Finished JavaScript basics", "sub": "Next topic unlocked: Git" },
+    "finished": { "title": "Finished a topic", "sub": "Next topic unlocked" },
     "live": { "title": "Live sessions with real trainers", "sub": "Join from your panel" },
     "depth": { "label": "Your depth: Practitioner" }
   },

@@ -24,6 +24,7 @@ ALL_SLUGS = [
     "yousef-ali",
     "reem-zoubi",
     "khaled-nasser",
+    "rami-zayed",
 ]
 
 LIVE_FIELDS: dict[str, Any] = {
@@ -59,11 +60,11 @@ def _new_trainer(session: Session, **overrides: Any) -> Trainer:
     return trainer
 
 
-def test_the_directory_lists_the_six_trainers_signed_out(client: TestClient) -> None:
+def test_the_directory_lists_the_seven_trainers_signed_out(client: TestClient) -> None:
     response = client.get("/api/trainers")
     assert response.status_code == 200
     body = response.json()
-    assert body["total"] == 6
+    assert body["total"] == 7
     assert _slugs(client) == ALL_SLUGS
     layla = body["items"][0]
     assert layla == {
@@ -92,7 +93,7 @@ def test_the_directory_lists_the_six_trainers_signed_out(client: TestClient) -> 
     [
         ("software", ["layla-haddad", "omar-khatib", "yousef-ali"]),
         ("data", ["sara-mansour", "reem-zoubi", "khaled-nasser"]),
-        ("mechanical-engineering", []),
+        ("mechanical-engineering", ["rami-zayed"]),
         ("no-such-field", []),
     ],
 )
@@ -124,7 +125,7 @@ def test_a_bad_query_is_a_validation_error_in_the_envelope(client: TestClient, q
 
 def test_the_page_limits_accept_their_boundaries(client: TestClient) -> None:
     assert len(_slugs(client, "?limit=1")) == 1
-    assert len(_slugs(client, "?limit=100")) == 6
+    assert len(_slugs(client, "?limit=100")) == 7
     assert _slugs(client, "?limit=2&offset=2") == ["omar-khatib", "yousef-ali"]
 
 
@@ -178,7 +179,7 @@ def test_an_invalid_stored_photo_is_null_and_logged_by_slug_only(
     with caplog.at_level(logging.WARNING):
         body = client.get("/api/trainers").json()
     assert body["items"][0]["photo_url"] is None
-    assert len(body["items"]) == 6
+    assert len(body["items"]) == 7
     assert "trainer layla-haddad" in caplog.text
     assert "evil.example" not in caplog.text
 
@@ -198,13 +199,13 @@ def _count_statements(engine: Engine) -> Iterator[list[str]]:
         event.remove(engine, "before_cursor_execute", record)
 
 
-def test_the_statement_count_is_the_same_for_one_and_six_trainers(
+def test_the_statement_count_is_the_same_for_one_and_seven_trainers(
     client: TestClient, engine: Engine
 ) -> None:
     with _count_statements(engine) as one:
         assert len(client.get("/api/trainers?limit=1").json()["items"]) == 1
     with _count_statements(engine) as six:
-        assert len(client.get("/api/trainers").json()["items"]) == 6
+        assert len(client.get("/api/trainers").json()["items"]) == 7
     assert len(six) == len(one)
 
 
@@ -224,7 +225,7 @@ def test_seeding_twice_changes_nothing(db_session: Session) -> None:
         step.run(db_session)
     db_session.flush()
     assert snapshot() == before
-    assert len(before) == 6 + 12 + 2
+    assert len(before) == 7 + 14 + 2
 
 
 @pytest.mark.parametrize(

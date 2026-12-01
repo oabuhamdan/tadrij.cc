@@ -6,10 +6,10 @@
   },
   "type": {
     "title": "Type",
-    "display": "Learn tech with a clear map",
+    "display": "Learn any subject with a clear map",
     "h2": "One depth does not fit everyone",
-    "h3": "JavaScript essentials",
-    "body": "Learn React step by step, then push your project to GitHub. Latin terms and numbers take IBM Plex Sans.",
+    "h3": "Essentials of the subject",
+    "body": "Learn one topic at a time, then apply it in a small project. Latin terms and numbers take IBM Plex Sans.",
     "small": "Small text: 14px"
   },
   "buttons": {
@@ -33,8 +33,8 @@
   },
   "cards": {
     "title": "Cards",
-    "linkTitle": "Web development",
-    "linkBody": "From your first line of HTML to your first job.",
+    "linkTitle": "Learning path",
+    "linkBody": "From your first step to your first result.",
     "plainTitle": "A card that lifts",
     "plainBody": "Hover it: it rises 4px, unless you asked for reduced motion."
   },

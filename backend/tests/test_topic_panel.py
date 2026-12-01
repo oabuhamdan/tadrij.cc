@@ -103,7 +103,7 @@ def test_seeded_levels_match_the_design_and_have_no_live_sessions(db_session: Se
     ):
         counts[topic] = count
     total = db_session.scalars(select(TopicLevel.id)).all()
-    assert len(total) == 3 + 3 + 1 + 2 + 3 + 1 + 2 + 2 + 1 + 3 + 3 + 2 + 2 + 2
+    assert len(total) == 3 + 3 + 1 + 2 + 3 + 1 + 2 + 2 + 1 + 3 + 3 + 2 + 2 + 2 + 3 + 3
     assert not db_session.scalars(
         select(Resource.id).where(Resource.kind.not_in(["video", "article", "book", "project"]))
     ).all()

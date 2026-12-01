@@ -204,11 +204,11 @@ def test_profile_options_are_unlinked_profiles_paginated(
     response = admin.get(PROFILES)
     assert response.status_code == 200
     page = response.json()
-    assert [item["slug"] for item in page["items"]] == ["yousef-ali", "reem-zoubi"]
-    assert page["total"] == 2 and set(page["items"][0]) == {"slug", "name"}
+    assert [item["slug"] for item in page["items"]] == ["yousef-ali", "reem-zoubi", "rami-zayed"]
+    assert page["total"] == 3 and set(page["items"][0]) == {"slug", "name"}
     second = admin.get(PROFILES, params={"limit": 1, "offset": 1}).json()
     assert [item["slug"] for item in second["items"]] == ["reem-zoubi"]
-    assert second["total"] == 2
+    assert second["total"] == 3
     for params in ({"limit": 0}, {"limit": 101}, {"offset": 10001}):
         assert admin.get(PROFILES, params=params).status_code == 422
 

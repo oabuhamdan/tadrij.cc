@@ -304,7 +304,10 @@ test.describe("server field errors", () => {
     const copy = COPY[lang];
     await signInAsAdmin(page);
     const fields = await adminFields(page);
-    const target = fields[fields.length - 1] as FieldRow;
+    // A seeded field, never one another journey creates and deletes at the same time.
+    const target = fields.find(
+      (row) => row.slug === "mechanical-engineering",
+    ) as FieldRow;
     let created: Record<string, unknown> | null = null;
     let patched: Record<string, unknown> | null = null;
     await page.route("**/api/admin/paths", (route) => {
