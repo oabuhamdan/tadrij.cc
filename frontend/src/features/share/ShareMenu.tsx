@@ -6,6 +6,7 @@
  */
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { trackEvent } from "../analytics/tag";
 import { LINK_CHANNELS, shareLink, taggedAddress } from "./shareUrls";
 import styles from "./ShareMenu.module.css";
 import { useCopy } from "./useCopy";
@@ -108,6 +109,7 @@ export function ShareMenu({ address, text, subject }: ShareMenuProps) {
 
   const shareNatively = () => {
     close();
+    trackEvent({ name: "share", channel: "native" });
     buttonRef.current?.focus();
     navigator.share({ title: text, text, url: taggedAddress(address, "native") }).catch(() => undefined);
   };
@@ -145,7 +147,10 @@ export function ShareMenu({ address, text, subject }: ShareMenuProps) {
               role="menuitem"
               tabIndex={-1}
               className={styles.item}
-              onClick={() => void copy(taggedAddress(address, "copy"))}
+              onClick={() => {
+                trackEvent({ name: "share", channel: "copy" });
+                void copy(taggedAddress(address, "copy"));
+              }}
             >
               {t("copy")}
             </button>
@@ -158,7 +163,10 @@ export function ShareMenu({ address, text, subject }: ShareMenuProps) {
                 href={shareLink({ address, text, channel })}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={close}
+                onClick={() => {
+                  trackEvent({ name: "share", channel });
+                  close();
+                }}
               >
                 {t(`channel.${channel}`)}
                 <span className="visually-hidden"> {t("newTab")}</span>

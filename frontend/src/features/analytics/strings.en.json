@@ -1,0 +1,8 @@
+{
+  "title": "Cookies and analytics",
+  "body": "Google's script loads only after you accept; if you decline, nothing is requested from Google. With your permission we use Google Analytics to count visits and a few actions such as signing up, starting a path and sharing. We never send your name, email or account. You can change your mind at any time from Cookie settings in the footer.",
+  "privacy": "Read the Privacy page",
+  "accept": "Accept analytics",
+  "decline": "Decline",
+  "cookieSettings": "Cookie settings"
+}

@@ -1,0 +1,45 @@
+/* No design exists for the banner: mist ground, tokens only, in the flow above the header. */
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-block: 14px;
+  padding-inline: var(--gutter);
+  border-block-end: 1px solid var(--color-neutral-300);
+  background: var(--color-mist);
+  color: var(--color-text);
+}
+
+.banner:focus {
+  outline: 3px solid var(--color-brand);
+  outline-offset: -3px;
+}
+
+.text {
+  flex: 1 1 320px;
+  max-inline-size: 760px;
+}
+
+.title {
+  margin: 0 0 4px;
+  font-weight: var(--font-weight-bold);
+}
+
+.body {
+  margin: 0;
+  line-height: 1.7;
+}
+
+.body a {
+  color: var(--color-brand-deep);
+  text-decoration: underline;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 10px;
+}

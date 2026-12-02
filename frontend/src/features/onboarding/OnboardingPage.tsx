@@ -18,6 +18,7 @@ import {
 } from "../../app/shell";
 import { ApiError } from "../../api/ApiError";
 import { Alert, Button, ButtonLink, LoadingState } from "../../design-system";
+import { trackEvent } from "../analytics/tag";
 import { withNext } from "../auth/safeNext";
 import { parseCarriedRoute } from "./carriedRoute";
 import { DepthStep } from "./DepthStep";
@@ -175,7 +176,13 @@ function Flow({
       </Button>
     </>
   ) : (
-    <ButtonLink to={PANEL_PATHS.student.roadmap} arrow>
+    <ButtonLink
+      to={PANEL_PATHS.student.roadmap}
+      arrow
+      onClick={() => {
+        trackEvent({ name: "start_path" });
+      }}
+    >
       {t("suggestion.start")}
     </ButtonLink>
   );

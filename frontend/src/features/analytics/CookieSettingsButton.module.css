@@ -1,0 +1,11 @@
+/* Looks like the footer's links (white on ink) but is a button. */
+.button {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-surface);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

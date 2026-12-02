@@ -5,6 +5,7 @@ import { RouterProvider } from "react-router/dom";
 import { createQueryClient } from "../api/queryClient";
 import { ClockProvider } from "../clock";
 import { LoadingState, ToastProvider } from "../design-system";
+import { AnalyticsTag } from "../features/analytics/AnalyticsTag";
 import { BrandSync } from "../features/seo/BrandSync";
 import { i18n } from "../i18n/i18n";
 import { createAppRouter } from "./router";
@@ -19,6 +20,7 @@ export function App() {
         <ClockProvider fallback={<LoadingState />}>
           <ToastProvider>
             <BrandSync />
+            <AnalyticsTag />
             <RouterProvider router={router} />
           </ToastProvider>
         </ClockProvider>

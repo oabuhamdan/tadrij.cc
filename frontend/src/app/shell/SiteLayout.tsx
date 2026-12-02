@@ -5,6 +5,8 @@
  */
 import type { ReactNode } from "react";
 import { SkipLink } from "../../design-system";
+import { ConsentBanner } from "../../features/analytics/ConsentBanner";
+import { usePageViews } from "../../features/analytics/useAnalytics";
 import { BackBar, type BackLink } from "./BackBar";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
@@ -24,9 +26,11 @@ interface SiteLayoutProps {
 
 export function SiteLayout({ active, back, crumb, children }: SiteLayoutProps) {
   const viewerState = useViewer();
+  usePageViews();
   return (
     <div className={styles.layout}>
       <SkipLink />
+      <ConsentBanner />
       <header className={styles.header}>
         <SiteHeader viewerState={viewerState} active={active} />
         {back ? <BackBar back={back} crumb={crumb} /> : null}

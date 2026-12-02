@@ -6,6 +6,7 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { useToday } from "../../clock";
+import { CookieSettingsButton } from "../../features/analytics/CookieSettingsButton";
 import { useBrand } from "../../features/seo/useBrand";
 import { LanguageButton } from "./LanguageButton";
 import styles from "./SiteFooter.module.css";
@@ -69,6 +70,7 @@ export function SiteFooter({ viewerState }: SiteFooterProps) {
             </a>
           ) : null}
           <LanguageButton look="footer" />
+          <CookieSettingsButton />
           <span className={styles.copyright}>{t("app:footer.copyright", { year })}</span>
         </div>
       </div>

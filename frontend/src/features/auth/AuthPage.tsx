@@ -20,6 +20,7 @@ import { LoadingState } from "../../design-system";
 import styles from "./AuthPage.module.css";
 import { AUTH_PANEL_ID, AuthTabs, authTabId, type AuthTab } from "./AuthTabs";
 import { parseCarriedRoute } from "../onboarding/carriedRoute";
+import { trackEvent } from "../analytics/tag";
 import { safeNext, signUpArrival } from "./safeNext";
 import { SignInForm } from "./SignInForm";
 import { SignUpForm } from "./SignUpForm";
@@ -63,6 +64,7 @@ export function AuthPage({ tab }: AuthPageProps) {
                   <SignUpForm
                     next={next}
                     onSignedUp={() => {
+                      trackEvent({ name: "sign_up" });
                       setArrival(signUpArrival(next) ?? onboardingHref(route));
                     }}
                   />
