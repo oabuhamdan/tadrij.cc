@@ -3,7 +3,8 @@
 Search visibility (roadmap item 23, feature `public-html`; ADR 0011). The API composes the HTML
 of every public page, plus `sitemap.xml`, `robots.txt`, the favicon, the web manifest, the PNG
 icons and the share-preview images (feature `share-previews`). No tables, no migration, no seed.
-The progress-card page comes with `progress-card`.
+The progress-card page (`p/<token>`) and its preview (`og/progress/<token>.png`) come from
+`progress-card` (see `app/progress_share/README.md`): never cached, `noindex, nofollow`, no `ETag`.
 
 ## Endpoints (all public, read only; other methods: 403 `csrf_failed` / 405)
 | Endpoint | Answer |
@@ -13,7 +14,7 @@ The progress-card page comes with `progress-card`.
 | `GET /api/seo/robots.txt` | `text/plain`, `public, max-age=3600`; ends with `Sitemap: <PUBLIC_BASE_URL>/sitemap.xml`. |
 | `GET /api/seo/favicon.svg`, `GET /api/seo/manifest.webmanifest` | The brand mark as an SVG tile; the manifest (Arabic, rtl, the 192 and 512 PNG icons and the SVG). `public, max-age=86400`. |
 | `GET /api/seo/icons/{apple-touch-icon,icon-192,icon-512}.png` | Square PNG of 180, 192, 512 pixels: the brand mark on the brand colour. Other names: 404 `not_found`. `public, max-age=86400`. |
-| `GET /api/seo/og/site.png`, `og/path/{slug}.png`, `og/topic/{path}/{topic}.png`, `og/trainer/{slug}.png` (`?lang=ar|en`, default `ar`, else 422) | `image/png` 1200x630 share preview, `public, max-age=3600`, `ETag` (304 on `If-None-Match`, no drawing). Unknown, malformed, draft or coming-soon slug: 404 `not_found`. |
+| `GET /api/seo/og/site.png`, `og/path/{slug}.png`, `og/topic/{path}/{topic}.png`, `og/trainer/{slug}.png`, `og/progress/{token}.png` (`?lang=ar|en`, default `ar`, else 422) | `image/png` 1200x630 share preview, `public, max-age=3600` (progress card: `no-store`), `ETag` (304 on `If-None-Match`, no drawing). Unknown, malformed, draft or coming-soon slug: 404 `not_found`. |
 
 The web server maps the real addresses onto these (`frontend/nginx/nginx.conf.template`).
 

@@ -2,7 +2,7 @@
 
 Each loader returns a `Preview` (the card and a cache key that changes whenever the source
 does) or `None` for a page that has no preview: unknown, draft and coming-soon paths. Queries
-are fixed: path 1, topic 2, trainer 1, site 0.
+are fixed: path 1, topic 2, trainer 1, site 0, progress card 7.
 """
 
 from dataclasses import dataclass
@@ -12,6 +12,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.fields.models import Field
+from app.progress_share import service as progress_service
+from app.progress_share import wording
 from app.roadmaps.models import Path, Topic
 from app.seo.brand import Brand, Lang
 from app.seo.og_image import Card
@@ -86,6 +88,18 @@ def topic_preview(session: Session, path_slug: str, topic_slug: str, lang: Lang)
     card = Card(title, f"{_text(path, 'title', lang)}{SEPARATOR}{place}")
     key = ("topic", path_slug, topic_slug, lang, _stamp(path.updated_at), card.title, card.subline)
     return Preview(card, key)
+
+
+def progress_preview(session: Session, token: str, lang: Lang) -> Preview | None:
+    """A shared progress card: "<first name> reached <Level> in <path>" (or the percent) with
+    the field below. Read live (2 + 6 queries); an unknown or revoked token has none."""
+    card = progress_service.public_card(session, token)
+    if card is None:
+        return None
+    path_title = card.path.title.ar if lang == "ar" else card.path.title.en
+    field = card.field.name.ar if lang == "ar" else card.field.name.en
+    title = wording.headline(lang, card.first_name, card.reached_depth, card.percent, path_title)
+    return Preview(Card(title, field), ("progress", token, lang, title, field))
 
 
 def trainer_preview(session: Session, slug: str, lang: Lang) -> Preview | None:

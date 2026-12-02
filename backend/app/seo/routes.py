@@ -1,21 +1,23 @@
 """The public route table: which addresses have a server-rendered page, and their static copy.
 
 An address is the URL path without the leading slash; Arabic is unprefixed, English lives under
-`en/` (ADR 0011). `p/<token>` (progress cards) is added by feature `progress-card`.
+`en/` (ADR 0011). `p/<token>` is a shared progress card (feature `progress-card`).
 """
 
 import re
 from dataclasses import dataclass
 from typing import Literal
 
+from app.progress_share.service import is_token
 from app.seo.brand import Lang
 
-Kind = Literal["static", "path", "trainer", "course", "session"]
+Kind = Literal["static", "path", "trainer", "course", "session", "card"]
 
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 MAX_SLUG_LENGTH = 64
 MAX_ADDRESS_LENGTH = 200
 ENGLISH_PREFIX = "en"
+CARD_SECTION = "p"  # `p/<token>`: a shared progress card (feature `progress-card`)
 
 # Section name -> kind of the page under it (`roadmaps/<slug>` is a path, and so on).
 DETAIL_SECTIONS: dict[str, Kind] = {
@@ -100,7 +102,7 @@ class Route:
     kind: Kind
     lang: Lang
     name: str  # a STATIC_PAGES key, or the section name of a detail page
-    slug: str | None = None
+    slug: str | None = None  # a slug, or the token of a progress card
 
     @property
     def path(self) -> str:
@@ -113,6 +115,14 @@ class Route:
 def language_of(address: str) -> Lang:
     """`en` when the address is under the English prefix, else Arabic (also for bad addresses)."""
     return "en" if address == ENGLISH_PREFIX or address.startswith(ENGLISH_PREFIX + "/") else "ar"
+
+
+def is_card_address(address: str) -> bool:
+    """True for any address under `p/` (progress cards), well formed or not: those pages are
+    never cached, so turning a card off takes effect at once."""
+    if language_of(address) == "en":
+        address = address.removeprefix(ENGLISH_PREFIX + "/")
+    return address.startswith(CARD_SECTION + "/")
 
 
 def is_slug(value: str) -> bool:
@@ -136,6 +146,8 @@ def parse_address(address: str) -> Route | None:
         return Route("static", lang, "")
     if len(parts) == 1 and parts[0] in STATIC_PAGES and parts[0]:
         return Route("static", lang, parts[0])
+    if len(parts) == 2 and parts[0] == CARD_SECTION and is_token(parts[1]):
+        return Route("card", lang, CARD_SECTION, parts[1])
     if len(parts) == 2 and parts[0] in DETAIL_SECTIONS and is_slug(parts[1]):
         return Route(DETAIL_SECTIONS[parts[0]], lang, parts[0], parts[1])
     return None

@@ -1100,6 +1100,35 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/paths/{slug}/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Share
+         * @description Whether the signed-in learner shares this path, the link and the live level reached.
+         */
+        get: operations["get_share_api_me_paths__slug__share_get"];
+        /**
+         * Put Share
+         * @description Turn the card on: 201 with a new link, 200 with the same link when it is already on,
+         *     409 `nothing_to_share` before the first completed level.
+         */
+        put: operations["put_share_api_me_paths__slug__share_put"];
+        post?: never;
+        /**
+         * Delete Share
+         * @description Turn the card off; the old link stops working at once. 204 also when there was none.
+         */
+        delete: operations["delete_share_api_me_paths__slug__share_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/paths/{slug}/target": {
         parameters: {
             query?: never;
@@ -1779,6 +1808,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/progress-cards/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Card
+         * @description A public card by its token; a malformed, unknown or revoked token is one 404.
+         */
+        get: operations["get_card_api_progress_cards__token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/seo/favicon.svg": {
         parameters: {
             query?: never;
@@ -1851,6 +1900,27 @@ export interface paths {
          * @description The preview of a live path; a draft, coming-soon or unknown path has none (404).
          */
         get: operations["path_image_api_seo_og_path__slug__png_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/seo/og/progress/{token}.png": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Progress Image
+         * @description The preview of a shared progress card; an unknown or revoked token has none (404) and
+         *     the image is never cached.
+         */
+        get: operations["progress_image_api_seo_og_progress__token__png_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2605,6 +2675,15 @@ export interface components {
         CalendarWindow: {
             /** Items */
             items: components["schemas"]["LiveSessionCard"][];
+        };
+        /**
+         * CardPath
+         * @description The path a card is about.
+         */
+        CardPath: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
         };
         /**
          * ChoiceForm
@@ -4679,6 +4758,19 @@ export interface components {
             target: components["schemas"]["Depth"] | null;
         };
         /**
+         * PublicCard
+         * @description A card as a visitor sees it: first name, path, field, level reached (or null) and percent.
+         */
+        PublicCard: {
+            field: components["schemas"]["FieldRef"];
+            /** First Name */
+            first_name: string;
+            path: components["schemas"]["CardPath"];
+            /** Percent */
+            percent: number;
+            reached_depth: components["schemas"]["Depth"] | null;
+        };
+        /**
          * PublishResult
          * @description What the page shows after a publish.
          */
@@ -5053,6 +5145,20 @@ export interface components {
             role: components["schemas"]["Localized"];
             /** Slug */
             slug: string;
+        };
+        /**
+         * ShareState
+         * @description What the learner's share control shows: whether the card is on, its link, and the live
+         *     level reached and percent.
+         */
+        ShareState: {
+            /** Enabled */
+            enabled: boolean;
+            /** Percent */
+            percent: number;
+            reached_depth: components["schemas"]["Depth"] | null;
+            /** Url */
+            url: string | null;
         };
         /**
          * SignInForm
@@ -7592,6 +7698,97 @@ export interface operations {
             };
         };
     };
+    get_share_api_me_paths__slug__share_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareState"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    put_share_api_me_paths__slug__share_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareState"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    delete_share_api_me_paths__slug__share_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     get_target_api_me_paths__slug__target_get: {
         parameters: {
             query?: never;
@@ -9560,6 +9757,37 @@ export interface operations {
             };
         };
     };
+    get_card_api_progress_cards__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCard"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     favicon_api_seo_favicon_svg_get: {
         parameters: {
             query?: never;
@@ -9651,6 +9879,37 @@ export interface operations {
             header?: never;
             path: {
                 slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    progress_image_api_seo_og_progress__token__png_get: {
+        parameters: {
+            query?: {
+                lang?: "ar" | "en";
+            };
+            header?: never;
+            path: {
+                token: string;
             };
             cookie?: never;
         };

@@ -20,6 +20,7 @@ from app.seo.structured_data import build_json_ld
 from app.seo.words import WORDS
 
 MAX_DESCRIPTION = 160
+NOINDEX_NOFOLLOW = "noindex, nofollow"
 
 
 @dataclass(frozen=True)
@@ -29,6 +30,7 @@ class RenderedPage:
     status: int
     html: str
     etag: str
+    robots: str = ""  # the `X-Robots-Tag` of a 200 page that must not be indexed
 
 
 def _etag(html: str) -> str:
@@ -40,6 +42,8 @@ def _preview_path(route: Route, content: PageContent) -> str:
     if route.kind == "path" and content.canonical_query:
         topic = content.canonical_query.removeprefix("?topic=")
         return f"/api/seo/og/topic/{route.slug}/{topic}.png"
+    if route.kind == "card":
+        return f"/api/seo/og/progress/{route.slug}.png"
     if route.kind in ("path", "trainer"):
         return f"/api/seo/og/{route.kind}/{route.slug}.png"
     return "/api/seo/og/site.png"
@@ -56,6 +60,8 @@ def _meta_for(route: Route, content: PageContent, settings: Settings, brand: Bra
         query=content.canonical_query,
         og_image_path=_preview_path(route, content),
         verification=is_home,
+        noindex=route.kind == "card",
+        nofollow=route.kind == "card",
         json_ld=tuple(build_json_ld(settings.public_base_url, brand, route, content, words.home)),
     )
 
@@ -101,4 +107,5 @@ def render_page(
     html = fill_shell(
         shell, route.lang, render_head(meta, settings, brand), render_body(route.lang, content)
     )
-    return RenderedPage(200, html, _etag(html))
+    robots = NOINDEX_NOFOLLOW if route.kind == "card" else ""
+    return RenderedPage(200, html, _etag(html), robots)

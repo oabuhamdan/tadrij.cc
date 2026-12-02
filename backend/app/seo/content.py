@@ -15,6 +15,8 @@ from app.core import clock
 from app.courses.models import Course, Lesson
 from app.fields.models import Field
 from app.live.models import LiveSession
+from app.progress_share import service as progress_service
+from app.progress_share import wording
 from app.roadmap_map.models import TopicProfile
 from app.roadmaps.models import Path, Topic
 from app.seo.brand import Brand, Lang
@@ -84,11 +86,26 @@ def load_content(session: Session, route: Route, topic: str | None, brand: Brand
         return _static(session, route, brand)
     if route.kind == "path":
         return _path(session, route, topic)
+    if route.kind == "card":
+        return _progress_card(session, route)
     if route.kind == "trainer":
         return _trainer(session, route)
     if route.kind == "course":
         return _course(session, route)
     return _live_session(session, route)
+
+
+def _progress_card(session: Session, route: Route) -> Outcome:
+    """A shared progress card: first name, level or percent and path; 404 for an unknown or
+    revoked token or a path that is no longer live (nothing else about the learner is read)."""
+    assert route.slug is not None
+    card = progress_service.public_card(session, route.slug)
+    if card is None:
+        return 404
+    lang = route.lang
+    path_title = card.path.title.ar if lang == "ar" else card.path.title.en
+    headline = wording.headline(lang, card.first_name, card.reached_depth, card.percent, path_title)
+    return PageContent(title=headline, heading=headline, summary=wording.DESCRIPTION[lang])
 
 
 def _static(session: Session, route: Route, brand: Brand) -> PageContent:

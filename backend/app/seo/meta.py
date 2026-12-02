@@ -32,6 +32,7 @@ class PageMeta:
     path: str | None
     query: str = ""
     noindex: bool = False
+    nofollow: bool = False  # with `noindex`: the page is for people holding the link only
     og_type: str = "website"
     og_image_path: str = "/api/seo/og/site.png"
     og_image_alt: str = ""
@@ -72,7 +73,8 @@ def render_head(meta: PageMeta, settings: Settings, brand: Brand) -> str:
         _tag("description", meta.description, seo="description"),
     ]
     if meta.noindex:
-        lines.append(_tag("robots", "noindex", seo="robots"))
+        directive = "noindex, nofollow" if meta.nofollow else "noindex"
+        lines.append(_tag("robots", directive, seo="robots"))
     if meta.path is not None:
         lines += _canonical_and_alternates(meta, meta.path, base)
         lines += _social_tags(meta, meta.path, base, brand)

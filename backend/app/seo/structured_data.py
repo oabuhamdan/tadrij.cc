@@ -47,6 +47,8 @@ def build_json_ld(
     """The blocks of a page: home gets `WebSite` and `Organization`; every detail page a
     `BreadcrumbList`; a course a `Course`; a trainer a `Person`."""
     lang = route.lang
+    if route.kind == "card":
+        return []  # a private-by-link page: no structured data, never indexed
     if route.kind == "static":
         if route.name:
             return []

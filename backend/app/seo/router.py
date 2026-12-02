@@ -19,7 +19,7 @@ from app.seo.brand import brand_of
 from app.seo.cache import TtlCache
 from app.seo.etag import matches
 from app.seo.page_service import RenderedPage
-from app.seo.routes import is_slug
+from app.seo.routes import is_card_address, is_slug
 from app.seo.shell import ShellProvider
 
 router = APIRouter(prefix="/seo", tags=["seo"], dependencies=[Depends(public)])
@@ -27,6 +27,7 @@ router = APIRouter(prefix="/seo", tags=["seo"], dependencies=[Depends(public)])
 PAGE_TTL = timedelta(seconds=30)
 MAX_CACHED_PAGES = 1000
 NO_CACHE = "no-cache"
+NO_STORE = "no-store"  # progress card pages: never kept by any cache
 ONE_DAY = "public, max-age=86400"
 
 
@@ -75,17 +76,23 @@ def page(
     the feature README, 304 for a matching `If-None-Match`, 503 when the shell is unavailable.
     """
     wanted = topic if topic is not None and is_slug(topic) else None
+    volatile = is_card_address(address)
     key = (address, wanted)
     now = clock.now()
-    rendered = state.pages.get(key, now)
+    rendered = None if volatile else state.pages.get(key, now)
     if rendered is None:
         shell = state.shell.get(settings)
         rendered = page_service.render_page(session, settings, address, wanted, shell)
-        state.pages.put(key, rendered, now)
-    headers = {"Cache-Control": NO_CACHE, "ETag": rendered.etag}
+        if not volatile:
+            state.pages.put(key, rendered, now)
+    headers = {"Cache-Control": NO_STORE if volatile else NO_CACHE, "ETag": rendered.etag}
     if rendered.status != 200:
         headers["X-Robots-Tag"] = "noindex"
-    elif matches(request.headers.get("if-none-match"), rendered.etag):
+    elif rendered.robots:
+        headers["X-Robots-Tag"] = rendered.robots
+    if volatile:
+        del headers["ETag"]  # a card page is never revalidated: revoking must show at once
+    elif rendered.status == 200 and matches(request.headers.get("if-none-match"), rendered.etag):
         return Response(status_code=304, headers=headers)
     return Response(
         rendered.html,

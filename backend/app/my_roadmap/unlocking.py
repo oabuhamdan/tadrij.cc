@@ -135,8 +135,8 @@ def _cap(node: GraphNode, target: int) -> int:
     return min(target, node.available_levels)
 
 
-def percent(graph: PathGraph, learner: LearnerState) -> int:
-    """Progress toward the target, 0..100, half rounded up; 0 when no level counts."""
+def _tally(graph: PathGraph, learner: LearnerState) -> tuple[int, int]:
+    """(levels completed, levels that count) toward the learner's target."""
     counted = counted_slugs(graph, learner.choices)
     total = done = 0
     for node in graph.nodes:
@@ -145,7 +145,20 @@ def percent(graph: PathGraph, learner: LearnerState) -> int:
         cap = _cap(node, learner.target)
         total += cap
         done += sum(1 for d in learner.completed.get(node.slug, frozenset()) if d <= cap)
+    return done, total
+
+
+def percent(graph: PathGraph, learner: LearnerState) -> int:
+    """Progress toward the target, 0..100, half rounded up; 0 when no level counts."""
+    done, total = _tally(graph, learner)
     return 0 if total == 0 else (200 * done + total) // (2 * total)
+
+
+def is_complete(graph: PathGraph, learner: LearnerState) -> bool:
+    """True when every level that counts toward the target is completed (exactly: a rounded
+    100% is not enough) and at least one counts."""
+    done, total = _tally(graph, learner)
+    return total > 0 and done == total
 
 
 def continue_target(graph: PathGraph, learner: LearnerState) -> Next | None:
