@@ -1,0 +1,333 @@
+"""What a public page says: the content read from the database, in the page's language.
+
+Each loader runs a fixed number of indexed queries (never one per topic or row) and returns a
+`PageContent`, or the status of a page that is not public: 404 (unknown, or coming soon) or 410
+(a draft path, an unpublished course). Only public rows are ever read into a page.
+"""
+
+from dataclasses import dataclass, replace
+from datetime import datetime
+
+from sqlalchemy import Interval, func, select
+from sqlalchemy.orm import Session
+
+from app.core import clock
+from app.courses.models import Course, Lesson
+from app.fields.models import Field
+from app.live.models import LiveSession
+from app.roadmap_map.models import TopicProfile
+from app.roadmaps.models import Path, Topic
+from app.seo.brand import Brand, Lang
+from app.seo.routes import STATIC_PAGES, Route
+from app.seo.words import WORDS, Words
+from app.trainers.models import Trainer
+
+LIST_CAP = 50  # children listed on a list page; the sitemap carries everything
+PUBLIC_PATH_STATUSES = ("live", "coming_soon")  # roadmaps.service.PUBLIC_STATUSES
+
+
+@dataclass(frozen=True)
+class Item:
+    """A link: a language-neutral site path (maybe with a query), its text and a short note."""
+
+    path: str
+    title: str
+    note: str = ""
+
+
+@dataclass(frozen=True)
+class PageContent:
+    """Everything the body, the head and the structured data are built from."""
+
+    title: str  # the page title before the brand is appended
+    heading: str
+    summary: str
+    crumbs: tuple[Item, ...] = ()  # the parents then the page itself; Home is implied
+    paragraphs: tuple[str, ...] = ()
+    facts: tuple[tuple[str, str], ...] = ()
+    owner: Item | None = None
+    owner_label: str = ""  # "Path owner" or "Trainer"
+    items_heading: str = ""
+    items: tuple[Item, ...] = ()
+    job_title: str = ""  # trainer pages: the role, for the `Person` data
+    canonical_query: str = ""  # `?topic=<slug>` on a topic page
+
+
+Outcome = PageContent | int  # an int is the status of a page that is not public
+
+
+def _text(row: object, name: str, lang: Lang) -> str:
+    """The `<name>_ar` or `<name>_en` column of `row`."""
+    value: str = getattr(row, f"{name}_{lang}")
+    return value
+
+
+def _section(words: Words, name: str) -> Item:
+    labels = {
+        "roadmaps": words.roadmaps,
+        "trainers": words.trainers,
+        "courses": words.courses,
+        "live": words.live,
+    }
+    return Item(f"/{name}", labels[name])
+
+
+def _when(starts_at: datetime) -> str:
+    """A session start as `2026-10-21 18:00 (Asia/Amman)` in the platform zone."""
+    local = starts_at.astimezone(clock.zone())
+    return f"{local:%Y-%m-%d %H:%M} ({clock.zone().key})"
+
+
+def load_content(session: Session, route: Route, topic: str | None, brand: Brand) -> Outcome:
+    """The content of `route`, or the status it must answer instead of 200."""
+    if route.kind == "static":
+        return _static(session, route, brand)
+    if route.kind == "path":
+        return _path(session, route, topic)
+    if route.kind == "trainer":
+        return _trainer(session, route)
+    if route.kind == "course":
+        return _course(session, route)
+    return _live_session(session, route)
+
+
+def _static(session: Session, route: Route, brand: Brand) -> PageContent:
+    """A page with a fixed title and description; list pages add their first 50 children."""
+    lang, words = route.lang, WORDS[route.lang]
+    page = STATIC_PAGES[route.name]
+    title = page.title_ar if lang == "ar" else page.title_en
+    description = page.description_ar if lang == "ar" else page.description_en
+    content = PageContent(
+        title=title,
+        heading=brand.name(lang) if not route.name else title,
+        summary=description or brand.tagline(lang),
+        crumbs=(Item(route.path, title),) if route.name else (),
+    )
+    items = _static_items(session, route.name, lang, words)
+    if items is None:
+        return content
+    return replace(content, items_heading=title if route.name else words.explore, items=items)
+
+
+def _static_items(session: Session, name: str, lang: Lang, words: Words) -> tuple[Item, ...] | None:
+    """The children a static page lists (home: the sections), or `None` for a leaf page."""
+    if name == "":
+        return _home_items(words)
+    if name == "roadmaps":
+        return _path_items(session, lang)
+    if name == "trainers":
+        return _trainer_items(session, lang)
+    if name == "courses":
+        return _course_items(session, lang)
+    if name == "live":
+        return _session_items(session, lang)
+    return None
+
+
+def _home_items(words: Words) -> tuple[Item, ...]:
+    return tuple(_section(words, name) for name in ("roadmaps", "trainers", "courses", "live"))
+
+
+def _path_items(session: Session, lang: Lang) -> tuple[Item, ...]:
+    paths = session.scalars(
+        select(Path)
+        .where(Path.status == "live")
+        .order_by(Path.display_order, Path.slug)
+        .limit(LIST_CAP)
+    ).all()
+    return tuple(
+        Item(f"/roadmaps/{p.slug}", _text(p, "title", lang), _text(p, "summary", lang))
+        for p in paths
+    )
+
+
+def _trainer_items(session: Session, lang: Lang) -> tuple[Item, ...]:
+    trainers = session.scalars(
+        select(Trainer).order_by(Trainer.display_order, Trainer.slug).limit(LIST_CAP)
+    ).all()
+    return tuple(
+        Item(f"/trainers/{t.slug}", _text(t, "name", lang), _text(t, "role", lang))
+        for t in trainers
+    )
+
+
+def _course_items(session: Session, lang: Lang) -> tuple[Item, ...]:
+    courses = session.scalars(
+        select(Course)
+        .where(Course.status == "published")
+        .order_by(Course.display_order, Course.slug)
+        .limit(LIST_CAP)
+    ).all()
+    return tuple(
+        Item(f"/courses/{c.slug}", _text(c, "title", lang), _text(c, "summary", lang))
+        for c in courses
+    )
+
+
+def _session_items(session: Session, lang: Lang) -> tuple[Item, ...]:
+    ends_at = LiveSession.starts_at + func.make_interval(
+        0, 0, 0, 0, 0, LiveSession.duration_minutes, type_=Interval
+    )
+    rows = session.execute(
+        select(LiveSession, Trainer)
+        .join(Path, Path.id == LiveSession.path_id)
+        .join(Trainer, Trainer.id == LiveSession.trainer_id)
+        .where(Path.status.in_(PUBLIC_PATH_STATUSES), ends_at > clock.now())
+        .order_by(LiveSession.starts_at, LiveSession.slug)
+        .limit(LIST_CAP)
+    ).all()
+    return tuple(
+        Item(
+            f"/live/{live.slug}",
+            _text(live, "title", lang),
+            f"{_when(live.starts_at)} · {_text(trainer, 'name', lang)}",
+        )
+        for live, trainer in rows
+    )
+
+
+def _path(session: Session, route: Route, topic: str | None) -> Outcome:
+    """A live path with its topics in route order; `topic` narrows the head to one topic."""
+    lang, words = route.lang, WORDS[route.lang]
+    row = session.execute(
+        select(Path, Field, Trainer)
+        .join(Field, Field.id == Path.field_id)
+        .outerjoin(Trainer, Trainer.id == Path.owner_id)
+        .where(Path.slug == route.slug)
+    ).one_or_none()
+    if row is None or row[0].status == "coming_soon":
+        return 404
+    path, field, owner = row
+    if path.status != "live":
+        return 410
+    stops = session.execute(
+        select(Topic, TopicProfile.description_ar, TopicProfile.description_en)
+        .outerjoin(TopicProfile, TopicProfile.topic_id == Topic.id)
+        .where(Topic.path_id == path.id, Topic.kind == "topic")
+        .order_by(Topic.step, Topic.step_position)
+    ).all()
+    path_title, path_summary = _text(path, "title", lang), _text(path, "summary", lang)
+    items = tuple(
+        Item(
+            f"{route.path}?topic={stop.slug}",
+            _text(stop, "title", lang),
+            (description_ar if lang == "ar" else description_en) or "",
+        )
+        for stop, description_ar, description_en in stops
+    )
+    crumbs = (_section(words, "roadmaps"), Item(route.path, path_title))
+    base = PageContent(
+        title=path_title,
+        heading=path_title,
+        summary=path_summary,
+        crumbs=crumbs,
+        facts=((words.field, _text(field, "name", lang)),),
+        owner=_owner_item(owner, lang),
+        owner_label=words.owner,
+        items_heading=words.topics,
+        items=items,
+    )
+    if topic is None:
+        return base
+    chosen = next((item for item in items if item.path.endswith(f"?topic={topic}")), None)
+    if chosen is None:
+        return 404
+    return replace(
+        base,
+        title=f"{chosen.title} · {path_title}",
+        heading=chosen.title,
+        summary=chosen.note or path_summary,
+        crumbs=(*crumbs, Item(chosen.path, chosen.title)),
+        canonical_query=f"?topic={topic}",
+    )
+
+
+def _owner_item(owner: Trainer | None, lang: Lang) -> Item | None:
+    if owner is None:
+        return None
+    return Item(f"/trainers/{owner.slug}", _text(owner, "name", lang), _text(owner, "role", lang))
+
+
+def _trainer(session: Session, route: Route) -> Outcome:
+    """A trainer's public profile with the live paths they own."""
+    lang, words = route.lang, WORDS[route.lang]
+    row = session.execute(
+        select(Trainer, Field)
+        .join(Field, Field.id == Trainer.field_id)
+        .where(Trainer.slug == route.slug)
+    ).one_or_none()
+    if row is None:
+        return 404
+    trainer, field = row
+    owned = session.scalars(
+        select(Path)
+        .where(Path.owner_id == trainer.id, Path.status == "live")
+        .order_by(Path.display_order, Path.slug)
+        .limit(LIST_CAP)
+    ).all()
+    name, role = _text(trainer, "name", lang), _text(trainer, "role", lang)
+    return PageContent(
+        title=name,
+        heading=name,
+        summary=_text(trainer, "bio", lang) or role,
+        crumbs=(_section(words, "trainers"), Item(route.path, name)),
+        facts=((words.role, role), (words.field, _text(field, "name", lang))),
+        items_heading=words.paths,
+        items=tuple(
+            Item(f"/roadmaps/{p.slug}", _text(p, "title", lang), _text(p, "summary", lang))
+            for p in owned
+        ),
+        job_title=role,
+    )
+
+
+def _course(session: Session, route: Route) -> Outcome:
+    """A published course with its lesson count and trainer."""
+    lang, words = route.lang, WORDS[route.lang]
+    lessons = select(func.count(Lesson.id)).where(Lesson.course_id == Course.id).scalar_subquery()
+    row = session.execute(
+        select(Course, Trainer, lessons)
+        .join(Trainer, Trainer.id == Course.trainer_id)
+        .where(Course.slug == route.slug)
+    ).one_or_none()
+    if row is None:
+        return 404
+    course, trainer, lesson_count = row
+    if course.status != "published":
+        return 410
+    title = _text(course, "title", lang)
+    return PageContent(
+        title=title,
+        heading=title,
+        summary=_text(course, "summary", lang),
+        paragraphs=(_text(course, "about", lang),),
+        crumbs=(_section(words, "courses"), Item(route.path, title)),
+        facts=((words.lessons, str(lesson_count)),),
+        owner=_owner_item(trainer, lang),
+        owner_label=words.trainer,
+    )
+
+
+def _live_session(session: Session, route: Route) -> Outcome:
+    """A live session of a public path: title, date and trainer (never the join link)."""
+    lang, words = route.lang, WORDS[route.lang]
+    row = session.execute(
+        select(LiveSession, Trainer)
+        .join(Path, Path.id == LiveSession.path_id)
+        .join(Trainer, Trainer.id == LiveSession.trainer_id)
+        .where(LiveSession.slug == route.slug, Path.status.in_(PUBLIC_PATH_STATUSES))
+    ).one_or_none()
+    if row is None:
+        return 404
+    live, trainer = row
+    title = _text(live, "title", lang)
+    when = _when(live.starts_at)
+    return PageContent(
+        title=title,
+        heading=title,
+        summary=_text(live, "description", lang) or f"{when} · {_text(trainer, 'name', lang)}",
+        crumbs=(_section(words, "live"), Item(route.path, title)),
+        facts=((words.starts, when),),
+        owner=_owner_item(trainer, lang),
+        owner_label=words.trainer,
+    )

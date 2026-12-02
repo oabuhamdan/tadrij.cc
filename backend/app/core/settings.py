@@ -1,6 +1,7 @@
 """Typed configuration: the only module that reads the environment (CLAUDE.md "Config")."""
 
 import re
+import unicodedata
 from datetime import datetime
 from functools import lru_cache
 from ipaddress import ip_address
@@ -24,6 +25,9 @@ DEV_DEMO_ACCOUNT_PASSWORD = "masar-demo-password"  # noqa: S105 - dev default, s
 DEV_PUBLIC_BASE_URL = "http://localhost:5273"  # dev default, refused in production
 DEV_DEMO_INVITATION_TOKEN = "dev-demo-invitation-token-0123456789abcdef"  # noqa: S105 - seeded outside production only
 DEMO_INVITATION_TOKEN_PATTERN = re.compile(r"^[A-Za-z0-9_-]{32,128}$")
+# Search-console verification tokens: URL-safe characters only, so they sit safely in a meta tag.
+VERIFICATION_TOKEN_PATTERN = re.compile(r"^[A-Za-z0-9_-]{0,100}$")
+DEV_WEB_SHELL_URL = "http://127.0.0.1:5273/index.html"  # dev default: the Vite dev server
 # Reserved for documentation (RFC 2606): never a real inbox, so refused in production.
 _PLACEHOLDER_MAIL_DOMAINS = ("example.com", "example.net", "example.org")
 
@@ -123,6 +127,27 @@ class Settings(BaseSettings):
     public_base_url: str = DEV_PUBLIC_BASE_URL
     # Token of the seeded pending invitation for invitee@masar.example (e2e); empty seeds none.
     demo_invitation_token: str = DEV_DEMO_INVITATION_TOKEN
+    # Brand shown in page titles, share cards, the favicon and structured data (ADR 0011).
+    brand_name_ar: str = Field(default="مسار", min_length=1, max_length=40)
+    brand_name_en: str = Field(default="Masar", min_length=1, max_length=40)
+    brand_tagline_ar: str = Field(
+        default="خرائط تعلّم بالعربية، يرسمها مدرّبون حقيقيون ويمشونها معك.",
+        min_length=1,
+        max_length=160,
+    )
+    brand_tagline_en: str = Field(
+        default="Learning maps in Arabic, drawn by real trainers who walk them with you.",
+        min_length=1,
+        max_length=160,
+    )
+    brand_mark: str = Field(default="م", min_length=1, max_length=2)  # the favicon's glyph
+    google_site_verification: str = ""
+    bing_site_verification: str = ""
+    # The built app shell the API fills with a page's content: an http(s) URL (the web container)
+    # or a file path (tests).
+    web_shell_url: str = Field(default=DEV_WEB_SHELL_URL, min_length=1, max_length=2048)
+    # True once a lawyer has reviewed the Privacy and Terms texts (feature `legal-pages`).
+    legal_reviewed: bool = False
 
     @field_validator("masar_now")
     @classmethod
@@ -205,6 +230,32 @@ class Settings(BaseSettings):
     def _require_url_safe_token(cls, value: str) -> str:
         if value and not DEMO_INVITATION_TOKEN_PATTERN.match(value):
             raise ValueError("DEMO_INVITATION_TOKEN must be 32 to 128 URL-safe characters")
+        return value
+
+    @field_validator(
+        "brand_name_ar", "brand_name_en", "brand_tagline_ar", "brand_tagline_en", "brand_mark"
+    )
+    @classmethod
+    def _require_plain_brand_text(cls, value: str) -> str:
+        if value != value.strip() or any(unicodedata.category(c).startswith("C") for c in value):
+            raise ValueError("brand texts must be trimmed and free of control characters")
+        return value
+
+    @field_validator("google_site_verification", "bing_site_verification")
+    @classmethod
+    def _require_verification_token(cls, value: str) -> str:
+        if not VERIFICATION_TOKEN_PATTERN.match(value):
+            raise ValueError("a site verification token is 0 to 100 letters, digits, _ or -")
+        return value
+
+    @field_validator("web_shell_url")
+    @classmethod
+    def _require_url_or_path(cls, value: str) -> str:
+        if "://" not in value:
+            return value  # a file path
+        parts = urlsplit(value)
+        if parts.scheme not in ("http", "https") or not parts.hostname:
+            raise ValueError("WEB_SHELL_URL must be an http(s) URL or a file path")
         return value
 
     @field_validator("smtp_host")

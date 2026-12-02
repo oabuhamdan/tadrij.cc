@@ -76,6 +76,12 @@ marked *CHANGE ME* are refused in production while they keep the placeholder.
 | `SMTP_USERNAME`, `SMTP_PASSWORD` | Relay login; empty when the relay needs none. |
 | `SMTP_TIMEOUT_SECONDS` | Timeout for each mail delivery. |
 | `PUBLIC_BASE_URL` | *CHANGE ME.* https origin invitation emails link to. |
+| `BRAND_NAME_AR`, `BRAND_NAME_EN` | The brand in page titles, share cards, the favicon and structured data (1 to 40 characters). |
+| `BRAND_TAGLINE_AR`, `BRAND_TAGLINE_EN` | One-line tagline of the home page and its description (up to 160 characters). |
+| `BRAND_MARK` | One or two characters drawn in the brand colour as the favicon. |
+| `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` | Search console tokens (letters, digits, `_`, `-`); a non-empty one adds its meta tag to the two home pages only. |
+| `WEB_SHELL_URL` | Where the API reads the built app shell to fill each public page (default `http://web:8080/index.html`, the web container on the internal network). |
+| `LEGAL_REVIEWED` | `true` once a lawyer has reviewed the Privacy and Terms texts; the site says so only then. |
 | `MASAR_TZ` | Platform time zone (default `Asia/Amman`). |
 | `MAX_REQUEST_BYTES` | Request body limit, 1024 to 10485760; the API and nginx share it. |
 | `RATE_LIMIT_WRITES_PER_MINUTE` | Public write requests per client address per minute. |
@@ -148,6 +154,23 @@ server {
 Session cookies are `Secure` in production, so sign-in only works over https.
 Set `CORS_ORIGINS` and `PUBLIC_BASE_URL` to `https://masar.example.org`, then check
 `curl -fsS https://masar.example.org/api/health`.
+
+## Search visibility
+Public pages are real HTML: the web server asks the API for the page at the same address
+(`/api/seo/page/...`), and serves the plain app shell if the API cannot answer, so the site
+works either way. Check a page, its status and its crawl files from any machine:
+```
+curl -s https://masar.example.org/roadmaps/web-development | head -40
+curl -I https://masar.example.org/roadmaps/not-a-path
+curl -s https://masar.example.org/robots.txt
+curl -s https://masar.example.org/sitemap.xml | head
+```
+The first shows the `<title>`, canonical, `hreflang` links, Open Graph tags and the topics in
+the body; the second answers `404` with `X-Robots-Tag: noindex` (a draft path answers `410`).
+English lives under `/en/`. An owner's edit reaches crawlers within 30 seconds. After the first
+deploy, and whenever `PUBLIC_BASE_URL` changes, add the site in Google Search Console and Bing
+Webmaster Tools (the verification tokens above), submit `https://masar.example.org/sitemap.xml`
+in both, and resubmit it after a large content change.
 
 ## Logs and health
 - `GET /api/health` answers 200 when the API and database are up (also the container healthcheck).

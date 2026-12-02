@@ -16,6 +16,16 @@ x-api-env: &api-env
   CONTACT_EMAIL: ${CONTACT_EMAIL:?set CONTACT_EMAIL in deploy/.env}
   PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL in deploy/.env}
   DEMO_INVITATION_TOKEN: ""
+  BRAND_NAME_AR: ${BRAND_NAME_AR:-مسار}
+  BRAND_NAME_EN: ${BRAND_NAME_EN:-Masar}
+  BRAND_TAGLINE_AR: ${BRAND_TAGLINE_AR:-خرائط تعلّم بالعربية، يرسمها مدرّبون حقيقيون ويمشونها معك.}
+  BRAND_TAGLINE_EN: ${BRAND_TAGLINE_EN:-Learning maps in Arabic, drawn by real trainers who walk them with you.}
+  BRAND_MARK: ${BRAND_MARK:-م}
+  GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
+  BING_SITE_VERIFICATION: ${BING_SITE_VERIFICATION:-}
+  # The API reads the built shell from the web container (ADR 0011).
+  WEB_SHELL_URL: ${WEB_SHELL_URL:-http://web:8080/index.html}
+  LEGAL_REVIEWED: ${LEGAL_REVIEWED:-false}
   MAIL_BACKEND: smtp
   MAIL_FROM: ${MAIL_FROM:?set MAIL_FROM in deploy/.env}
   SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST in deploy/.env}

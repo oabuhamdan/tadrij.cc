@@ -26,8 +26,63 @@ def test_site_returns_the_configured_contact_email_with_a_public_cache(
     client = client_for(app_factory(contact_email="hello@masar.org"))
     response = client.get("/api/site")
     assert response.status_code == 200
-    assert response.json() == {"contact_email": "hello@masar.org"}
+    body = response.json()
+    assert body["contact_email"] == "hello@masar.org"
     assert response.headers["cache-control"] == "public, max-age=300"
+    assert body["brand"]["name"] == {"ar": "مسار", "en": "Masar"}
+    assert body["brand"]["mark"] == "م"
+    assert set(body["brand"]["tagline"]) == {"ar", "en"}
+    assert body["public_base_url"] == "http://localhost:5273"
+    assert body["legal_reviewed"] is False
+
+
+def test_site_reports_the_configured_brand_origin_and_legal_state(
+    app_factory: AppFactory,
+) -> None:
+    client = client_for(
+        app_factory(
+            brand_name_en="Tariq",
+            brand_mark="T",
+            public_base_url="https://tariq.test",
+            legal_reviewed=True,
+        )
+    )
+    body = client.get("/api/site").json()
+    assert body["brand"]["name"]["en"] == "Tariq" and body["brand"]["mark"] == "T"
+    assert body["public_base_url"] == "https://tariq.test"
+    assert body["legal_reviewed"] is True
+
+
+@pytest.mark.parametrize(
+    ("key", "bad"),
+    [
+        ("google_site_verification", 'abc"><script>'),
+        ("bing_site_verification", "has space"),
+        ("google_site_verification", "a" * 101),
+        ("brand_name_en", "x" * 41),
+        ("brand_name_ar", ""),
+        ("brand_name_en", " padded "),
+        ("brand_tagline_en", "x" * 161),
+        ("brand_mark", "abc"),
+        ("web_shell_url", "ftp://web/index.html"),
+        ("web_shell_url", "http:///index.html"),
+    ],
+)
+def test_a_bad_brand_or_verification_setting_refuses_to_start(key: str, bad: str) -> None:
+    with pytest.raises(ValidationError) as error:
+        make_settings(**{key: bad})
+    assert key in str(error.value)
+    assert not bad or bad not in str(error.value)
+
+
+def test_a_good_token_and_both_shell_forms_are_accepted() -> None:
+    settings = make_settings(
+        google_site_verification="aB3-_x",
+        bing_site_verification="",
+        web_shell_url="http://web:8080/index.html",
+    )
+    assert settings.google_site_verification == "aB3-_x"
+    assert make_settings(web_shell_url="/srv/index.html").web_shell_url == "/srv/index.html"
 
 
 def test_viewer_is_null_for_a_visitor_and_never_cached(client: TestClient) -> None:

@@ -4,6 +4,8 @@ from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.core.i18n import Localized
+
 
 class Panel(StrEnum):
     """A panel a person may open (design note `s_panels`), in the order menus list them."""
@@ -13,12 +15,25 @@ class Panel(StrEnum):
     admin = "admin"
 
 
+class BrandInfo(BaseModel):
+    """The brand in both languages and the glyph of the icon (settings `BRAND_*`)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: Localized
+    tagline: Localized
+    mark: str
+
+
 class SiteInfo(BaseModel):
-    """What the public may know about the deployment (the footer's "Write to us")."""
+    """What the public may know about the deployment: contact, brand, origin and legal state."""
 
     model_config = ConfigDict(extra="forbid")
 
     contact_email: str
+    brand: BrandInfo
+    public_base_url: str
+    legal_reviewed: bool
 
 
 class Viewer(BaseModel):

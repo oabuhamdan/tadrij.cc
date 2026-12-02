@@ -18,8 +18,17 @@ export default defineConfig(({ mode, command }) => {
     mediaAllowedHosts: env.MEDIA_ALLOWED_HOSTS ?? "",
   };
   const webPort = Number(env.WEB_PORT ?? "5273");
+  const apiTarget = `http://127.0.0.1:${env.API_PORT ?? "8100"}`;
+  // The crawl and icon files the API draws (ADR 0011); nginx maps the same addresses in production.
+  const toSeo = (path: string) => `/api/seo${path}`;
   const proxy = {
-    "/api": { target: `http://127.0.0.1:${env.API_PORT ?? "8100"}`, changeOrigin: false },
+    "/api": { target: apiTarget, changeOrigin: false },
+    "/robots.txt": { target: apiTarget, rewrite: toSeo },
+    "/sitemap.xml": { target: apiTarget, rewrite: toSeo },
+    "/favicon.svg": { target: apiTarget, rewrite: toSeo },
+    "/manifest.webmanifest": { target: apiTarget, rewrite: toSeo },
+    "/icons": { target: apiTarget, rewrite: toSeo },
+    "/apple-touch-icon.png": { target: apiTarget, rewrite: () => toSeo("/icons/apple-touch-icon.png") },
   };
   // Vitest and `vite build` (the web image, which renders its own headers) need no server
   // headers and may run without a .env.

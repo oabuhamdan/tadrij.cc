@@ -47,6 +47,61 @@ http {
     default "no-store";
   }
 
+  # The client routes of the app (src/features/*/routes.tsx, `:param` is `[^/]+`), in both
+  # languages (`/en` prefix). Anything else that is not a file answers the shell with status 404
+  # instead of 200 (no soft 404). `nginx.routes.test.ts` keeps this list equal to the app's.
+  map $uri $client_route_known {
+    default 0;
+    ~^(/en)?/?$ 1;
+    ~^(/en)?/roadmaps/?$ 1;
+    ~^(/en)?/roadmaps/[a-z0-9-]+/?$ 1;
+    ~^(/en)?/roadmaps/[a-z0-9-]+/contributions/?$ 1;
+    ~^(/en)?/trainers/?$ 1;
+    ~^(/en)?/trainers/[a-z0-9-]+/?$ 1;
+    ~^(/en)?/courses/?$ 1;
+    ~^(/en)?/courses/[a-z0-9-]+/?$ 1;
+    ~^(/en)?/live/?$ 1;
+    ~^(/en)?/live/[a-z0-9-]+/?$ 1;
+    ~^(/en)?/calendar/?$ 1;
+    ~^(/en)?/contact/?$ 1;
+    ~^(/en)?/privacy/?$ 1;
+    ~^(/en)?/terms/?$ 1;
+    ~^(/en)?/p/[^/]+/?$ 1;
+    ~^(/en)?/sign-in/?$ 1;
+    ~^(/en)?/sign-up/?$ 1;
+    ~^(/en)?/onboarding/?$ 1;
+    ~^(/en)?/dashboard/?$ 1;
+    ~^(/en)?/invite/[^/]+/?$ 1;
+    ~^(/en)?/my/roadmap/?$ 1;
+    ~^(/en)?/my/courses/?$ 1;
+    ~^(/en)?/my/live/?$ 1;
+    ~^(/en)?/my/contributions/?$ 1;
+    ~^(/en)?/owner/?$ 1;
+    ~^(/en)?/owner/students/?$ 1;
+    ~^(/en)?/owner/live/?$ 1;
+    ~^(/en)?/owner/editor/?$ 1;
+    ~^(/en)?/owner/contributions/?$ 1;
+    ~^(/en)?/admin/?$ 1;
+    ~^(/en)?/admin/users/?$ 1;
+    ~^(/en)?/admin/paths/?$ 1;
+    ~^(/en)?/admin/content/?$ 1;
+    ~^(/en)?/admin/contributions/?$ 1;
+  }
+
+  # Panels, sign-in and sign-up, onboarding, invitations, progress cards and contribution forms
+  # are served (status 200, the shell) but never indexed.
+  map $uri $private_route_robots {
+    default "";
+    ~^(/en)?/(dashboard|onboarding|sign-in|sign-up|admin|owner|my|invite|p)(/|$) "noindex";
+    ~^(/en)?/roadmaps/[^/]+/contributions/?$ "noindex";
+  }
+
+  # A 404 answered with the shell is never indexed either.
+  map $status $shell_robots {
+    404 "noindex";
+    default "";
+  }
+
   include /tmp/nginx/real-ip.conf;
   # Docker's DNS, re-read every 10 s so a restarted API container is found again.
   resolver ${MASAR_RESOLVER} valid=10s ipv6=off;
@@ -56,21 +111,83 @@ http {
     server_name _;
     root /usr/share/nginx/html;
 
+    # Shared by every location that proxies to the API: the client address and request id.
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Request-ID $request_id;
+    proxy_connect_timeout 5s;
+    proxy_send_timeout 15s;
+
+    # The shell answers with 404 for a route nobody claims (see `$client_route_known`).
+    error_page 404 /index.html;
+
     # The API sends its own security headers; nginx only adds its errors' envelope.
     location /api/ {
       set $api_upstream http://${MASAR_API_UPSTREAM};
       proxy_pass $api_upstream;
-      proxy_http_version 1.1;
-      proxy_set_header Connection "";
-      proxy_set_header Host $host;
-      proxy_set_header X-Forwarded-For $remote_addr;
-      proxy_set_header X-Forwarded-Proto $scheme;
-      proxy_set_header X-Request-ID $request_id;
-      proxy_connect_timeout 5s;
-      proxy_send_timeout 15s;
       proxy_read_timeout 15s;
       error_page 413 = @payload_too_large;
       error_page 502 503 504 = @api_unavailable;
+    }
+
+    # Public pages are composed by the API (ADR 0011): the route table is this one regex,
+    # `/en` prefix optional: home, the sections and calendar/contact/privacy/terms, and one slug
+    # under roadmaps, trainers, courses and live. Slugs are `[a-z0-9-]`, so `$uri` is safe to
+    # pass on. The API's own CSP, frame and cache headers are replaced by the web ones (its
+    # `default-src 'none'` would break the page). An unreachable API or shell serves the plain
+    # shell, so the site still works; 404 and 410 pages pass through with their status.
+    location ~ ^(/en)?(/(roadmaps|trainers|courses|live|calendar|contact|privacy|terms)|/(roadmaps|trainers|courses|live)/[a-z0-9-]+)?/?\z {
+      limit_except GET { deny all; }
+      set $api_upstream http://${MASAR_API_UPSTREAM};
+      proxy_pass $api_upstream/api/seo/page$uri$is_args$args;
+      proxy_connect_timeout 1s;
+      proxy_read_timeout 3s;
+      proxy_intercept_errors on;
+      proxy_hide_header Content-Security-Policy;
+      proxy_hide_header X-Frame-Options;
+      proxy_hide_header Cache-Control;
+      proxy_hide_header X-Content-Type-Options;
+      proxy_hide_header Referrer-Policy;
+      proxy_hide_header Strict-Transport-Security;
+      proxy_hide_header Set-Cookie;
+      include /tmp/nginx/security-headers.conf;
+      add_header Cache-Control "no-cache" always;
+      error_page 502 503 504 = @spa_shell;
+    }
+
+    # Crawl and icon files are drawn by the API from the brand settings.
+    location ~ ^/(?<crawl_file>robots\.txt|sitemap\.xml|favicon\.svg|manifest\.webmanifest)$ {
+      limit_except GET { deny all; }
+      set $api_upstream http://${MASAR_API_UPSTREAM};
+      proxy_pass $api_upstream/api/seo/$crawl_file;
+      proxy_read_timeout 10s;
+      error_page 502 503 504 = @api_unavailable;
+    }
+
+    location = /apple-touch-icon.png {
+      limit_except GET { deny all; }
+      set $api_upstream http://${MASAR_API_UPSTREAM};
+      proxy_pass $api_upstream/api/seo/icons/apple-touch-icon.png;
+      proxy_read_timeout 10s;
+      error_page 502 503 504 = @api_unavailable;
+    }
+
+    location ~ ^/icons/(?<icon_name>[a-z0-9-]+\.png)$ {
+      limit_except GET { deny all; }
+      set $api_upstream http://${MASAR_API_UPSTREAM};
+      proxy_pass $api_upstream/api/seo/icons/$icon_name;
+      proxy_read_timeout 10s;
+      error_page 502 503 504 = @api_unavailable;
+    }
+
+    # The plain app shell, for when the API cannot answer a public page.
+    location @spa_shell {
+      include /tmp/nginx/security-headers.conf;
+      add_header Cache-Control "no-cache" always;
+      rewrite ^ /index.html break;
     }
 
     # Errors nginx itself produces, in the API's {code, message, fields} envelope.
@@ -93,18 +210,40 @@ http {
       include /tmp/nginx/security-headers.conf;
       add_header Cache-Control $asset_cache_control always;
       try_files $uri =404;
+      error_page 404 = @asset_not_found;
     }
 
+    location @asset_not_found {
+      include /tmp/nginx/security-headers.conf;
+      add_header Cache-Control "no-store" always;
+      default_type text/plain;
+      return 404 "";
+    }
+
+    # The shell itself, and what error_page 404 answers with (status stays 404, never indexed).
     location = /index.html {
       include /tmp/nginx/security-headers.conf;
       add_header Cache-Control "no-cache" always;
+      add_header X-Robots-Tag $shell_robots always;
     }
 
-    # Every other path is a client-side route: serve the app shell.
+    # Every other path: a file, or a client-side route that gets the app shell, or a 404 with
+    # the shell. Private routes carry `X-Robots-Tag: noindex`.
     location / {
       include /tmp/nginx/security-headers.conf;
       add_header Cache-Control "no-cache" always;
-      try_files $uri /index.html;
+      try_files $uri @client_route;
+    }
+
+    location @client_route {
+      set $robots_value $private_route_robots;
+      if ($client_route_known = 0) {
+        return 404;
+      }
+      include /tmp/nginx/security-headers.conf;
+      add_header Cache-Control "no-cache" always;
+      add_header X-Robots-Tag $robots_value always;
+      try_files /index.html =404;
     }
   }
 }

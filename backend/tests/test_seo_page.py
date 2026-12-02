@@ -1,0 +1,421 @@
+"""GET /api/seo/page/...: public pages as real HTML (spec feature `public-html`, ADR 0011)."""
+
+import logging
+from collections.abc import Callable
+from datetime import timedelta
+from pathlib import Path as FilePath
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import Engine, select
+from sqlalchemy.orm import Session
+
+from app.roadmaps.models import Path, Topic
+from tests.conftest import AppFactory, client_for, with_csrf
+from tests.seo_support import json_ld_blocks, link, read_page
+from tests.test_admin_paths import _signed_in
+from tests.test_courses import _count_statements, _insert_course
+from tests.test_live import _new_session
+from tests.test_roadmaps import _insert_path
+from tests.test_trainers import _new_trainer
+
+pytest_plugins = ["tests.seo_fixtures"]  # fixtures: seo_client, shell_file, advance_clock
+
+PAGE = "/api/seo/page"
+WEB = "web-development"
+BASE = "https://masar.test"
+HOSTILE = "</title></script><script>alert(1)</script>\"'&<!--"
+Advance = Callable[[timedelta], None]
+
+
+def _topics(db: Session, slug: str = WEB) -> list[Topic]:
+    return list(
+        db.scalars(
+            select(Topic)
+            .join(Path, Path.id == Topic.path_id)
+            .where(Path.slug == slug, Topic.kind == "topic")
+            .order_by(Topic.step, Topic.step_position)
+        )
+    )
+
+
+def _add_topic(db: Session, path: Path, slug: str, step: int, **overrides: Any) -> Topic:
+    values: dict[str, Any] = {
+        "path_id": path.id,
+        "slug": slug,
+        "title_ar": "محطة",
+        "title_en": "Stop",
+        "short_title_ar": "م",
+        "short_title_en": "S",
+        "step": step,
+        "step_position": 1,
+    } | overrides
+    topic = Topic(**values)
+    db.add(topic)
+    db.flush()
+    return topic
+
+
+def test_a_live_path_page_is_arabic_html_with_head_and_summary(
+    seo_client: TestClient, db_session: Session
+) -> None:
+    response = seo_client.get(f"{PAGE}/roadmaps/{WEB}")
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "text/html; charset=utf-8"
+    page = read_page(response.text)
+    assert page.html_attrs == {"lang": "ar", "dir": "rtl"}
+    assert 1 <= len(page.title) <= 70 and page.title.endswith(" · مسار")
+    assert "placeholder" not in response.text
+    assert 1 <= len(page.metas["description"]) <= 160
+    assert link(page, "canonical") == f"{BASE}/roadmaps/{WEB}"
+    assert link(page, "alternate", "ar") == f"{BASE}/roadmaps/{WEB}"
+    assert link(page, "alternate", "en") == f"{BASE}/en/roadmaps/{WEB}"
+    assert link(page, "alternate", "x-default") == f"{BASE}/roadmaps/{WEB}"
+    assert page.metas["og:type"] == "website" and page.metas["og:locale"] == "ar_AR"
+    assert page.metas["og:url"] == f"{BASE}/roadmaps/{WEB}"
+    assert page.metas["twitter:card"] == "summary_large_image"
+    assert page.metas["og:image"].startswith(f"{BASE}/api/seo/og/site.png?lang=ar")
+    assert len(page.headings) == 1
+    stops = [topic.title_ar for topic in _topics(db_session)]
+    assert [item.split(" - ")[0] for item in page.list_items[-len(stops) :]] == stops
+
+
+def test_the_english_page_is_ltr_with_its_own_canonical(seo_client: TestClient) -> None:
+    page = read_page(seo_client.get(f"{PAGE}/en/roadmaps/{WEB}").text)
+    assert page.html_attrs == {"lang": "en", "dir": "ltr"}
+    assert page.title.endswith(" · Masar")
+    assert link(page, "canonical") == f"{BASE}/en/roadmaps/{WEB}"
+    assert page.metas["og:locale"] == "en_US"
+    assert page.metas["og:locale:alternate"] == "ar_AR"
+
+
+@pytest.mark.parametrize("prefix", ["", "en/"])
+@pytest.mark.parametrize(
+    "address",
+    [
+        "",
+        "roadmaps",
+        "trainers",
+        "trainers/layla-haddad",
+        "courses",
+        "live",
+        "live/first-github-repo",
+        "calendar",
+        "contact",
+        "privacy",
+        "terms",
+    ],
+)
+def test_every_public_page_kind_renders(seo_client: TestClient, prefix: str, address: str) -> None:
+    full = (prefix + address).rstrip("/") if address else prefix.rstrip("/")
+    response = seo_client.get(f"{PAGE}/{full}")
+    assert response.status_code == 200, full
+    page = read_page(response.text)
+    assert len(page.headings) == 1 and page.title and len(page.title) <= 70
+    assert page.metas["description"]
+
+
+def test_a_seeded_course_page_renders(seo_client: TestClient, db_session: Session) -> None:
+    _insert_course(db_session, slug="seo-course")
+    page = read_page(seo_client.get(f"{PAGE}/courses/seo-course").text)
+    assert page.headings == ["ت"] and "Lessons" not in page.title
+
+
+def test_a_topic_query_puts_the_topic_in_head_and_body(
+    seo_client: TestClient, db_session: Session
+) -> None:
+    topic = _topics(db_session)[1]
+    response = seo_client.get(f"{PAGE}/en/roadmaps/{WEB}?topic={topic.slug}")
+    page = read_page(response.text)
+    assert response.status_code == 200
+    assert page.headings == [topic.title_en]
+    assert page.title.startswith(topic.title_en)
+    assert link(page, "canonical") == f"{BASE}/en/roadmaps/{WEB}?topic={topic.slug}"
+    assert link(page, "alternate", "ar") == f"{BASE}/roadmaps/{WEB}?topic={topic.slug}"
+
+
+def test_a_topic_that_does_not_exist_is_a_404_and_a_malformed_one_is_ignored(
+    seo_client: TestClient,
+) -> None:
+    assert seo_client.get(f"{PAGE}/roadmaps/{WEB}?topic=no-such-topic").status_code == 404
+    for malformed in ("Bad Topic!", "intro\n"):  # a trailing newline is not part of a slug
+        ignored = seo_client.get(f"{PAGE}/roadmaps/{WEB}", params={"topic": malformed})
+        assert ignored.status_code == 200
+        assert link(read_page(ignored.text), "canonical") == f"{BASE}/roadmaps/{WEB}"
+
+
+@pytest.mark.parametrize(
+    "address",
+    [
+        "roadmaps/no-such-path",
+        "roadmaps/Bad_Slug",
+        "roadmaps/" + "a" * 65,
+        "roadmaps/web-development/extra",
+        "roadmaps//x",
+        "nothing-here",
+        "dashboard",
+        "en/en",
+        "roadmaps/mobile-development",  # coming soon
+        "trainers/no-such-trainer",
+        "courses/no-such-course",
+        "live/no-such-session",
+        "p/sometoken",
+        "x" * 300,
+    ],
+)
+def test_unknown_malformed_and_coming_soon_addresses_are_404_noindex(
+    seo_client: TestClient, address: str
+) -> None:
+    response = seo_client.get(f"{PAGE}/{address}")
+    assert response.status_code == 404
+    page = read_page(response.text)
+    assert page.metas["robots"] == "noindex"
+    assert response.headers["x-robots-tag"] == "noindex"
+    expected = "Page not found · Masar" if address.startswith("en/") else "الصفحة غير موجودة · مسار"
+    assert page.title == expected
+    assert not [item for item in page.links if item.get("rel") in ("canonical", "alternate")]
+    assert "mobile" not in response.text.lower().replace("masar", "")
+
+
+def test_a_draft_path_and_unpublished_courses_are_410(
+    seo_client: TestClient, db_session: Session
+) -> None:
+    _insert_path(db_session, slug="secret-draft", status="draft", title_en="Hidden plan")
+    _insert_course(db_session, slug="draft-course", status="draft", title_en="Hidden course")
+    _insert_course(db_session, slug="review-course", status="in_review")
+    for address in ("roadmaps/secret-draft", "courses/draft-course", "courses/review-course"):
+        response = seo_client.get(f"{PAGE}/{address}")
+        assert response.status_code == 410
+        assert read_page(response.text).metas["robots"] == "noindex"
+        assert "Hidden" not in response.text
+    english = read_page(seo_client.get(f"{PAGE}/en/roadmaps/secret-draft").text)
+    assert english.title == "Page unavailable · Masar"
+
+
+def test_draft_and_coming_soon_content_never_reaches_a_list_or_a_session_page(
+    seo_client: TestClient, db_session: Session
+) -> None:
+    _insert_path(db_session, slug="secret-draft", status="draft", title_en="Hidden plan")
+    _insert_course(db_session, slug="draft-course", status="draft", title_en="Hidden course")
+    draft_id = db_session.scalars(select(Path.id).where(Path.slug == "secret-draft")).one()
+    _new_session(db_session, slug="hidden-session", path_id=draft_id, title_en="Hidden session")
+    for address in ("en", "en/roadmaps", "en/courses", "en/live", "en/trainers/layla-haddad"):
+        assert "Hidden" not in seo_client.get(f"{PAGE}/{address}").text
+    assert seo_client.get(f"{PAGE}/live/hidden-session").status_code == 404
+
+
+def test_an_admin_setting_a_path_to_draft_turns_200_into_410(
+    app_factory: AppFactory,
+    shell_file: FilePath,
+    advance_clock: Advance,
+) -> None:
+    app = app_factory(web_shell_url=str(shell_file))
+    admin = _signed_in(lambda **_: app, "muna@masar.example")
+    assert admin.get(f"{PAGE}/roadmaps/{WEB}").status_code == 200
+    changed = admin.patch(f"/api/admin/paths/{WEB}", json={"status": "draft"})
+    assert changed.status_code == 200, changed.text
+    advance_clock(timedelta(seconds=31))
+    assert admin.get(f"{PAGE}/roadmaps/{WEB}").status_code == 410
+
+
+def test_structured_data_per_page_kind(seo_client: TestClient, db_session: Session) -> None:
+    _insert_course(db_session, slug="seo-course")
+    home = json_ld_blocks(seo_client.get(f"{PAGE}/en").text)
+    assert {block["@type"] for block in home} == {"WebSite", "Organization"}
+    assert home[1]["logo"] == f"{BASE}/favicon.svg"
+    assert json_ld_blocks(seo_client.get(f"{PAGE}/roadmaps").text) == []
+
+    path = json_ld_blocks(seo_client.get(f"{PAGE}/en/roadmaps/{WEB}").text)
+    assert [block["@type"] for block in path] == ["BreadcrumbList"]
+    names = [item["name"] for item in path[0]["itemListElement"]]
+    assert names[0] == "Home" and names[1] == "Roadmaps"
+
+    course = json_ld_blocks(seo_client.get(f"{PAGE}/courses/seo-course").text)
+    assert [block["@type"] for block in course] == ["BreadcrumbList", "Course"]
+    assert course[1]["provider"]["name"] == "مسار"
+
+    trainer = json_ld_blocks(seo_client.get(f"{PAGE}/en/trainers/layla-haddad").text)
+    assert [block["@type"] for block in trainer] == ["BreadcrumbList", "Person"]
+    assert trainer[1]["jobTitle"]
+
+    session = json_ld_blocks(seo_client.get(f"{PAGE}/live/first-github-repo").text)
+    assert [block["@type"] for block in session] == ["BreadcrumbList"]
+
+
+def test_hostile_titles_cannot_break_out_of_the_head_a_script_or_the_body(
+    seo_client: TestClient, db_session: Session
+) -> None:
+    path = _insert_path(
+        db_session, slug="hostile", title_ar=HOSTILE, title_en=HOSTILE, summary_en=HOSTILE
+    )
+    _add_topic(db_session, path, "bad-topic", 1, title_en=HOSTILE, title_ar=HOSTILE)
+    _new_trainer(db_session, slug="hostile-trainer", name_en=HOSTILE, role_en=HOSTILE)
+    _insert_course(db_session, slug="hostile-course", title_en=HOSTILE)
+    for address in (
+        "en/roadmaps/hostile",
+        "en/roadmaps/hostile?topic=bad-topic",
+        "en/trainers/hostile-trainer",
+        "en/courses/hostile-course",
+        "en/roadmaps",
+        "en/trainers",
+    ):
+        response = seo_client.get(f"{PAGE}/{address}")
+        assert response.status_code == 200, address
+        text = response.text
+        assert "<script>alert" not in text and "</script><script" not in text
+        assert "</title></script" not in text and "<!--" not in text.replace("<!--masar", "")
+        blocks = json_ld_blocks(text)  # parses, and holds no `</`
+        page = read_page(text)
+        assert page.script_count == 1 + len(blocks)  # the shell's boot script plus our blocks
+        assert len(page.headings) == 1 and len(page.title) <= 70
+    parsed = json_ld_blocks(seo_client.get(f"{PAGE}/en/roadmaps/hostile").text)
+    crumb = parsed[0]["itemListElement"][-1]["name"]
+    assert crumb == HOSTILE  # the data survives escaping intact
+
+
+def test_verification_tags_appear_on_the_two_home_pages_only_and_only_when_set(
+    app_factory: AppFactory, shell_file: FilePath
+) -> None:
+    both = client_for(
+        app_factory(
+            web_shell_url=str(shell_file),
+            google_site_verification="g-token_1",
+            bing_site_verification="B1NG",
+        )
+    )
+    for address in ("", "en"):
+        metas = read_page(both.get(f"{PAGE}/{address}").text).metas
+        assert metas["google-site-verification"] == "g-token_1"
+        assert metas["msvalidate.01"] == "B1NG"
+    for address in ("roadmaps", "en/roadmaps", f"roadmaps/{WEB}", "contact"):
+        metas = read_page(both.get(f"{PAGE}/{address}").text).metas
+        assert "google-site-verification" not in metas and "msvalidate.01" not in metas
+    google_only = client_for(
+        app_factory(web_shell_url=str(shell_file), google_site_verification="only-g")
+    )
+    metas = read_page(google_only.get(f"{PAGE}/").text).metas
+    assert metas["google-site-verification"] == "only-g" and "msvalidate.01" not in metas
+    none = read_page(client_for(app_factory(web_shell_url=str(shell_file))).get(f"{PAGE}/").text)
+    assert "google-site-verification" not in none.metas
+
+
+def test_a_shell_without_a_marker_is_a_503_envelope(
+    app_factory: AppFactory, tmp_path: FilePath, caplog: pytest.LogCaptureFixture
+) -> None:
+    broken = tmp_path / "broken.html"
+    broken.write_text("<html><head><!--masar:head--></head><body></body></html>")
+    client = client_for(app_factory(web_shell_url=str(broken)))
+    with caplog.at_level(logging.ERROR):
+        response = client.get(f"{PAGE}/roadmaps")
+    assert response.status_code == 503
+    assert response.json()["code"] == "service_unavailable"
+    assert "lacks a marker" in caplog.text
+
+
+def test_an_unreachable_shell_is_a_503_and_its_credentials_are_never_logged(
+    app_factory: AppFactory, caplog: pytest.LogCaptureFixture
+) -> None:
+    client = client_for(
+        app_factory(web_shell_url="http://deploy:s3cret-pass@127.0.0.1:9/index.html?token=abc")
+    )
+    with caplog.at_level(logging.ERROR):
+        response = client.get(f"{PAGE}/")
+    assert response.status_code == 503
+    assert "127.0.0.1" in caplog.text
+    assert "s3cret-pass" not in caplog.text and "token=abc" not in caplog.text
+
+
+def test_a_vanished_shell_keeps_serving_the_last_good_copy(
+    seo_client: TestClient,
+    shell_file: FilePath,
+    advance_clock: Advance,
+) -> None:
+    assert seo_client.get(f"{PAGE}/roadmaps").status_code == 200
+    shell_file.unlink()
+    advance_clock(timedelta(seconds=31))
+    assert seo_client.get(f"{PAGE}/contact").status_code == 200
+
+
+def test_the_same_page_twice_costs_no_extra_queries_and_etag_gives_304(
+    seo_client: TestClient, engine: Engine
+) -> None:
+    with _count_statements(engine) as first:
+        response = seo_client.get(f"{PAGE}/roadmaps/{WEB}")
+    with _count_statements(engine) as second:
+        again = seo_client.get(f"{PAGE}/roadmaps/{WEB}")
+    assert first and not second
+    assert again.text == response.text
+    assert response.headers["cache-control"] == "no-cache"
+    etag = response.headers["etag"]
+    conditional = seo_client.get(f"{PAGE}/roadmaps/{WEB}", headers={"If-None-Match": etag})
+    assert conditional.status_code == 304 and conditional.content == b""
+    assert conditional.headers["etag"] == etag
+    weak = seo_client.get(f"{PAGE}/roadmaps/{WEB}", headers={"If-None-Match": f"W/{etag}"})
+    assert weak.status_code == 304
+    other = seo_client.get(f"{PAGE}/roadmaps/{WEB}", headers={"If-None-Match": '"nope"'})
+    assert other.status_code == 200
+
+
+def test_an_edit_appears_after_the_cache_time(
+    seo_client: TestClient,
+    db_session: Session,
+    advance_clock: Advance,
+) -> None:
+    path = db_session.scalars(select(Path).where(Path.slug == WEB)).one()
+    before = read_page(seo_client.get(f"{PAGE}/en/roadmaps/{WEB}").text)
+    path.title_en = "A brand new title"
+    db_session.flush()
+    assert read_page(seo_client.get(f"{PAGE}/en/roadmaps/{WEB}").text).title == before.title
+    advance_clock(timedelta(seconds=31))
+    after = read_page(seo_client.get(f"{PAGE}/en/roadmaps/{WEB}").text)
+    assert after.title == "A brand new title · Masar"
+
+
+def test_list_pages_show_at_most_fifty_children(
+    seo_client: TestClient, db_session: Session
+) -> None:
+    for number in range(55):
+        _insert_path(db_session, slug=f"bulk-{number:02d}", display_order=100 + number)
+    page = read_page(seo_client.get(f"{PAGE}/en/roadmaps").text)
+    paths = [href for href in page.hrefs if href.startswith("/en/roadmaps/")]
+    assert len(paths) == 50
+
+
+@pytest.mark.parametrize(
+    "address",
+    [f"roadmaps/{WEB}", "roadmaps", "trainers/layla-haddad", "live/first-github-repo", "live"],
+)
+def test_queries_per_page_do_not_grow_with_the_data(
+    app_factory: AppFactory,
+    shell_file: FilePath,
+    db_session: Session,
+    engine: Engine,
+    address: str,
+) -> None:
+    def fresh() -> TestClient:  # a new app has an empty cache, so every request renders
+        return client_for(app_factory(web_shell_url=str(shell_file)))
+
+    with _count_statements(engine) as few:
+        fresh().get(f"{PAGE}/{address}")
+    path = db_session.scalars(select(Path).where(Path.slug == WEB)).one()
+    for number in range(6):
+        _add_topic(db_session, path, f"more-{number}", 100 + number)
+        _insert_path(db_session, slug=f"more-path-{number}", display_order=200 + number)
+        _new_session(db_session, slug=f"more-session-{number}")
+    other = f"{address}?topic=more-3" if address == f"roadmaps/{WEB}" else address
+    with _count_statements(engine) as many:
+        response = fresh().get(f"{PAGE}/{other}")
+    assert response.status_code == 200
+    assert len(many) == len(few)
+    assert 0 < len(few) <= 4
+
+
+def test_the_page_route_is_public_and_read_only(seo_client: TestClient) -> None:
+    assert seo_client.get(f"{PAGE}/roadmaps").status_code == 200  # signed out
+    methods = ("POST", "PUT", "PATCH", "DELETE")
+    for method in methods:
+        assert seo_client.request(method, f"{PAGE}/roadmaps").status_code == 403  # CSRF first
+    with_csrf(seo_client)
+    for method in methods:
+        assert seo_client.request(method, f"{PAGE}/roadmaps").status_code == 405

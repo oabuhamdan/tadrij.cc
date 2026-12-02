@@ -1,0 +1,148 @@
+"""The public route table: which addresses have a server-rendered page, and their static copy.
+
+An address is the URL path without the leading slash; Arabic is unprefixed, English lives under
+`en/` (ADR 0011). `p/<token>` (progress cards) is added by feature `progress-card`.
+"""
+
+import re
+from dataclasses import dataclass
+from typing import Literal
+
+from app.seo.brand import Lang
+
+Kind = Literal["static", "path", "trainer", "course", "session"]
+
+SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+MAX_SLUG_LENGTH = 64
+MAX_ADDRESS_LENGTH = 200
+ENGLISH_PREFIX = "en"
+
+# Section name -> kind of the page under it (`roadmaps/<slug>` is a path, and so on).
+DETAIL_SECTIONS: dict[str, Kind] = {
+    "roadmaps": "path",
+    "trainers": "trainer",
+    "courses": "course",
+    "live": "session",
+}
+
+
+@dataclass(frozen=True)
+class StaticPage:
+    """Title and description of a page with no database content, in Arabic and English.
+
+    A `None` description means "the brand tagline" (home).
+    """
+
+    title_ar: str
+    title_en: str
+    description_ar: str | None
+    description_en: str | None
+
+
+STATIC_PAGES: dict[str, StaticPage] = {
+    "": StaticPage("خرائط تعلّم بالعربية", "Learning maps in Arabic", None, None),
+    "roadmaps": StaticPage(
+        "المسارات",
+        "Roadmaps",
+        "اختر مسار تعلّم يرسمه مدرّب حقيقي وتصفّحه دون حساب: محطات مرتبة وساعات لكل عمق.",
+        "Pick a learning path drawn by a real trainer and browse it without an account: "
+        "ordered topics and hours for every depth.",
+    ),
+    "trainers": StaticPage(
+        "المدرّبون",
+        "Trainers",
+        "تعرّف على المدرّبين الذين يرسمون المسارات ويرافقون طلابها، وعلى مجالات خبرتهم.",
+        "Meet the trainers who draw the paths and guide their students, and their fields.",
+    ),
+    "courses": StaticPage(
+        "الدورات",
+        "Courses",
+        "دورات مصوّرة من مدرّبي المنصة، مرتبطة بمحطات المسارات.",
+        "Video courses from our trainers, linked to the topics of the paths.",
+    ),
+    "live": StaticPage(
+        "التدريب المباشر",
+        "Live training",
+        "جلسات مباشرة مع المدرّبين: الجلسات القادمة وتسجيلات الجلسات السابقة.",
+        "Live sessions with the trainers: the upcoming sessions and recordings of past ones.",
+    ),
+    "calendar": StaticPage(
+        "تقويم الجلسات",
+        "Live calendar",
+        "تقويم الجلسات المباشرة القادمة، يوماً بيوم.",
+        "The calendar of upcoming live sessions, day by day.",
+    ),
+    "contact": StaticPage(
+        "تواصل معنا",
+        "Contact us",
+        "اكتب إلى فريق المنصة: سؤال أو اقتراح أو ملاحظة.",
+        "Write to the team: a question, a suggestion or feedback.",
+    ),
+    "privacy": StaticPage(
+        "سياسة الخصوصية",
+        "Privacy policy",
+        "كيف نجمع بياناتك ونستخدمها ونحميها.",
+        "How we collect, use and protect your data.",
+    ),
+    "terms": StaticPage(
+        "شروط الاستخدام",
+        "Terms of use",
+        "الشروط التي تحكم استخدام المنصة.",
+        "The terms that govern the use of the platform.",
+    ),
+}
+
+
+@dataclass(frozen=True)
+class Route:
+    """A matched public address: its language, kind and the section or slug it names."""
+
+    kind: Kind
+    lang: Lang
+    name: str  # a STATIC_PAGES key, or the section name of a detail page
+    slug: str | None = None
+
+    @property
+    def path(self) -> str:
+        """The language-neutral path, `/` for home (`/roadmaps/web-development`)."""
+        if self.slug is not None:
+            return f"/{self.name}/{self.slug}"
+        return f"/{self.name}" if self.name else "/"
+
+
+def language_of(address: str) -> Lang:
+    """`en` when the address is under the English prefix, else Arabic (also for bad addresses)."""
+    return "en" if address == ENGLISH_PREFIX or address.startswith(ENGLISH_PREFIX + "/") else "ar"
+
+
+def is_slug(value: str) -> bool:
+    """True for a well-formed slug (the same pattern the database enforces)."""
+    return len(value) <= MAX_SLUG_LENGTH and SLUG.fullmatch(value) is not None
+
+
+def parse_address(address: str) -> Route | None:
+    """The route an address names, or `None` for an unknown route or a malformed slug.
+
+    One trailing slash is tolerated; the canonical address has none.
+    """
+    if len(address) > MAX_ADDRESS_LENGTH:
+        return None
+    trimmed = address[:-1] if address.endswith("/") else address
+    parts = trimmed.split("/") if trimmed else []
+    lang = language_of(trimmed)
+    if lang == "en":
+        parts = parts[1:]
+    if not parts:
+        return Route("static", lang, "")
+    if len(parts) == 1 and parts[0] in STATIC_PAGES and parts[0]:
+        return Route("static", lang, parts[0])
+    if len(parts) == 2 and parts[0] in DETAIL_SECTIONS and is_slug(parts[1]):
+        return Route(DETAIL_SECTIONS[parts[0]], lang, parts[0], parts[1])
+    return None
+
+
+def public_path(lang: Lang, path: str) -> str:
+    """`path` under the language's prefix: `/en/roadmaps/x` for English, unchanged for Arabic."""
+    if lang == "ar":
+        return path
+    return f"/{ENGLISH_PREFIX}" if path == "/" else f"/{ENGLISH_PREFIX}{path}"

@@ -1779,6 +1779,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/seo/favicon.svg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Favicon
+         * @description The brand mark as an SVG tile.
+         */
+        get: operations["favicon_api_seo_favicon_svg_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/seo/manifest.webmanifest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Manifest
+         * @description The web app manifest.
+         */
+        get: operations["manifest_api_seo_manifest_webmanifest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/seo/page/{address}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Page
+         * @description A public page as full HTML: the app shell filled with the page's head and summary.
+         *
+         *     `address` is the URL path without the leading slash (`en/roadmaps/web-development`); a
+         *     `topic` that is not a well-formed slug is ignored. Answers 200, 404 or 410 as documented in
+         *     the feature README, 304 for a matching `If-None-Match`, 503 when the shell is unavailable.
+         */
+        get: operations["page_api_seo_page__address__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/seo/robots.txt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Robots Txt
+         * @description What crawlers may not visit, and where the sitemap is.
+         */
+        get: operations["robots_txt_api_seo_robots_txt_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/seo/sitemap.xml": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sitemap Xml
+         * @description Every public address in Arabic and English with hreflang alternates.
+         */
+        get: operations["sitemap_xml_api_seo_sitemap_xml_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/site": {
         parameters: {
             query?: never;
@@ -2383,6 +2487,16 @@ export interface components {
              * @enum {string}
              */
             kind: "levels_to_update" | "students_stalled";
+        };
+        /**
+         * BrandInfo
+         * @description The brand in both languages and the glyph of the icon (settings `BRAND_*`).
+         */
+        BrandInfo: {
+            /** Mark */
+            mark: string;
+            name: components["schemas"]["Localized"];
+            tagline: components["schemas"]["Localized"];
         };
         /**
          * CalendarWindow
@@ -4864,11 +4978,16 @@ export interface components {
         };
         /**
          * SiteInfo
-         * @description What the public may know about the deployment (the footer's "Write to us").
+         * @description What the public may know about the deployment: contact, brand, origin and legal state.
          */
         SiteInfo: {
+            brand: components["schemas"]["BrandInfo"];
             /** Contact Email */
             contact_email: string;
+            /** Legal Reviewed */
+            legal_reviewed: boolean;
+            /** Public Base Url */
+            public_base_url: string;
         };
         /**
          * Step
@@ -9329,6 +9448,145 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MyContribution"];
                 };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    favicon_api_seo_favicon_svg_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    manifest_api_seo_manifest_webmanifest_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    page_api_seo_page__address__get: {
+        parameters: {
+            query?: {
+                topic?: string | null;
+            };
+            header?: never;
+            path: {
+                address: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    robots_txt_api_seo_robots_txt_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    sitemap_xml_api_seo_sitemap_xml_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error envelope */
             default: {

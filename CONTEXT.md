@@ -204,3 +204,26 @@ _Avoid_: upload, asset (in code)
 **App clock**:
 The single source of "now", owned by the backend and served to the frontend; it can be frozen (`MASAR_NOW`) for tests. Times display in the viewer's time zone, Amman by default.
 _Avoid_: system clock, Date.now
+
+### Visibility
+
+**Public page**:
+A page a visitor, a search engine or a link preview can open without an account: home, roadmaps and a path (with a topic), trainers and a trainer, courses and a course, live and a session, contact, privacy, terms, and a shared progress card. The API composes its HTML with the real content (ADR 0011). Panels and auth pages are not public pages.
+
+**Language prefix**:
+`/en` in front of a public address means English; no prefix means Arabic (ADR 0011).
+_Avoid_: locale route
+
+**Share preview**:
+The image and title a chat app or social site shows for a link to a path, topic, trainer or progress card. Drawn by the API from live data, never fetched from a third party.
+
+**Progress card**:
+A public, opt-in page that says "<first name> reached <level> in <path>" (or the percent so far). Created by the learner for one path, shows only the first name, path and level, and is revoked by deleting it; the link then stops working.
+_Avoid_: certificate, badge
+
+**Visit**:
+One page view counted anonymously: a daily total per page, language, referrer host and campaign. Never tied to a person (ADR 0012).
+_Avoid_: session, user, hit (in prose)
+
+**Campaign tag**:
+The `utm_source`, `utm_medium` and `utm_campaign` parameters of an incoming link, counted with the visit that lands on it.

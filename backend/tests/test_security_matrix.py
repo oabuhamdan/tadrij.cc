@@ -5,6 +5,7 @@ file, and one whose access policy is not classified below fails `test_every_rout
 """
 
 import json
+import re
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from typing import Any
@@ -74,6 +75,11 @@ PUBLIC_ROUTES = frozenset(
         "GET /api/paths/{slug}/contributions/overview",
         "GET /api/paths/{slug}/map",
         "GET /api/paths/{slug}/topics/{topic_slug}",
+        "GET /api/seo/favicon.svg",
+        "GET /api/seo/manifest.webmanifest",
+        "GET /api/seo/page/{address}",
+        "GET /api/seo/robots.txt",
+        "GET /api/seo/sitemap.xml",
         "GET /api/site",
         "GET /api/time",
         "GET /api/trainers",
@@ -137,7 +143,9 @@ def all_endpoints() -> list[Endpoint]:
             assert isinstance(route, APIRoute)
             level = _level(route) or "unknown"
             for method in sorted(route.methods or ()):
-                endpoints.append(Endpoint(method, f"/api{route.path}", level))
+                # OpenAPI writes a `{name:path}` parameter as `{name}`.
+                path = re.sub(r"\{(\w+):path\}", r"{\1}", route.path)
+                endpoints.append(Endpoint(method, f"/api{path}", level))
     return endpoints
 
 
