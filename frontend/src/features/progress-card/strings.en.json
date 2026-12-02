@@ -1,0 +1,36 @@
+{
+  "back": "Roadmaps",
+  "loading": "Loading the progress card",
+  "card": {
+    "reachedHeadline": "{{name}} reached {{level}} in {{path}}",
+    "percentHeadline_one": "{{name}} is {{count}}% through {{path}}",
+    "percentHeadline_other": "{{name}} is {{count}}% through {{path}}",
+    "percent_one": "{{count}}% of the way through this path",
+    "percent_other": "{{count}}% of the way through this path",
+    "start": "Start this path",
+    "note": "Only a first name is shown here. No email, last name or other details."
+  },
+  "unavailable": {
+    "title": "This progress card is not available",
+    "body": "The link may be wrong, or the learner turned the card off.",
+    "link": "Browse Roadmaps"
+  },
+  "error": {
+    "title": "The card could not load",
+    "body": "Check your connection and try again."
+  },
+  "share": {
+    "text": "My progress on {{path}}"
+  },
+  "panel": {
+    "title": "Share my progress",
+    "switch": "Share my progress as a public card",
+    "public": "When on, anyone with the link can see your first name, this path and the level you reached. Nothing else is shown. You can turn it off at any time.",
+    "needsLevel": "Finish a level first",
+    "stopped": "Sharing is off. The old link stops working at once.",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "blocked": "Copying is blocked here. Select the link and copy it.",
+    "loadFailed": "We could not load your sharing setting."
+  }
+}

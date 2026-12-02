@@ -19,6 +19,7 @@ import {
   LoadingState,
 } from "../../design-system";
 import { useLocalized } from "../../i18n/localized";
+import { ShareProgressPanel } from "../progress-card/ShareProgressPanel";
 import { DepthTryOut } from "../roadmap-map/DepthTryOut";
 import type { PathMapData } from "../roadmap-map/mapTypes";
 import { MapLegend } from "../roadmap-map/MapLegend";
@@ -121,6 +122,7 @@ function LoadedRoadmap({
   return (
     <>
       <PathHeader path={path} compact={phone} />
+      <ShareProgressPanel slug={path.slug} title={path.title} />
       <section className={styles.controls} aria-label={t("my-roadmap:progress.label")}>
         <DepthTryOut
           hours={path.hours}

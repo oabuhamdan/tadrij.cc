@@ -1,0 +1,97 @@
+/* The share-my-progress control on My roadmap: a card under the path header. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-block: 14px;
+  padding-inline: 16px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--font-size-lead);
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-small);
+  line-height: 1.7;
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  inline-size: 52px;
+  block-size: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-depth-off);
+  cursor: pointer;
+}
+
+.switch[aria-checked="true"] {
+  background: var(--color-brand);
+}
+
+.switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.knob {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+
+.switch[aria-checked="true"] .knob {
+  inset-inline-start: 25px;
+}
+
+.link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.address {
+  flex: 1 1 260px;
+  min-inline-size: 0;
+  padding-block: 8px;
+  padding-inline: 12px;
+  border-radius: var(--radius-xl);
+  background: var(--color-neutral-100);
+  color: var(--color-text);
+  font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
+}
+
+.copied {
+  color: var(--color-text-soft);
+  font-size: var(--font-size-small);
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-amber-text);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+}

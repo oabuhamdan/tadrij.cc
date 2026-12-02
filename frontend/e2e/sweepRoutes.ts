@@ -61,5 +61,6 @@ export const SWEEP_EXCLUSIONS: Record<string, string> = {
   "design-system": "design preview, built only with VITE_DESIGN_PREVIEW=1 and never shipped; covered by design-system.spec.ts",
   "design-system/site/:section": "design preview, never shipped; covered by design-system.spec.ts",
   "design-system/panel/:panel": "design preview, never shipped; covered by panel-shell.spec.ts",
+  "p/:token": "needs a card a learner turned on (its unavailable state logs a 404); axe runs on the live and the unavailable card in progress-card.spec.ts",
   "design-system/crash": "deliberately throws to show the router error page; covered by shell.spec.ts",
 };
