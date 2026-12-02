@@ -468,7 +468,9 @@ test.describe("a topic that fails to load", () => {
     );
     await page.goto("/roadmaps/web-development?topic=html");
     const aside = page.getByRole("complementary", { name: copy.aside });
-    await expect(aside.getByRole("alert")).toBeVisible();
+    // The query client retries a 5xx once after a 1 s backoff before showing the error, so in a
+    // loaded parallel run the alert can arrive after the default 5 s; the assertion is unchanged.
+    await expect(aside.getByRole("alert")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole("button", { name: copy.jsNode })).toBeEnabled();
     await page.unroute("**/api/paths/web-development/topics/html");
     await aside
