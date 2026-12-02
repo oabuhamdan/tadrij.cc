@@ -23,6 +23,7 @@ PRODUCTION: dict[str, Any] = {
     "mail_from": "no-reply@masar.org",
     "public_base_url": "https://masar.org",
     "demo_invitation_token": "",
+    "og_font_path": __file__,  # any existing file: production only checks that the font is there
 }
 
 
@@ -61,6 +62,7 @@ def production(**overrides: Any) -> dict[str, Any]:
             {"database_url": "postgresql+psycopg://masar:masar-dev@db:5432/masar"},
             "masar-dev",
         ),
+        ("OG_FONT_PATH", {"og_font_path": "/no/such/font.ttf"}, "/no/such"),
     ],
 )
 def test_production_refuses_an_unsafe_setting(

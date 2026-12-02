@@ -21,6 +21,7 @@ x-api-env: &api-env
   BRAND_TAGLINE_AR: ${BRAND_TAGLINE_AR:-خرائط تعلّم بالعربية، يرسمها مدرّبون حقيقيون ويمشونها معك.}
   BRAND_TAGLINE_EN: ${BRAND_TAGLINE_EN:-Learning maps in Arabic, drawn by real trainers who walk them with you.}
   BRAND_MARK: ${BRAND_MARK:-م}
+  OG_FONT_PATH: ${OG_FONT_PATH:-/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf}
   GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
   BING_SITE_VERIFICATION: ${BING_SITE_VERIFICATION:-}
   # The API reads the built shell from the web container (ADR 0011).

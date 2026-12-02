@@ -173,7 +173,7 @@ def test_the_favicon_is_a_valid_svg_of_the_escaped_brand_mark(
     assert parsed.findtext("{http://www.w3.org/2000/svg}text") == "<&"
 
 
-def test_the_manifest_names_the_brand_and_the_svg_icon(seo_client: TestClient) -> None:
+def test_the_manifest_names_the_brand_and_lists_the_icons(seo_client: TestClient) -> None:
     response = seo_client.get("/api/seo/manifest.webmanifest")
     assert response.headers["cache-control"] == "public, max-age=86400"
     manifest = json.loads(response.text)
@@ -181,7 +181,11 @@ def test_the_manifest_names_the_brand_and_the_svg_icon(seo_client: TestClient) -
     assert (manifest["lang"], manifest["dir"]) == ("ar", "rtl")
     assert (manifest["start_url"], manifest["display"]) == ("/", "standalone")
     assert manifest["theme_color"] == "#0E6B6B"
-    assert [icon["src"] for icon in manifest["icons"]] == ["/favicon.svg"]
+    assert [icon["src"] for icon in manifest["icons"]] == [
+        "/icons/icon-192.png",
+        "/icons/icon-512.png",
+        "/favicon.svg",
+    ]
 
 
 @pytest.mark.parametrize(

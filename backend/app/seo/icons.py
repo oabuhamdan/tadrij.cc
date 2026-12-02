@@ -2,17 +2,19 @@
 
 The colours are the values of `frontend/src/design-system/tokens.css`: `--color-brand` for the
 tile, `--color-surface` for the glyph, `--color-ground` for the manifest background.
-PNG icons arrive with feature `share-previews` (one renderer for icons and share images).
+The PNG icons are drawn by `og_image` (one renderer for icons and share images); the colours
+live in `og_style`.
 """
 
 import json
 from xml.sax.saxutils import escape as xml_escape
 
+from app.seo import og_style
 from app.seo.brand import Brand
 
-BRAND_COLOUR = "#0E6B6B"  # --color-brand
-GLYPH_COLOUR = "#FFFFFF"  # --color-surface
-BACKGROUND_COLOUR = "#F5F7F6"  # --color-ground
+BRAND_COLOUR = og_style.BRAND
+GLYPH_COLOUR = og_style.SURFACE
+BACKGROUND_COLOUR = og_style.GROUND
 
 
 def build_favicon(brand: Brand) -> str:
@@ -38,6 +40,10 @@ def build_manifest(brand: Brand) -> str:
         "display": "standalone",
         "theme_color": BRAND_COLOUR,
         "background_color": BACKGROUND_COLOUR,
-        "icons": [{"src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml"}],
+        "icons": [
+            {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+            {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+            {"src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml"},
+        ],
     }
     return json.dumps(manifest, ensure_ascii=False)

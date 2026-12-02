@@ -17,6 +17,10 @@ ENV PATH=/opt/venv/bin:$PATH \
     MASAR_ENV=production \
     WEB_CONCURRENCY=2 \
     FORWARDED_ALLOW_IPS=*
+# Arabic shaping for share previews (Pillow's RAQM layout loads FriBiDi) and the font file.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libfribidi0 fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system --gid 10001 masar \
     && useradd --system --uid 10001 --gid masar --no-create-home --shell /usr/sbin/nologin masar
 WORKDIR /srv

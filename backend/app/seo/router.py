@@ -14,9 +14,10 @@ from app.core import clock
 from app.core.access import public
 from app.core.db import SessionDep
 from app.core.settings import Settings
-from app.seo import icons, page_service, robots, sitemap
+from app.seo import icons, og_router, page_service, robots, sitemap
 from app.seo.brand import brand_of
 from app.seo.cache import TtlCache
+from app.seo.etag import matches
 from app.seo.page_service import RenderedPage
 from app.seo.routes import is_slug
 from app.seo.shell import ShellProvider
@@ -58,14 +59,6 @@ SettingsDep = Annotated[Settings, Depends(_settings)]
 StateDep = Annotated[SeoState, Depends(_state)]
 
 
-def _matches(header: str | None, etag: str) -> bool:
-    """True when an `If-None-Match` header lists `etag` (weak validators compare equal)."""
-    if header is None:
-        return False
-    tags = [tag.strip().removeprefix("W/") for tag in header.split(",")]
-    return "*" in tags or etag in tags
-
-
 @router.get("/page/{address:path}", response_class=Response, include_in_schema=True)
 def page(
     address: str,
@@ -92,7 +85,7 @@ def page(
     headers = {"Cache-Control": NO_CACHE, "ETag": rendered.etag}
     if rendered.status != 200:
         headers["X-Robots-Tag"] = "noindex"
-    elif _matches(request.headers.get("if-none-match"), rendered.etag):
+    elif matches(request.headers.get("if-none-match"), rendered.etag):
         return Response(status_code=304, headers=headers)
     return Response(
         rendered.html,
@@ -140,3 +133,6 @@ def manifest(settings: SettingsDep) -> Response:
         media_type="application/manifest+json",
         headers={"Cache-Control": ONE_DAY},
     )
+
+
+og_router.register(router)  # the generated images (og_router.py)

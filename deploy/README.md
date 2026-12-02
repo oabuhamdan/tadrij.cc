@@ -79,6 +79,7 @@ marked *CHANGE ME* are refused in production while they keep the placeholder.
 | `BRAND_NAME_AR`, `BRAND_NAME_EN` | The brand in page titles, share cards, the favicon and structured data (1 to 40 characters). |
 | `BRAND_TAGLINE_AR`, `BRAND_TAGLINE_EN` | One-line tagline of the home page and its description (up to 160 characters). |
 | `BRAND_MARK` | One or two characters drawn in the brand colour as the favicon. |
+| `OG_FONT_PATH` | Font file for share previews and PNG icons; the API image installs DejaVu Sans Bold there. The API refuses to start in production without the file. |
 | `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` | Search console tokens (letters, digits, `_`, `-`); a non-empty one adds its meta tag to the two home pages only. |
 | `WEB_SHELL_URL` | Where the API reads the built app shell to fill each public page (default `http://web:8080/index.html`, the web container on the internal network). |
 | `LEGAL_REVIEWED` | `true` once a lawyer has reviewed the Privacy and Terms texts; the site says so only then. |

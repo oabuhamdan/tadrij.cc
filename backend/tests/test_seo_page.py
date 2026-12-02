@@ -75,7 +75,7 @@ def test_a_live_path_page_is_arabic_html_with_head_and_summary(
     assert page.metas["og:type"] == "website" and page.metas["og:locale"] == "ar_AR"
     assert page.metas["og:url"] == f"{BASE}/roadmaps/{WEB}"
     assert page.metas["twitter:card"] == "summary_large_image"
-    assert page.metas["og:image"].startswith(f"{BASE}/api/seo/og/site.png?lang=ar")
+    assert page.metas["og:image"].startswith(f"{BASE}/api/seo/og/path/{WEB}.png?lang=ar")
     assert len(page.headings) == 1
     stops = [topic.title_ar for topic in _topics(db_session)]
     assert [item.split(" - ")[0] for item in page.list_items[-len(stops) :]] == stops

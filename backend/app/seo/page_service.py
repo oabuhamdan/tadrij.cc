@@ -35,6 +35,16 @@ def _etag(html: str) -> str:
     return '"' + hashlib.sha256(html.encode()).hexdigest()[:32] + '"'
 
 
+def _preview_path(route: Route, content: PageContent) -> str:
+    """The share preview of a page: its own for a path, topic and trainer, else the site's."""
+    if route.kind == "path" and content.canonical_query:
+        topic = content.canonical_query.removeprefix("?topic=")
+        return f"/api/seo/og/topic/{route.slug}/{topic}.png"
+    if route.kind in ("path", "trainer"):
+        return f"/api/seo/og/{route.kind}/{route.slug}.png"
+    return "/api/seo/og/site.png"
+
+
 def _meta_for(route: Route, content: PageContent, settings: Settings, brand: Brand) -> PageMeta:
     words = WORDS[route.lang]
     is_home = route.kind == "static" and not route.name
@@ -44,6 +54,7 @@ def _meta_for(route: Route, content: PageContent, settings: Settings, brand: Bra
         description=cut_at_word(content.summary or brand.tagline(route.lang), MAX_DESCRIPTION),
         path=route.path,
         query=content.canonical_query,
+        og_image_path=_preview_path(route, content),
         verification=is_home,
         json_ld=tuple(build_json_ld(settings.public_base_url, brand, route, content, words.home)),
     )

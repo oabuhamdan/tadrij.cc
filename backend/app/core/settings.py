@@ -141,6 +141,13 @@ class Settings(BaseSettings):
         max_length=160,
     )
     brand_mark: str = Field(default="م", min_length=1, max_length=2)  # the favicon's glyph
+    # The font drawn into share previews and icons; installed by the API image (fonts-dejavu-core),
+    # never stored in the repo. A missing file falls back to Pillow's font in development only.
+    og_font_path: str = Field(
+        default="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        min_length=1,
+        max_length=1024,
+    )
     google_site_verification: str = ""
     bing_site_verification: str = ""
     # The built app shell the API fills with a page's content: an http(s) URL (the web container)
@@ -327,6 +334,8 @@ def ensure_safe_for_production(settings: Settings) -> None:
         raise UnsafeConfigurationError("DATABASE_URL", "must not use the dev database password")
     if _is_placeholder_mail(settings.contact_email):
         raise UnsafeConfigurationError("CONTACT_EMAIL", "must be a real inbox of the site")
+    if not Path(settings.og_font_path).is_file():
+        raise UnsafeConfigurationError("OG_FONT_PATH", "must be an installed font file")
     _ensure_mail_is_safe(settings)
     _ensure_invitations_are_safe(settings)
 

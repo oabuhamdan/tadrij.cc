@@ -13,6 +13,7 @@ dependencies = [
   "pydantic-settings>=2.7",
   "tzdata>=2024.2",
   "argon2-cffi>=25.1",  # argon2id password hashes (MIT, the reference binding)
+  "pillow>=11.3",  # share-preview and icon images (HPND licence, actively maintained)
 ]
 
 [project.optional-dependencies]

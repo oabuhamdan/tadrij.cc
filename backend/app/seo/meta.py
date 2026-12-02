@@ -11,6 +11,7 @@ from typing import Any
 from app.core.settings import Settings
 from app.seo.brand import LANGUAGES, Brand, Lang
 from app.seo.escape import escape, json_ld
+from app.seo.og_style import CARD_HEIGHT, CARD_WIDTH
 from app.seo.structured_data import absolute_url
 
 MAX_TITLE = 70
@@ -33,6 +34,7 @@ class PageMeta:
     noindex: bool = False
     og_type: str = "website"
     og_image_path: str = "/api/seo/og/site.png"
+    og_image_alt: str = ""
     verification: bool = False  # home pages only
     json_ld: tuple[dict[str, Any], ...] = ()
 
@@ -107,6 +109,7 @@ def _social_tags(meta: PageMeta, path: str, base: str, brand: Brand) -> list[str
     other: Lang = "en" if lang == "ar" else "ar"
     image = f"{base}{meta.og_image_path}?lang={lang}"
     url = absolute_url(base, lang, path + meta.query)
+    alt = meta.og_image_alt or meta.title
     return [
         _tag("og:type", meta.og_type, "property"),
         _tag("og:site_name", brand.name(lang), "property"),
@@ -114,12 +117,16 @@ def _social_tags(meta: PageMeta, path: str, base: str, brand: Brand) -> list[str
         _tag("og:description", meta.description, "property"),
         _tag("og:url", url, "property"),
         _tag("og:image", image, "property"),
+        _tag("og:image:width", str(CARD_WIDTH), "property"),
+        _tag("og:image:height", str(CARD_HEIGHT), "property"),
+        _tag("og:image:alt", alt, "property"),
         _tag("og:locale", LOCALES[lang], "property"),
         _tag("og:locale:alternate", LOCALES[other], "property"),
         _tag("twitter:card", "summary_large_image"),
         _tag("twitter:title", meta.title),
         _tag("twitter:description", meta.description),
         _tag("twitter:image", image),
+        _tag("twitter:image:alt", alt),
     ]
 
 
