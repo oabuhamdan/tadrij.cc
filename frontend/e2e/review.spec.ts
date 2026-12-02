@@ -120,15 +120,17 @@ test("the done tab lists decided rows that cannot be opened", async ({ page, lan
   await signIn(page, lang, "layla@masar.example");
   await page.goto("/owner/contributions");
   const list = page.getByRole("region", { name: copy.queue });
+  // Another journey may decide rows meanwhile, and the page shows the answer it loaded, so compare the
+  // list with that answer rather than with a later API read.
+  const doneAnswer = page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return url.pathname.endsWith("/review") && url.searchParams.get("tab") === "done" && response.ok();
+  });
   await list.getByRole("tab", { name: new RegExp(copy.done) }).click();
   await expect(page).toHaveURL(/tab=done/);
-  // Another journey may decide rows meanwhile: compare with the API's current count.
-  await expect(list.getByRole("listitem").first()).toBeVisible({
-    timeout: 15_000,
-  });
-  await expect
-    .poll(async () => (await queue(page, "done")).items.length - (await list.getByRole("listitem").count()), { timeout: 20_000 })
-    .toBe(0);
+  const loaded = ((await (await doneAnswer).json()) as { items: QueueRow[] }).items.length;
+  expect(loaded).toBeGreaterThan(0);
+  await expect(list.getByRole("listitem")).toHaveCount(loaded, { timeout: 15_000 });
   await expect(list.getByRole("button")).toHaveCount(0);
   await expect(list.getByRole("tab", { name: new RegExp(copy.snoozed) })).toBeVisible();
   // Another journey may snooze rows meanwhile: the API's current snoozed tab says which one shows.
