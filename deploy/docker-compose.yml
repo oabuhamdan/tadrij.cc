@@ -27,6 +27,7 @@ x-api-env: &api-env
   # The API reads the built shell from the web container (ADR 0011).
   WEB_SHELL_URL: ${WEB_SHELL_URL:-http://web:8080/index.html}
   LEGAL_REVIEWED: ${LEGAL_REVIEWED:-false}
+  GA_MEASUREMENT_ID: ${GA_MEASUREMENT_ID:-}
   MAIL_BACKEND: smtp
   MAIL_FROM: ${MAIL_FROM:?set MAIL_FROM in deploy/.env}
   SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST in deploy/.env}
@@ -111,6 +112,7 @@ services:
     environment:
       MEDIA_BASE_URL: ${MEDIA_BASE_URL:?set MEDIA_BASE_URL in deploy/.env}
       MEDIA_ALLOWED_HOSTS: ${MEDIA_ALLOWED_HOSTS:-}
+      GA_MEASUREMENT_ID: ${GA_MEASUREMENT_ID:-}
       MAX_REQUEST_BYTES: ${MAX_REQUEST_BYTES:-1048576}
       REAL_IP_FROM: ${REAL_IP_FROM:-}
       API_UPSTREAM: api:8000

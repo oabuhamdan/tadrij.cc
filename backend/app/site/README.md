@@ -4,7 +4,7 @@ The data the shell (navbar, footer, phone menu, panel side menu) needs on every 
 
 | Endpoint | Access | Response |
 |---|---|---|
-| `GET /api/site` | public | 200 `{"contact_email": str, "brand": {"name": {ar, en}, "tagline": {ar, en}, "mark": str}, "public_base_url": str, "legal_reviewed": bool}` from `CONTACT_EMAIL`, `BRAND_*`, `PUBLIC_BASE_URL`, `LEGAL_REVIEWED`. `Cache-Control: public, max-age=300` (the only API route that overrides `no-store`). |
+| `GET /api/site` | public | 200 `{"contact_email": str, "brand": {"name": {ar, en}, "tagline": {ar, en}, "mark": str}, "public_base_url": str, "legal_reviewed": bool, "ga_measurement_id": str}` from `CONTACT_EMAIL`, `BRAND_*`, `PUBLIC_BASE_URL`, `LEGAL_REVIEWED`, `GA_MEASUREMENT_ID` (empty string means analytics is off; ADR 0013). `Cache-Control: public, max-age=300` (the only API route that overrides `no-store`). |
 | `GET /api/viewer` | public | 200 `{"viewer": null}` for anyone not signed in, else `{"viewer": {"display_name": str (1..80), "panels": ["student" \| "owner" \| "admin"]}}`. `Cache-Control: no-store`. |
 
 Other methods: 403 `csrf_failed` without a CSRF token (checked first), 405 `method_not_allowed` with one.

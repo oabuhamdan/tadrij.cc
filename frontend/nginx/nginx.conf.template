@@ -161,7 +161,7 @@ http {
     # A shared progress card (`/p/<token>`, 22 URL-safe characters) is composed by the API too,
     # never cached anywhere (turning sharing off must show at once), and never indexed (the
     # API sends `X-Robots-Tag`). Any other `/p/...` address gets the app shell.
-    location ~ ^(/en)?/p/[A-Za-z0-9_-]{22}/?\z {
+    location ~ "^(/en)?/p/[A-Za-z0-9_-]{22}/?\z" {
       limit_except GET { deny all; }
       set $api_upstream http://${MASAR_API_UPSTREAM};
       proxy_pass $api_upstream/api/seo/page$uri;

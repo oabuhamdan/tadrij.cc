@@ -34,6 +34,7 @@ class SiteInfo(BaseModel):
     brand: BrandInfo
     public_base_url: str
     legal_reviewed: bool
+    ga_measurement_id: str  # empty when analytics is off; the frontend loads Google only if set
 
 
 class Viewer(BaseModel):

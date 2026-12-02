@@ -83,6 +83,7 @@ marked *CHANGE ME* are refused in production while they keep the placeholder.
 | `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` | Search console tokens (letters, digits, `_`, `-`); a non-empty one adds its meta tag to the two home pages only. |
 | `WEB_SHELL_URL` | Where the API reads the built app shell to fill each public page (default `http://web:8080/index.html`, the web container on the internal network). |
 | `LEGAL_REVIEWED` | `true` once a lawyer has reviewed the Privacy and Terms texts; the site says so only then. |
+| `GA_MEASUREMENT_ID` | Google Analytics 4 ID (`G-` and capitals or digits). Empty (the default) means no analytics and no Google host in the CSP; set, the web server's CSP allows Google's analytics hosts and the site shows its consent banner. A malformed value stops the API and the web container from starting. |
 | `MASAR_TZ` | Platform time zone (default `Asia/Amman`). |
 | `MAX_REQUEST_BYTES` | Request body limit, 1024 to 10485760; the API and nginx share it. |
 | `RATE_LIMIT_WRITES_PER_MINUTE` | Public write requests per client address per minute. |

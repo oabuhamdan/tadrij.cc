@@ -27,6 +27,8 @@ DEV_DEMO_INVITATION_TOKEN = "dev-demo-invitation-token-0123456789abcdef"  # noqa
 DEMO_INVITATION_TOKEN_PATTERN = re.compile(r"^[A-Za-z0-9_-]{32,128}$")
 # Search-console verification tokens: URL-safe characters only, so they sit safely in a meta tag.
 VERIFICATION_TOKEN_PATTERN = re.compile(r"^[A-Za-z0-9_-]{0,100}$")
+# A Google Analytics 4 measurement ID (`G-` and 6 to 12 capitals or digits), or empty for off.
+GA_MEASUREMENT_ID_PATTERN = re.compile(r"(G-[A-Z0-9]{6,12})?")
 DEV_WEB_SHELL_URL = "http://127.0.0.1:5273/index.html"  # dev default: the Vite dev server
 # Reserved for documentation (RFC 2606): never a real inbox, so refused in production.
 _PLACEHOLDER_MAIL_DOMAINS = ("example.com", "example.net", "example.org")
@@ -148,6 +150,8 @@ class Settings(BaseSettings):
         min_length=1,
         max_length=1024,
     )
+    # ADR 0013: empty switches Google Analytics off (dev, e2e); the web CSP follows this key too.
+    ga_measurement_id: str = ""
     google_site_verification: str = ""
     bing_site_verification: str = ""
     # The built app shell the API fills with a page's content: an http(s) URL (the web container)
@@ -253,6 +257,13 @@ class Settings(BaseSettings):
     def _require_verification_token(cls, value: str) -> str:
         if not VERIFICATION_TOKEN_PATTERN.match(value):
             raise ValueError("a site verification token is 0 to 100 letters, digits, _ or -")
+        return value
+
+    @field_validator("ga_measurement_id")
+    @classmethod
+    def _require_measurement_id(cls, value: str) -> str:
+        if not GA_MEASUREMENT_ID_PATTERN.fullmatch(value):
+            raise ValueError("GA_MEASUREMENT_ID must be empty or look like G-XXXXXXXXXX")
         return value
 
     @field_validator("web_shell_url")

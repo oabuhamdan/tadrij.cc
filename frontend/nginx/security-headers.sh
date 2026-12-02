@@ -2,6 +2,7 @@
 # Prints the web server's security headers as nginx `add_header` lines, built from
 # MEDIA_BASE_URL and MEDIA_ALLOWED_HOSTS. It mirrors csp.config.ts (buildCsp, securityHeaders)
 # plus HSTS; csp.nginx.test.ts runs it and compares the two (spec feature 4 "Web image").
+# With GA_MEASUREMENT_ID set it also allows Google Analytics hosts (ADR 0013).
 # Refuses values that are not an https URL and bare host names, so nothing can break out of
 # the quoted nginx value.
 set -eu
@@ -61,7 +62,24 @@ for raw in ${MEDIA_ALLOWED_HOSTS:-}; do
 done
 IFS=$old_ifs
 
-csp="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: $media; media-src $media; frame-src ${embeds:-'none'}; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+# ADR 0013: Google Analytics hosts only when GA_MEASUREMENT_ID is set; otherwise the policy is
+# exactly the one csp.config.ts builds. Only script-src, connect-src and img-src (the beacon fallback) change.
+ga_id=${GA_MEASUREMENT_ID:-}
+scripts="'self'"
+images="'self' data: $media"
+connects="'self'"
+if [ -n "$ga_id" ]; then
+  # Any character outside [A-Za-z0-9-] (a newline included) is refused before the pattern, since grep checks per line.
+  case "$ga_id" in
+    *[!A-Za-z0-9-]*) fail "GA_MEASUREMENT_ID must look like G-XXXXXXXXXX" ;;
+  esac
+  printf '%s' "$ga_id" | grep -Eq '^G-[A-Z0-9]{6,12}$' || fail "GA_MEASUREMENT_ID must look like G-XXXXXXXXXX"
+  scripts="'self' https://www.googletagmanager.com"
+  images="$images https://*.google-analytics.com https://*.googletagmanager.com"
+  connects="'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com"
+fi
+
+csp="default-src 'self'; script-src $scripts; style-src 'self'; img-src $images; media-src $media; frame-src ${embeds:-'none'}; font-src 'self'; connect-src $connects; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
 printf 'add_header Content-Security-Policy "%s" always;\n' "$csp"
 printf 'add_header X-Content-Type-Options "nosniff" always;\n'

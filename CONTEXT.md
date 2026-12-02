@@ -222,8 +222,11 @@ A public, opt-in page that says "<first name> reached <level> in <path>" (or the
 _Avoid_: certificate, badge
 
 **Visit**:
-One page view counted anonymously: a daily total per page, language, referrer host and campaign. Never tied to a person (ADR 0012).
+One page view measured by Google Analytics 4 after the visitor accepted the consent banner; we hold no visit data ourselves (ADR 0013).
 _Avoid_: session, user, hit (in prose)
 
+**Consent banner**:
+The Arabic and English notice on the public pages where a visitor accepts or declines analytics; analytics stays off until accepted and the choice is remembered in the browser.
+
 **Campaign tag**:
-The `utm_source`, `utm_medium` and `utm_campaign` parameters of an incoming link, counted with the visit that lands on it.
+The `utm_source`, `utm_medium` and `utm_campaign` parameters of an incoming link, read by Google Analytics from the address the visitor lands on.

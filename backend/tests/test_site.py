@@ -64,6 +64,11 @@ def test_site_reports_the_configured_brand_origin_and_legal_state(
         ("brand_name_en", " padded "),
         ("brand_tagline_en", "x" * 161),
         ("brand_mark", "abc"),
+        ("ga_measurement_id", "UA-12345-1"),
+        ("ga_measurement_id", "g-abcdef12"),
+        ("ga_measurement_id", "G-ABC"),
+        ("ga_measurement_id", 'G-ABCDEF12"><script>'),
+        ("ga_measurement_id", "G-ABCDEF12\n"),
         ("web_shell_url", "ftp://web/index.html"),
         ("web_shell_url", "http:///index.html"),
     ],
@@ -83,6 +88,13 @@ def test_a_good_token_and_both_shell_forms_are_accepted() -> None:
     )
     assert settings.google_site_verification == "aB3-_x"
     assert make_settings(web_shell_url="/srv/index.html").web_shell_url == "/srv/index.html"
+
+
+def test_site_exposes_the_analytics_id_only_when_set(app_factory: AppFactory) -> None:
+    assert client_for(app_factory()).get("/api/site").json()["ga_measurement_id"] == ""
+    on = client_for(app_factory(ga_measurement_id="G-ABCDEF1234"))
+    assert on.get("/api/site").json()["ga_measurement_id"] == "G-ABCDEF1234"
+    assert make_settings(ga_measurement_id="G-ABCDEF12").ga_measurement_id == "G-ABCDEF12"
 
 
 def test_viewer_is_null_for_a_visitor_and_never_cached(client: TestClient) -> None:

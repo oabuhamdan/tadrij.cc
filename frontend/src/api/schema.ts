@@ -5190,6 +5190,8 @@ export interface components {
             brand: components["schemas"]["BrandInfo"];
             /** Contact Email */
             contact_email: string;
+            /** Ga Measurement Id */
+            ga_measurement_id: string;
             /** Legal Reviewed */
             legal_reviewed: boolean;
             /** Public Base Url */
