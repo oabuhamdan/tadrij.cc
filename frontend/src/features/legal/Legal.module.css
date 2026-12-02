@@ -1,0 +1,69 @@
+/* Privacy and Terms: a readable column of sections in one card; no design exists, tokens only. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  box-sizing: border-box;
+  max-inline-size: 860px;
+  margin-inline: auto;
+  padding-block: 40px 72px;
+  padding-inline: var(--gutter);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--font-size-stat);
+}
+
+.intro {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-body);
+  line-height: 1.8;
+}
+
+.document {
+  padding: 26px;
+  gap: 28px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.heading {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+}
+
+.paragraph {
+  margin: 0;
+  color: var(--color-text);
+  line-height: 1.9;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-inline-start: 22px;
+  color: var(--color-text);
+  line-height: 1.9;
+}
+
+.address {
+  color: var(--color-brand);
+  overflow-wrap: anywhere;
+}

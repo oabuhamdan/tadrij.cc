@@ -115,6 +115,8 @@
     "learn": "تعلّم",
     "about": "{{brand}}",
     "writeToUs": "راسلنا",
+    "privacy": "سياسة الخصوصية",
+    "terms": "شروط الاستخدام",
     "copyright": "© {{year}} {{brand}}"
   },
   "menu": {

@@ -20,6 +20,9 @@ export const PUBLIC_PATHS: Record<PublicSection, string> = {
   contact: "/contact",
 };
 
+/** The legal pages the footer links to (feature `legal`). */
+export const LEGAL_PATHS = { privacy: "/privacy", terms: "/terms" } as const;
+
 /** The map of one path, served by item 5 (`roadmap-map`). */
 export function roadmapPath(slug: string): string {
   return `${PUBLIC_PATHS.roadmaps}/${slug}`;

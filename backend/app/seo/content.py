@@ -12,6 +12,7 @@ from sqlalchemy import Interval, func, select
 from sqlalchemy.orm import Session
 
 from app.core import clock
+from app.core.settings import Settings
 from app.courses.models import Course, Lesson
 from app.fields.models import Field
 from app.live.models import LiveSession
@@ -80,10 +81,16 @@ def _when(starts_at: datetime) -> str:
     return f"{local:%Y-%m-%d %H:%M} ({clock.zone().key})"
 
 
-def load_content(session: Session, route: Route, topic: str | None, brand: Brand) -> Outcome:
+def load_content(
+    session: Session,
+    route: Route,
+    topic: str | None,
+    brand: Brand,
+    settings: Settings,
+) -> Outcome:
     """The content of `route`, or the status it must answer instead of 200."""
     if route.kind == "static":
-        return _static(session, route, brand)
+        return _static(session, route, brand, settings)
     if route.kind == "path":
         return _path(session, route, topic)
     if route.kind == "card":
@@ -108,12 +115,25 @@ def _progress_card(session: Session, route: Route) -> Outcome:
     return PageContent(title=headline, heading=headline, summary=wording.DESCRIPTION[lang])
 
 
-def _static(session: Session, route: Route, brand: Brand) -> PageContent:
-    """A page with a fixed title and description; list pages add their first 50 children."""
+def _static(
+    session: Session,
+    route: Route,
+    brand: Brand,
+    settings: Settings,
+) -> PageContent:
+    """A page with a fixed title and description; list pages add their first 50 children.
+
+    For legal pages (privacy and terms), add a draft prefix to the description when
+    LEGAL_REVIEWED is false.
+    """
     lang, words = route.lang, WORDS[route.lang]
     page = STATIC_PAGES[route.name]
     title = page.title_ar if lang == "ar" else page.title_en
     description = page.description_ar if lang == "ar" else page.description_en
+
+    if route.name in ("privacy", "terms") and not settings.legal_reviewed:
+        description = f"{'مسودة: ' if lang == 'ar' else 'Draft: '}{description}"
+
     content = PageContent(
         title=title,
         heading=brand.name(lang) if not route.name else title,

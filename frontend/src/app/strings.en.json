@@ -111,6 +111,8 @@
     "learn": "Learn",
     "about": "{{brand}}",
     "writeToUs": "Write to us",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use",
     "copyright": "© {{year}} {{brand}}"
   },
   "menu": {

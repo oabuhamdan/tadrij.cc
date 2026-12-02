@@ -100,7 +100,7 @@ def render_page(
     if route is None:
         return _error_page(404, language_of(address), settings, shell)
     brand = brand_of(settings)
-    content = load_content(session, route, topic, brand)
+    content = load_content(session, route, topic, brand, settings)
     if isinstance(content, int):
         return _error_page(content, route.lang, settings, shell)
     meta = _meta_for(route, content, settings, brand)

@@ -1,0 +1,167 @@
+{
+  "back": "Home",
+  "draft": {
+    "title": "Draft for legal review: not yet approved",
+    "body": "This text describes what the service does today, but the operator has not had it reviewed by a lawyer yet. Do not rely on it as a final legal document.",
+    "descriptionPrefix": "Draft: "
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "intro": "What {{brand}} collects when you use it, why, who else receives any of it, and how to ask us to change or delete it. We wrote this from what the service actually does.",
+    "description": "How {{brand}} collects, uses and protects your data.",
+    "operator": {
+      "title": "Who runs the service",
+      "body": [
+        "{{brand}} is run by its operator. In this policy, \"we\" means that operator.",
+        "You can reach us at <mail>{{email}}</mail>."
+      ]
+    },
+    "collected": {
+      "title": "What we collect",
+      "body": [
+        "We collect only what the service needs to work:"
+      ],
+      "list": [
+        "Your account: your display name, your email address and your password. The password is never stored as typed; we keep only a one-way hash of it.",
+        "Your sign-in sessions: a record that lets the server recognise your browser while you are signed in.",
+        "Your learning data: your progress on paths, the depth you chose for each path, the courses you track, the live sessions you register for, your onboarding answers and your weekly goal.",
+        "Your contributions: the resources you suggest for a topic, and the decisions made on them. Once a contribution is accepted it is shown publicly under \"From the community\" with your display name.",
+        "Messages you send through Contact Us: your name, your email address and your message. We email them to the team and do not keep them in the service's database."
+      ]
+    },
+    "notCollected": {
+      "title": "What we do not do",
+      "body": [
+        "We do not sell your data and we do not build advertising profiles. We do not load fonts or other files from third-party servers. We never send your email address, your name or your account to analytics."
+      ]
+    },
+    "analytics": {
+      "title": "Analytics (Google Analytics)",
+      "body": [
+        "When the operator has switched it on, we use Google Analytics 4 to count visits and a few actions, so we can see which pages help people. It is off until you press \"Accept analytics\" in the banner. Until then, and if you decline, your browser makes no request to Google and Google's analytics cookies are not set.",
+        "If you accept, Google receives the address of the public page you open, your language, details of your device and browser, and an approximate location derived from your connection. It also receives the events sign-up, start a path and share (with the channel you chose). Pages inside your account, the sign-in pages and the onboarding pages send nothing. Advertising storage and advertising features stay switched off.",
+        "To change your mind at any time, open \"Cookie settings\" in the footer and choose again. Declining stops new data being sent from that moment; data Google already holds is kept according to the operator's Google Analytics settings."
+      ]
+    },
+    "cookies": {
+      "title": "Cookies and local storage",
+      "body": [
+        "We set two cookies, both strictly necessary, so they do not need consent:"
+      ],
+      "list": [
+        "The session cookie keeps you signed in. It is not readable by scripts, is sent only to this site and expires after 30 days.",
+        "The CSRF cookie protects forms that change data from being submitted by another site on your behalf."
+      ],
+      "after": [
+        "Your language and your analytics choice are remembered in your browser's local storage on your own device, not in a cookie, and are not sent to us. If you accept analytics, Google sets its own analytics cookies; they are listed in Google's documentation."
+      ]
+    },
+    "thirdParty": {
+      "title": "Videos and links from other sites",
+      "body": [
+        "Some recordings and resources come from other providers. Video is embedded from the provider's privacy-friendly domain and loads only when the page shows it. Links to other sites leave this service, and those sites' own policies apply."
+      ]
+    },
+    "progressCard": {
+      "title": "The public progress card",
+      "body": [
+        "You can choose to share a progress card for a path. It is off unless you turn it on. While it is on, anyone with its link can see your first name, the path, the field of that path and the level you reached or your progress percent, and nothing else. Turning it off makes the link stop working at once."
+      ]
+    },
+    "retention": {
+      "title": "How long we keep data",
+      "body": [
+        "We keep your account and learning data until you ask us to delete it. A sign-in session ends after 30 days or when you sign out. Our server logs record a request identifier, the page type, the status and the duration, and contain no names, email addresses or addresses of visitors; they are kept only as long as needed to run and protect the service. Your network address is used briefly to limit how many requests one visitor can make; we keep it only as a keyed hash, not in readable form, and the hosting proxy in front of the service may keep its own access logs (to be confirmed in the legal review). Analytics data is kept by Google according to the operator's settings."
+      ]
+    },
+    "rights": {
+      "title": "Your rights and how to use them",
+      "body": [
+        "You may ask to see the data we hold about you, to correct it, or to have your account and its data deleted. Write to <mail>{{email}}</mail> from the address on your account and say what you want. We will answer you there."
+      ]
+    },
+    "children": {
+      "title": "Children",
+      "body": [
+        "The service is not meant for children under 13, and we do not knowingly collect their data. If you think a child has given us data, write to us and we will delete it."
+      ]
+    },
+    "changes": {
+      "title": "Changes to this policy",
+      "body": [
+        "When we change what the service collects, we will update this page."
+      ]
+    },
+    "contact": {
+      "title": "Contact",
+      "body": [
+        "Questions about this policy: <mail>{{email}}</mail>."
+      ]
+    }
+  },
+  "terms": {
+    "title": "Terms of Use",
+    "intro": "The rules for using {{brand}}. By using the service you agree to them.",
+    "description": "The terms that govern the use of {{brand}}.",
+    "operator": {
+      "title": "Who we are",
+      "body": [
+        "{{brand}} is run by its operator. In these terms \"we\" means that operator. You can reach us at <mail>{{email}}</mail>."
+      ]
+    },
+    "accounts": {
+      "title": "Your account",
+      "body": [
+        "Give accurate details when you sign up and keep your password private. You are responsible for what happens in your account. Tell us at once if you think someone else has used it."
+      ]
+    },
+    "use": {
+      "title": "Acceptable use",
+      "body": [
+        "Use the service to learn and to help others learn. Do not:"
+      ],
+      "list": [
+        "break the law or infringe someone else's rights;",
+        "post material that is abusive, misleading or spam;",
+        "try to get into accounts, systems or data that are not yours, or to overload the service;",
+        "collect other people's data from the service."
+      ]
+    },
+    "contributions": {
+      "title": "Your contributions",
+      "body": [
+        "You keep the authorship of what you contribute. By submitting it you give us a licence to show it on the service, with your display name, for as long as it stays accepted. Path owners may decline a contribution, and we may hide one that breaks these terms. Only suggest what you have the right to share."
+      ]
+    },
+    "thirdParty": {
+      "title": "Content and links from others",
+      "body": [
+        "Paths, courses and resources come from trainers and learners and from other websites. We do not control other sites and are not responsible for what they say or do."
+      ]
+    },
+    "availability": {
+      "title": "Availability and no warranty",
+      "body": [
+        "We work to keep the service running and accurate, but it is provided as it is, without a promise that it will always be available or free of errors. To the extent the law allows, we are not liable for loss that comes from using it."
+      ]
+    },
+    "termination": {
+      "title": "Ending your use",
+      "body": [
+        "You can stop using the service and ask us to delete your account at any time. We may suspend an account that breaks these terms."
+      ]
+    },
+    "changes": {
+      "title": "Changes to these terms",
+      "body": [
+        "We may update these terms. Using the service after a change means you accept the new version."
+      ]
+    },
+    "law": {
+      "title": "Governing law",
+      "body": [
+        "The law that governs these terms and the court that hears disputes are to be named here by the operator after the legal review."
+      ]
+    }
+  }
+}

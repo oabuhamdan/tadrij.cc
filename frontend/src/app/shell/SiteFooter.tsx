@@ -10,7 +10,7 @@ import { CookieSettingsButton } from "../../features/analytics/CookieSettingsBut
 import { useBrand } from "../../features/seo/useBrand";
 import { LanguageButton } from "./LanguageButton";
 import styles from "./SiteFooter.module.css";
-import { ACCOUNT_PATHS, panelHomePath, PUBLIC_PATHS } from "./sitePaths";
+import { ACCOUNT_PATHS, LEGAL_PATHS, panelHomePath, PUBLIC_PATHS } from "./sitePaths";
 import { useSiteInfo } from "./useSiteInfo";
 import type { ViewerState } from "./viewer";
 
@@ -60,6 +60,8 @@ export function SiteFooter({ viewerState }: SiteFooterProps) {
           <strong className={styles.heading}>{t("app:footer.about")}</strong>
           <Link to={PUBLIC_PATHS.trainers} className={styles.link}>{t("app:nav.trainers")}</Link>
           <Link to={PUBLIC_PATHS.contact} className={styles.link}>{t("app:nav.contact")}</Link>
+          <Link to={LEGAL_PATHS.privacy} className={styles.link}>{t("app:footer.privacy")}</Link>
+          <Link to={LEGAL_PATHS.terms} className={styles.link}>{t("app:footer.terms")}</Link>
           <AccountLink viewerState={viewerState} />
         </nav>
         <div className={styles.contact}>

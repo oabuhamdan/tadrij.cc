@@ -426,3 +426,61 @@ def test_the_page_route_is_public_and_read_only(seo_client: TestClient) -> None:
     with_csrf(seo_client)
     for method in methods:
         assert seo_client.request(method, f"{PAGE}/roadmaps").status_code == 405
+
+
+@pytest.mark.parametrize(
+    "address,lang,draft_prefix",
+    [
+        ("privacy", "ar", "مسودة: "),
+        ("terms", "ar", "مسودة: "),
+        ("en/privacy", "en", "Draft: "),
+        ("en/terms", "en", "Draft: "),
+    ],
+)
+def test_legal_pages_show_draft_prefix_when_not_reviewed(
+    app_factory: AppFactory,
+    shell_file: FilePath,
+    address: str,
+    lang: str,
+    draft_prefix: str,
+) -> None:
+    """Legal pages show a draft prefix when LEGAL_REVIEWED is false."""
+    settings = {"web_shell_url": str(shell_file), "public_base_url": "https://masar.test"}
+    client = client_for(app_factory(**settings))
+    response = client.get(f"{PAGE}/{address}")
+    assert response.status_code == 200
+    page = read_page(response.text)
+    assert draft_prefix in page.metas["description"]
+    assert page.html_attrs["lang"] == lang
+
+
+@pytest.mark.parametrize(
+    "address,lang",
+    [
+        ("privacy", "ar"),
+        ("terms", "ar"),
+        ("en/privacy", "en"),
+        ("en/terms", "en"),
+    ],
+)
+def test_legal_pages_drop_draft_prefix_when_reviewed(
+    app_factory: AppFactory,
+    shell_file: FilePath,
+    address: str,
+    lang: str,
+) -> None:
+    """Legal pages drop the draft prefix when LEGAL_REVIEWED is true."""
+    settings = {
+        "web_shell_url": str(shell_file),
+        "public_base_url": "https://masar.test",
+        "legal_reviewed": True,
+    }
+    client = client_for(app_factory(**settings))
+    response = client.get(f"{PAGE}/{address}")
+    assert response.status_code == 200
+    page = read_page(response.text)
+    description = page.metas["description"]
+    # Should not start with draft prefixes
+    assert not description.startswith("Draft: ")
+    assert not description.startswith("مسودة: ")
+    assert page.html_attrs["lang"] == lang
