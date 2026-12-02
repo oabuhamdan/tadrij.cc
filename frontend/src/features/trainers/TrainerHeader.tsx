@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Avatar } from "../../design-system";
 import { useLanguage } from "../../i18n/useLanguage";
 import { useLocalized } from "../../i18n/localized";
+import { PageShareMenu } from "../share/ShareMenu";
 import styles from "./TrainerHeader.module.css";
 import type { TrainerProfileData } from "./useTrainerProfile";
 
@@ -74,6 +75,9 @@ export function TrainerHeader({ trainer }: { trainer: TrainerProfileData }) {
               ))}
             </ul>
           ) : null}
+          <div className={styles.actions}>
+            <PageShareMenu text={t("share:text.trainer", { name })} subject={name} />
+          </div>
         </div>
       </div>
     </section>

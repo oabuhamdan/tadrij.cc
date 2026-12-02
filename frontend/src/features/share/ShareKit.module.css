@@ -1,0 +1,123 @@
+/* The owner's share kit card: header, then one block per language. */
+.kit {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--font-size-h3);
+}
+
+.note {
+  margin: 4px 0 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-lead);
+}
+
+.languages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.language {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-inline-size: 0;
+  padding: 16px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-xl);
+}
+
+.languageTitle {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--font-size-body);
+}
+
+.copyBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fieldLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.copyRow {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.field {
+  flex: 1;
+  min-inline-size: 0;
+  padding: 8px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-xs);
+  background: var(--color-neutral-100);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-small);
+  resize: block;
+}
+
+.copyButton {
+  flex: none;
+  min-block-size: 38px;
+  padding-inline: 14px;
+  border: 1.5px solid var(--color-brand);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-brand);
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.status {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-caption);
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+}
+
+/* The preview carries its own reading direction, so it is never mirrored. */
+.image {
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1200 / 630;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-md);
+  background: var(--color-neutral-100);
+}
+
+.download {
+  color: var(--color-brand);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+}

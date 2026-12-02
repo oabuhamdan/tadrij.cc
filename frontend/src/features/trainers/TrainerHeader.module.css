@@ -82,3 +82,9 @@
 .link:hover {
   border-color: var(--color-brand);
 }
+
+/* The Share action under the profile's links. */
+.actions {
+  display: flex;
+  margin-block-start: 6px;
+}

@@ -1,0 +1,96 @@
+/* Share button (secondary look) and its popover, aligned to the logical start. */
+.root {
+  position: relative;
+  flex: none;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 42px;
+  padding-inline: 16px;
+  border: 1.5px solid var(--color-brand);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-brand);
+  font: inherit;
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.popover {
+  position: absolute;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-start: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  inline-size: 260px;
+  max-inline-size: calc(100vi - 2 * var(--gutter));
+  padding: 8px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-menu);
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.item {
+  padding: 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.item:hover,
+.item:focus {
+  background: var(--color-neutral-100);
+}
+
+.fallback {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-inline: 10px;
+}
+
+.fieldLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.field {
+  inline-size: 100%;
+  padding: 8px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-xs);
+  background: var(--color-neutral-100);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-caption);
+}
+
+.status {
+  margin: 0;
+  padding-inline: 10px;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-caption);
+}
+
+.menu:focus {
+  outline: none;
+}

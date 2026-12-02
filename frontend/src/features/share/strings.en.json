@@ -1,0 +1,37 @@
+{
+  "button": "Share",
+  "menuLabel": "Share {{subject}}",
+  "native": "Share…",
+  "copy": "Copy link",
+  "copied": "Copied",
+  "blocked": "Copying is blocked here. Select the link below and copy it.",
+  "fieldLabel": "Link to copy",
+  "newTab": "(opens in a new tab)",
+  "channel": {
+    "whatsapp": "WhatsApp",
+    "x": "X",
+    "linkedin": "LinkedIn"
+  },
+  "text": {
+    "path": "{{title}} roadmap",
+    "trainer": "{{name}}, trainer"
+  },
+  "kit": {
+    "title": "Share your path",
+    "intro": "Public links, a preview image and a ready post to announce your path.",
+    "hidden": {
+      "draft": "Sharing opens when the path is live. A draft has no public page yet.",
+      "coming_soon": "Sharing opens when the path is live. A coming-soon path has no public page yet."
+    },
+    "language": {
+      "ar": "Arabic",
+      "en": "English"
+    },
+    "linkLabel": "Public link ({{language}})",
+    "postLabel": "Suggested post ({{language}})",
+    "imageAlt": "Share preview of {{title}} ({{language}})",
+    "imageFailed": "The preview image could not load. The link and the post text still work.",
+    "download": "Download image",
+    "post": "{{title}}: a clear learning roadmap on {{brand}}, from the first step to your first job. Start here: {{url}}"
+  }
+}

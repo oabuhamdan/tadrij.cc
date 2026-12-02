@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Avatar } from "../../design-system";
 import { useLanguage } from "../../i18n/useLanguage";
 import { useLocalized } from "../../i18n/localized";
+import { PageShareMenu } from "../share/ShareMenu";
 import type { PathMapData } from "./mapTypes";
 import styles from "./PathHeader.module.css";
 import { PathLinks } from "./PathLinks";
@@ -28,10 +29,13 @@ export function PathHeader({
     // design M02: on a phone the header is only the title and the owner line; the rest moves below the map (PathAbout).
     return (
       <section className={styles.compact}>
-        <h1 className={styles.compactTitle}>{title}</h1>
-        <span className={styles.ownerLabel}>
-          {t("roadmap-map:curatedBy")} {ownerName}
-        </span>
+        <div className={styles.compactText}>
+          <h1 className={styles.compactTitle}>{title}</h1>
+          <span className={styles.ownerLabel}>
+            {t("roadmap-map:curatedBy")} {ownerName}
+          </span>
+        </div>
+        <PageShareMenu text={t("share:text.path", { title })} subject={title} />
       </section>
     );
   }
@@ -47,6 +51,9 @@ export function PathHeader({
           </p>
         ) : null}
         <PathLinks links={path.links} />
+        <div className={styles.actions}>
+          <PageShareMenu text={t("share:text.path", { title })} subject={title} />
+        </div>
       </div>
       <div className={styles.owner}>
         <Avatar

@@ -63,11 +63,25 @@
 /* Phone header (M02): title and owner line only. */
 .compact {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.compactText {
+  display: flex;
   flex-direction: column;
+  min-inline-size: 0;
 }
 
 .compactTitle {
   margin: 0;
   color: var(--color-ink);
   font-size: var(--font-size-lead);
+}
+
+/* The Share action under the community links. */
+.actions {
+  display: flex;
+  margin-block-start: 6px;
 }

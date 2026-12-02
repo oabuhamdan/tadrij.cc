@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { usePageTitle } from "../../app/shell";
 import { ErrorState } from "../../design-system";
+import { ShareKit } from "../share/ShareKit";
 import { OwnerPanelPage } from "../owner-panel/OwnerPanelPage";
 import { AtRiskList } from "./AtRiskList";
 import { AttentionPanel } from "./AttentionPanel";
@@ -37,6 +38,7 @@ function OverviewFor({ slug }: { slug: string }) {
   return (
     <div className={styles.page}>
       <OverviewHeader path={data?.path ?? null} days={days} onDays={choosePeriod} />
+      {data ? <ShareKit path={data.path} /> : null}
       {query.isPending ? <OverviewSkeleton /> : null}
       {query.isError && !data ? (
         <ErrorState title={t("overview.error.title")} body={t("overview.error.body")} onRetry={() => void query.refetch()} />
