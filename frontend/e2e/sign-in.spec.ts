@@ -1,7 +1,7 @@
 /** Journeys of the sign-in tab and sign out (spec feature 2 `sign-in`, P12): real API, fresh accounts. */
 import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test, type Language } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, inLanguage, test, type Language } from "./fixtures";
 
 /** The screen's copy in each language, from `src/features/auth/strings.*.json` and `src/app/strings.*.json`. */
 const COPY = {
@@ -110,7 +110,7 @@ test("signing in from the navbar shows a busy button, lands on the dashboard, an
   });
   await page.goto("/");
   await page.getByRole("banner").getByRole("link", { name: copy.signInLink }).click();
-  await expect(page).toHaveURL("/sign-in");
+  await expect(page).toHaveURL(inLanguage("/sign-in"));
   await expect(page).toHaveTitle(copy.title);
   await expect(page.getByRole("tab", { name: copy.tabSignIn })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("heading", { level: 1, name: copy.heading })).toBeVisible();
@@ -128,12 +128,12 @@ test("signing in from the navbar shows a busy button, lands on the dashboard, an
   await expect(busy).toHaveAttribute("aria-busy", "true");
   release();
 
-  await expect(page).toHaveURL("/dashboard");
+  await expect(page).toHaveURL(inLanguage("/dashboard"));
   // The dashboard is in the student panel, whose header has no "My panel" link: the panel's side menu marks it.
-  await expect(page.getByRole("complementary").locator("[aria-current='page']")).toHaveAttribute("href", "/dashboard");
+  await expect(page.getByRole("complementary").locator("[aria-current='page']")).toHaveAttribute("href", inLanguage("/dashboard"));
   await expect(page.getByRole("banner").getByRole("button", { name: copy.account })).toBeVisible();
   await page.goto("/sign-in");
-  await expect(page).toHaveURL("/dashboard");
+  await expect(page).toHaveURL(inLanguage("/dashboard"));
 });
 
 test("an empty submit shows both field errors and focuses the email", async ({ page, lang }) => {
@@ -159,7 +159,7 @@ test.describe("a wrong password", () => {
     await expect(page.getByRole("alert")).toHaveText(copy.invalid);
     await expect(page.getByLabel(copy.password)).toHaveValue("");
     await expect(page.getByLabel(copy.email)).toBeFocused();
-    await expect(page).toHaveURL("/sign-in");
+    await expect(page).toHaveURL(inLanguage("/sign-in"));
     await expectNoSeriousA11yViolations(page);
 
     await fillSignIn(page, lang, { email: `nobody-${randomUUID()}@mail.example`, password: account.password });
@@ -175,17 +175,17 @@ test("a panel's Sign in comes back to the panel; an unsafe next goes to the dash
   await page.goto("/design-system/panel/student?tab=1");
   await expect(page.getByRole("heading", { level: 1, name: copy.signInTitle })).toBeVisible();
   await page.getByRole("main").getByRole("link", { name: copy.signInLink, exact: true }).click();
-  await expect(page).toHaveURL("/sign-in?next=%2Fdesign-system%2Fpanel%2Fstudent%3Ftab%3D1");
+  await expect(page).toHaveURL(inLanguage("/sign-in?next=%2Fdesign-system%2Fpanel%2Fstudent%3Ftab%3D1"));
   await fillSignIn(page, lang, account);
   await submitButton(page, lang).click();
-  await expect(page).toHaveURL("/design-system/panel/student?tab=1");
+  await expect(page).toHaveURL(inLanguage("/design-system/panel/student?tab=1"));
   await expect(page.getByRole("complementary")).toBeVisible();
 
   await page.context().clearCookies();
   await page.goto("/sign-in?next=//evil.example");
   await fillSignIn(page, lang, account);
   await submitButton(page, lang).click();
-  await expect(page).toHaveURL("/dashboard");
+  await expect(page).toHaveURL(inLanguage("/dashboard"));
 });
 
 test("signing out from the avatar menu (keyboard) lands on Home as a visitor, also after a reload", async ({ page, lang }) => {
@@ -194,7 +194,7 @@ test("signing out from the avatar menu (keyboard) lands on Home as a visitor, al
   await page.goto("/sign-in");
   await fillSignIn(page, lang, account);
   await submitButton(page, lang).click();
-  await expect(page).toHaveURL("/dashboard");
+  await expect(page).toHaveURL(inLanguage("/dashboard"));
 
   const banner = page.getByRole("banner");
   await banner.getByRole("button", { name: copy.account }).click();
@@ -204,7 +204,7 @@ test("signing out from the avatar menu (keyboard) lands on Home as a visitor, al
   await expectNoSeriousA11yViolations(page);
   await page.keyboard.press("Enter");
 
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL(inLanguage("/"));
   await expect(banner.getByRole("link", { name: copy.signInLink })).toBeVisible();
   await expect(banner.getByRole("button", { name: copy.account })).toHaveCount(0);
   // The session is gone on the server too: a reload is still a visitor.
@@ -227,13 +227,13 @@ test("writes keep working after sign-in, and after signing out and in as someone
     await page.getByLabel(copy.email).fill(account.email);
     await page.getByLabel(copy.password).fill(account.password);
     await submitButton(page, lang).click();
-    await expect(page).toHaveURL("/dashboard");
+    await expect(page).toHaveURL(inLanguage("/dashboard"));
   }
 
   /** Opens the session by in-app links only (no page load), registers, then cancels so nothing is left behind. */
   async function registerAndCancel(): Promise<void> {
-    await page.locator('a[href="/live"]').first().click();
-    await page.locator('a[href="/live/js-qa"]').first().click();
+    await page.locator(`a[href="${inLanguage("/live")}"]`).first().click();
+    await page.locator(`a[href="${inLanguage("/live/js-qa")}"]`).first().click();
     await expect(page).toHaveURL(/\/live\/js-qa$/);
     await register.click();
     await expect(cancel).toBeVisible();
@@ -247,7 +247,7 @@ test("writes keep working after sign-in, and after signing out and in as someone
 
   await banner.getByRole("button", { name: copy.account }).click();
   await page.getByRole("menu").getByRole("menuitem", { name: copy.signOut }).click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL(inLanguage("/"));
   await banner.getByRole("link", { name: copy.signInLink }).click();
   await signInThroughForm(second);
   await registerAndCancel();
@@ -268,7 +268,7 @@ test.describe("a failing sign out", () => {
     await page.getByRole("banner").getByRole("button", { name: copy.account }).click();
     await page.getByRole("menuitem", { name: copy.signOut }).click();
     await expect(page.getByText(copy.signOutFailed)).toBeVisible();
-    await expect(page).toHaveURL("/roadmaps");
+    await expect(page).toHaveURL(inLanguage("/roadmaps"));
     await expect(page.getByRole("banner").getByRole("button", { name: copy.account })).toBeVisible();
   });
 });
@@ -300,7 +300,7 @@ test.describe("without the site info", () => {
     await page.getByRole("button", { name: copy.forgot }).click();
     await expect(page.getByText(copy.forgotNoEmail)).toBeVisible();
     await page.getByRole("main").getByRole("link", { name: copy.contactLink }).click();
-    await expect(page).toHaveURL("/contact");
+    await expect(page).toHaveURL(inLanguage("/contact"));
   });
 });
 
@@ -323,7 +323,7 @@ test.describe("a throttled or failing server", () => {
     status = 500;
     await submitButton(page, lang).click();
     await expect(page.getByRole("alert")).toHaveText(copy.generic);
-    await expect(page).toHaveURL("/sign-in");
+    await expect(page).toHaveURL(inLanguage("/sign-in"));
   });
 });
 
@@ -336,14 +336,14 @@ test.describe("phone", () => {
     await page.goto("/sign-in");
     await fillSignIn(page, lang, account);
     await submitButton(page, lang).click();
-    await expect(page).toHaveURL("/dashboard");
+    await expect(page).toHaveURL(inLanguage("/dashboard"));
 
     await page.getByRole("button", { name: copy.menu }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByRole("link", { name: copy.signInLink })).toHaveCount(0);
     await expectNoSeriousA11yViolations(page);
     await dialog.getByRole("button", { name: copy.signOut }).click();
-    await expect(page).toHaveURL("/");
+    await expect(page).toHaveURL(inLanguage("/"));
     await page.getByRole("button", { name: copy.menu }).click();
     await expect(page.getByRole("dialog").getByRole("link", { name: copy.signInLink })).toBeVisible();
   });

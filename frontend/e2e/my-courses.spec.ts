@@ -4,6 +4,8 @@ import type { Page } from "@playwright/test";
 import {
   expect,
   expectNoSeriousA11yViolations,
+  addressPrefix,
+  inLanguage,
   test,
   type Language,
 } from "./fixtures";
@@ -103,10 +105,10 @@ test("the seeded student sees both tabs, progress, links and no accessibility pr
     .getByRole("link", { name: copy.continueLesson })
     .first()
     .getAttribute("href");
-  expect(href).toMatch(/^\/courses\/[a-z0-9-]+\?lesson=\d+$/);
+  expect(href).toMatch(new RegExp(`^${addressPrefix()}\\/courses\\/[a-z0-9-]+\\?lesson=\\d+$`));
   await expect(page.getByRole("link", { name: copy.browse })).toHaveAttribute(
     "href",
-    "/courses",
+    inLanguage("/courses"),
   );
   await expectNoSeriousA11yViolations(page);
 
@@ -119,7 +121,7 @@ test("the seeded student sees both tabs, progress, links and no accessibility pr
   );
   await expect(page.getByRole("link", { name: copy.review })).toHaveAttribute(
     "href",
-    "/courses/javascript-from-scratch",
+    inLanguage("/courses/javascript-from-scratch"),
   );
   await expectNoSeriousA11yViolations(page);
 

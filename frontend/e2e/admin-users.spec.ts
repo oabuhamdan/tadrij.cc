@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import {
   expect,
   expectNoSeriousA11yViolations,
+  inLanguage,
   test,
   type Language,
 } from "./fixtures";
@@ -226,10 +227,10 @@ test.describe("as the seeded admin", () => {
     await expect(page.getByText(copy.subtitle)).toBeVisible();
     await expect(
       page.getByRole("complementary").locator("[aria-current='page']"),
-    ).toHaveAttribute("href", "/admin/users");
+    ).toHaveAttribute("href", inLanguage("/admin/users"));
     await expect(
       page.getByRole("link", { name: copy.back, exact: true }).first(),
-    ).toHaveAttribute("href", "/admin");
+    ).toHaveAttribute("href", inLanguage("/admin"));
 
     const pills = page
       .getByRole("group", { name: copy.filter })

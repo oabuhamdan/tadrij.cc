@@ -1,6 +1,6 @@
 /** Journeys of the path contributions page (P13) and the Home contributions section, in Arabic and English. */
 import type { Route } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, inLanguage, test } from "./fixtures";
 
 const COPY = {
   ar: {
@@ -65,7 +65,7 @@ test("the contributions page shows real numbers, filters by topic and sends a vi
   );
   await expect(page.getByRole("link", { name: copy.openMap })).toHaveAttribute(
     "href",
-    "/roadmaps/web-development",
+    inLanguage("/roadmaps/web-development"),
   );
   await expect(page.getByText(copy.reviewTime)).toBeVisible();
   await expect(page.getByRole("heading", { name: copy.top })).toBeVisible();
@@ -142,7 +142,7 @@ test("a student's Suggest a resource opens the dialog on this path", async ({
     .getByRole("main")
     .getByRole("button", { name: copy.signIn, exact: true })
     .click();
-  await expect(page).toHaveURL("/dashboard");
+  await expect(page).toHaveURL(inLanguage("/dashboard"));
   await page.goto("/roadmaps/web-development/contributions");
   await page.getByRole("button", { name: copy.suggest }).click();
   const dialog = page.getByRole("dialog", { name: copy.dialog });

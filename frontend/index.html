@@ -4,13 +4,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
-    <title>مسار</title>
-    <link rel="icon" href="data:," />
-    <!-- Sets <html lang dir> from the stored language before anything renders (no inline script, CSP). -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- The API pours each public page's title, description, canonical and social tags here (ADR 0011). -->
+    <!--masar:head-->
+    <!-- Sets <html lang dir> from the address prefix before anything renders (no inline script, CSP). -->
     <script src="/boot.js"></script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--masar:body--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

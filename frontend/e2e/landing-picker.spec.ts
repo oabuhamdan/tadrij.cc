@@ -1,7 +1,7 @@
 /** Journeys of "Try your route" on Home (landing feature 2, screen P01) in Arabic and English. */
 import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, inLanguage, test } from "./fixtures";
 
 const COPY = {
   ar: {
@@ -90,7 +90,7 @@ test("arrow keys move the selection in reading direction and the visitor starts 
   await expect(web).toBeChecked();
   await page.keyboard.press("End");
   await expect(section.getByRole("radio", { name: copy.hvac })).toBeChecked();
-  await expect(section.getByRole("link", { name: copy.start })).toHaveAttribute("href", "/sign-up?path=hvac-basics&depth=essentials");
+  await expect(section.getByRole("link", { name: copy.start })).toHaveAttribute("href", inLanguage("/sign-up?path=hvac-basics&depth=essentials"));
 });
 
 test("a signed-in student opens the route on its map at the chosen depth", async ({ page, lang }) => {
@@ -104,7 +104,7 @@ test("a signed-in student opens the route on its map at the chosen depth", async
   const section = picker(page, lang);
   await section.getByRole("radio", { name: COPY[lang].mastery }).click();
   const link = section.getByRole("link", { name: COPY[lang].open });
-  await expect(link).toHaveAttribute("href", "/roadmaps/web-development?depth=mastery");
+  await expect(link).toHaveAttribute("href", inLanguage("/roadmaps/web-development?depth=mastery"));
 });
 
 test("the picker is axe clean and fits a phone with 44px stops", async ({ page, lang }) => {

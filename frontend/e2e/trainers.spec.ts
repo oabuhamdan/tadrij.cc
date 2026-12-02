@@ -1,5 +1,5 @@
 /** Journeys of the Trainers directory (trainers feature 1, screen P09) in Arabic and English. */
-import { expect, expectNoSeriousA11yViolations, test } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, inLanguage, test } from "./fixtures";
 
 const COPY = {
   ar: {
@@ -56,12 +56,12 @@ test("the directory lists seven trainers with the owner badge and opens a profil
       .getByRole("navigation")
       .first()
       .locator("[aria-current='page']"),
-  ).toHaveAttribute("href", "/trainers");
+  ).toHaveAttribute("href", inLanguage("/trainers"));
   await expect(
     page.getByRole("list", { name: copy.heading }).getByRole("link"),
   ).toHaveCount(7);
   const layla = page.getByRole("link", { name: new RegExp(copy.layla) });
-  await expect(layla).toHaveAttribute("href", "/trainers/layla-haddad");
+  await expect(layla).toHaveAttribute("href", inLanguage("/trainers/layla-haddad"));
   await expect(layla.getByText(copy.badge)).toBeVisible();
   await expect(layla.getByText("JavaScript")).toBeVisible();
   await expectNoSeriousA11yViolations(page);
@@ -241,7 +241,7 @@ test("a profile opens from the directory and shows header, owned path, about, to
       .getByRole("navigation")
       .first()
       .locator("[aria-current='page']"),
-  ).toHaveAttribute("href", "/trainers");
+  ).toHaveAttribute("href", inLanguage("/trainers"));
   const external = page
     .getByRole("list")
     .getByRole("link", { name: /LinkedIn/ });
@@ -257,7 +257,7 @@ test("the path card links its owner to the profile", async ({ page, lang }) => {
   await page.goto("/roadmaps");
   await expect(
     page.getByRole("link", { name: COPY[lang].layla }),
-  ).toHaveAttribute("href", "/trainers/layla-haddad");
+  ).toHaveAttribute("href", inLanguage("/trainers/layla-haddad"));
 });
 
 test.describe("unknown trainer", () => {

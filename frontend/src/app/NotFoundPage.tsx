@@ -6,7 +6,7 @@ import { HOME_PATH, SiteLayout, usePageTitle } from "./shell";
 /** Any unknown URL: a localized "page not found" inside the shell, with a way home. */
 export function NotFoundPage() {
   const { t } = useTranslation();
-  usePageTitle(t("app:notFound.title"));
+  usePageTitle(t("app:notFound.title"), { noindex: true });
   return (
     <SiteLayout back={{ to: HOME_PATH, label: t("app:back.home") }} crumb={t("app:notFound.crumb")}>
       <div className={styles.page}>

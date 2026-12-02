@@ -1,6 +1,6 @@
 /** Journeys of the student's page `/my/live` (my-live feature, screen S05) in Arabic and English; frozen clock Tue 20 Oct 2026 17:00 Amman. */
 import type { Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, addressPrefix, inLanguage, test } from "./fixtures";
 
 const COPY = {
   ar: {
@@ -86,7 +86,7 @@ test("the seeded student sees today's session, the later one, the recording and 
   await expect(later.getByRole("button", { name: copy.add })).toBeVisible();
   await expect(later.getByRole("link", { name: copy.details })).toHaveAttribute(
     "href",
-    /^\/live\/[a-z0-9-]+$/,
+    new RegExp(`^${addressPrefix()}\\/live\\/[a-z0-9-]+$`),
   );
 
   const recording = page
@@ -96,10 +96,10 @@ test("the seeded student sees today's session, the later one, the recording and 
   await expect(recording.getByText(copy.partOf)).toBeVisible();
   await expect(
     recording.getByRole("link", { name: copy.watch }),
-  ).toHaveAttribute("href", /^\/live\/[a-z0-9-]+$/);
+  ).toHaveAttribute("href", new RegExp(`^${addressPrefix()}\\/live\\/[a-z0-9-]+$`));
   await expect(page.getByRole("link", { name: copy.calendar })).toHaveAttribute(
     "href",
-    "/calendar",
+    inLanguage("/calendar"),
   );
 
   const sideLink = page

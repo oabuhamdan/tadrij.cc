@@ -8,7 +8,11 @@ from typing import Any
 
 SHELL = (
     '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
-    "<title>placeholder</title><!--masar:head--></head>"
+    "<title>placeholder</title>"
+    '<link rel="icon" href="/favicon.svg" type="image/svg+xml">'
+    '<link rel="apple-touch-icon" href="/apple-touch-icon.png">'
+    '<link rel="manifest" href="/manifest.webmanifest">'
+    "<!--masar:head--></head>"
     '<body><div id="root"><!--masar:body--></div><script src="/boot.js"></script></body></html>'
 )
 

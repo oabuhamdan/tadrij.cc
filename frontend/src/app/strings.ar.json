@@ -1,12 +1,11 @@
 {
-  "brand": "مسار",
   "loading": "جارٍ التحميل…",
   "home": {
     "building": "المنصّة قيد البناء. المسارات والدورات والجلسات المباشرة قادمة قريباً.",
     "now": "الآن: {{time}} ({{zone}})"
   },
   "nav": {
-    "home": "مسار، الصفحة الرئيسية",
+    "home": "{{brand}}، الصفحة الرئيسية",
     "main": "التنقّل الرئيسي",
     "roadmaps": "المسارات",
     "courses": "الدورات",
@@ -114,9 +113,9 @@
   "footer": {
     "tagline": "خرائط تعلّم بالعربية، يرسمها مدرّبون حقيقيون ويمشونها معك.",
     "learn": "تعلّم",
-    "about": "مسار",
+    "about": "{{brand}}",
     "writeToUs": "راسلنا",
-    "copyright": "© {{year}} مسار"
+    "copyright": "© {{year}} {{brand}}"
   },
   "menu": {
     "open": "القائمة",
@@ -129,5 +128,5 @@
     "panelCount_other": "لديك {{count}} لوحة",
     "studentHint": "تقدّمي ودوراتي"
   },
-  "pageTitle": "{{title}} · مسار"
+  "pageTitle": "{{title}} · {{brand}}"
 }

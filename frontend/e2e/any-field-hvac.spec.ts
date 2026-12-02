@@ -1,5 +1,5 @@
 /** Journey of the non-tech sample path (any-field feature generic-copy): HVAC, from its card to its map. */
-import { expect, expectNoSeriousA11yViolations, test } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, inLanguage, test } from "./fixtures";
 
 const COPY = {
   ar: {
@@ -38,7 +38,7 @@ test("a visitor finds the HVAC path under its field and reads its map", async ({
   await card
     .getByRole("link", { name: new RegExp(`${copy.open}.*${copy.hvac}`) })
     .click();
-  await expect(page).toHaveURL("/roadmaps/hvac-basics");
+  await expect(page).toHaveURL(inLanguage("/roadmaps/hvac-basics"));
   await expect(page.getByRole("heading", { level: 1 })).toContainText(copy.hvac);
   await expect(page.getByText(copy.topics).first()).toBeVisible();
   await expect(page.getByText(copy.firstTopic).first()).toBeVisible();

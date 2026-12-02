@@ -1,6 +1,6 @@
 /** Journeys of the admin Control panel statistics (admin-users feature 4, screen A01) in Arabic and English. */
 import type { Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test, type Language } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, inLanguage, test, type Language } from "./fixtures";
 
 const COPY = {
   ar: {
@@ -112,7 +112,7 @@ test.describe("as the seeded admin", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(copy.greeting);
     await expect(
       page.getByRole("complementary").locator("[aria-current='page']"),
-    ).toHaveAttribute("href", "/admin");
+    ).toHaveAttribute("href", inLanguage("/admin"));
 
     const periods = page.getByRole("group", { name: copy.period }).getByRole("button");
     await expect(periods).toHaveText([...copy.periods]);
@@ -134,7 +134,7 @@ test.describe("as the seeded admin", () => {
 
     const web = page.getByRole("row").filter({ hasText: copy.webPath });
     await expect(web).toBeVisible();
-    await expect(page.getByRole("link", { name: copy.manage })).toHaveAttribute("href", "/admin/paths");
+    await expect(page.getByRole("link", { name: copy.manage })).toHaveAttribute("href", inLanguage("/admin/paths"));
 
     await expect(page.getByText(copy.noneHeadline)).toBeVisible();
     await expect(
@@ -177,7 +177,7 @@ test.describe("as the seeded admin", () => {
     await page.goto("/admin");
     await expect(page.getByText(copy.noOwner).first()).toBeVisible();
     const row = page.getByRole("region", { name: copy.decision }).getByRole("link", { name: new RegExp(copy.waiting) });
-    await expect(row).toHaveAttribute("href", "/admin/content");
+    await expect(row).toHaveAttribute("href", inLanguage("/admin/content"));
     await expect(page.getByRole("link", { name: new RegExp(copy.content) })).toContainText("2");
     await expect(page.getByRole("list", { name: copy.kpiList })).toContainText("-3%");
     await settle(page);

@@ -1,5 +1,7 @@
 /** The two UI languages, their direction, and the stored choice (`localStorage['masar.lang']`). */
 
+import { languageOfPath } from "../features/seo/languagePrefix";
+
 export const LANGUAGES = ["ar", "en"] as const;
 export type Language = (typeof LANGUAGES)[number];
 export type Direction = "rtl" | "ltr";
@@ -17,17 +19,12 @@ export function directionOf(lang: Language): Direction {
   return lang === "ar" ? "rtl" : "ltr";
 }
 
-/** The stored language, or Arabic when none is stored or storage is blocked. */
-export function readStoredLanguage(): Language {
-  try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    return isLanguage(stored) ? stored : DEFAULT_LANGUAGE;
-  } catch {
-    return DEFAULT_LANGUAGE;
-  }
+/** The language of the address (`/en` prefix is English), which `public/boot.js` also applied. */
+export function initialLanguage(): Language {
+  return languageOfPath(window.location.pathname);
 }
 
-/** Remembers the choice; a blocked storage only means it is not remembered. */
+/** Remembers the last explicit choice (the default for a later unprefixed visit); blocked storage forgets it. */
 export function storeLanguage(lang: Language): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, lang);

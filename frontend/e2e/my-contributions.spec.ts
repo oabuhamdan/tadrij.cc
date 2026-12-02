@@ -1,6 +1,6 @@
 /** Journeys of "My contributions" (contributions feature my-contributions) in Arabic and English, signed in as the seeded student. */
 import type { Page, Route } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test, type Language } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, inLanguage, test, type Language } from "./fixtures";
 
 const COPY = {
   ar: {
@@ -67,7 +67,7 @@ async function signInAsNour(page: Page, lang: Language, email = "nour@masar.exam
   await page.getByLabel(copy.email).fill(email);
   await page.getByLabel(copy.password).fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password");
   await page.getByRole("main").getByRole("button", { name: copy.signIn, exact: true }).click();
-  await expect(page).toHaveURL("/dashboard");
+  await expect(page).toHaveURL(inLanguage("/dashboard"));
 }
 
 function row(page: Page, title: string) {
@@ -116,7 +116,7 @@ test("a student sees every status with its note and filters by tab", async ({ pa
   await expect(git.getByText(copy.owner)).toBeVisible();
   await expect(git.getByRole("link", { name: copy.seeTopic })).toHaveAttribute(
     "href",
-    "/roadmaps/web-development?topic=git&level=essentials",
+    inLanguage("/roadmaps/web-development?topic=git&level=essentials"),
   );
   await expect(git.getByText(/18/)).toBeVisible();
   await expect(row(page, copy.hooks).getByRole("button", { name: copy.resend })).toBeVisible();

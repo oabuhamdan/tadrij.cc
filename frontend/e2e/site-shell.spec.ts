@@ -1,6 +1,6 @@
 /** Journeys of the public site shell (spec feature 3): navbar, back bar, footer, phone menu. */
 import type { Locator, Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test, type Language } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, inLanguage, test, type Language } from "./fixtures";
 
 type Panel = "student" | "owner" | "admin";
 
@@ -103,17 +103,17 @@ async function expectNoHorizontalScroll(page: Page): Promise<void> {
 test("a visitor's navbar has the logo, six sections, the language button and the sign-in links", async ({ page, lang }) => {
   const copy = COPY[lang];
   await page.goto("/");
-  await expect(banner(page).getByRole("link", { name: copy.home, exact: true })).toHaveAttribute("href", "/");
+  await expect(banner(page).getByRole("link", { name: copy.home, exact: true })).toHaveAttribute("href", inLanguage("/"));
   const nav = banner(page).getByRole("navigation", { name: copy.mainNav });
   const links = nav.getByRole("link");
   await expect(links).toHaveText([...copy.nav]);
-  for (const [index, path] of NAV_PATHS.entries()) await expect(links.nth(index)).toHaveAttribute("href", path);
+  for (const [index, path] of NAV_PATHS.entries()) await expect(links.nth(index)).toHaveAttribute("href", inLanguage(path));
   await expect(nav.locator("[aria-current]")).toHaveCount(0);
 
   const language = banner(page).getByRole("button", { name: copy.langAria, exact: true });
   await expect(language).toHaveText(copy.otherLang);
-  await expect(banner(page).getByRole("link", { name: copy.signIn, exact: true })).toHaveAttribute("href", "/sign-in");
-  await expect(banner(page).getByRole("link", { name: copy.signUp, exact: true })).toHaveAttribute("href", "/sign-up");
+  await expect(banner(page).getByRole("link", { name: copy.signIn, exact: true })).toHaveAttribute("href", inLanguage("/sign-in"));
+  await expect(banner(page).getByRole("link", { name: copy.signUp, exact: true })).toHaveAttribute("href", inLanguage("/sign-up"));
   await expect(banner(page).getByRole("button", { name: copy.account })).toHaveCount(0);
 
   // Home has no back bar (design note n_comp).
@@ -148,12 +148,12 @@ test("not found has the back bar and breadcrumb; Back returns home", async ({ pa
   const copy = COPY[lang];
   await page.goto("/no-such-page");
   const crumbs = page.getByRole("navigation", { name: copy.crumbs });
-  await expect(crumbs.getByRole("link", { name: copy.homeCrumb, exact: true })).toHaveAttribute("href", "/");
+  await expect(crumbs.getByRole("link", { name: copy.homeCrumb, exact: true })).toHaveAttribute("href", inLanguage("/"));
   await expect(crumbs.locator("[aria-current='page']")).toHaveText(copy.notFound);
   await expect(page).toHaveTitle(lang === "ar" ? "الصفحة غير موجودة · مسار" : "Page not found · Masar");
   await expectNoSeriousA11yViolations(page);
   await banner(page).getByRole("link", { name: copy.back, exact: true }).click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL(inLanguage("/"));
   await expect(page.getByRole("navigation", { name: copy.crumbs })).toHaveCount(0);
 });
 
@@ -217,13 +217,14 @@ test.describe("API unavailable", () => {
     await expect(page.getByRole("alert")).toHaveCount(0);
   });
 
-  test("the footer omits the email line when the site info cannot be loaded", async ({ page, lang }) => {
+  test("the footer omits the email line when the site info cannot be loaded", async ({ page }) => {
     await page.route("**/api/site", (route) =>
       route.fulfill({ status: 503, json: { code: "service_unavailable", message: "Unavailable", fields: {} } }),
     );
     await page.goto("/");
     const footer = page.getByRole("contentinfo");
-    await expect(footer).toContainText(COPY[lang].copyright);
+    // The brand comes from the same call, so the neutral fallback stands in for it.
+    await expect(footer).toContainText("© 2026 …");
     await expect(footer.locator("a[href^='mailto:']")).toHaveCount(0);
   });
 });
@@ -233,7 +234,7 @@ test.describe("signed in", () => {
     const copy = COPY[lang];
     await signInAs(page, lang === "ar" ? "نور سليمان" : "nour Suleiman", ["student"]);
     await page.goto("/");
-    await expect(banner(page).getByRole("link", { name: copy.myPanel })).toHaveAttribute("href", "/dashboard");
+    await expect(banner(page).getByRole("link", { name: copy.myPanel })).toHaveAttribute("href", inLanguage("/dashboard"));
     await expect(banner(page).getByRole("link", { name: copy.signIn })).toHaveCount(0);
     const avatar = banner(page).getByRole("button", { name: copy.account });
     await expect(avatar).toHaveAttribute("aria-haspopup", "menu");
@@ -270,7 +271,7 @@ test.describe("signed in", () => {
     const items = page.getByRole("menu").getByRole("menuitem");
     await expect(items).toHaveText([copy.panels.student, copy.panels.owner, copy.panels.admin, copy.signOut]);
     for (const [index, panel] of (["student", "owner", "admin"] as const).entries()) {
-      await expect(items.nth(index)).toHaveAttribute("href", PANEL_PATHS[panel]);
+      await expect(items.nth(index)).toHaveAttribute("href", inLanguage(PANEL_PATHS[panel]));
     }
     await page.keyboard.press("ArrowDown");
     await expect(items.nth(1)).toBeFocused();
@@ -286,7 +287,7 @@ test.describe("signed in", () => {
     // The stubbed viewer has no session, so the admin page it lands on gets an empty overview instead of a 401.
     await page.route("**/api/admin/overview*", (route) => route.fulfill({ json: EMPTY_OVERVIEW }));
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL("/admin");
+    await expect(page).toHaveURL(inLanguage("/admin"));
     await expect(page.getByRole("menu")).toHaveCount(0);
   });
 
@@ -325,8 +326,8 @@ test.describe("phone", () => {
     const dialog = page.getByRole("dialog", { name: copy.menu });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("button", { name: copy.close })).toBeFocused();
-    await expect(dialog.getByRole("link", { name: copy.signUp })).toHaveAttribute("href", "/sign-up");
-    await expect(dialog.getByRole("link", { name: copy.signIn })).toHaveAttribute("href", "/sign-in");
+    await expect(dialog.getByRole("link", { name: copy.signUp })).toHaveAttribute("href", inLanguage("/sign-up"));
+    await expect(dialog.getByRole("link", { name: copy.signIn })).toHaveAttribute("href", inLanguage("/sign-in"));
     const links = dialog.getByRole("navigation", { name: copy.mainNav }).getByRole("link");
     await expect(links).toHaveText([...copy.nav]);
     await expect(links.first()).toHaveCSS("min-height", "56px");
@@ -350,7 +351,7 @@ test.describe("phone", () => {
     await banner(page).getByRole("button", { name: copy.menu, exact: true }).click();
     const dialog = page.getByRole("dialog", { name: copy.menu });
     await dialog.getByRole("link", { name: copy.nav[2] }).click();
-    await expect(page).toHaveURL("/live");
+    await expect(page).toHaveURL(inLanguage("/live"));
     await expect(dialog).toBeHidden();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(copy.liveHeading);
   });
@@ -363,7 +364,7 @@ test.describe("phone", () => {
     const dialog = page.getByRole("dialog", { name: copy.menu });
     await expect(dialog).toContainText(copy.panelCount[1]);
     const panel = dialog.getByRole("link", { name: new RegExp(copy.panels.student) });
-    await expect(panel).toHaveAttribute("href", "/dashboard");
+    await expect(panel).toHaveAttribute("href", inLanguage("/dashboard"));
     await expect(panel).toContainText(copy.studentHint);
     await expect(dialog.getByRole("link", { name: copy.signIn })).toHaveCount(0);
     await expectNoHorizontalScroll(page);
@@ -377,7 +378,7 @@ test.describe("phone", () => {
     const dialog = page.getByRole("dialog", { name: copy.menu });
     await expect(dialog).toContainText(copy.panelCount[3]);
     for (const panel of ["student", "owner", "admin"] as const) {
-      await expect(dialog.getByRole("link", { name: new RegExp(copy.panels[panel]) })).toHaveAttribute("href", PANEL_PATHS[panel]);
+      await expect(dialog.getByRole("link", { name: new RegExp(copy.panels[panel]) })).toHaveAttribute("href", inLanguage(PANEL_PATHS[panel]));
     }
     const overflow = await dialog.evaluate((node) => node.scrollWidth - node.clientWidth);
     expect(overflow, "no horizontal scroll in the menu").toBeLessThanOrEqual(0);
@@ -402,7 +403,7 @@ test.describe("router error page", () => {
     const reloaded = page.waitForEvent("load");
     await page.getByRole("button", { name: copy.reload }).click();
     await reloaded;
-    await expect(page).toHaveURL("/design-system/crash");
+    await expect(page).toHaveURL(inLanguage("/design-system/crash"));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(copy.errorTitle);
   });
 });

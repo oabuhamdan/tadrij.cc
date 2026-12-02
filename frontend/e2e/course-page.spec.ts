@@ -1,6 +1,6 @@
 /** Journeys of the public course page (courses feature 2, screen P05) in Arabic and English. */
 import type { Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, inLanguage, test } from "./fixtures";
 
 const COPY = {
   ar: {
@@ -70,16 +70,16 @@ test("a visitor sees the player poster, lesson, about text, chips, side card and
   await expect(page.getByRole("heading", { name: copy.about })).toBeVisible();
   await expect(page.getByRole("link", { name: copy.chip })).toHaveAttribute(
     "href",
-    "/roadmaps/web-development?topic=javascript",
+    inLanguage("/roadmaps/web-development?topic=javascript"),
   );
   const trainer = page.getByRole("link", { name: new RegExp(copy.trainer) });
-  await expect(trainer).toHaveAttribute("href", "/trainers/layla-haddad");
+  await expect(trainer).toHaveAttribute("href", inLanguage("/trainers/layla-haddad"));
   await expect(trainer).toContainText(copy.owner);
   await expect(page.getByText(copy.size)).toBeVisible();
   const track = page.getByRole("link", { name: copy.track });
   await expect(track).toHaveAttribute(
     "href",
-    `/sign-in?next=${encodeURIComponent(SLUG)}`,
+    inLanguage(`/sign-in?next=${encodeURIComponent(SLUG)}`),
   );
   await expect(page.getByRole("button", { name: copy.play })).toBeVisible();
   await expect(page.locator("iframe")).toHaveCount(0);
@@ -191,7 +191,7 @@ test.describe("unknown course", () => {
     ).toBeVisible();
     await expect(page.getByRole("link", { name: copy.seeAll })).toHaveAttribute(
       "href",
-      "/courses",
+      inLanguage("/courses"),
     );
     await expectNoSeriousA11yViolations(page);
   });

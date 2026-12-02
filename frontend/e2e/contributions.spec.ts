@@ -1,11 +1,6 @@
 /** Journeys of "From the community" in the topic panel (contributions feature community) in Arabic and English. */
 import type { Page } from "@playwright/test";
-import {
-  expect,
-  expectNoSeriousA11yViolations,
-  test,
-  type Language,
-} from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, inLanguage, test, type Language } from "./fixtures";
 
 const COPY = {
   ar: {
@@ -61,7 +56,7 @@ test("a visitor sees accepted contributions, switches level and is sent to sign 
   ).toHaveAttribute("href", /\/sign-in\?next=/);
   await expect(community.getByRole("link", { name: copy.all })).toHaveAttribute(
     "href",
-    "/roadmaps/web-development/contributions",
+    inLanguage("/roadmaps/web-development/contributions"),
   );
   await expectNoSeriousA11yViolations(page);
 
@@ -93,7 +88,7 @@ test("a student marks a contribution useful and undoes it; their own is disabled
     .getByRole("main")
     .getByRole("button", { name: copy.submit, exact: true })
     .click();
-  await expect(page).toHaveURL("/dashboard");
+  await expect(page).toHaveURL(inLanguage("/dashboard"));
 
   await page.goto(`${TOPIC}&level=practitioner`);
   const community = block(page, lang);
@@ -141,7 +136,7 @@ test.describe("a failed vote", () => {
       .getByRole("main")
       .getByRole("button", { name: copy.submit, exact: true })
       .click();
-    await expect(page).toHaveURL("/dashboard");
+    await expect(page).toHaveURL(inLanguage("/dashboard"));
 
     await page.route("**/api/contributions/*/useful", (route) =>
       route.fulfill({
@@ -175,7 +170,7 @@ async function signInAsNour(page: Page, lang: Language): Promise<void> {
     .getByRole("main")
     .getByRole("button", { name: copy.submit, exact: true })
     .click();
-  await expect(page).toHaveURL("/dashboard");
+  await expect(page).toHaveURL(inLanguage("/dashboard"));
 }
 
 const FORM = {
@@ -248,7 +243,7 @@ test.describe("sending a suggestion", () => {
     await expect(sent).toBeVisible();
     await expect(sent.getByRole("link", { name: form.follow })).toHaveAttribute(
       "href",
-      "/my/contributions",
+      inLanguage("/my/contributions"),
     );
     await expect(community.getByText("Guide to the basics")).toHaveCount(0);
 

@@ -9,7 +9,7 @@
     "message": "Your message",
     "send": "Send message",
     "sending": "Sending…",
-    "note": "Your message goes to the Masar team's email, and the reply comes to your email."
+    "note": "Your message goes to the {{brand}} team's email, and the reply comes to your email."
   },
   "subjects": {
     "course_question": "A question about a path or course",

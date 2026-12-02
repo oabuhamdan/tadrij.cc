@@ -1,6 +1,6 @@
 /** Journeys of the owner panel guard and the path owner overview (owner-overview features owner-access and path-overview, screen O01) in Arabic and English, as the seeded owner Layla. */
 import type { Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test, type Language } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, addressPrefix, inLanguage, test, type Language } from "./fixtures";
 
 const COPY = {
   ar: {
@@ -134,7 +134,7 @@ test.describe("as the seeded owner Layla", () => {
     await expect(page).toHaveTitle(copy.title);
     await expect(page.locator("html")).toHaveAttribute("dir", lang === "ar" ? "rtl" : "ltr");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(copy.greeting);
-    await expect(page.getByRole("complementary").locator("[aria-current='page']")).toHaveAttribute("href", "/owner");
+    await expect(page.getByRole("complementary").locator("[aria-current='page']")).toHaveAttribute("href", inLanguage("/owner"));
 
     const periods = page.getByRole("group", { name: copy.period }).getByRole("button");
     await expect(periods).toHaveText([...copy.periods]);
@@ -160,7 +160,7 @@ test.describe("as the seeded owner Layla", () => {
     await expect(risk.getByRole("listitem")).toHaveCount(body.at_risk.items.length);
     await expect(risk.getByRole("link", { name: new RegExp(`${copy.profile}|\\(${body.at_risk.total}\\)`) }).first()).toBeVisible();
     await expect(page.getByRole("region", { name: copy.session })).toBeVisible();
-    await expect(page.getByRole("link", { name: copy.allSessions })).toHaveAttribute("href", "/owner/live");
+    await expect(page.getByRole("link", { name: copy.allSessions })).toHaveAttribute("href", inLanguage("/owner/live"));
     await settle(page);
     await expectNoSeriousA11yViolations(page);
   });
@@ -197,7 +197,7 @@ test.describe("as the seeded owner Layla", () => {
     const box = page.getByRole("region", { name: copy.selected });
     await expect(box.getByRole("strong").or(box.locator("strong")).first()).toContainText(target?.title[lang] ?? "");
     await expect(box.getByRole("listitem")).toHaveCount(3);
-    await expect(box.getByRole("link", { name: copy.openEditor })).toHaveAttribute("href", new RegExp(`^/owner/editor\\?path=${PATH}&topic=${target?.slug ?? ""}`));
+    await expect(box.getByRole("link", { name: copy.openEditor })).toHaveAttribute("href", new RegExp(`^${addressPrefix()}/owner/editor\\?path=${PATH}&topic=${target?.slug ?? ""}`));
     await page.reload();
     await expect(stops.first()).toHaveAttribute("aria-pressed", "true");
   });
@@ -209,8 +209,8 @@ test.describe("as the seeded owner Layla", () => {
     await page.goto("/owner");
     const risk = page.getByRole("region", { name: copy.risk });
     if (body.at_risk.total > 0 && first) {
-      await expect(risk.getByRole("link", { name: new RegExp(`${body.at_risk.total}`) })).toHaveAttribute("href", `/owner/students?path=${PATH}&group=risk`);
-      await expect(risk.getByRole("link", { name: new RegExp(first.name) })).toHaveAttribute("href", `/owner/students?path=${PATH}&student=${first.student_id}`);
+      await expect(risk.getByRole("link", { name: new RegExp(`${body.at_risk.total}`) })).toHaveAttribute("href", inLanguage(`/owner/students?path=${PATH}&group=risk`));
+      await expect(risk.getByRole("link", { name: new RegExp(first.name) })).toHaveAttribute("href", inLanguage(`/owner/students?path=${PATH}&student=${first.student_id}`));
     } else {
       await expect(risk.getByText(copy.nobody)).toBeVisible();
     }

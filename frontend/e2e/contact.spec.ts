@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import {
   expect,
   expectNoSeriousA11yViolations,
+  inLanguage,
   test,
   type Language,
 } from "./fixtures";
@@ -131,7 +132,7 @@ test("an empty send names each wrong field and sends nothing; a valid one shows 
   await expect(heading).toBeFocused();
   await expect(page.getByRole("link", { name: copy.browse })).toHaveAttribute(
     "href",
-    "/roadmaps",
+    inLanguage("/roadmaps"),
   );
   expect(posts).toBe(1);
   await expectNoSeriousA11yViolations(page);

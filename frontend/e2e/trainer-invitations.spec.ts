@@ -1,6 +1,6 @@
 /** Journeys of trainer invitations (admin-users feature 3): the A02 dialog and the `/invite/<token>` page, Arabic and English. */
 import type { Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, inLanguage, test } from "./fixtures";
 
 const COPY = {
   ar: {
@@ -160,8 +160,8 @@ test.describe("the invitation page", () => {
     await page.goto(`/invite/${TOKEN}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(copy.visitorTitle);
     const next = `?next=${encodeURIComponent(`/invite/${TOKEN}`)}`;
-    await expect(page.getByRole("main").getByRole("link", { name: copy.signIn })).toHaveAttribute("href", `/sign-in${next}`);
-    await expect(page.getByRole("main").getByRole("link", { name: copy.signUp })).toHaveAttribute("href", `/sign-up${next}`);
+    await expect(page.getByRole("main").getByRole("link", { name: copy.signIn })).toHaveAttribute("href", inLanguage(`/sign-in${next}`));
+    await expect(page.getByRole("main").getByRole("link", { name: copy.signUp })).toHaveAttribute("href", inLanguage(`/sign-up${next}`));
     await expect(page.locator("meta[name=referrer]")).toHaveAttribute("content", "no-referrer");
     await expectNoSeriousA11yViolations(page);
     await expectNoHorizontalScroll(page);
@@ -179,7 +179,7 @@ test.describe("the invitation page", () => {
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(copy.wrongTitle);
       await expectNoSeriousA11yViolations(page);
       await page.getByRole("main").getByRole("button", { name: copy.signOut }).click();
-      await expect(page).toHaveURL("/");
+      await expect(page).toHaveURL(inLanguage("/"));
     });
 
     test("an unknown token and an expired one have their own states", async ({ page, lang }) => {
@@ -211,7 +211,7 @@ test.describe("the invitation page", () => {
     await page.getByLabel("Password").fill("a-long-test-password-1");
     await page.getByRole("button", { name: "Create my account" }).click();
     // Sign-up returns to the invitation because `next` is an /invite path.
-    await expect(page).toHaveURL(`/invite/${TOKEN}`);
+    await expect(page).toHaveURL(inLanguage(`/invite/${TOKEN}`));
     const accepting = page.waitForRequest((r) => r.url().includes("/api/trainer-invitations/accept"));
     await page.getByRole("button", { name: copy.accept }).click();
     expect((await accepting).postDataJSON()).toEqual({ token: TOKEN });

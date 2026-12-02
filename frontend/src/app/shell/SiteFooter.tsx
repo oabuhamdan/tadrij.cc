@@ -6,6 +6,7 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { useToday } from "../../clock";
+import { useBrand } from "../../features/seo/useBrand";
 import { LanguageButton } from "./LanguageButton";
 import styles from "./SiteFooter.module.css";
 import { ACCOUNT_PATHS, panelHomePath, PUBLIC_PATHS } from "./sitePaths";
@@ -37,13 +38,14 @@ function AccountLink({ viewerState }: SiteFooterProps) {
 export function SiteFooter({ viewerState }: SiteFooterProps) {
   const { t } = useTranslation();
   const site = useSiteInfo();
+  const brand = useBrand();
   const year = useToday().slice(0, 4);
   return (
     <footer className={styles.footer}>
       <FooterTrail />
       <div className={styles.inner}>
         <div className={styles.brandBlock}>
-          <strong className={styles.brand}>{t("app:brand")}</strong>
+          <strong className={styles.brand}>{brand.name}</strong>
           <p className={styles.tagline}>{t("app:footer.tagline")}</p>
         </div>
         <nav aria-label={t("app:footer.learn")} className={styles.group}>

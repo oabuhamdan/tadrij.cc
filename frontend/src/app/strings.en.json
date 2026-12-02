@@ -1,12 +1,11 @@
 {
-  "brand": "Masar",
   "loading": "Loading…",
   "home": {
     "building": "The platform is being built. Paths, courses and live sessions arrive soon.",
     "now": "Now: {{time}} ({{zone}})"
   },
   "nav": {
-    "home": "Masar home",
+    "home": "{{brand}} home",
     "main": "Main navigation",
     "roadmaps": "Roadmaps",
     "courses": "Courses",
@@ -110,9 +109,9 @@
   "footer": {
     "tagline": "Learning maps in Arabic, drawn by real trainers who walk them with you.",
     "learn": "Learn",
-    "about": "Masar",
+    "about": "{{brand}}",
     "writeToUs": "Write to us",
-    "copyright": "© {{year}} Masar"
+    "copyright": "© {{year}} {{brand}}"
   },
   "menu": {
     "open": "Menu",
@@ -121,5 +120,5 @@
     "panelCount_other": "You have {{count}} panels",
     "studentHint": "My progress and courses"
   },
-  "pageTitle": "{{title}} · Masar"
+  "pageTitle": "{{title}} · {{brand}}"
 }

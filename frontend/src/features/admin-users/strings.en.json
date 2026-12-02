@@ -91,13 +91,13 @@
     "accepting": "Accepting…",
     "home": "Back to Home",
     "visitor": {
-      "title": "You are invited to teach on Masar",
+      "title": "You are invited to teach on {{brand}}",
       "body": "Sign in, or create an account with the email address the invitation was sent to, then come back here to accept.",
       "signIn": "Sign in",
       "signUp": "Sign up"
     },
     "signedIn": {
-      "title": "You are invited to become a trainer on Masar",
+      "title": "You are invited to become a trainer on {{brand}}",
       "body": "Press Accept to join as a trainer."
     },
     "success": {
@@ -153,7 +153,7 @@
       "bubble": "Today: {{joined}} new, {{lessons}} lessons"
     },
     "people": {
-      "title": "Who is on Masar",
+      "title": "Who is on {{brand}}",
       "students": "Students",
       "trainers": "Trainers",
       "owners": "Path owners",

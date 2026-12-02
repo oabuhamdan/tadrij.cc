@@ -4,6 +4,7 @@ import type { Page } from "@playwright/test";
 import {
   expect,
   expectNoSeriousA11yViolations,
+  inLanguage,
   test,
   type Language,
 } from "./fixtures";
@@ -152,7 +153,7 @@ test("the seeded student sees the panel, progress, filled and available nodes an
   await expect(page).toHaveTitle(copy.title);
   await expect(
     page.getByRole("link", { name: copy.back }).first(),
-  ).toHaveAttribute("href", "/dashboard");
+  ).toHaveAttribute("href", inLanguage("/dashboard"));
   await expect(page.getByText(copy.crumb, { exact: true })).toBeVisible();
   await expect(
     page.getByRole("link", { name: /^(مساري وتقدّمي|My path and progress)$/ }),
@@ -269,7 +270,7 @@ test.describe("server errors", () => {
     ).toBeVisible();
     await expect(page.getByRole("link", { name: copy.browse })).toHaveAttribute(
       "href",
-      "/roadmaps",
+      inLanguage("/roadmaps"),
     );
   });
 });

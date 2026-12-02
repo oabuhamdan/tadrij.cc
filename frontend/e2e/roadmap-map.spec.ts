@@ -1,7 +1,7 @@
 /** Journeys of the visitor's path map (roadmap-map feature path-map, screen P03) in Arabic and English. */
 import { randomUUID } from "node:crypto";
 import type { Locator, Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, addressPrefix, test } from "./fixtures";
 
 const COPY = {
   ar: {
@@ -99,7 +99,7 @@ test("a visitor opens the web path from its card and reads the header, links and
     await expect(page.getByText(hours)).toBeVisible();
   await expect(page.getByRole("link", { name: copy.cta })).toHaveAttribute(
     "href",
-    /^\/sign-up\?path=web-development(&depth=\w+)?&next=%2Froadmaps%2Fweb-development/,
+    new RegExp(`^${addressPrefix()}\\/sign-up\\?path=web-development(&depth=\\w+)?&next=%2Froadmaps%2Fweb-development`),
   );
   await expectNoSeriousA11yViolations(page);
 });
@@ -358,7 +358,7 @@ test("a topic opens beside the map with its levels, resources and checklist, and
   await expect(aside.getByText(copy.community)).toBeVisible();
   await expect(
     aside.getByRole("link", { name: copy.visitorCta }),
-  ).toHaveAttribute("href", /^\/sign-up\?path=web-development.*&next=/);
+  ).toHaveAttribute("href", new RegExp(`^${addressPrefix()}\\/sign-up\\?path=web-development.*&next=`));
 
   const tabs = aside.getByRole("tablist", { name: copy.levels });
   await expect(tabs.getByRole("tab", { selected: true })).toContainText(

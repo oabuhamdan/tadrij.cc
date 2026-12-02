@@ -1,6 +1,6 @@
 /** Journeys of the panel shell (spec feature 4): panel navbar, side menu per panel, guard states. */
 import type { Locator, Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, inLanguage, test } from "./fixtures";
 
 type Panel = "student" | "owner" | "admin";
 
@@ -83,7 +83,7 @@ test("a student's panel has the panel navbar and the five student items with Ove
   const banner = page.getByRole("banner");
   // The chip comes first; the breadcrumb repeats the panel name as the current page.
   await expect(banner.getByText(copy.panels.student, { exact: true }).first()).toBeVisible();
-  await expect(banner.getByRole("link", { name: copy.viewSite, exact: true })).toHaveAttribute("href", "/");
+  await expect(banner.getByRole("link", { name: copy.viewSite, exact: true })).toHaveAttribute("href", inLanguage("/"));
   await expect(banner.getByRole("button", { name: copy.langAria })).toBeVisible();
   await expect(banner.getByRole("button", { name: copy.account })).toBeVisible();
   await expect(banner.getByRole("navigation", { name: copy.mainNav })).toHaveCount(0);
@@ -94,7 +94,7 @@ test("a student's panel has the panel navbar and the five student items with Ove
   await expect(links).toHaveCount(5);
   for (const [index, label] of copy.items.student.entries()) {
     await expect(links.nth(index)).toContainText(label);
-    await expect(links.nth(index)).toHaveAttribute("href", ITEM_PATHS.student[index] ?? "");
+    await expect(links.nth(index)).toHaveAttribute("href", inLanguage(ITEM_PATHS.student[index] ?? ""));
   }
   await expect(links.first()).toHaveAttribute("aria-current", "page");
   await expect(side.locator("[aria-current='page']")).toHaveCount(1);
@@ -116,7 +116,7 @@ test("a path owner sees the owner items, its badges and the student panel among 
   await expect(links.nth(1)).toContainText("3");
   await expect(links.nth(2)).toHaveAccessibleName(copy.items.owner[2]);
   await expect(side.getByText(copy.otherPanels, { exact: true })).toBeVisible();
-  await expect(side.getByRole("link", { name: copy.panels.student, exact: true })).toHaveAttribute("href", "/dashboard");
+  await expect(side.getByRole("link", { name: copy.panels.student, exact: true })).toHaveAttribute("href", inLanguage("/dashboard"));
   await expect(side.getByRole("link", { name: copy.panels.admin })).toHaveCount(0);
   await expectNoSeriousA11yViolations(page);
 });
@@ -128,9 +128,9 @@ test("an admin with every panel sees the admin items and the two other panels", 
   const side = sideMenu(page, "admin", lang);
   const links = side.getByRole("navigation", { name: copy.panels.admin }).getByRole("link");
   await expect(links).toHaveText(copy.items.admin.map((label) => new RegExp(`^${label}`)));
-  for (const [index, path] of ITEM_PATHS.admin.entries()) await expect(links.nth(index)).toHaveAttribute("href", path);
+  for (const [index, path] of ITEM_PATHS.admin.entries()) await expect(links.nth(index)).toHaveAttribute("href", inLanguage(path));
   for (const other of ["student", "owner"] as const) {
-    await expect(side.getByRole("link", { name: copy.panels[other], exact: true })).toHaveAttribute("href", PANEL_HOME[other]);
+    await expect(side.getByRole("link", { name: copy.panels[other], exact: true })).toHaveAttribute("href", inLanguage(PANEL_HOME[other]));
   }
   await expect(page.getByRole("banner").getByText(copy.panels.admin, { exact: true }).first()).toBeVisible();
 });
@@ -168,7 +168,7 @@ test.describe("guard", () => {
     await expect(page.getByRole("heading", { level: 1, name: copy.signInTitle })).toBeVisible();
     await expect(page.getByRole("main").getByRole("link", { name: copy.signIn, exact: true })).toHaveAttribute(
       "href",
-      "/sign-in?next=%2Fdesign-system%2Fpanel%2Fstudent",
+      inLanguage("/sign-in?next=%2Fdesign-system%2Fpanel%2Fstudent"),
     );
     await expect(page.getByRole("complementary")).toHaveCount(0);
     await expect(page.getByRole("link", { name: copy.viewSite })).toHaveCount(0);
@@ -181,8 +181,8 @@ test.describe("guard", () => {
     await page.goto("/design-system/panel/admin");
     const main = page.getByRole("main");
     await expect(main.getByRole("heading", { level: 1, name: copy.noAccessTitle })).toBeVisible();
-    await expect(main.getByRole("link", { name: copy.panels.student, exact: true })).toHaveAttribute("href", "/dashboard");
-    await expect(main.getByRole("link", { name: copy.backHome, exact: true })).toHaveAttribute("href", "/");
+    await expect(main.getByRole("link", { name: copy.panels.student, exact: true })).toHaveAttribute("href", inLanguage("/dashboard"));
+    await expect(main.getByRole("link", { name: copy.backHome, exact: true })).toHaveAttribute("href", inLanguage("/"));
     await expect(page.getByRole("complementary")).toHaveCount(0);
     await expect(page.getByText(copy.items.admin[1])).toHaveCount(0);
     await expectNoSeriousA11yViolations(page);
@@ -272,6 +272,6 @@ test.describe("phone", () => {
     );
     await items.nth(1).click();
     await expect(dialog).toBeHidden();
-    await expect(page).toHaveURL("/owner/students");
+    await expect(page).toHaveURL(inLanguage("/owner/students"));
   });
 });

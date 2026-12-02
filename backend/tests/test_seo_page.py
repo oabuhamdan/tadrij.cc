@@ -81,6 +81,13 @@ def test_a_live_path_page_is_arabic_html_with_head_and_summary(
     assert [item.split(" - ")[0] for item in page.list_items[-len(stops) :]] == stops
 
 
+def test_the_head_has_one_icon_one_manifest_and_one_touch_icon(seo_client: TestClient) -> None:
+    page = read_page(seo_client.get(f"{PAGE}/roadmaps").text)
+    rels = [item.get("rel") for item in page.links]
+    for rel in ("icon", "manifest", "apple-touch-icon"):
+        assert rels.count(rel) == 1
+
+
 def test_the_english_page_is_ltr_with_its_own_canonical(seo_client: TestClient) -> None:
     page = read_page(seo_client.get(f"{PAGE}/en/roadmaps/{WEB}").text)
     assert page.html_attrs == {"lang": "en", "dir": "ltr"}

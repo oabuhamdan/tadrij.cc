@@ -1,6 +1,6 @@
 /** Journeys of the path students page (owner-overview feature path-students, screen O02) in Arabic and English, as the seeded owner Layla. Read only: nothing here changes the seed. */
 import type { Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test, type Language } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, inLanguage, test, type Language } from "./fixtures";
 
 const COPY = {
   ar: {
@@ -121,7 +121,7 @@ test.describe("as the seeded owner Layla", () => {
     await expect(page).toHaveTitle(copy.title);
     await expect(page.locator("html")).toHaveAttribute("dir", lang === "ar" ? "rtl" : "ltr");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(copy.heading);
-    await expect(page.getByRole("complementary").first().locator("[aria-current='page']")).toHaveAttribute("href", "/owner/students");
+    await expect(page.getByRole("complementary").first().locator("[aria-current='page']")).toHaveAttribute("href", inLanguage("/owner/students"));
 
     const tiles = page.getByRole("group", { name: copy.groups }).getByRole("button");
     await expect(tiles).toHaveCount(4);

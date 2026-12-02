@@ -1,7 +1,7 @@
 /** Journeys of the sign-up tab (spec feature 1 `sign-up`, P12): real API, fresh accounts. */
 import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test, type Language } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, inLanguage, test, type Language } from "./fixtures";
 
 /** The screen's copy in each language, from `src/features/auth/strings.{en,ar}.json`. */
 const COPY = {
@@ -92,7 +92,7 @@ test("the navbar's Sign up opens the sign-up tab with its form and aside", async
   const copy = COPY[lang];
   await page.goto("/");
   await page.getByRole("banner").getByRole("link", { name: copy.signUpLink }).click();
-  await expect(page).toHaveURL("/sign-up");
+  await expect(page).toHaveURL(inLanguage("/sign-up"));
   await expect(page).toHaveTitle(copy.title);
   await expect(page.getByRole("navigation", { name: lang === "ar" ? "مسار التنقّل" : "Breadcrumb" })).toContainText(copy.crumb);
   const tablist = page.getByRole("tablist", { name: copy.tabs });
@@ -127,16 +127,16 @@ test("the tabs sit in design order for the reading direction and follow the keyb
 
   await signUpTab.focus();
   await page.keyboard.press(copy.forwardKey);
-  await expect(page).toHaveURL("/sign-in?next=%2Fcourses");
+  await expect(page).toHaveURL(inLanguage("/sign-in?next=%2Fcourses"));
 
   await page.goto("/sign-up");
   await page.getByRole("tab", { name: copy.tabSignUp }).focus();
   await page.keyboard.press("End");
-  await expect(page).toHaveURL("/sign-in");
+  await expect(page).toHaveURL(inLanguage("/sign-in"));
 
   await page.goto("/sign-up");
   await page.getByRole("tab", { name: copy.tabSignIn }).click();
-  await expect(page).toHaveURL("/sign-in");
+  await expect(page).toHaveURL(inLanguage("/sign-in"));
 });
 
 test("an empty submit shows the three field errors and focuses the name", async ({ page, lang }) => {
@@ -149,7 +149,7 @@ test("an empty submit shows the three field errors and focuses the name", async 
   await expect(name).toHaveAccessibleDescription(copy.nameMissing);
   await expect(page.getByLabel(copy.email)).toHaveAccessibleDescription(copy.emailMissing);
   await expect(page.getByLabel(copy.password)).toHaveAccessibleDescription(`${copy.passwordMissing} ${copy.passwordHint}`);
-  await expect(page).toHaveURL("/sign-up");
+  await expect(page).toHaveURL(inLanguage("/sign-up"));
   await expectNoSeriousA11yViolations(page);
 });
 
@@ -184,15 +184,15 @@ test("signing up shows a busy button, then lands on onboarding signed in", async
   await expect(busy).toHaveAttribute("aria-busy", "true");
   release();
 
-  await expect(page).toHaveURL("/onboarding");
+  await expect(page).toHaveURL(inLanguage("/onboarding"));
   await expect(page.getByRole("heading", { level: 1, name: copy.onboardingHeading })).toBeVisible();
 
   // The session is a cookie: a reload still knows the person, and the auth page sends them on.
   await page.goto("/sign-up");
-  await expect(page).toHaveURL("/dashboard");
+  await expect(page).toHaveURL(inLanguage("/dashboard"));
   const banner = page.getByRole("banner");
   // The dashboard is in the student panel, whose header has no "My panel" link: its side menu marks the page.
-  await expect(page.getByRole("complementary").locator("[aria-current='page']")).toHaveAttribute("href", "/dashboard");
+  await expect(page.getByRole("complementary").locator("[aria-current='page']")).toHaveAttribute("href", inLanguage("/dashboard"));
   await expect(banner.getByRole("button", { name: copy.account })).toHaveText(copy.initial);
   await expect(banner.getByRole("link", { name: copy.signUpLink })).toHaveCount(0);
 });
@@ -206,7 +206,7 @@ test.describe("an email that already has an account", () => {
     await page.goto("/sign-up");
     await fillSignUp(page, lang, email);
     await page.getByRole("button", { name: copy.submit }).click();
-    await expect(page).toHaveURL("/onboarding");
+    await expect(page).toHaveURL(inLanguage("/onboarding"));
     await page.context().clearCookies();
 
     await page.goto("/sign-up?next=/courses");
@@ -214,10 +214,10 @@ test.describe("an email that already has an account", () => {
     await page.getByRole("button", { name: copy.submit }).click();
     const alert = page.getByRole("alert");
     await expect(alert).toContainText(copy.exists);
-    await expect(page).toHaveURL("/sign-up?next=/courses");
+    await expect(page).toHaveURL(inLanguage("/sign-up?next=/courses"));
     await expectNoSeriousA11yViolations(page);
     await alert.getByRole("link", { name: copy.signInInstead }).click();
-    await expect(page).toHaveURL("/sign-in?next=%2Fcourses");
+    await expect(page).toHaveURL(inLanguage("/sign-in?next=%2Fcourses"));
   });
 });
 
@@ -240,14 +240,14 @@ test.describe("a failing server", () => {
     status = 500;
     await page.getByRole("button", { name: copy.submit }).click();
     await expect(page.getByRole("alert")).toHaveText(copy.generic);
-    await expect(page).toHaveURL("/sign-up");
+    await expect(page).toHaveURL(inLanguage("/sign-up"));
   });
 });
 
 test("Keep browsing without an account goes to the roadmaps", async ({ page, lang }) => {
   await page.goto("/sign-up");
   await page.getByRole("link", { name: COPY[lang].keepBrowsing }).click();
-  await expect(page).toHaveURL("/roadmaps");
+  await expect(page).toHaveURL(inLanguage("/roadmaps"));
 });
 
 test.describe("signed in", () => {
@@ -268,11 +268,11 @@ test.describe("signed in", () => {
     );
     await page.route("**/api/me/badges", (route) => route.fulfill({ json: { live: 0 } }));
     await page.goto("/sign-up");
-    await expect(page).toHaveURL("/dashboard");
+    await expect(page).toHaveURL(inLanguage("/dashboard"));
     await page.goto("/sign-up?next=/courses");
-    await expect(page).toHaveURL("/courses");
+    await expect(page).toHaveURL(inLanguage("/courses"));
     await page.goto("/sign-up?next=//evil.example");
-    await expect(page).toHaveURL("/dashboard");
+    await expect(page).toHaveURL(inLanguage("/dashboard"));
   });
 });
 

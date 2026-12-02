@@ -46,7 +46,6 @@ describe("strings files", () => {
 
   it("carry every shell key the spec lists, error codes and field reasons included", () => {
     const keys = [
-      "brand",
       "loading",
       "home.building",
       "home.now",

@@ -19,7 +19,7 @@ The sign-in and sign-up screen P12 (roadmap item 3, spec `.scratch/auth/spec.md`
 
 ## Pieces
 
-- `AuthPage`: `SiteLayout` (back to Home, crumb "Sign in and sign up"), tab title "Create account · Masar". Form card at the inline start, aside beside it; they stack when narrow. Viewer loading shows `LoadingState` in the card.
+- `AuthPage`: `SiteLayout` (back to Home, crumb "Sign in and sign up"), tab title "Create account · <brand>". Form card at the inline start, aside beside it; they stack when narrow. Viewer loading shows `LoadingState` in the card.
 - `AuthTabs`: `tablist` in design order (Create account, Sign in), one address per tab, navigation with `replace` keeping `next`, roving focus; arrow keys follow the reading direction, Home and End jump.
 - `SignUpForm`: name, email (`dir="ltr"`, lined up with the other fields in Arabic), password with the "At least 8 characters." hint. Busy button while sending.
 - `SignInForm`: email (`autoComplete="username"`, LTR) and password (`current-password`), "Forgot your password?", busy button, the staff hint.

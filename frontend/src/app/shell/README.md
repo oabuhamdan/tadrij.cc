@@ -5,7 +5,7 @@ The frame every public page and every panel screen is drawn in (spec features 3 
 ## Use it in a page
 
 ```tsx
-usePageTitle(t("roadmaps:title"));           // "Roadmaps · Masar"; no argument on Home
+usePageTitle(t("roadmaps:title"));           // "Roadmaps · <brand>"; no argument on Home
 <SiteLayout active="roadmaps" back={{ to: HOME_PATH, label: t("app:back.home") }} crumb={t("roadmaps:title")}>
   …page content…
 </SiteLayout>
@@ -34,7 +34,7 @@ usePageTitle(t("owner:students.title"));
 - `AccountMenu`: avatar button (`aria-haspopup="menu"`) and a `role="menu"` listing only the viewer's panels, then a separator and "Sign out" (error text colour). Arrow keys, Home and End move; Escape closes and gives focus back to the button; a click outside or Tab closes it.
 - `useSignOut` (item 3): `POST /api/auth/sign-out`, then Home, the viewer set to a visitor and every other query reset; a failure shows the toast "Could not sign out. Try again." and keeps the person signed in.
 - `BackBar`: Back link (chevron mirrored by direction) and the breadcrumb `nav`.
-- `SiteFooter`: tagline, the "Learn" and "Masar" link groups (Sign in for a visitor, My panel when signed in), the contact email from `GET /api/site` (left out while loading or on error), language button, "© year" from the app clock.
+- `SiteFooter`: tagline, the "Learn" and brand link groups (Sign in for a visitor, My panel when signed in), the contact email from `GET /api/site` (left out while loading or on error), language button, "© year" from the app clock.
 - `PhoneMenu` (M01): "Menu" button and a full-screen `Modal` (focus trap, Escape, focus return) with the logo, Sign up and Sign in or the viewer's card (name, panel count, a link per panel) followed by "Sign out", the six sections and the language button. Any link closes it.
 - `LanguageButton`: shows the other language's name and is labelled in that language.
 - `PanelHeader` (panel mode): logo, the panel name chip, View site, language button, `AccountMenu`; no public sections. Under 900px: logo, chip (ellipsis if long) and `PhoneMenu`.

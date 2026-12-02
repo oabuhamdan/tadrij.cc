@@ -1,5 +1,5 @@
 {
-  "pageTitle": "Masar: learn anything with a clear map",
+  "pageTitle": "Learning maps in Arabic",
   "hero": {
     "title": "Learn any subject with a clear map, one step at a time",
     "intro": "Pick your destination, choose how deep you want to go, and learn from real trainers who draw the way and review your projects. Everything is open to browse without an account.",
@@ -20,7 +20,7 @@
     "depth": { "label": "Your depth: Practitioner" }
   },
   "stats": {
-    "heading": "Masar in numbers",
+    "heading": "{{brand}} in numbers",
     "openPaths_one": "Open path",
     "openPaths_other": "Open paths",
     "stops_one": "Stop mapped",
@@ -69,7 +69,7 @@
   "closing": {
     "title": "Your first step is closer than you think",
     "body": "Create a free account, answer three questions, and we suggest where to start.",
-    "teach": "Teach on Masar?",
+    "teach": "Teach on {{brand}}?",
     "becomeTrainer": "Become a trainer"
   },
   "picker": {

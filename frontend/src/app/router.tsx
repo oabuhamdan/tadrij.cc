@@ -1,4 +1,6 @@
 import { createBrowserRouter, type RouteObject } from "react-router";
+import { basenameFor } from "../features/seo/languagePrefix";
+import { initialLanguage } from "../i18n/language";
 import { collectRoutes, discoveredRouteModules, servesIndex } from "./featureRoutes";
 import { HomePlaceholder } from "./HomePlaceholder";
 import { NotFoundPage } from "./NotFoundPage";
@@ -22,6 +24,7 @@ export function appRoutes(): RouteObject[] {
   ];
 }
 
+/** The router, with the address's language prefix as its basename so no link has to know it (ADR 0011). */
 export function createAppRouter() {
-  return createBrowserRouter(appRoutes());
+  return createBrowserRouter(appRoutes(), { basename: basenameFor(initialLanguage()) });
 }

@@ -1,11 +1,12 @@
-/** Sets the tab title: "{{title}} · Masar", or the brand alone on Home (no title). */
-import { useEffect } from "react";
+/** Sets the tab title: "{{title}} · {{brand}}", or the brand alone on Home (no title); plus the page meta. */
 import { useTranslation } from "react-i18next";
+import { usePageMeta, type PageMeta } from "../../features/seo/usePageMeta";
+import { useBrand } from "../../features/seo/useBrand";
 
-export function usePageTitle(title?: string): void {
+/** `options` adds a description or forces noindex; panels and account pages are noindex anyway. */
+export function usePageTitle(title?: string, options: Omit<PageMeta, "title"> = {}): void {
   const { t } = useTranslation();
-  const full = title ? t("app:pageTitle", { title }) : t("app:brand");
-  useEffect(() => {
-    document.title = full;
-  }, [full]);
+  const brand = useBrand();
+  const full = title ? t("app:pageTitle", { title }) : brand.name;
+  usePageMeta({ ...options, title: brand.settled ? full : undefined });
 }

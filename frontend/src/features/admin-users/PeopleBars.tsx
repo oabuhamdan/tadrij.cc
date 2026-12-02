@@ -1,4 +1,4 @@
-/** "Who is on Masar" (A01): the four kinds of people as proportional bars with their counts. */
+/** the "Who is on {{brand}}" block (A01): the four kinds of people as proportional bars with their counts. */
 import { useTranslation } from "react-i18next";
 import styles from "./PeopleBars.module.css";
 import { formatCount } from "./numberFormat";

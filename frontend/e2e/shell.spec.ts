@@ -1,6 +1,6 @@
 /** Journeys of the web-app skeleton (spec feature 3), in Arabic and English. */
 import { buildCsp } from "../csp.config.ts";
-import { expect, expectNoSeriousA11yViolations, mediaHosts, test, type Language } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, mediaHosts, inLanguage, test, type Language } from "./fixtures";
 
 const BRAND: Record<Language, string> = { ar: "مسار", en: "Masar" };
 const HOME_TITLE: Record<Language, string> = {
@@ -57,7 +57,7 @@ test("an unknown URL shows the localized not-found page with a working link home
   const link = page.getByRole("main").getByRole("link", { name: HOME_LINK[lang] });
   await tabTo(page, link);
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL(inLanguage("/"));
   await expectLanguage(page, lang);
 });
 

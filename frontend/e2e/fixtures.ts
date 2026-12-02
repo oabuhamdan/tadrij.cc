@@ -12,6 +12,23 @@ export { expect };
 
 export type Language = "ar" | "en";
 
+/** The running test's language (one test runs at a time per worker); set by the automatic fixture. */
+let activeLanguage: Language = "ar";
+
+/**
+ * The address of `path` in the test's language: English is served under `/en` (ADR 0011), Arabic
+ * at the unprefixed address. Keeps `path`'s search and hash.
+ */
+export function addressPrefix(): string {
+  return activeLanguage === "en" ? "/en" : "";
+}
+
+/** `path` in the test's language; see `addressPrefix`. */
+export function inLanguage(path: string): string {
+  if (activeLanguage === "ar") return path;
+  return path === "/" ? "/en" : `/en${path}`;
+}
+
 export interface E2eOptions {
   /** The project's language; its context starts with this language stored. */
   lang: Language;
@@ -51,7 +68,8 @@ export const test = base.extend<E2eOptions & Fixtures>({
   lang: ["ar", { option: true }],
   expectedConsoleErrors: [[], { option: true }],
   baselineGuard: [
-    async ({ context, page, baseURL, expectedConsoleErrors }, use) => {
+    async ({ context, page, baseURL, expectedConsoleErrors, lang }, use) => {
+      activeLanguage = lang;
       const problems: string[] = [];
       const webOrigin = new URL(baseURL ?? "").origin;
       const media = new Set(mediaHostNames(mediaHosts()));

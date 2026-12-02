@@ -1,11 +1,11 @@
 /** Journeys of the Home page (landing feature 1, screen P01) in Arabic and English. */
 import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, inLanguage, test } from "./fixtures";
 
 const COPY = {
   ar: {
-    title: "مسار: تعلّم أي شيء بخريطة واضحة",
+    title: "خرائط تعلّم بالعربية · مسار",
     start: "ابدأ مسارك مجاناً",
     panel: "افتح لوحتي",
     map: "شاهد خريطة تطوير الويب",
@@ -28,7 +28,7 @@ const COPY = {
     retry: "أعد المحاولة",
   },
   en: {
-    title: "Masar: learn anything with a clear map",
+    title: "Learning maps in Arabic · Masar",
     start: "Start your path for free",
     panel: "Open my panel",
     map: "See the Web Development map",
@@ -101,11 +101,11 @@ test("a visitor sees the headline, actions, real numbers and open paths", async 
   });
   await expect(hero.getByRole("link", { name: copy.start })).toHaveAttribute(
     "href",
-    "/sign-up",
+    inLanguage("/sign-up"),
   );
   await expect(hero.getByRole("link", { name: copy.map })).toHaveAttribute(
     "href",
-    "/roadmaps/web-development",
+    inLanguage("/roadmaps/web-development"),
   );
   await expect(hero).toContainText(copy.who);
 
@@ -125,12 +125,12 @@ test("a visitor sees the headline, actions, real numbers and open paths", async 
   await expect(card).toContainText(copy.hours);
   await expect(section.getByRole("link", { name: copy.all })).toHaveAttribute(
     "href",
-    "/roadmaps",
+    inLanguage("/roadmaps"),
   );
   await settle(page);
   await expectNoSeriousA11yViolations(page);
   await card.click();
-  await expect(page).toHaveURL("/roadmaps/web-development");
+  await expect(page).toHaveURL(inLanguage("/roadmaps/web-development"));
 });
 
 test("a signed-in student is sent to the panel instead of sign-up", async ({
@@ -143,7 +143,7 @@ test("a signed-in student is sent to the panel instead of sign-up", async ({
     .getByRole("main")
     .getByRole("link", { name: COPY[lang].panel });
   await expect(links).toHaveCount(2);
-  await expect(links.first()).toHaveAttribute("href", "/dashboard");
+  await expect(links.first()).toHaveAttribute("href", inLanguage("/dashboard"));
   await expect(page.getByRole("link", { name: COPY[lang].start })).toHaveCount(
     0,
   );
@@ -162,12 +162,12 @@ test("the FAQ opens from the keyboard and the closing links work", async ({
   await expect(page.getByText(copy.faqAnswer)).toBeVisible();
   await expect(
     page.getByRole("main").getByRole("link", { name: copy.contact }),
-  ).toHaveAttribute("href", "/contact");
+  ).toHaveAttribute("href", inLanguage("/contact"));
   await expect(
     page.getByRole("heading", { level: 2, name: copy.closing }),
   ).toBeVisible();
   await page.getByRole("link", { name: copy.trainer }).click();
-  await expect(page).toHaveURL("/contact?subject=become_trainer");
+  await expect(page).toHaveURL(inLanguage("/contact?subject=become_trainer"));
   await expect(page.getByRole("combobox").first()).toHaveValue(
     "become_trainer",
   );

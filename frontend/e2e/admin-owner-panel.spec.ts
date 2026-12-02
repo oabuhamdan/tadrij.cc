@@ -4,12 +4,7 @@
  * states without or with a wrong `?path=`. Read only: nothing here changes the seed.
  */
 import type { Page } from "@playwright/test";
-import {
-  expect,
-  expectNoSeriousA11yViolations,
-  test,
-  type Language,
-} from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, inLanguage, test, type Language } from "./fixtures";
 
 const DEMO_PASSWORD =
   process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password";
@@ -83,12 +78,12 @@ test("an admin opens the editor from Paths and owners, moves through the owner p
     .getByRole("link")
     .first()
     .click();
-  await expect(page).toHaveURL(`/owner/editor?path=${SLUG}`);
+  await expect(page).toHaveURL(inLanguage(`/owner/editor?path=${SLUG}`));
   await expect(page.getByRole("heading", { level: 1 })).toContainText(title);
   const bar = page.locator("header").first();
   await expect(
     bar.getByRole("link", { name: copy.pathsTitle }).first(),
-  ).toHaveAttribute("href", "/admin/paths");
+  ).toHaveAttribute("href", inLanguage("/admin/paths"));
   await expect(bar.getByText(title)).toBeVisible();
   const side = page.getByRole("complementary").first();
   await expect(
@@ -99,12 +94,12 @@ test("an admin opens the editor from Paths and owners, moves through the owner p
   ).toHaveAttribute("href", /\?path=web-development$/);
   await expect(side.locator("[aria-current='page']")).toHaveAttribute(
     "href",
-    `/owner/editor?path=${SLUG}`,
+    inLanguage(`/owner/editor?path=${SLUG}`),
   );
   await expectNoSeriousA11yViolations(page);
 
-  await side.locator(`a[href="/owner/students?path=${SLUG}"]`).click();
-  await expect(page).toHaveURL(`/owner/students?path=${SLUG}`);
+  await side.locator(`a[href="${inLanguage(`/owner/students?path=${SLUG}`)}"]`).click();
+  await expect(page).toHaveURL(inLanguage(`/owner/students?path=${SLUG}`));
   await expect(page.getByRole("table")).toBeVisible();
   await page.goto(`/owner?path=${SLUG}`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -113,7 +108,7 @@ test("an admin opens the editor from Paths and owners, moves through the owner p
   await expectNoSeriousA11yViolations(page);
 
   await page.getByRole("link", { name: copy.pathsTitle }).first().click();
-  await expect(page).toHaveURL("/admin/paths");
+  await expect(page).toHaveURL(inLanguage("/admin/paths"));
   expect(ownerListRequests).toEqual([]);
 });
 
@@ -134,7 +129,7 @@ test("an admin without or with a malformed ?path= is offered Paths and owners", 
     ).toBeVisible();
     await expect(
       page.getByRole("main").getByRole("link", { name: copy.pathsTitle }),
-    ).toHaveAttribute("href", "/admin/paths");
+    ).toHaveAttribute("href", inLanguage("/admin/paths"));
   }
   await expectNoSeriousA11yViolations(page);
   expect(ownerListRequests).toEqual([]);

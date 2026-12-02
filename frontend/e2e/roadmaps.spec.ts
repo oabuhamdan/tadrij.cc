@@ -1,6 +1,6 @@
 /** Journeys of the Roadmaps catalogue (roadmaps feature 1, screen P02) in Arabic and English. */
 import type { Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, inLanguage, test } from "./fixtures";
 
 const COPY = {
   ar: {
@@ -98,7 +98,7 @@ test("the seeded catalogue shows four cards with Essentials hours and a working 
       .getByRole("navigation")
       .first()
       .locator("[aria-current='page']"),
-  ).toHaveAttribute("href", "/roadmaps");
+  ).toHaveAttribute("href", inLanguage("/roadmaps"));
   await expect(page.getByRole("heading", { level: 2 })).toHaveText([
     copy.web,
     copy.data,
@@ -116,7 +116,7 @@ test("the seeded catalogue shows four cards with Essentials hours and a working 
   ).toBeVisible();
   await expect(
     web.getByRole("link", { name: new RegExp(`${copy.open}.*${copy.web}`) }),
-  ).toHaveAttribute("href", "/roadmaps/web-development");
+  ).toHaveAttribute("href", inLanguage("/roadmaps/web-development"));
 
   const soon = card(page, copy.mobile);
   await expect(soon.getByText(copy.soon).first()).toBeVisible();
@@ -125,7 +125,7 @@ test("the seeded catalogue shows four cards with Essentials hours and a working 
     soon.getByRole("link", {
       name: new RegExp(`${copy.notify}.*${copy.mobile}`),
     }),
-  ).toHaveAttribute("href", "/contact");
+  ).toHaveAttribute("href", inLanguage("/contact"));
   await expectNoSeriousA11yViolations(page);
 });
 

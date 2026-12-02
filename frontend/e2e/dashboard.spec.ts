@@ -1,7 +1,7 @@
 /** Journeys of the student's dashboard `/dashboard` (dashboard feature, screen S02) in Arabic and English; frozen clock Tue 20 Oct 2026 17:00 Amman. */
 import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, inLanguage, test } from "./fixtures";
 
 const COPY = {
   ar: {
@@ -79,7 +79,7 @@ async function signUpLearner(page: Page, name: string, completeHtml = true): Pro
 
 /** The first number in the text of the "My paths" row of web development. */
 async function webPercent(page: Page): Promise<number> {
-  const text = (await page.locator('li a[href="/my/roadmap?path=web-development"]').first().textContent()) ?? "";
+  const text = (await page.locator(`li a[href="${inLanguage("/my/roadmap?path=web-development")}"]`).first().textContent()) ?? "";
   return Number(/(\d+)%/.exec(text)?.[1]);
 }
 
@@ -95,7 +95,7 @@ test("the seeded student sees the greeting, selects a stop and continues to the 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(copy.greeting);
   await expect(page.getByRole("heading", { name: copy.paths })).toBeVisible();
   await expect(page.getByText(copy.session, { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: copy.add })).toHaveAttribute("href", "/roadmaps");
+  await expect(page.getByRole("link", { name: copy.add })).toHaveAttribute("href", inLanguage("/roadmaps"));
 
   const stops = page.getByRole("list", { name: copy.stops }).getByRole("button");
   await expect(stops).toHaveCount(5);
@@ -145,8 +145,8 @@ test("a learner with no path sees the empty state with links to roadmaps and liv
   );
   await page.goto("/dashboard");
   await expect(page.getByText(copy.emptyTitle, { exact: true }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: copy.browse })).toHaveAttribute("href", "/roadmaps");
-  await expect(page.getByRole("link", { name: copy.live })).toHaveAttribute("href", "/live");
+  await expect(page.getByRole("link", { name: copy.browse })).toHaveAttribute("href", inLanguage("/roadmaps"));
+  await expect(page.getByRole("link", { name: copy.live })).toHaveAttribute("href", inLanguage("/live"));
 });
 
 test.use({ expectedConsoleErrors: [/status of 500/] });

@@ -1,6 +1,6 @@
 /** Journeys of the Courses catalogue (courses feature 1, screen P04) in Arabic and English. */
 import type { Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, inLanguage, test } from "./fixtures";
 
 const COPY = {
   ar: {
@@ -55,17 +55,17 @@ test("the seeded catalogue shows six cards with size badge, roadmap pill and tra
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(copy.heading);
   await expect(
     page.getByRole("banner").getByRole("navigation").first().locator("[aria-current='page']"),
-  ).toHaveAttribute("href", "/courses");
+  ).toHaveAttribute("href", inLanguage("/courses"));
 
   const cards = page.getByRole("list", { name: copy.heading }).getByRole("link");
   await expect(cards).toHaveCount(6);
   const js = cards.first();
-  await expect(js).toHaveAttribute("href", "/courses/javascript-from-scratch");
+  await expect(js).toHaveAttribute("href", inLanguage("/courses/javascript-from-scratch"));
   await expect(js).toContainText(copy.js);
   await expect(js).toContainText(copy.jsBadge);
   await expect(page.getByRole("link", { name: new RegExp(copy.jsBadge) })).toHaveAttribute(
     "href",
-    "/courses/javascript-from-scratch",
+    inLanguage("/courses/javascript-from-scratch"),
   );
   await expect(js).toContainText(copy.web);
   await expect(js).toContainText(copy.trainer);

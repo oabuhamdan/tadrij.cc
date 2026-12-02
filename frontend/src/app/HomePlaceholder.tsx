@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { useBrand } from "../features/seo/useBrand";
 import { formatDateTime, useNow, useTimeZone } from "../clock";
 import { useLanguage } from "../i18n/useLanguage";
 import styles from "./Page.module.css";
@@ -8,6 +9,7 @@ import { SiteLayout, usePageTitle } from "./shell";
 export function HomePlaceholder() {
   const { t } = useTranslation();
   const { lang } = useLanguage();
+  const brand = useBrand();
   const now = useNow();
   const zone = useTimeZone();
   usePageTitle();
@@ -16,7 +18,7 @@ export function HomePlaceholder() {
   return (
     <SiteLayout>
       <div className={styles.page}>
-        <h1 className={styles.title}>{t("app:brand")}</h1>
+        <h1 className={styles.title}>{brand.name}</h1>
         <p className={styles.text}>{t("app:home.building")}</p>
         <p className={styles.muted} data-testid="home-now">
           {t("app:home.now", { time, zone })}

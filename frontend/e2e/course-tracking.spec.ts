@@ -4,6 +4,7 @@ import type { Page } from "@playwright/test";
 import {
   expect,
   expectNoSeriousA11yViolations,
+  inLanguage,
   test,
   type Language,
 } from "./fixtures";
@@ -104,7 +105,7 @@ test("a visitor is sent to sign in and back to the same lesson, with no progress
     .getByRole("main")
     .getByRole("button", { name: copy.submit, exact: true })
     .click();
-  await expect(page).toHaveURL(`${SLUG}?lesson=3`);
+  await expect(page).toHaveURL(inLanguage(`${SLUG}?lesson=3`));
   await expect(page.getByText(copy.lessonOf(3))).toBeVisible();
   await expect(page.getByRole("button", { name: copy.track })).toBeVisible();
 });
@@ -124,7 +125,7 @@ test("a student tracks the course, finishes lessons, and the progress survives a
   await expect(page.getByText(copy.tracking)).toBeVisible();
   await expect(
     page.getByRole("link", { name: copy.myCourses }),
-  ).toHaveAttribute("href", "/my/courses");
+  ).toHaveAttribute("href", inLanguage("/my/courses"));
   const bar = page.getByRole("progressbar");
   await expect(bar).toHaveAccessibleName(/JavaScript/);
   await expect(page.getByText(copy.progress(0))).toBeVisible();
@@ -144,7 +145,7 @@ test("a student tracks the course, finishes lessons, and the progress survives a
   // A fresh open without ?lesson= lands on the first unfinished lesson.
   await page.goto(SLUG);
   await expect(page.getByText(copy.lessonOf(2))).toBeVisible();
-  await expect(page).toHaveURL(`${SLUG}?lesson=2`);
+  await expect(page).toHaveURL(inLanguage(`${SLUG}?lesson=2`));
 
   await page.goto(`${SLUG}?lesson=1`);
   await page.getByRole("button", { name: copy.undo }).click();

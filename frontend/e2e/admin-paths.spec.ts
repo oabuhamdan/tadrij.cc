@@ -4,7 +4,7 @@
  * and the new path), so the seeded paths, owners and catalogue other specs assert stay as they are.
  */
 import type { Page, Route } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test, type Language } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, inLanguage, test, type Language } from "./fixtures";
 
 const COVER = "https://picsum.photos/seed/new-path/640/360";
 
@@ -191,7 +191,7 @@ test("the list matches the seed, the owner change sends only the owner, Escape r
   const webCard = page.getByRole("article", { name: new RegExp(web.title[lang]) });
   await expect(webCard).toContainText(web.owner?.name[lang] ?? "");
   await expect(webCard).toContainText(web.backup_owner?.name[lang] ?? "");
-  await expect(webCard.getByRole("link", { name: copy.editor(web.title[lang]) })).toHaveAttribute("href", "/owner/editor?path=web-development");
+  await expect(webCard.getByRole("link", { name: copy.editor(web.title[lang]) })).toHaveAttribute("href", inLanguage("/owner/editor?path=web-development"));
   const dataCard = page.getByRole("article", { name: new RegExp(data.title[lang]) });
   await expect(dataCard).toContainText(copy.late);
   await expect(dataCard.getByRole("button", { name: copy.review(data.title[lang]) })).toBeVisible();

@@ -29,9 +29,10 @@ SHELL_TTL = timedelta(seconds=30)
 RETRY_AFTER = timedelta(seconds=5)
 
 _HTML_TAG = re.compile(r"<html\b[^>]*>", re.IGNORECASE)
-# The shell's own placeholder title and icon: the page's head replaces them.
+# The shell's own placeholder title, icon and manifest link: the page's head replaces them.
 _PLACEHOLDERS = re.compile(
-    r"<title\b[^>]*>.*?</title>\s*|<link\s+rel=\"icon\"[^>]*>\s*", re.IGNORECASE | re.DOTALL
+    r"<title\b[^>]*>.*?</title>\s*|<link\s+rel=\"(?:icon|manifest)\"[^>]*>\s*",
+    re.IGNORECASE | re.DOTALL,
 )
 
 
@@ -100,8 +101,8 @@ class ShellProvider:
 
 
 def fill_shell(shell: str, lang: Lang, head: str, body: str) -> str:
-    """The shell with `<html lang dir>` set, its placeholder title and icon removed and the
-    two markers replaced. `head` and `body` are already escaped."""
+    """The shell with `<html lang dir>` set, its placeholder title, icon and manifest link
+    removed and the two markers replaced. `head` and `body` are already escaped."""
     direction = "rtl" if lang == "ar" else "ltr"
     page = _HTML_TAG.sub(lambda _: f'<html lang="{lang}" dir="{direction}">', shell, count=1)
     page = _PLACEHOLDERS.sub("", page)

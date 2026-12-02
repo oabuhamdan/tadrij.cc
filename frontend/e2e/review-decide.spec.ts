@@ -5,7 +5,7 @@
  * Layla's `web-development` queue and leaves its seeded rows alone. */
 import { randomUUID } from "node:crypto";
 import { expect as pwExpect, type APIRequestContext, type Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test, type Language } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, inLanguage, test, type Language } from "./fixtures";
 
 const COPY = {
   ar: {
@@ -204,7 +204,7 @@ test("the owner asks for changes, undoes, declines, accepts, snoozes, marks a du
   if (lang === "en") {
     await page.goto("/owner/contributions");
     await expect(page.getByRole("heading", { name: copy.allDone })).toBeVisible();
-    await expect(page.getByRole("link", { name: copy.seeAccepted })).toHaveAttribute("href", `/roadmaps/${owner.path}/contributions`);
+    await expect(page.getByRole("link", { name: copy.seeAccepted })).toHaveAttribute("href", inLanguage(`/roadmaps/${owner.path}/contributions`));
     await expectNoSeriousA11yViolations(page);
   }
 });

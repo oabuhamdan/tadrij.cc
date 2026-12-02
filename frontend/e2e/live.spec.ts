@@ -1,7 +1,7 @@
 /** Journeys of the Live Training page (live feature 1, screen P06) in Arabic and English; frozen clock Tue 20 Oct 2026 17:00 Amman. */
 import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, test } from "./fixtures";
+import { expect, expectNoSeriousA11yViolations, inLanguage, test } from "./fixtures";
 
 const COPY = {
   ar: {
@@ -64,7 +64,7 @@ test("the hero shows the next session with its countdown and the upcoming rows f
       .getByRole("navigation")
       .first()
       .locator("[aria-current='page']"),
-  ).toHaveAttribute("href", "/live");
+  ).toHaveAttribute("href", inLanguage("/live"));
   await expect(
     page.getByRole("heading", { level: 2, name: copy.github }),
   ).toBeVisible();
@@ -77,7 +77,7 @@ test("the hero shows the next session with its countdown and the upcoming rows f
   ).toBeVisible();
   await expect(page.getByRole("link", { name: copy.calendar })).toHaveAttribute(
     "href",
-    "/calendar",
+    inLanguage("/calendar"),
   );
   await page
     .getByRole("tabpanel")
@@ -277,17 +277,17 @@ test("a visitor reads the session, sees three countdown boxes and signs up to jo
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: new RegExp(`^${copy.linked} ›`) }),
-  ).toHaveAttribute("href", "/roadmaps/web-development");
+  ).toHaveAttribute("href", inLanguage("/roadmaps/web-development"));
   for (const label of copy.facts)
     await expect(page.getByRole("term").filter({ hasText: label })).toBeVisible();
   await expect(page.getByRole("timer").locator("strong")).toHaveCount(3);
   await expect(
     page.getByRole("link", { name: new RegExp(copy.trainer) }),
-  ).toHaveAttribute("href", "/trainers/layla-haddad");
+  ).toHaveAttribute("href", inLanguage("/trainers/layla-haddad"));
   await expect(page.getByText(copy.note)).toBeVisible();
   await expect(page.getByRole("link", { name: copy.signUp })).toHaveAttribute(
     "href",
-    "/sign-in?next=%2Flive%2Fjs-qa",
+    inLanguage("/sign-in?next=%2Flive%2Fjs-qa"),
   );
   await expectNoSeriousA11yViolations(page);
 });
@@ -489,9 +489,9 @@ test("the calendar opens on today with the Saturday-first grid and the GitHub se
   await expect(panel.getByText(copy.todayChip, { exact: true })).toBeVisible();
   await expect(panel.getByRole("link", { name: new RegExp(copy.github) })).toHaveAttribute(
     "href",
-    "/live/first-github-repo",
+    inLanguage("/live/first-github-repo"),
   );
-  await expect(panel.getByRole("link", { name: copy.list })).toHaveAttribute("href", "/live");
+  await expect(panel.getByRole("link", { name: copy.list })).toHaveAttribute("href", inLanguage("/live"));
   await expectNoSeriousA11yViolations(page);
 });
 
