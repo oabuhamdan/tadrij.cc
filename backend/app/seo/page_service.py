@@ -14,10 +14,11 @@ from app.seo.body import render_body, render_error_body
 from app.seo.brand import Brand, Lang, brand_of
 from app.seo.content import PageContent, load_content
 from app.seo.meta import PageMeta, cut_at_word, render_head, title_with_brand
-from app.seo.routes import Route, language_of, parse_address
+from app.seo.routes import Route, language_of, parse_address, section_of
 from app.seo.shell import fill_shell
 from app.seo.structured_data import build_json_ld
 from app.seo.words import WORDS
+from app.site_sections.keys import SectionKey
 
 MAX_DESCRIPTION = 160
 NOINDEX_NOFOLLOW = "noindex, nofollow"
@@ -86,17 +87,25 @@ def _error_page(status: int, lang: Lang, settings: Settings, shell: str) -> Rend
 
 
 def render_page(
-    session: Session, settings: Settings, address: str, topic: str | None, shell: str
+    session: Session,
+    settings: Settings,
+    address: str,
+    topic: str | None,
+    shell: str,
+    hidden: frozenset[SectionKey] = frozenset(),
 ) -> RenderedPage:
     """The page at `address` (no leading slash; `en/` prefix for English) as full HTML.
 
     200 for a public page; 404 for an unknown or malformed address, an unknown slug, a coming
     soon path or a `topic` the path does not have; 410 for a draft path or an unpublished
-    course (it exists but is not public).
+    course (it exists but is not public). A page of a `hidden` section is the same 404 before
+    its content is read (ADR 0015).
     """
     route = parse_address(address)
     if route is None:
         return _error_page(404, language_of(address), settings, shell)
+    if section_of(route) in hidden:
+        return _error_page(404, route.lang, settings, shell)
     if route.kind == "path" and topic is not None:
         route = replace(route, kind="topic", child=topic)  # `?topic=` is the topic page's content
     brand = brand_of(settings)

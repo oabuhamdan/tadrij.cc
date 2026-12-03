@@ -26,6 +26,7 @@ from app.roadmaps.reserved import RESERVED_TOPIC_SLUG
 from app.seo.brand import Brand, Lang
 from app.seo.routes import STATIC_PAGES, Route
 from app.seo.words import WORDS, Words
+from app.site_sections.service import hidden_sections
 from app.trainers.models import Trainer
 
 LIST_CAP = 50  # children listed on a list page; the sitemap carries everything
@@ -164,7 +165,7 @@ def _static(
 def _static_items(session: Session, name: str, lang: Lang, words: Words) -> tuple[Item, ...] | None:
     """The children a static page lists (home: the sections), or `None` for a leaf page."""
     if name == "":
-        return _home_items(words)
+        return _home_items(session, words)
     if name == "roadmaps":
         return _path_items(session, lang)
     if name == "trainers":
@@ -176,8 +177,11 @@ def _static_items(session: Session, name: str, lang: Lang, words: Words) -> tupl
     return None
 
 
-def _home_items(words: Words) -> tuple[Item, ...]:
-    return tuple(_section(words, name) for name in ("roadmaps", "trainers", "courses", "live"))
+def _home_items(session: Session, words: Words) -> tuple[Item, ...]:
+    """The home page's section links, without hidden sections (ADR 0015)."""
+    hidden = {key.value for key in hidden_sections(session)}
+    names = ("roadmaps", "trainers", "courses", "live")
+    return tuple(_section(words, name) for name in names if name not in hidden)
 
 
 def _path_items(session: Session, lang: Lang) -> tuple[Item, ...]:

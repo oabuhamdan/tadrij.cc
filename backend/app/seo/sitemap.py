@@ -23,6 +23,8 @@ from app.roadmaps.service import PUBLIC_STATUSES
 from app.seo.brand import LANGUAGES, Lang
 from app.seo.routes import STATIC_PAGES
 from app.seo.structured_data import absolute_url
+from app.site_sections import service as sections
+from app.site_sections.keys import SectionKey
 from app.trainers.models import Trainer
 
 logger = logging.getLogger(__name__)
@@ -34,8 +36,14 @@ Address = tuple[str, datetime | None]  # (language-neutral path, last modified)
 
 
 def _addresses(session: Session) -> list[Address]:
-    """The public addresses: static pages first, then paths, trainers, courses, sessions."""
-    found: list[Address] = [("/" if not name else f"/{name}", None) for name in STATIC_PAGES]
+    """The public addresses: static pages first, then paths, trainers, courses, sessions.
+
+    A hidden section (ADR 0015) leaves out its static page and its detail query.
+    """
+    hidden = sections.hidden_sections(session)
+    found: list[Address] = [
+        ("/" if not name else f"/{name}", None) for name in STATIC_PAGES if name not in hidden
+    ]
     paths = session.execute(
         select(Path.slug, Path.updated_at)
         .where(Path.status == "live")
@@ -43,25 +51,28 @@ def _addresses(session: Session) -> list[Address]:
         .limit(_PER_QUERY)
     ).all()
     found += [(f"/roadmaps/{slug}", updated) for slug, updated in paths]
-    trainers = session.scalars(
-        select(Trainer.slug).order_by(Trainer.display_order, Trainer.slug).limit(_PER_QUERY)
-    ).all()
-    found += [(f"/trainers/{slug}", None) for slug in trainers]
-    courses = session.scalars(
-        select(Course.slug)
-        .where(Course.status == "published")
-        .order_by(Course.display_order, Course.slug)
-        .limit(_PER_QUERY)
-    ).all()
-    found += [(f"/courses/{slug}", None) for slug in courses]
-    sessions = session.scalars(
-        select(LiveSession.slug)
-        .join(Path, Path.id == LiveSession.path_id)
-        .where(Path.status.in_(PUBLIC_STATUSES))
-        .order_by(LiveSession.starts_at, LiveSession.slug)
-        .limit(_PER_QUERY)
-    ).all()
-    found += [(f"/live/{slug}", None) for slug in sessions]
+    if SectionKey.trainers not in hidden:
+        trainers = session.scalars(
+            select(Trainer.slug).order_by(Trainer.display_order, Trainer.slug).limit(_PER_QUERY)
+        ).all()
+        found += [(f"/trainers/{slug}", None) for slug in trainers]
+    if SectionKey.courses not in hidden:
+        courses = session.scalars(
+            select(Course.slug)
+            .where(Course.status == "published")
+            .order_by(Course.display_order, Course.slug)
+            .limit(_PER_QUERY)
+        ).all()
+        found += [(f"/courses/{slug}", None) for slug in courses]
+    if SectionKey.live not in hidden:
+        live = session.scalars(
+            select(LiveSession.slug)
+            .join(Path, Path.id == LiveSession.path_id)
+            .where(Path.status.in_(PUBLIC_STATUSES))
+            .order_by(LiveSession.starts_at, LiveSession.slug)
+            .limit(_PER_QUERY)
+        ).all()
+        found += [(f"/live/{slug}", None) for slug in live]
     return found + _topic_addresses(session)
 
 

@@ -76,6 +76,7 @@ db-reset: env db-up
 # Lint, format check, strict types, tests on the throw-away database masar_test_$(SLOT).
 check-backend: env db-up
 	@$(load_env) export MASAR_ENV=test MASAR_NOW=$(FROZEN_NOW) MASAR_TZ=$(FROZEN_TZ) MAIL_BACKEND=memory \
+	  WEB_SHELL_URL=http://127.0.0.1:9/index.html \
 	  MASAR_TEST_DATABASE_URL="$${DATABASE_URL%/*}/$(TEST_DB)"; \
 	cd backend && $(PY)/ruff check . && $(PY)/ruff format --check . && $(PY)/mypy && $(PY)/pytest
 

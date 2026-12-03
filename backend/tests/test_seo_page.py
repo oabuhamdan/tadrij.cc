@@ -370,7 +370,7 @@ def test_the_same_page_twice_costs_no_extra_queries_and_etag_gives_304(
         response = seo_client.get(f"{PAGE}/roadmaps/{WEB}")
     with _count_statements(engine) as second:
         again = seo_client.get(f"{PAGE}/roadmaps/{WEB}")
-    assert first and not second
+    assert first and len(second) == 1  # only the sections read, so a switch applies at once
     assert again.text == response.text
     assert response.headers["cache-control"] == "no-cache"
     etag = response.headers["etag"]
@@ -670,7 +670,7 @@ def test_a_topic_page_costs_the_same_queries_whatever_the_amount_of_content(
         _add_topic(db_session, path, f"extra-{number}", 5 + number)
     with _count_statements(engine) as many:
         fresh().get(f"{PAGE}/roadmaps/topic-demo/arrays")
-    assert len(many) == len(few) <= 6
+    assert len(many) == len(few) <= 7
 
 
 def test_a_generated_topic_slug_never_is_the_reserved_contributions_word() -> None:

@@ -21,6 +21,7 @@ from app.seo.etag import matches
 from app.seo.page_service import RenderedPage
 from app.seo.routes import is_card_address, is_slug
 from app.seo.shell import ShellProvider
+from app.site_sections import service as sections
 
 router = APIRouter(prefix="/seo", tags=["seo"], dependencies=[Depends(public)])
 
@@ -77,12 +78,13 @@ def page(
     """
     wanted = topic if topic is not None and is_slug(topic) else None
     volatile = is_card_address(address)
-    key = (address, wanted)
+    hidden = sections.hidden_sections(session)  # in the key, so a switch applies at once
+    key = (address, wanted, hidden)
     now = clock.now()
     rendered = None if volatile else state.pages.get(key, now)
     if rendered is None:
         shell = state.shell.get(settings)
-        rendered = page_service.render_page(session, settings, address, wanted, shell)
+        rendered = page_service.render_page(session, settings, address, wanted, shell, hidden)
         if not volatile:
             state.pages.put(key, rendered, now)
     headers = {"Cache-Control": NO_STORE if volatile else NO_CACHE, "ETag": rendered.etag}

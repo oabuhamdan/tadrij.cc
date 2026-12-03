@@ -88,6 +88,7 @@ PUBLIC_ROUTES = frozenset(
         "GET /api/seo/robots.txt",
         "GET /api/seo/sitemap.xml",
         "GET /api/site",
+        "GET /api/site/sections",
         "GET /api/time",
         "GET /api/trainers",
         "GET /api/trainers/{slug}",
@@ -353,6 +354,8 @@ UNPAGED_LISTS = {
     "/api/courses/paths": "one row per live path with courses, a filter facet",
     "/api/live/calendar": "bounded by `MAX_CALENDAR_ROWS` inside one month",
     "/api/live/paths": "a filter facet capped by `MAX_PATH_FACETS`",
+    "/api/site/sections": "the seven fixed public sections",
+    "/api/admin/site-sections": "the seven fixed public sections",
 }
 MAX_PAGE_LIMIT = 100
 

@@ -11,6 +11,7 @@ from typing import Literal
 from app.progress_share.service import is_token
 from app.roadmaps.reserved import RESERVED_TOPIC_SLUG
 from app.seo.brand import Lang
+from app.site_sections.keys import SectionKey
 
 Kind = Literal["static", "path", "topic", "trainer", "course", "session", "card"]
 
@@ -114,6 +115,17 @@ class Route:
         if self.slug is not None:
             return f"/{self.name}/{self.slug}"
         return f"/{self.name}" if self.name else "/"
+
+
+def section_of(route: Route) -> SectionKey | None:
+    """The public section a page belongs to (ADR 0015), None for home, legal pages and cards.
+
+    Paths and topics have the section name `roadmaps`, which can never be hidden.
+    """
+    try:
+        return SectionKey(route.name)
+    except ValueError:
+        return None
 
 
 def language_of(address: str) -> Lang:

@@ -111,7 +111,7 @@ def test_the_sitemap_costs_the_same_queries_for_few_and_many_rows(
         _new_session(db_session, slug=f"map-session-{number}")
     with _count_statements(engine) as many:
         seo_client.get("/api/seo/sitemap.xml")
-    assert len(many) == len(few) == 5
+    assert len(many) == len(few) == 6  # five content queries and the sections read (ADR 0015)
 
 
 def test_the_sitemap_is_capped_with_a_warning(

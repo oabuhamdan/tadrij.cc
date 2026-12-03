@@ -356,6 +356,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/site-sections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Admin Sections
+         * @description Every section with its own flag, effective state and last change.
+         */
+        get: operations["admin_sections_api_admin_site_sections_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/site-sections/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Visible
+         * @description Show or hide one section; Roadmaps cannot be hidden.
+         */
+        put: operations["set_visible_api_admin_site_sections__key__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/trainer-invitations": {
         parameters: {
             query?: never;
@@ -2073,6 +2113,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/site/sections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public Sections
+         * @description Effective visibility of the seven sections and the visible menu order; never cached.
+         */
+        get: operations["public_sections_api_site_sections_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/time": {
         parameters: {
             query?: never;
@@ -2566,6 +2626,39 @@ export interface components {
             reviewed_on?: string | null;
             /** Status */
             status?: ("draft" | "coming_soon" | "live") | null;
+        };
+        /**
+         * AdminSection
+         * @description One section as the admin page shows it.
+         */
+        AdminSection: {
+            /** Effective */
+            effective: boolean;
+            /** In Menu */
+            in_menu: boolean;
+            key: components["schemas"]["SectionKey"];
+            /** Locked */
+            locked: boolean;
+            /** Position */
+            position: number;
+            requires: components["schemas"]["SectionKey"] | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Updated By */
+            updated_by: string | null;
+            /** Visible */
+            visible: boolean;
+        };
+        /**
+         * AdminSections
+         * @description The admin list: menu keys by position, then `community`.
+         */
+        AdminSections: {
+            /** Items */
+            items: components["schemas"]["AdminSection"][];
         };
         /**
          * AdminUser
@@ -4771,6 +4864,25 @@ export interface components {
             reached_depth: components["schemas"]["Depth"] | null;
         };
         /**
+         * PublicSection
+         * @description One section as visitors see it: its effective visibility only.
+         */
+        PublicSection: {
+            key: components["schemas"]["SectionKey"];
+            /** Visible */
+            visible: boolean;
+        };
+        /**
+         * PublicSections
+         * @description All seven sections plus the visible menu keys in order.
+         */
+        PublicSections: {
+            /** Items */
+            items: components["schemas"]["PublicSection"][];
+            /** Nav */
+            nav: components["schemas"]["SectionKey"][];
+        };
+        /**
          * PublishResult
          * @description What the page shows after a publish.
          */
@@ -5086,6 +5198,12 @@ export interface components {
             /** Trainer */
             trainer: boolean;
         };
+        /**
+         * SectionKey
+         * @description The public sections (CONTEXT.md "Public section").
+         * @enum {string}
+         */
+        SectionKey: "roadmaps" | "courses" | "live" | "calendar" | "trainers" | "contact" | "community";
         /**
          * SessionCard
          * @description The owner's next live session on the path.
@@ -5516,6 +5634,14 @@ export interface components {
          */
         ViewerOut: {
             viewer: components["schemas"]["Viewer"] | null;
+        };
+        /**
+         * VisibleForm
+         * @description Body of `PUT /api/admin/site-sections/{key}`.
+         */
+        VisibleForm: {
+            /** Visible */
+            visible: boolean;
         };
         /**
          * VoteState
@@ -6332,6 +6458,88 @@ export interface operations {
             };
             /** @description report_not_found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    admin_sections_api_admin_site_sections_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSections"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    set_visible_api_admin_site_sections__key__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisibleForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSection"];
+                };
+            };
+            /** @description section_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description section_locked */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10128,6 +10336,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SiteInfo"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    public_sections_api_site_sections_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicSections"];
                 };
             };
             /** @description Error envelope */

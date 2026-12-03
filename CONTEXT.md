@@ -234,3 +234,7 @@ The Arabic and English notice on the public pages where a visitor accepts or dec
 
 **Campaign tag**:
 The `utm_source`, `utm_medium` and `utm_campaign` parameters of an incoming link, read by Google Analytics from the address the visitor lands on.
+
+**Public section**:
+One of the parts of the public site an admin can switch on or off: Roadmaps, Courses, Live sessions, Calendar, Trainers, Contact and Community (the contribute entry points). Roadmaps and the home page can never be hidden. A hidden section is gone for visitors everywhere (menus, home blocks, links, pages, API, sitemap) but its panels keep working and admins can still open its pages (ADR 0015).
+_Avoid_: module, feature, tab
