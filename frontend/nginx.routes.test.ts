@@ -15,7 +15,7 @@ const config = template
   .replaceAll("${MASAR_RESOLVER}", "127.0.0.11");
 
 /** Routes the server knows before the feature that renders them lands; none is pending now. */
-const PENDING_ROUTES: string[] = [];
+const PENDING_ROUTES: string[] = ["roadmaps/:param/:param"]; // the topic page (item 24, feature topic-page)
 /** Section names that have a server-rendered page (`/api/seo/page/...`). */
 const PUBLIC_SECTIONS = ["roadmaps", "trainers", "courses", "live", "calendar", "contact", "privacy", "terms"];
 
@@ -43,7 +43,7 @@ function mapEntries(header: string): [RegExp, string][] {
 const PAGE_HEADER = "location ~ ^(/en)?(/(roadmaps";
 const pageRegex = new RegExp(
   // nginx's PCRE `\z` (end of input, never before a trailing newline) in JS terms.
-  (/location ~ (\S+) \{/.exec(block(PAGE_HEADER))?.[1] as string).replace("\\z", "(?![\\s\\S])"),
+  (/location ~ (\S+) \{/.exec(block(PAGE_HEADER))?.[1] as string).replaceAll("\\z", "(?![\\s\\S])"),
 );
 
 /** Claimed client paths with every `:param` unified, both languages implied. */
@@ -59,7 +59,7 @@ function knownRoutes(): string[] {
     .split("\n")
     .map((line) => (/^\s*~\^\(\/en\)\?\/\?\$ 1;$/.test(line) ? "" : /^\s*~\^\(\/en\)\?\/(.*?)\/\?\$ 1;$/.exec(line)?.[1]))
     .filter((route): route is string => route !== undefined)
-    .map((route) => route.replace("[a-z0-9-]+", ":param").replace("[^/]+", ":param"));
+    .map((route) => route.replaceAll("[a-z0-9-]+", ":param").replaceAll("[^/]+", ":param"));
 }
 
 /** A concrete URL for a route pattern, in the given language. */
@@ -83,7 +83,7 @@ describe("nginx public routes", () => {
       expect(matches(sample(route, "ar")), sample(route, "ar")).toBe(true);
       expect(matches(sample(route, "en")), sample(route, "en")).toBe(true);
     }
-    for (const unknown of ["/nothing", "/en/nothing", "/roadmaps/a/b", "/roadmaps/Bad_Slug", "/enroll", "/english"]) {
+    for (const unknown of ["/nothing", "/en/nothing", "/roadmaps/a/b/c", "/roadmaps/a/Bad_Slug", "/roadmaps/Bad_Slug", "/enroll", "/english"]) {
       expect(matches(unknown), unknown).toBe(false);
     }
   });
@@ -101,6 +101,12 @@ describe("nginx public routes", () => {
     }
     for (const other of ["/dashboard", "/api/health", "/roadmaps/Bad", "/roadmaps/x/contributions", "/enroll"]) {
       expect(pageRegex.test(other), other).toBe(false);
+    }
+    for (const topicPage of ["/roadmaps/x/arrays", "/en/roadmaps/x/arrays", "/roadmaps/x/contributions-2"]) {
+      expect(pageRegex.test(topicPage), topicPage).toBe(true);
+    }
+    for (const app of ["/roadmaps/x/contributions", "/en/roadmaps/x/contributions/", "/roadmaps/x/Bad", "/roadmaps/x/a/b"]) {
+      expect(pageRegex.test(app), app).toBe(false);
     }
     expect(pageRegex.test("/en")).toBe(true);
     expect(pageRegex.test("/en/")).toBe(true);

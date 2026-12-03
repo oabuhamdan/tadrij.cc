@@ -5,7 +5,7 @@ returns public rows only, so a draft or unpublished item never reaches the HTML.
 """
 
 import hashlib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from sqlalchemy.orm import Session
 
@@ -39,9 +39,8 @@ def _etag(html: str) -> str:
 
 def _preview_path(route: Route, content: PageContent) -> str:
     """The share preview of a page: its own for a path, topic and trainer, else the site's."""
-    if route.kind == "path" and content.canonical_query:
-        topic = content.canonical_query.removeprefix("?topic=")
-        return f"/api/seo/og/topic/{route.slug}/{topic}.png"
+    if route.kind == "topic":
+        return f"/api/seo/og/topic/{route.slug}/{route.child}.png"
     if route.kind == "card":
         return f"/api/seo/og/progress/{route.slug}.png"
     if route.kind in ("path", "trainer"):
@@ -57,7 +56,6 @@ def _meta_for(route: Route, content: PageContent, settings: Settings, brand: Bra
         title=title_with_brand(content.title, brand.name(route.lang)),
         description=cut_at_word(content.summary or brand.tagline(route.lang), MAX_DESCRIPTION),
         path=route.path,
-        query=content.canonical_query,
         og_image_path=_preview_path(route, content),
         verification=is_home,
         noindex=route.kind == "card",
@@ -99,6 +97,8 @@ def render_page(
     route = parse_address(address)
     if route is None:
         return _error_page(404, language_of(address), settings, shell)
+    if route.kind == "path" and topic is not None:
+        route = replace(route, kind="topic", child=topic)  # `?topic=` is the topic page's content
     brand = brand_of(settings)
     content = load_content(session, route, topic, brand, settings)
     if isinstance(content, int):

@@ -1,9 +1,10 @@
-"""`sitemap.xml`: every public address in both languages, from four fixed queries.
+"""`sitemap.xml`: every public address in both languages, from five fixed queries.
 
 Only public rows: live paths, every trainer, published courses, sessions of public paths.
-Never drafts, coming-soon paths, unpublished courses, panels, auth pages, progress cards or
-`?topic=` addresses. At most 50,000 URLs (the protocol's limit); beyond that a warning is
-logged and the rest is left out.
+Topic pages (kind `topic` only) of live paths come last, so the cap trims them first. Never
+drafts, coming-soon paths, their topics, forks, milestones, unpublished courses, panels, auth
+pages, progress cards or `?topic=` addresses. At most 50,000 URLs (the protocol's limit); beyond
+that a warning is logged and the rest is left out.
 """
 
 import logging
@@ -16,7 +17,8 @@ from sqlalchemy.orm import Session
 from app.core.settings import Settings
 from app.courses.models import Course
 from app.live.models import LiveSession
-from app.roadmaps.models import Path
+from app.roadmaps.models import Path, Topic
+from app.roadmaps.reserved import RESERVED_TOPIC_SLUG
 from app.roadmaps.service import PUBLIC_STATUSES
 from app.seo.brand import LANGUAGES, Lang
 from app.seo.routes import STATIC_PAGES
@@ -60,7 +62,19 @@ def _addresses(session: Session) -> list[Address]:
         .limit(_PER_QUERY)
     ).all()
     found += [(f"/live/{slug}", None) for slug in sessions]
-    return found
+    return found + _topic_addresses(session)
+
+
+def _topic_addresses(session: Session) -> list[Address]:
+    """Topic pages of live paths in route order, dated by their path's last change."""
+    topics = session.execute(
+        select(Path.slug, Topic.slug, Path.updated_at)
+        .join(Topic, Topic.path_id == Path.id)
+        .where(Path.status == "live", Topic.kind == "topic", Topic.slug != RESERVED_TOPIC_SLUG)
+        .order_by(Path.display_order, Path.slug, Topic.step, Topic.step_position)
+        .limit(_PER_QUERY)
+    ).all()
+    return [(f"/roadmaps/{path}/{topic}", updated) for path, topic, updated in topics]
 
 
 def build_sitemap(session: Session, settings: Settings) -> str:

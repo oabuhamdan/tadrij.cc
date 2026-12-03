@@ -9,9 +9,10 @@ from dataclasses import dataclass
 from typing import Literal
 
 from app.progress_share.service import is_token
+from app.roadmaps.reserved import RESERVED_TOPIC_SLUG
 from app.seo.brand import Lang
 
-Kind = Literal["static", "path", "trainer", "course", "session", "card"]
+Kind = Literal["static", "path", "topic", "trainer", "course", "session", "card"]
 
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 MAX_SLUG_LENGTH = 64
@@ -103,10 +104,13 @@ class Route:
     lang: Lang
     name: str  # a STATIC_PAGES key, or the section name of a detail page
     slug: str | None = None  # a slug, or the token of a progress card
+    child: str | None = None  # the topic slug of a topic page (ADR 0014)
 
     @property
     def path(self) -> str:
         """The language-neutral path, `/` for home (`/roadmaps/web-development`)."""
+        if self.slug is not None and self.child is not None:
+            return f"/{self.name}/{self.slug}/{self.child}"
         if self.slug is not None:
             return f"/{self.name}/{self.slug}"
         return f"/{self.name}" if self.name else "/"
@@ -150,6 +154,10 @@ def parse_address(address: str) -> Route | None:
         return Route("card", lang, CARD_SECTION, parts[1])
     if len(parts) == 2 and parts[0] in DETAIL_SECTIONS and is_slug(parts[1]):
         return Route(DETAIL_SECTIONS[parts[0]], lang, parts[0], parts[1])
+    if len(parts) == 3 and parts[0] == "roadmaps" and is_slug(parts[1]) and is_slug(parts[2]):
+        if parts[2] == RESERVED_TOPIC_SLUG:
+            return None
+        return Route("topic", lang, parts[0], parts[1], parts[2])
     return None
 
 

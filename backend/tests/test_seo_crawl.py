@@ -16,6 +16,7 @@ from tests.conftest import AppFactory, client_for
 from tests.test_courses import _count_statements, _insert_course
 from tests.test_live import _new_session
 from tests.test_roadmaps import _insert_path
+from tests.test_seo_page import _add_topic
 from tests.test_trainers import _new_trainer
 
 pytest_plugins = ["tests.seo_fixtures"]  # fixtures: seo_client, shell_file
@@ -110,7 +111,7 @@ def test_the_sitemap_costs_the_same_queries_for_few_and_many_rows(
         _new_session(db_session, slug=f"map-session-{number}")
     with _count_statements(engine) as many:
         seo_client.get("/api/seo/sitemap.xml")
-    assert len(many) == len(few) == 4
+    assert len(many) == len(few) == 5
 
 
 def test_the_sitemap_is_capped_with_a_warning(
@@ -199,3 +200,34 @@ def test_the_manifest_names_the_brand_and_lists_the_icons(seo_client: TestClient
 )
 def test_crawl_files_are_public(seo_client: TestClient, path: str) -> None:
     assert seo_client.get(path).status_code == 200
+
+
+def test_the_sitemap_lists_topic_pages_of_live_paths_only_in_both_languages(
+    seo_client: TestClient, db_session: Session
+) -> None:
+    live = _insert_path(db_session, slug="map-live")
+    _add_topic(db_session, live, "arrays", 1)
+    _add_topic(db_session, live, "a-fork", 2, kind="fork")
+    _add_topic(db_session, live, "a-milestone", 3, kind="milestone")
+    for slug, status in (("map-draft", "draft"), ("map-soon", "coming_soon")):
+        _add_topic(db_session, _insert_path(db_session, slug=slug, status=status), "hidden-one", 1)
+    by_loc = {url.findtext("s:loc", namespaces=NS): url for url in _urls(seo_client)}
+    entry = by_loc[f"{BASE}/en/roadmaps/map-live/arrays"]
+    assert f"{BASE}/roadmaps/map-live/arrays" in by_loc
+    alternates = {link.get("hreflang"): link.get("href") for link in entry.findall("x:link", NS)}
+    assert alternates["ar"] == f"{BASE}/roadmaps/map-live/arrays"
+    assert entry.findtext("s:lastmod", namespaces=NS)
+    text = "".join(str(loc) for loc in by_loc)
+    for hidden in ("a-fork", "a-milestone", "hidden-one", "contributions"):
+        assert hidden not in text
+
+
+def test_the_sitemap_trims_topic_pages_first_when_it_hits_the_cap(
+    seo_client: TestClient, db_session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _add_topic(db_session, _insert_path(db_session, slug="map-cap"), "arrays", 1)
+    full = _locs(seo_client)
+    monkeypatch.setattr(sitemap, "MAX_URLS", len(full) - 2)
+    trimmed = _locs(seo_client)
+    assert f"{BASE}/roadmaps/map-cap/arrays" not in trimmed
+    assert f"{BASE}/roadmaps/map-cap" in trimmed

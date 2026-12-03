@@ -22,13 +22,16 @@ The web server maps the real addresses onto these (`frontend/nginx/nginx.conf.te
 Arabic is unprefixed, English is under `/en`: home, `roadmaps`, `trainers`, `courses`, `live`,
 `calendar`, `contact`, `privacy`, `terms`, and one slug under `roadmaps`, `trainers`, `courses`,
 `live`. Static pages take title and description from `STATIC_PAGES` (home: the brand tagline).
-`?topic=<slug>` on a path renders that topic (canonical `.../roadmaps/<slug>?topic=<slug>`); a
-malformed value is ignored, an unknown topic is 404.
+`roadmaps/<path>/<topic>` is a topic page (ADR 0014; `contributions` is reserved and stays the
+app's page, so it is 404 here). `?topic=<slug>` on a path address renders the same topic page
+with its canonical on the topic page address; a malformed value is ignored, an unknown topic
+is 404.
 
 ## Status rules
 - 200: a public page. 404: unknown route, malformed or unknown slug, a `coming_soon` path, a
   session of a draft path, an unknown topic. 410: a `draft` path, a `draft` or `in_review` course.
-  A 410 reveals only that a slug exists (design decision: no title or content of it is ever
+  A topic page is 404 for a fork, a milestone or an unknown topic, and follows its path's
+  status (404 coming soon, 410 draft). A 410 reveals only that a slug exists (design decision: no title or content of it is ever
   shown). 404 and 410 pages carry the same shell, `noindex` (meta and `X-Robots-Tag`), a generic
   title and no canonical. A path or course that turns draft goes from 200 to 410 after the cache
   time, without a deploy.
@@ -41,8 +44,11 @@ word), canonical, `hreflang` `ar`, `en`, `x-default`, Open Graph, X card, JSON-L
 manifest links, Google and Bing verification tags on the two home pages only and only when set.
 Elements the app updates later carry `data-seo` (`title`, `description`, `robots`, `canonical`,
 `alternate-ar`, `alternate-en`, `alternate-default`). Body: breadcrumb, one `h1`, the summary and
-the children as links (path: topics in route order and the owner; lists: first 50; trainer:
-role, field, owned live paths; course: summary, about, lessons count, trainer; session: date and
+the children as links (path: topics in route order, each linking to its topic page, and the
+owner; lists: first 50; trainer: role, field, owned live paths; topic: one `h2` section per
+written level with its summary, hours, outcomes and resource titles, and per level a "From the
+community" list of at most 5 accepted, not hidden contribution titles as plain text, never
+links; course: summary, about, lessons count, trainer; session: date and
 trainer, never the join link). JSON-LD: `WebSite` and `Organization` on home, `BreadcrumbList` on
 every detail page, `Course` on a course, `Person` on a trainer.
 
@@ -56,9 +62,10 @@ Draft and unpublished rows are never read into a page, the sitemap or structured
 Rendered pages are cached 30 s in process per (address, topic), 1000 entries at most, and the
 shell 30 s (a failed refresh keeps the last copy, retried after 5 s), both on the app clock.
 `ETag` (hash of the HTML) with `If-None-Match` gives 304 for a 200 page; `Cache-Control:
-no-cache`. Queries per page are fixed (path 2, trainer 2, course 1, session 1, list 1, static
-0, sitemap 4), never one per topic or row. List pages show at most 50 children (`LIST_CAP`);
-the sitemap carries everything, capped at 50,000 URLs (a warning is logged beyond).
+no-cache`. Queries per page are fixed (path 2, topic 6, trainer 2, course 1, session 1, list 1,
+static 0, sitemap 5), never one per topic or row. List pages show at most 50 children (`LIST_CAP`);
+the sitemap carries everything, capped at 50,000 URLs (a warning is logged beyond). It lists
+the topic pages (kind `topic` only) of live paths last, so the cap trims them first.
 
 ## Settings
 `BRAND_NAME_AR/EN` (1..40), `BRAND_TAGLINE_AR/EN` (1..160), `BRAND_MARK` (1..2 characters),

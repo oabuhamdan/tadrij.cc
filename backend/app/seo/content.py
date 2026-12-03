@@ -11,6 +11,7 @@ from datetime import datetime
 from sqlalchemy import Interval, func, select
 from sqlalchemy.orm import Session
 
+from app.contributions.models import Contribution
 from app.core import clock
 from app.core.settings import Settings
 from app.courses.models import Course, Lesson
@@ -18,14 +19,17 @@ from app.fields.models import Field
 from app.live.models import LiveSession
 from app.progress_share import service as progress_service
 from app.progress_share import wording
-from app.roadmap_map.models import TopicProfile
+from app.roadmap_map import levels
+from app.roadmap_map.models import TopicLevel, TopicProfile
 from app.roadmaps.models import Path, Topic
+from app.roadmaps.reserved import RESERVED_TOPIC_SLUG
 from app.seo.brand import Brand, Lang
 from app.seo.routes import STATIC_PAGES, Route
 from app.seo.words import WORDS, Words
 from app.trainers.models import Trainer
 
 LIST_CAP = 50  # children listed on a list page; the sitemap carries everything
+COMMUNITY_PER_LEVEL = 5  # accepted contributions listed per level of a topic page
 PUBLIC_PATH_STATUSES = ("live", "coming_soon")  # roadmaps.service.PUBLIC_STATUSES
 
 
@@ -36,6 +40,15 @@ class Item:
     path: str
     title: str
     note: str = ""
+
+
+@dataclass(frozen=True)
+class Section:
+    """A heading with a paragraph and bullets, all plain text (a level of a topic page)."""
+
+    heading: str
+    text: str = ""
+    bullets: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -53,7 +66,7 @@ class PageContent:
     items_heading: str = ""
     items: tuple[Item, ...] = ()
     job_title: str = ""  # trainer pages: the role, for the `Person` data
-    canonical_query: str = ""  # `?topic=<slug>` on a topic page
+    sections: tuple[Section, ...] = ()  # topic pages: one per written level, then community
 
 
 Outcome = PageContent | int  # an int is the status of a page that is not public
@@ -92,7 +105,9 @@ def load_content(
     if route.kind == "static":
         return _static(session, route, brand, settings)
     if route.kind == "path":
-        return _path(session, route, topic)
+        return _path(session, route)
+    if route.kind == "topic":
+        return _topic(session, route)
     if route.kind == "card":
         return _progress_card(session, route)
     if route.kind == "trainer":
@@ -223,59 +238,152 @@ def _session_items(session: Session, lang: Lang) -> tuple[Item, ...]:
     )
 
 
-def _path(session: Session, route: Route, topic: str | None) -> Outcome:
-    """A live path with its topics in route order; `topic` narrows the head to one topic."""
-    lang, words = route.lang, WORDS[route.lang]
+def _live_path(session: Session, slug: str | None) -> tuple[Path, Field, Trainer | None] | int:
+    """The live path with its field and owner, or the status it answers: 404 for an unknown
+    or coming-soon path, 410 for a draft (one query)."""
     row = session.execute(
         select(Path, Field, Trainer)
         .join(Field, Field.id == Path.field_id)
         .outerjoin(Trainer, Trainer.id == Path.owner_id)
-        .where(Path.slug == route.slug)
+        .where(Path.slug == slug)
     ).one_or_none()
     if row is None or row[0].status == "coming_soon":
         return 404
-    path, field, owner = row
-    if path.status != "live":
+    if row[0].status != "live":
         return 410
+    return row[0], row[1], row[2]
+
+
+def _path(session: Session, route: Route) -> Outcome:
+    """A live path with its topics in route order, each linking to its topic page."""
+    lang, words = route.lang, WORDS[route.lang]
+    found = _live_path(session, route.slug)
+    if isinstance(found, int):
+        return found
+    path, field, owner = found
     stops = session.execute(
         select(Topic, TopicProfile.description_ar, TopicProfile.description_en)
         .outerjoin(TopicProfile, TopicProfile.topic_id == Topic.id)
         .where(Topic.path_id == path.id, Topic.kind == "topic")
         .order_by(Topic.step, Topic.step_position)
     ).all()
-    path_title, path_summary = _text(path, "title", lang), _text(path, "summary", lang)
+    path_title = _text(path, "title", lang)
     items = tuple(
         Item(
-            f"{route.path}?topic={stop.slug}",
+            f"{route.path}/{stop.slug}",
             _text(stop, "title", lang),
             (description_ar if lang == "ar" else description_en) or "",
         )
         for stop, description_ar, description_en in stops
     )
-    crumbs = (_section(words, "roadmaps"), Item(route.path, path_title))
-    base = PageContent(
+    return PageContent(
         title=path_title,
         heading=path_title,
-        summary=path_summary,
-        crumbs=crumbs,
+        summary=_text(path, "summary", lang),
+        crumbs=(_section(words, "roadmaps"), Item(route.path, path_title)),
         facts=((words.field, _text(field, "name", lang)),),
         owner=_owner_item(owner, lang),
         owner_label=words.owner,
         items_heading=words.topics,
         items=items,
     )
-    if topic is None:
-        return base
-    chosen = next((item for item in items if item.path.endswith(f"?topic={topic}")), None)
-    if chosen is None:
+
+
+def _topic(session: Session, route: Route) -> Outcome:
+    """A topic page (ADR 0014): every written level of a topic of a live path, with its
+    accepted community resources. 404 for a fork, a milestone or an unknown topic."""
+    lang, words = route.lang, WORDS[route.lang]
+    found = _live_path(session, route.slug)
+    if isinstance(found, int):
+        return found
+    path, field, owner = found
+    row = session.execute(
+        select(Topic, TopicProfile.description_ar, TopicProfile.description_en)
+        .outerjoin(TopicProfile, TopicProfile.topic_id == Topic.id)
+        .where(Topic.path_id == path.id, Topic.slug == route.child)
+    ).one_or_none()
+    if row is None or row[0].kind != "topic" or route.child == RESERVED_TOPIC_SLUG:
         return 404
-    return replace(
-        base,
-        title=f"{chosen.title} · {path_title}",
-        heading=chosen.title,
-        summary=chosen.note or path_summary,
-        crumbs=(*crumbs, Item(chosen.path, chosen.title)),
-        canonical_query=f"?topic={topic}",
+    topic, description_ar, description_en = row
+    written = levels.topic_levels(session, topic.id)
+    sections = _level_sections(session, topic, written, lang) + _community_sections(
+        session, topic, lang
+    )
+    path_title, topic_title = _text(path, "title", lang), _text(topic, "title", lang)
+    first_summary = _text(written[0], "summary", lang) if written else ""
+    summary = (description_ar if lang == "ar" else description_en) or first_summary
+    return PageContent(
+        title=f"{topic_title} · {path_title}",
+        heading=topic_title,
+        summary=summary or _text(path, "summary", lang),
+        crumbs=(
+            _section(words, "roadmaps"),
+            Item(f"/roadmaps/{path.slug}", path_title),
+            Item(route.path, topic_title),
+        ),
+        facts=((words.field, _text(field, "name", lang)),),
+        owner=_owner_item(owner, lang),
+        owner_label=words.owner,
+        sections=sections,
+    )
+
+
+def _level_sections(
+    session: Session, topic: Topic, written: list[TopicLevel], lang: Lang
+) -> tuple[Section, ...]:
+    """One section per written level: summary, then outcomes, then resource titles (two
+    queries for all levels)."""
+    if not written:
+        return ()
+    words = WORDS[lang]
+    ids = [level.id for level in written]
+    outcomes = levels.level_outcomes(session, ids)
+    resources = levels.level_resources(session, ids)
+    sections = []
+    for level in written:
+        bullets = [getattr(outcome, lang) for outcome in outcomes.get(level.id, [])]
+        bullets += [
+            f"{_text(r, 'title', lang)} ({words.kinds[r.kind]})"
+            for r in resources
+            if r.level_id == level.id
+        ]
+        heading = words.hours.format(depth=words.depths[level.depth - 1], n=level.hours)
+        sections.append(Section(heading, _text(level, "summary", lang), tuple(bullets)))
+    return tuple(sections)
+
+
+def _community_sections(session: Session, topic: Topic, lang: Lang) -> tuple[Section, ...]:
+    """ "From the community" per level: titles of accepted, not hidden contributions as plain
+    text, newest decision first, at most `COMMUNITY_PER_LEVEL` each (one query)."""
+    words = WORDS[lang]
+    rank = (
+        func.row_number()
+        .over(
+            partition_by=Contribution.depth,
+            order_by=(Contribution.decided_at.desc(), Contribution.id.desc()),
+        )
+        .label("rank")
+    )
+    ranked = (
+        select(Contribution.depth, Contribution.title, rank)
+        .where(
+            Contribution.topic_id == topic.id,
+            Contribution.status == "accepted",
+            Contribution.hidden_at.is_(None),
+        )
+        .subquery()
+    )
+    rows = session.execute(
+        select(ranked.c.depth, ranked.c.title)
+        .where(ranked.c.rank <= COMMUNITY_PER_LEVEL)
+        .order_by(ranked.c.depth, ranked.c.rank)
+    ).all()
+    titles: dict[int, list[str]] = {}
+    for depth, title in rows:
+        titles.setdefault(depth, []).append(title)
+    return tuple(
+        Section(words.community.format(depth=words.depths[depth - 1]), bullets=tuple(found))
+        for depth, found in titles.items()
     )
 
 

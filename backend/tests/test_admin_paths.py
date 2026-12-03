@@ -511,3 +511,9 @@ def test_a_stored_cover_that_fails_the_media_check_is_null_and_logged(
     web = next(item for item in listed["items"] if item["slug"] == WEB)
     assert web["cover_url"] is None
     assert "evil.example.com" not in caplog.text and WEB in caplog.text
+
+
+def test_a_path_titled_contributions_keeps_that_slug(admin: TestClient) -> None:
+    """Only topic slugs reserve "contributions"; a path may still use it (ADR 0014)."""
+    body = {**NEW, "title": {"ar": "مساهمات", "en": "Contributions"}}
+    assert admin.post(PATHS, json=body).json()["slug"] == "contributions"

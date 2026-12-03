@@ -5,7 +5,7 @@ text is escaped; links are site paths we build ourselves from validated slugs.
 """
 
 from app.seo.brand import Lang
-from app.seo.content import Item, PageContent
+from app.seo.content import Item, PageContent, Section
 from app.seo.escape import escape
 from app.seo.routes import public_path
 from app.seo.words import WORDS
@@ -30,6 +30,14 @@ def _breadcrumbs(lang: Lang, content: PageContent) -> str:
     return f'<nav aria-label="{escape(words.breadcrumb)}"><ol>{entries}</ol></nav>'
 
 
+def _section(section: Section) -> str:
+    """A heading, its paragraph and its bullets, all as escaped text (never links)."""
+    text = f"<p>{escape(section.text)}</p>" if section.text else ""
+    bullets = "".join(f"<li>{escape(bullet)}</li>" for bullet in section.bullets)
+    listing = f"<ul>{bullets}</ul>" if bullets else ""
+    return f"<section><h2>{escape(section.heading)}</h2>{text}{listing}</section>"
+
+
 def render_body(lang: Lang, content: PageContent) -> str:
     """The summary of a 200 page: breadcrumb, `h1`, summary, details and children as links."""
     parts = [_breadcrumbs(lang, content), f"<h1>{escape(content.heading)}</h1>"]
@@ -41,6 +49,7 @@ def render_body(lang: Lang, content: PageContent) -> str:
     if content.items:
         entries = "".join(f"<li>{_link(lang, item)}</li>" for item in content.items)
         parts.append(f"<h2>{escape(content.items_heading)}</h2><ul>{entries}</ul>")
+    parts += [_section(section) for section in content.sections]
     return "<main>" + "".join(part for part in parts if part) + "</main>"
 
 

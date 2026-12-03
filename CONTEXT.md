@@ -26,6 +26,10 @@ _Avoid_: lesson, module, station
 A place along a path's route. Topics on the same step are alternatives a learner chooses between after a fork ("React or Node.js"); a step with one topic is walked by everyone.
 _Avoid_: stage, phase
 
+**Topic page** (the app says "step" to learners):
+The page of one topic at `/roadmaps/<path>/<topic>`: every level's details, resources and community contributions. The topic side panel on the path page is only its short summary with an "Open step" action. In code and docs always "topic page", never "step page", because **Step** above already means a place along the route.
+_Avoid_: step page, lesson page
+
 **Fork** and **Milestone**:
 Special stops on a path's map that are not learnable topics. A fork is where the route splits into alternatives (after Git: front end or back end); a milestone marks the end of a stage. Stored as `topics` rows of that kind, on the step they close at `step_position` 20, and never counted as stops.
 _Avoid_: branch node, checkpoint

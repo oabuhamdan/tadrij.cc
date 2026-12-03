@@ -32,6 +32,10 @@ class Words:
     gone_title: str
     gone_text: str
     breadcrumb: str
+    depths: tuple[str, str, str]  # Essentials, Practitioner, Mastery
+    hours: str  # "{depth} - {n} hours" (format with depth and n)
+    community: str  # "From the community - {depth}"
+    kinds: dict[str, str]  # resource kinds
 
 
 WORDS: dict[Lang, Words] = {
@@ -55,6 +59,10 @@ WORDS: dict[Lang, Words] = {
         gone_title="الصفحة غير متاحة",
         gone_text="هذه الصفحة لم تعد متاحة للعامة.",
         breadcrumb="مسار التنقل",
+        depths=("الأساسيات", "الممارس", "الإتقان"),
+        hours="{depth} - {n} ساعة",
+        community="من المجتمع - {depth}",
+        kinds={"video": "فيديو", "article": "مقال", "book": "كتاب", "project": "مشروع"},
     ),
     "en": Words(
         home="Home",
@@ -76,5 +84,9 @@ WORDS: dict[Lang, Words] = {
         gone_title="Page unavailable",
         gone_text="This page is no longer available to the public.",
         breadcrumb="Breadcrumb",
+        depths=("Essentials", "Practitioner", "Mastery"),
+        hours="{depth} - {n} hours",
+        community="From the community - {depth}",
+        kinds={"video": "Video", "article": "Article", "book": "Book", "project": "Project"},
     ),
 }

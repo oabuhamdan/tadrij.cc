@@ -23,6 +23,7 @@ from app.path_editor.topics_schemas import CreateTopicBody, TopicTitle, UpdateTo
 from app.path_editor.touch import touch_path
 from app.roadmap_map.models import TopicLink, TopicProfile
 from app.roadmaps.models import Topic
+from app.roadmaps.reserved import RESERVED_TOPIC_SLUG
 
 STEP_CONSTRAINT = "uq_topics_path_id_step_step_position"
 MAX_SHORT_TITLE = 60
@@ -43,10 +44,13 @@ def _refuse(error: layout.LayoutError) -> ApiError:
     return ApiError(422, error.code, _MESSAGES.get(error.code, "The map change is not allowed."))
 
 
-def slugify(title_en: str, taken: set[str], fallback: str) -> str:
-    """A url slug from the English title, unique among `taken`; `fallback` if it has no letters."""
+def slugify(
+    title_en: str, taken: set[str], fallback: str, reserved: frozenset[str] = frozenset()
+) -> str:
+    """A url slug from the English title, unique among `taken`; `reserved` slugs are skipped."""
     ascii_title = unicodedata.normalize("NFKD", title_en).encode("ascii", "ignore").decode()
     base = _NON_SLUG.sub("-", ascii_title.lower()).strip("-")[:SLUG_ROOM].strip("-") or fallback
+    taken = taken | reserved
     slug, count = base, 2
     while slug in taken:
         slug = f"{base}-{count}"
@@ -106,7 +110,7 @@ def _insert(
 ) -> Topic:
     topic = Topic(
         path_id=path_id,
-        slug=slugify(body.title.en, slugs, body.kind),
+        slug=slugify(body.title.en, slugs, body.kind, frozenset({RESERVED_TOPIC_SLUG})),
         kind=body.kind,
         title_ar=body.title.ar,
         title_en=body.title.en,
