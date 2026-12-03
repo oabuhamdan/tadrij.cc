@@ -1,6 +1,11 @@
 /** Journeys of the Roadmaps catalogue (roadmaps feature 1, screen P02) in Arabic and English. */
 import type { Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, inLanguage, test } from "./fixtures";
+import {
+  expect,
+  expectNoSeriousA11yViolations,
+  inLanguage,
+  test,
+} from "./fixtures";
 
 const COPY = {
   ar: {
@@ -306,7 +311,10 @@ test("on a phone the drawing stacks above the text and nothing scrolls sideways"
   const image = web.locator("img");
   await expect(image).toHaveAttribute("alt", "");
   await expect(image).toHaveAttribute("loading", "lazy");
-  const art = await web.locator("img, svg[viewBox='0 0 300 160']").first().boundingBox();
+  const art = await web
+    .locator("img, svg[viewBox='0 0 300 160']")
+    .first()
+    .boundingBox();
   const title = await web.getByRole("heading").boundingBox();
   expect(art && title && art.y + art.height <= title.y).toBe(true);
   await expectNoHorizontalScroll(page);
@@ -330,7 +338,7 @@ const STOPS = {
     label: "محطات على الطريق",
     dataCount: "5",
     show: "اعرض محطات الطريق",
-    hide: "أخفِ المحطات",
+    close: "إغلاق",
     list: "محطات تطوير الويب",
     fourth: "React أو Node.js",
   },
@@ -339,7 +347,7 @@ const STOPS = {
     label: "stops on the way",
     dataCount: "5",
     show: "Show the stops on the way",
-    hide: "Hide the stops",
+    close: "Close",
     list: "Stops on Web Development",
     fourth: "React or Node.js",
   },
@@ -360,27 +368,37 @@ test("a live card counts its stops and the toggle lists the steps, alternatives 
   );
 
   const toggle = web.getByRole("button", { name: stops.show });
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await expect(web.getByRole("list", { name: stops.list })).toBeHidden();
   await toggle.focus();
   await page.keyboard.press("Enter");
-  const list = web.getByRole("list", { name: stops.list });
+  const dialog = page.getByRole("dialog", { name: copy.web });
+  const list = dialog.getByRole("list", { name: stops.list });
   await expect(list.getByRole("listitem")).toHaveCount(6);
   await expect(list.getByRole("listitem").nth(3)).toHaveText(stops.fourth);
-  await expect(web.getByRole("button", { name: stops.hide })).toHaveAttribute(
-    "aria-expanded",
-    "true",
-  );
-  await expect(
-    card(page, copy.data).getByRole("button", { name: stops.show }),
-  ).toHaveAttribute("aria-expanded", "false");
-
-  await page.setViewportSize(PHONE);
-  await expectNoHorizontalScroll(page);
   await expectNoSeriousA11yViolations(page);
+  await page.keyboard.press("Tab");
+  await expect(list).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(toggle).toBeFocused();
+});
 
-  await web.getByRole("button", { name: stops.hide }).click();
-  await expect(list).toBeHidden();
+test("the stops dialog opens and closes at phone width without sideways scroll", async ({
+  page,
+  lang,
+}) => {
+  const copy = COPY[lang];
+  const stops = STOPS[lang];
+  await page.setViewportSize(PHONE);
+  await page.goto("/roadmaps");
+  const toggle = card(page, copy.web).getByRole("button", { name: stops.show });
+  await toggle.click();
+  const dialog = page.getByRole("dialog", { name: copy.web });
+  await expect(dialog.getByRole("listitem")).toHaveCount(6);
+  await expectNoHorizontalScroll(page);
+  await dialog.getByRole("button", { name: stops.close }).click();
+  await expect(dialog).toBeHidden();
+  await expect(toggle).toBeFocused();
+  await expectNoHorizontalScroll(page);
 });
 
 test("the coming-soon card shows no stops and a live card without steps no toggle", async ({
@@ -405,4 +423,81 @@ test("the coming-soon card shows no stops and a live card without steps no toggl
   await expect(
     card(page, copy.web).getByRole("button", { name: stops.show }),
   ).toHaveCount(0);
+});
+
+async function cardBoxes(page: Page) {
+  const boxes = await page.getByRole("article").evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const { x, y, width, height } = node.getBoundingClientRect();
+      return { x, y, width, height };
+    }),
+  );
+  return boxes;
+}
+
+function distinct(values: number[]): number {
+  return new Set(values.map((value) => Math.round(value))).size;
+}
+
+test("the cards sit in a grid: three side by side on desktop, two on a tablet, one on a phone, equal heights per row", async ({
+  page,
+}) => {
+  for (const [width, columns] of [
+    [1440, 3],
+    [768, 2],
+    [390, 1],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/roadmaps");
+    await expect(page.getByRole("article")).toHaveCount(4);
+    const boxes = await cardBoxes(page);
+    expect(distinct(boxes.map((box) => box.x)), `columns at ${width}`).toBe(
+      columns,
+    );
+    for (const box of boxes) {
+      for (const other of boxes.filter(
+        (candidate) => Math.abs(candidate.y - box.y) < 1,
+      )) {
+        expect(
+          Math.abs(box.height - other.height),
+          `equal height at ${width}`,
+        ).toBeLessThan(1);
+      }
+    }
+    if (width >= 768) {
+      // Close to square: no card is more than half again as tall as wide.
+      for (const box of boxes)
+        expect(
+          box.height / box.width,
+          `squareness at ${width}: ${JSON.stringify(boxes)}`,
+        ).toBeLessThan(1.5);
+    }
+    await expectNoHorizontalScroll(page);
+  }
+});
+
+test("a very long unbreakable title wraps inside its card and nothing scrolls sideways at 320px", async ({
+  page,
+}) => {
+  await page.route("**/api/paths?*", async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    body.items[0].title = { en: "W".repeat(80), ar: "و".repeat(80) };
+    await route.fulfill({ response, json: body });
+  });
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/roadmaps");
+  await expect(page.getByRole("article")).toHaveCount(4);
+  await expectNoHorizontalScroll(page);
+  const [first] = await cardBoxes(page);
+  if (!first) throw new Error("no card rendered");
+  const heading = await page
+    .getByRole("heading", { level: 2 })
+    .first()
+    .boundingBox();
+  expect(
+    heading &&
+      heading.x >= first.x &&
+      heading.x + heading.width <= first.x + first.width + 1,
+  ).toBe(true);
 });

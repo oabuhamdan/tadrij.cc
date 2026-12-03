@@ -2,7 +2,7 @@
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { HOME_PATH, SiteLayout, usePageTitle } from "../../app/shell";
-import { Alert, Button, DepthSwitch, EmptyState, ErrorState, LoadingState, type Depth } from "../../design-system";
+import { Alert, Button, DepthSwitch, EmptyState, ErrorState, type Depth } from "../../design-system";
 import { FieldChips } from "../fields/FieldChips";
 import { useFieldFilter, type FieldFilter } from "../fields/useFieldFilter";
 import { parseDepth } from "./depthParam";
@@ -54,7 +54,7 @@ function Catalogue({ depth, filter }: { depth: Depth; filter: FieldFilter }) {
   const { t } = useTranslation();
   const query = usePathCards(filter.selected, !filter.pending);
 
-  if (filter.pending || query.isPending) return <LoadingState label={t("roadmaps:loading")} />;
+  if (filter.pending || query.isPending) return <CardTiles label={t("roadmaps:loading")} />;
   if (query.isError && !query.data) {
     return (
       <ErrorState
@@ -119,6 +119,34 @@ function Catalogue({ depth, filter }: { depth: Depth; filter: FieldFilter }) {
           </Button>
         </div>
       ) : null}
+    </>
+  );
+}
+
+const TILE_COUNT = 6;
+
+/** The loading state: grey tiles shaped like the cards (drawing strip, title, lines, footer) and a status line for screen readers. */
+function CardTiles({ label }: { label: string }) {
+  return (
+    <>
+      <p role="status" className="visually-hidden">
+        {label}
+      </p>
+      <ul className={styles.list} aria-hidden="true">
+        {Array.from({ length: TILE_COUNT }, (_, index) => (
+          <li key={index}>
+            <div className={styles.tile}>
+              <span className={`${styles.bone} ${styles.tileArt}`} />
+              <span className={styles.tileText}>
+                <span className={styles.bone} style={{ blockSize: 22, inlineSize: "60%" }} />
+                <span className={styles.bone} style={{ blockSize: 12 }} />
+                <span className={styles.bone} style={{ blockSize: 12, inlineSize: "80%" }} />
+                <span className={styles.bone} style={{ blockSize: 40 }} />
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

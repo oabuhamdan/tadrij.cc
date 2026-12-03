@@ -40,7 +40,6 @@
   "stops_many": "محطة على الطريق",
   "stops_other": "محطة على الطريق",
   "showStops": "اعرض محطات الطريق",
-  "hideStops": "أخفِ المحطات",
   "stopsList": "محطات {{title}}",
   "emptyField": {
     "title": "لا توجد مسارات في هذا المجال بعد",

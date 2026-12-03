@@ -1,10 +1,14 @@
+/* A strip at a fixed ratio: the drawing or image fills it from inside, so its natural size never stretches the card. */
 .art {
-  flex: 1 1 300px;
-  min-block-size: 200px;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 1;
 }
 
 .svg,
 .mirrored {
+  position: absolute;
+  inset: 0;
   inline-size: 100%;
   block-size: 100%;
 }
@@ -43,6 +47,8 @@
 }
 
 .image {
+  position: absolute;
+  inset: 0;
   display: block;
   inline-size: 100%;
   block-size: 100%;

@@ -1,7 +1,10 @@
-/* P02 card: white, 1px neutral border, radius 26-28, art and body side by side, wrapping. */
+/* P02 card: white, 1px neutral border, radius 26-28, column layout; compact so a card is close to square (art strip, text, facts, footer). */
 .card {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
   overflow: hidden;
   border: 1px solid var(--color-neutral-300);
   border-radius: var(--radius-card-lg);
@@ -15,11 +18,11 @@
 
 .body {
   display: flex;
-  flex: 1 1 380px;
+  flex: 1;
   flex-direction: column;
-  gap: 12px;
-  padding-block: 24px;
-  padding-inline: 26px;
+  gap: 8px;
+  padding-block: 16px;
+  padding-inline: 18px;
   min-inline-size: 0;
 }
 
@@ -27,45 +30,53 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 4px 10px;
 }
 
 .title {
   margin: 0;
   color: var(--color-ink);
-  font-size: 28px;
+  font-size: 19px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .summary {
   margin: 0;
-  max-inline-size: 560px;
   color: var(--color-text-soft);
-  font-size: 16px;
-  line-height: 1.75;
+  font-size: var(--font-size-small);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .facts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 22px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 8px 16px;
 }
 
 .field {
   color: var(--color-text-muted);
-  font-size: var(--font-size-small);
+  font-size: var(--font-size-caption);
 }
 
 .fact {
   display: flex;
   flex-direction: column;
+  min-inline-size: 0;
 }
 
 .number {
   color: var(--color-ink);
   font-family: var(--font-latin);
-  font-size: 30px;
+  font-size: 22px;
   font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
 }
 
 .caption {
@@ -75,16 +86,21 @@
 
 .owner {
   display: flex;
+  grid-column: 1 / -1;
   align-items: center;
   gap: 8px;
-  font-size: var(--font-size-small);
+  font-size: var(--font-size-caption);
 }
 
 .actions {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
   margin-block-start: auto;
+  padding-block-start: 4px;
 }
 
 .ownerLink {

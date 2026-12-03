@@ -32,17 +32,17 @@ export function PathCard({ path, depth }: PathCardProps) {
       <PathCardArt path={path} />
       <div className={styles.body}>
         <div className={styles.head}>
-          <h2 className={styles.title}>{title}</h2>
           {live && path.audience ? (
             <Tag tone="level">{t(`roadmaps:audience.${path.audience}`)}</Tag>
           ) : (
             <Tag tone="soon">{t("roadmaps:comingSoon")}</Tag>
           )}
+          {live ? <span className={styles.field}>{t("roadmaps:inField", { field: fieldName })}</span> : null}
         </div>
+        <h2 className={styles.title}>{title}</h2>
         <p className={styles.summary}>{summary}</p>
         {live ? (
           <div className={styles.facts}>
-            <span className={styles.field}>{t("roadmaps:inField", { field: fieldName })}</span>
             {hours !== undefined ? (
               <span className={styles.fact}>
                 <strong className={styles.number}>{number.format(hours)}</strong>
@@ -61,7 +61,7 @@ export function PathCard({ path, depth }: PathCardProps) {
               <span className={styles.owner}>
                 <Avatar
                   name={ownerName}
-                  size={30}
+                  size={24}
                   decorative
                   portrait={path.owner.portrait ?? undefined}
                   photoUrl={path.owner.photo_url}
@@ -75,8 +75,8 @@ export function PathCard({ path, depth }: PathCardProps) {
             ) : null}
           </div>
         ) : null}
-        {live ? <PathStops steps={path.steps} pathTitle={title} /> : null}
         <div className={styles.actions}>
+          {live ? <PathStops steps={path.steps} pathTitle={title} /> : null}
           {live ? (
             <ButtonLink to={roadmapPath(path.slug)}>
               {t("roadmaps:openMap")}

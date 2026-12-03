@@ -23,7 +23,7 @@ export function PathCardArt({ path }: { path: PathCardData }) {
   const lastIndex = trail.dots.length - 1;
   return (
     <div className={styles.art} style={{ background: "var(--illus-cover-neutral)" }}>
-      <svg viewBox="0 0 300 160" aria-hidden="true" className={dir === "ltr" ? styles.mirrored : styles.svg}>
+      <svg viewBox="0 0 300 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className={dir === "ltr" ? styles.mirrored : styles.svg}>
         <g className={styles.contours}>
           <path d="M-10 130 C 60 100 120 150 190 110 S 280 80 310 90" />
           <path d="M-10 150 C 70 120 130 170 200 130 S 290 100 310 110" />

@@ -1,6 +1,5 @@
-/* P02 stops toggle (link-like button) and wrapping chips. */
+/* P02 stops button (link-like) and the wrapping chips of its dialog. */
 .toggle {
-  align-self: flex-start;
   block-size: 36px;
   padding: 0;
   border: 0;
@@ -14,17 +13,16 @@
   cursor: pointer;
 }
 
+/* The steps in order inside the dialog; the list scrolls when it is long. */
 .list {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  max-block-size: 60dvb;
   margin: 0;
-  padding: 0;
+  padding: 4px;
+  overflow-block: auto;
   list-style: none;
-}
-
-.list[hidden] {
-  display: none;
 }
 
 .chip {
@@ -33,4 +31,5 @@
   border-radius: var(--radius-sm);
   background: var(--color-neutral-100);
   font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
 }
