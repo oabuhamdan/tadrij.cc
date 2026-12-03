@@ -1,4 +1,4 @@
-/** "Continue: <topic>": names the next topic (or the fork to choose at) and opens it in the panel; "finished" note when nothing is left up to the target. */
+/** "Continue: <topic>": names the next topic (its page at the level to read) or the fork to choose at (its panel); "finished" note when nothing is left up to the target. */
 import { useTranslation } from "react-i18next";
 import { Button, DEPTHS, type Depth } from "../../design-system";
 import { useLocalized } from "../../i18n/localized";

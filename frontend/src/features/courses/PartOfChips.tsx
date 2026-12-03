@@ -1,7 +1,7 @@
-/** "Part of:" chips, one per roadmap topic the course feeds, each linking to that roadmap's map. */
+/** "Part of:" chips, one per roadmap topic the course feeds, each linking to that topic's page. */
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { roadmapPath } from "../../app/shell";
+import { topicPath } from "../topic-page/topicPath";
 import { useLocalized } from "../../i18n/localized";
 import styles from "./PartOfChips.module.css";
 import type { CourseDetailData } from "./useCourse";
@@ -32,7 +32,7 @@ function PartChip({ part }: { part: PartData }) {
   return (
     <Link
       className={styles.chip}
-      to={`${roadmapPath(part.path.slug)}?topic=${encodeURIComponent(part.topic.slug)}`}
+      to={topicPath(part.path.slug, part.topic.slug)}
     >
       {`${path} › ${topic} · ${levels}`}
     </Link>

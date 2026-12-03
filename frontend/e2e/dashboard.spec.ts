@@ -13,6 +13,7 @@ const COPY = {
     session: "جلستك القادمة",
     add: "أضف مساراً",
     complete: "علّم هذا المستوى كمكتمل",
+    javascriptTitle: "أساسيات JavaScript",
     levelDone: "أكملت هذا المستوى",
     name: "طالب",
     emptyTitle: "اختر مسارك الأول",
@@ -32,6 +33,7 @@ const COPY = {
     session: "Your next session",
     add: "Add a path",
     complete: "Mark this level complete",
+    javascriptTitle: "JavaScript basics",
     levelDone: "You completed this level",
     name: "Student",
     emptyTitle: "Pick your first path",
@@ -110,20 +112,20 @@ test("the seeded student sees the greeting, selects a stop and continues to the 
   await expectNoSeriousA11yViolations(page);
 
   await page.getByRole("link", { name: copy.continue }).click();
-  await expect(page).toHaveURL(/\/my\/roadmap\?path=web-development&topic=javascript&level=practitioner/);
-  await expect(page.getByRole("complementary").first()).toBeVisible();
+  await expect(page).toHaveURL(/\/roadmaps\/web-development\/javascript\?level=practitioner$/);
+  await expect(page.getByRole("heading", { level: 1, name: copy.javascriptTitle })).toBeVisible();
 });
 
-test("completing a level in My roadmap raises the percent on the dashboard", async ({ page, lang }) => {
+test("completing a level on its page raises the percent on the dashboard", async ({ page, lang }) => {
   const copy = COPY[lang];
   await signUpLearner(page, copy.name);
   await page.goto("/dashboard");
   await expect(page.getByRole("heading", { name: copy.paths })).toBeVisible();
   const before = await webPercent(page);
-  await page.goto("/my/roadmap?topic=javascript&level=essentials");
+  await page.goto("/roadmaps/web-development/javascript?level=essentials");
   await page.getByRole("button", { name: copy.complete }).click();
   await expect(page.getByText(copy.levelDone)).toBeVisible();
-  await page.getByRole("navigation", { name: /^(لوحة الطالب|Student panel)$/ }).getByRole("link", { name: /^(نظرة عامة|Overview)$/ }).click();
+  await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByRole("heading", { name: copy.paths })).toBeVisible();
   await expect.poll(() => webPercent(page)).toBeGreaterThan(before);
@@ -193,7 +195,7 @@ test("the weekly goal is saved at once, survives a reload and grows when a level
   await expect(page.getByRole("status").filter({ hasText: copy.learned })).toHaveCount(1);
   const before = await learnedHours(page, lang);
 
-  await page.goto("/my/roadmap?topic=html&level=essentials");
+  await page.goto("/roadmaps/web-development/html?level=essentials");
   await page.getByRole("button", { name: copy.complete }).click();
   await expect(page.getByText(copy.levelDone)).toBeVisible();
   await page.goto("/dashboard");

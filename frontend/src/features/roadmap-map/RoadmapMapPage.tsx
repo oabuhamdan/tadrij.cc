@@ -21,9 +21,6 @@ import { MapLegend } from "./MapLegend";
 import { MapView } from "./MapView";
 import { NodeList } from "./NodeList";
 import { PathAbout } from "./PathAbout";
-import { CommunityBlock } from "../contributions/CommunityBlock";
-import { ContributeInline } from "../contributions/ContributeInline";
-import { useLanguage } from "../../i18n/useLanguage";
 import { PathHeader } from "./PathHeader";
 import styles from "./RoadmapMapPage.module.css";
 import { SignUpBanner } from "./SignUpBanner";
@@ -85,7 +82,6 @@ function PageBody({ query }: { query: ReturnType<typeof useRoadmapMap> }) {
 function LoadedMap({ path }: { path: PathMapData }) {
   const { t } = useTranslation();
   const { viewer } = useViewer();
-  const { lang } = useLanguage();
   const params = useMapParams();
   const phone = usePhone();
   const selectedNode = path.nodes.find((node) => node.slug === params.topic);
@@ -152,34 +148,10 @@ function LoadedMap({ path }: { path: PathMapData }) {
             <TopicPanel
               path={path}
               node={selectedNode}
-              tryOut={params.depth}
-              level={params.level}
+              depth={params.depth}
               onSelect={params.selectTopic}
-              onLevel={params.setLevel}
               onClose={params.closeTopic}
-            >
-              {({ depth }) =>
-                depth ? (
-                  <CommunityBlock
-                    pathSlug={path.slug}
-                    topicSlug={selectedNode.slug}
-                    depth={depth}
-                    action={
-                      viewer ? (
-                        <ContributeInline
-                          key={`${selectedNode.slug}-${depth}`}
-                          pathSlug={path.slug}
-                          topicSlug={selectedNode.slug}
-                          topicTitle={selectedNode.title[lang]}
-                          depth={depth}
-                          ownerName={path.owner.name[lang]}
-                        />
-                      ) : null
-                    }
-                  />
-                ) : null
-              }
-            </TopicPanel>
+            />
           ) : null}
         </div>
       )}

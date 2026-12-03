@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { roadmapPath } from "../../app/shell";
 import { useLanguage } from "../../i18n/useLanguage";
 import type { PathMapData } from "../roadmap-map/mapTypes";
-import { OwnerRow } from "../roadmap-map/TopicBody";
+import { OwnerRow } from "./OwnerRow";
 import styles from "./TopicPage.module.css";
 
 export function StepDetails({ path }: { path: PathMapData }) {

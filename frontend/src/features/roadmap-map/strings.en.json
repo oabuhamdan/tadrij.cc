@@ -82,7 +82,7 @@
     "comesAfter": "Comes after",
     "leadsTo": "Leads to",
     "firstTopic": "The first topic on the path",
-    "lockedNote": "Opens in order once you start the path. You can browse its content now.",
+    "openStep": "Open step",
     "levelLabel": "Level",
     "tabStatus": {
       "target": "Your target",

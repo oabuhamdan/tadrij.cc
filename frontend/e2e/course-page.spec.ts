@@ -70,7 +70,7 @@ test("a visitor sees the player poster, lesson, about text, chips, side card and
   await expect(page.getByRole("heading", { name: copy.about })).toBeVisible();
   await expect(page.getByRole("link", { name: copy.chip })).toHaveAttribute(
     "href",
-    inLanguage("/roadmaps/web-development?topic=javascript"),
+    inLanguage("/roadmaps/web-development/javascript"),
   );
   const trainer = page.getByRole("link", { name: new RegExp(copy.trainer) });
   await expect(trainer).toHaveAttribute("href", inLanguage("/trainers/layla-haddad"));

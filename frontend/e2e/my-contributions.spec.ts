@@ -116,7 +116,7 @@ test("a student sees every status with its note and filters by tab", async ({ pa
   await expect(git.getByText(copy.owner)).toBeVisible();
   await expect(git.getByRole("link", { name: copy.seeTopic })).toHaveAttribute(
     "href",
-    inLanguage("/roadmaps/web-development?topic=git&level=essentials"),
+    inLanguage("/roadmaps/web-development/git?level=essentials"),
   );
   await expect(git.getByText(/18/)).toBeVisible();
   await expect(row(page, copy.hooks).getByRole("button", { name: copy.resend })).toBeVisible();

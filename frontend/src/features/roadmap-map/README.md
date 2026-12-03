@@ -11,14 +11,14 @@ The visitor's map of one live path (screen P03; phone M02). Feature `path-map`: 
 - Strings: namespace `roadmap-map` (EN and AR).
 - Journeys: `frontend/e2e/roadmap-map.spec.ts`; pure logic in the `*.test.ts` files.
 
-## Topic panel (feature `topic-panel`)
+## Topic panel (feature `topic-panel`, a summary since item 24)
 
-- Selecting a node writes `?topic=<slug>` (push, so Back closes); `?level=<depth>` is the open level tab (replace). `closeTopic` clears both.
+- Selecting a node writes `?topic=<slug>` (push, so Back closes); `closeTopic` clears it. Old `?topic=` links still open the panel. `?level=` on a map address is ignored: the level is read on the topic page.
 - `TopicPanel` loads `GET /api/paths/{slug}/topics/{topic_slug}` (`useTopicDetail`). Title and state chip come from the map node so it opens at once; the body is a skeleton, an error with retry, or `TopicBody`. A topic slug not on the map, or a 404 `topic_not_found`, shows `TopicMissing` and no panel.
 - Width 768 px and up: an `aside` beside the map (Escape or Close, focus returns to the node's `data-node` button). Under 768 px (`usePhone`): the shared `Modal` with `size="sheet"` (dialog, focus trap, "Back to the map" first).
-- `TopicBody`: description, "Comes after"/"Leads to" buttons, locked note (a visitor sees every topic but the first as locked; still browsable), then the fork (`ForkPanel`: branches = `leads_to`), the milestone (description only) or the levels (`LevelTabs`, `LevelView`, `ResourceCard`), the visitor sign-up prompt (hidden when signed in) and the owner row. `children` of `TopicPanel` is a render function called with `{ depth }` (the open level, null for fork or milestone): the extension area for item 13 ("From the community").
-- Level choice (`levelChoice.ts`): `?level=` wins, else the try-out depth cut back to the levels written; depths not written are "Coming soon" tabs with a dashed note.
-- Resource links pass `safeHttpsUrl` and open with `target="_blank" rel="noopener noreferrer"`; a resource without a valid url draws no link; a project's action only expands its details.
+- `TopicBody` for a topic shows only the level's one-line goal, "≈ N h" and "Open step" (a link to `/roadmaps/<path>/<topic>?level=<depth>`, built by `topic-page/topicPath.ts`). The level is the prop `depth` (the visitor's `?depth=` try-out, the student's saved target), cut back to the deepest written level; when the page's depth is not written the line says more depth is coming soon and "Open step" opens the deepest written level. The panel has no level or depth switch; depth is chosen only at the top of the page.
+- A fork keeps `ForkPanel` (branches = `leads_to`, the student's saved choice) and a milestone its description; both keep the "Comes after"/"Leads to" buttons, which select nodes.
+- Resource links pass `safeHttpsUrl` and open with `target="_blank" rel="noopener noreferrer"` (on the topic page, through `LevelView` and `ResourceCard`, which stay here).
 
 ## Zoom and pan (feature `map-viewport`)
 - `viewport.ts` (pure, Vitest): `{scale, x, y}`; `zoomAround` (0.6 to 1.6, keeps the cursor point fixed), `fit`, `fitWidth`, `centerOn`, `coverView`, `clampPan`, `panIntoView`. `useViewport` turns pointer, wheel and key events into those calls; `touch-action: none` on the box.
@@ -27,4 +27,4 @@ The visitor's map of one live path (screen P03; phone M02). Feature `path-map`: 
 - Phone (`usePhone`): `positionsOf(nodes, true)` computes a 400 px vertical zigzag, fit to width; the path header's depth switch moves into `DepthChip` (popover); the hint sits at the bottom so it never covers the "Start here" flag; floating "Start with <first topic>" button.
 
 ## Topic page (item 24)
-The levels, resources, checklist and community of a topic are also read on the topic page (`topic-page` feature), which reuses `LevelTabs`, `LevelView`, `ResourceCard`, `VisitorPrompt` and `OwnerRow` (exported from `TopicBody.tsx`).
+The levels, resources, checklist and community of a topic are also read on the topic page (`topic-page` feature), which reuses `LevelTabs`, `LevelView`, `ResourceCard` and `levelChoice.ts` from here.

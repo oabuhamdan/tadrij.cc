@@ -5,7 +5,7 @@ import { Link } from "react-router";
 import { Avatar, Button, DEPTHS, Thumb } from "../../design-system";
 import { useNow } from "../../clock";
 import { useLanguage } from "../../i18n/useLanguage";
-import { roadmapPath } from "../../app/shell";
+import { topicPath } from "../topic-page/topicPath";
 import { safeHttpsUrl } from "../roadmap-map/safeUrl";
 import { EditResendForm } from "./EditResendForm";
 import styles from "./MyContributionRow.module.css";
@@ -32,7 +32,7 @@ export function MyContributionRow({ contribution, ownerName }: MyContributionRow
   const when = age ? t(`my.when.${stamp.verb}`, { age }) : t(`my.when.${stamp.verb}Now`);
   const note = hasDefaultNote(contribution.status, contribution.note) ? t("my.duplicateNote") : contribution.note;
   const href = safeHttpsUrl(contribution.url);
-  const topicHref = `${roadmapPath(contribution.path.slug)}?topic=${contribution.topic.slug}&level=${depthName}`;
+  const topicHref = topicPath(contribution.path.slug, contribution.topic.slug, depthName);
 
   return (
     <li className={styles.row}>

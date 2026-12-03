@@ -1,4 +1,4 @@
-/** What a student's page adds to the topic panel (my-roadmap, ticket 04): optional, a visitor's panel passes none. */
+/** What a student adds to a topic: the fork panel's saved choice, and the topic page's locked note, level actions and checklist status (my-roadmap); a visitor passes none. */
 import type { ReactNode } from "react";
 import type { Depth } from "../../design-system";
 import type { LevelData } from "./mapTypes";

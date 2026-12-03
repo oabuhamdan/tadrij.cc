@@ -1,4 +1,4 @@
-/** Builds what the topic panel adds for a student once the topic's detail is known (design `n_unlock`: locked note, fork choice, level actions, checklist status). */
+/** Builds what a student adds once the topic's detail is known (design `n_unlock`): the fork panel's saved choice, and the topic page's locked note, level actions and checklist status. */
 import { createElement } from "react";
 import type { TFunction } from "i18next";
 import type { useLanguage } from "../../i18n/useLanguage";

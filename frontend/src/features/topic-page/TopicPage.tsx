@@ -37,17 +37,26 @@ export function TopicPage() {
   const detail = useTopicDetail(slug, topic);
   const progress = useProgress(slug, isStudent);
   const node = map.data?.nodes.find((item) => item.slug === topic);
-  const title = map.data && node ? `${node.title[lang]} · ${map.data.title[lang]}` : undefined;
+  const title =
+    map.data && node
+      ? `${node.title[lang]} · ${map.data.title[lang]}`
+      : undefined;
   usePageTitle(title);
+  // Enrolled students go back to their own map; a visitor, or a student not on this path, to the public one.
+  const mapAddress = progress.data
+    ? `/my/roadmap?path=${encodeURIComponent(slug)}`
+    : roadmapPath(slug);
 
   return (
     <SiteLayout
       active="roadmaps"
-      back={{ to: roadmapPath(slug), label: t("topic-page:backLabel") }}
+      back={{ to: mapAddress, label: t("topic-page:backLabel") }}
       crumb={node?.title[lang]}
     >
       <div className={styles.page}>
-        {map.isPending || detail.isPending || (isStudent && progress.isPending) ? (
+        {map.isPending ||
+        detail.isPending ||
+        (isStudent && progress.isPending) ? (
           <LoadingState label={t("topic-page:loading")} />
         ) : isPathNotFound(map.error) || isPathNotFound(detail.error) ? (
           <EmptyState
@@ -76,7 +85,10 @@ export function TopicPage() {
         ) : !node ? (
           <MissingTopic slug={slug} />
         ) : detail.data.kind !== "topic" ? (
-          <Navigate to={`${roadmapPath(slug)}?topic=${encodeURIComponent(topic)}`} replace />
+          <Navigate
+            to={`${roadmapPath(slug)}?topic=${encodeURIComponent(topic)}`}
+            replace
+          />
         ) : (
           <LoadedTopic
             path={map.data}

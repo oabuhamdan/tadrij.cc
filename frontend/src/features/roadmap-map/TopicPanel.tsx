@@ -1,10 +1,11 @@
 /**
  * The selected topic: an aside beside the map on desktop, a modal bottom sheet on a phone
- * (design `RoadmapMap` aside, M03). Loads the topic's detail; title and state come from the
+ * (design `RoadmapMap` aside, M03), a summary since item 24 (ADR 0014): state, title, the level's
+ * goal and hours, "Open step". Loads the topic's detail; title and state come from the
  * map's node so the panel opens at once, the body shows a skeleton, an error with retry, or
  * the content. Escape and the close button close the aside and give focus back to the node.
  */
-import { useEffect, type ReactNode } from "react";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
@@ -18,24 +19,21 @@ import type { MapNodeData, PathMapData, TopicDetailData } from "./mapTypes";
 import type { StudentExtras } from "./studentExtras";
 import { stateWord, visitorState, type NodeState } from "./nodeState";
 import styles from "./TopicPanel.module.css";
-import { TopicBody, type TopicContext } from "./TopicBody";
+import { TopicBody } from "./TopicBody";
 import { isTopicNotFound, useTopicDetail } from "./useTopicDetail";
 import { usePhone } from "./usePhone";
 
 interface TopicPanelProps {
   path: PathMapData;
   node: MapNodeData;
-  tryOut: Depth;
-  level: Depth | null;
+  /** The path page's depth; the panel follows it and has no depth switch of its own. */
+  depth: Depth;
   onSelect: (slug: string) => void;
-  onLevel: (depth: Depth) => void;
   onClose: () => void;
   /** A student's state of this node; leave out for a visitor's. */
   state?: NodeState;
-  /** Builds what a student's page adds once the topic's detail is loaded; leave out for a visitor. */
+  /** Builds what a student's page adds once the topic's detail is loaded (a fork's saved choice); leave out for a visitor. */
   student?: (detail: TopicDetailData) => StudentExtras;
-  /** The extension area after the owner row (item 13 puts "From the community" here), told the open level. */
-  children?: (context: TopicContext) => ReactNode;
 }
 
 /** Shown in place of the panel when the topic named in the address is not on this path. */
@@ -119,16 +117,11 @@ export function TopicPanel(props: TopicPanelProps) {
     <TopicBody
       path={path}
       node={node}
-      state={props.state}
       detail={query.data}
-      tryOut={props.tryOut}
-      level={props.level}
+      depth={props.depth}
       onSelect={props.onSelect}
-      onLevel={props.onLevel}
       student={props.student?.(query.data)}
-    >
-      {props.children}
-    </TopicBody>
+    />
   );
 
   if (phone) {

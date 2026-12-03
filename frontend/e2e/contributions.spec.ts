@@ -34,7 +34,7 @@ const COPY = {
   },
 } as const;
 
-const TOPIC = "/roadmaps/web-development?topic=javascript";
+const TOPIC = "/roadmaps/web-development/javascript";
 
 function block(page: Page, lang: Language) {
   return page.getByRole("region", { name: COPY[lang].block });
@@ -45,7 +45,7 @@ test("a visitor sees accepted contributions, switches level and is sent to sign 
   lang,
 }) => {
   const copy = COPY[lang];
-  await page.goto(`${TOPIC}&level=practitioner`);
+  await page.goto(`${TOPIC}?level=practitioner`);
   const community = block(page, lang);
   const link = community.getByRole("link", { name: copy.article });
   await expect(link).toBeVisible();
@@ -90,7 +90,7 @@ test("a student marks a contribution useful and undoes it; their own is disabled
     .click();
   await expect(page).toHaveURL(inLanguage("/dashboard"));
 
-  await page.goto(`${TOPIC}&level=practitioner`);
+  await page.goto(`${TOPIC}?level=practitioner`);
   const community = block(page, lang);
   const vote = community
     .getByRole("button", { name: new RegExp(copy.useful) })
@@ -108,7 +108,7 @@ test("a student marks a contribution useful and undoes it; their own is disabled
   await expect(again).toHaveAttribute("aria-pressed", "false");
   await expect(again).toHaveText(before);
 
-  await page.goto("/roadmaps/web-development?topic=git&level=essentials");
+  await page.goto("/roadmaps/web-development/git?level=essentials");
   const own = block(page, lang)
     .getByRole("listitem")
     .filter({ hasText: copy.ownGit });
@@ -118,7 +118,7 @@ test("a student marks a contribution useful and undoes it; their own is disabled
 });
 
 test("an empty level invites the first suggestion", async ({ page, lang }) => {
-  await page.goto("/roadmaps/web-development?topic=git&level=mastery");
+  await page.goto("/roadmaps/web-development/javascript?level=mastery");
   await expect(block(page, lang).getByText(COPY[lang].empty)).toBeVisible();
 });
 
@@ -144,7 +144,7 @@ test.describe("a failed vote", () => {
         json: { code: "server_error", message: "Failed", fields: {} },
       }),
     );
-    await page.goto(`${TOPIC}&level=practitioner`);
+    await page.goto(`${TOPIC}?level=practitioner`);
     const vote = block(page, lang)
       .getByRole("button", { name: new RegExp(copy.useful) })
       .last();
@@ -211,7 +211,7 @@ test.describe("sending a suggestion", () => {
   }) => {
     const form = FORM[lang];
     await signInAsNour(page, lang);
-    await page.goto(`${TOPIC}&level=essentials`);
+    await page.goto(`${TOPIC}?level=essentials`);
     const community = block(page, lang);
 
     const open = community.getByRole("button", { name: form.open });
@@ -247,7 +247,7 @@ test.describe("sending a suggestion", () => {
     );
     await expect(community.getByText("Guide to the basics")).toHaveCount(0);
 
-    await page.goto(`${TOPIC}&level=essentials`);
+    await page.goto(`${TOPIC}?level=essentials`);
     await community.getByRole("button", { name: form.open }).click();
     await community.getByLabel(form.title).fill("Guide to the basics");
     await community.getByLabel(form.url).fill(link);

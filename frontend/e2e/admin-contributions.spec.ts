@@ -297,7 +297,7 @@ for (const [who, email] of [
 test.describe("report link failures", () => {
   test.use({ expectedConsoleErrors: [/status of (409|429)/] });
 
-  test("a student reports a contribution from the topic panel; own and visitor have no link", async ({
+  test("a student reports a contribution from the topic page; own and visitor have no link", async ({
     page,
     lang,
   }: {
@@ -306,7 +306,7 @@ test.describe("report link failures", () => {
   }) => {
     const copy = COPY[lang];
     const topic =
-      "/roadmaps/web-development?topic=javascript&level=practitioner";
+      "/roadmaps/web-development/javascript?level=practitioner";
     await page.goto(topic);
     await expect(
       page.getByRole("link", { name: copy.report(KEPT_TITLE) }),

@@ -20,6 +20,13 @@ const COPY = {
     practitioner: /التمكّن/,
     mastery: /الإتقان/,
     soon: "عمق أكبر قريباً",
+    resourceDetails: "التفاصيل",
+    doneWhen: "تعرف أنك أنهيته عندما:",
+    watch: "شاهد",
+    brief: "اقرأ المطلوب",
+    video: "JavaScript في ساعتين",
+    target: "هدفك",
+    owner: "المدرّب ومالك المسار",
     next: "ArrowLeft",
     community: "من المجتمع",
     article: "شرح مبسّط لـ async/await بالعربية",
@@ -36,6 +43,7 @@ const COPY = {
     sent: "أُرسل اقتراحك للمراجعة",
     complete: "علّم هذا المستوى كمكتمل",
     undo: "تراجع",
+    notDone: "لم يكتمل",
     levelDone: "أكملت هذا المستوى",
     wellDone: "أحسنت!",
     deeper: /^تعمّق أكثر/,
@@ -56,6 +64,13 @@ const COPY = {
     practitioner: /Practitioner/,
     mastery: /Mastery/,
     soon: "More depth is coming soon",
+    resourceDetails: "Details",
+    doneWhen: "You know you are done when:",
+    watch: "Watch",
+    brief: "Read the brief",
+    video: "JavaScript in two hours",
+    target: "Your target",
+    owner: "Trainer and path owner",
     next: "ArrowRight",
     community: "From the community",
     article: "شرح مبسّط لـ async/await بالعربية",
@@ -72,6 +87,7 @@ const COPY = {
     sent: "Your suggestion was sent for review",
     complete: "Mark this level complete",
     undo: "Undo",
+    notDone: "Not done",
     levelDone: "You completed this level",
     wellDone: "Well done!",
     deeper: /^Go deeper/,
@@ -155,6 +171,37 @@ test("a visitor reads the levels, the community per level and sees the sign-up l
   await expect(tabs.getByRole("tab", { selected: true })).toBeFocused();
 });
 
+test("a visitor opens a resource's details, its source link and the owner, at the depth they tried", async ({
+  page,
+  lang,
+}) => {
+  const copy = COPY[lang];
+  await page.goto(`${JS}?depth=mastery`);
+  const tabs = page.getByRole("tablist", { name: copy.levels });
+  await expect(tabs.getByRole("tab", { selected: true })).toContainText(copy.mastery);
+  await expect(tabs.getByRole("tab", { selected: true })).toContainText(copy.target);
+  await expect(
+    page.getByRole("complementary", { name: copy.details }).getByText(copy.owner),
+  ).toBeVisible();
+
+  await tabs.getByRole("tab", { name: copy.essentials }).click();
+  await expect(page.getByText(copy.video)).toBeVisible();
+  const toggle = page.getByRole("button", { name: copy.resourceDetails }).first();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByText(copy.doneWhen).first()).toBeVisible();
+  const watch = page.getByRole("link", { name: new RegExp(copy.watch) });
+  await expect(watch).toHaveAttribute("target", "_blank");
+  await expect(watch).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(watch).toHaveAttribute("href", /^https:\/\//);
+  await page.getByRole("button", { name: copy.brief }).click();
+  await expect(
+    page.getByRole("button", { name: copy.resourceDetails }).nth(1),
+  ).toHaveAttribute("aria-expanded", "true");
+  await expectNoSeriousA11yViolations(page);
+});
+
 test("the level defaults to ?depth= cut back to the deepest written level", async ({ page, lang }) => {
   const copy = COPY[lang];
   await page.goto("/roadmaps/web-development/git?depth=mastery");
@@ -200,6 +247,10 @@ test("a student completes a level, undoes it and goes deeper without changing th
   const copy = COPY[lang];
   await signUpFresh(page, lang);
   await page.goto("/roadmaps/web-development/html?level=essentials");
+  await expect(page.getByRole("link", { name: copy.backToMap }).first()).toHaveAttribute(
+    "href",
+    /\/my\/roadmap\?path=web-development$/,
+  );
   await page.getByRole("button", { name: copy.complete }).click();
   await expect(page.getByText(copy.levelDone)).toBeVisible();
   await expect(page.getByText(copy.wellDone)).toBeVisible();
@@ -222,6 +273,7 @@ test("a student completes a level, undoes it and goes deeper without changing th
   await page.goto("/roadmaps/web-development/git?level=essentials");
   await expect(page.getByText(copy.lockedNote)).toBeVisible();
   await expect(page.getByRole("button", { name: copy.complete })).toHaveCount(0);
+  await expect(page.getByText(copy.notDone).first()).toBeVisible();
 });
 
 test.describe("unknown addresses", () => {

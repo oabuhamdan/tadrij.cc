@@ -1,7 +1,13 @@
 /** Journeys of the visitor's path map (roadmap-map feature path-map, screen P03) in Arabic and English. */
 import { randomUUID } from "node:crypto";
 import type { Locator, Page } from "@playwright/test";
-import { expect, expectNoSeriousA11yViolations, addressPrefix, test } from "./fixtures";
+import {
+  expect,
+  expectNoSeriousA11yViolations,
+  addressPrefix,
+  inLanguage,
+  test,
+} from "./fixtures";
 
 const COPY = {
   ar: {
@@ -303,6 +309,10 @@ const PANEL = {
     missing: "لم نجد هذا الموضوع",
     next: "ArrowLeft",
     community: "من المجتمع",
+    lockedChip: "مقفل",
+    hours: /≈ \d+ ساعة/,
+    openStep: "افتح الخطوة",
+    essentialsRadio: "الأساسيات",
   },
   en: {
     aside: "Topic details",
@@ -337,10 +347,31 @@ const PANEL = {
     missing: "We could not find that topic",
     next: "ArrowRight",
     community: "From the community",
+    lockedChip: "Locked",
+    hours: /≈ \d+ h/,
+    openStep: "Open step",
+    essentialsRadio: "Essentials",
   },
 } as const;
 
-test("a topic opens beside the map with its levels, resources and checklist, and closes with Escape", async ({
+/** The one-line goal the API holds for a topic's level, in the page's language. */
+async function levelGoal(
+  page: Page,
+  topic: string,
+  depth: string,
+  lang: "ar" | "en",
+): Promise<string> {
+  const response = await page.request.get(
+    `/api/paths/web-development/topics/${topic}`,
+  );
+  const detail = (await response.json()) as {
+    levels: { depth: string; summary: { ar: string; en: string } }[];
+  };
+  const level = detail.levels.find((item) => item.depth === depth);
+  return level?.summary[lang] ?? "";
+}
+
+test("a topic opens beside the map as a summary with Open step and closes with Escape", async ({
   page,
   lang,
 }) => {
@@ -353,37 +384,23 @@ test("a topic opens beside the map with its levels, resources and checklist, and
   await expect(
     aside.getByRole("heading", { level: 2, name: copy.js }),
   ).toBeVisible();
-  await expect(aside.getByText(copy.locked)).toBeVisible();
-  await expect(aside.getByText(copy.owner)).toBeVisible();
-  await expect(aside.getByText(copy.community)).toBeVisible();
+  await expect(aside.getByText(copy.lockedChip, { exact: true })).toBeVisible();
   await expect(
-    aside.getByRole("link", { name: copy.visitorCta }),
-  ).toHaveAttribute("href", new RegExp(`^${addressPrefix()}\\/sign-up\\?path=web-development.*&next=`));
-
-  const tabs = aside.getByRole("tablist", { name: copy.levels });
-  await expect(tabs.getByRole("tab", { selected: true })).toContainText(
-    copy.mastery,
+    aside.getByText(await levelGoal(page, "javascript", "mastery", lang)),
+  ).toBeVisible();
+  await expect(aside.getByText(copy.hours)).toBeVisible();
+  await expect(aside.getByRole("link", { name: copy.openStep })).toHaveAttribute(
+    "href",
+    inLanguage("/roadmaps/web-development/javascript?level=mastery"),
   );
-  await expect(tabs.getByRole("tab", { selected: true })).toContainText(
-    copy.target,
-  );
-  await tabs.getByRole("tab", { name: new RegExp(copy.essentials) }).click();
-  await expect(page).toHaveURL(/level=essentials/);
-  await expect(aside.getByText(copy.video)).toBeVisible();
-
-  const toggle = aside.getByRole("button", { name: copy.details }).first();
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  await expect(aside.getByText(copy.done).first()).toBeVisible();
-  const watch = aside.getByRole("link", { name: new RegExp(copy.watch) });
-  await expect(watch).toHaveAttribute("target", "_blank");
-  await expect(watch).toHaveAttribute("rel", "noopener noreferrer");
-  await expect(watch).toHaveAttribute("href", /^https:\/\//);
-  await aside.getByRole("button", { name: copy.brief }).click();
-  await expect(
-    aside.getByRole("button", { name: copy.details }).nth(1),
-  ).toHaveAttribute("aria-expanded", "true");
+  // The summary has no depth switch, description, resources, community, owner or sign-up prompt.
+  await expect(aside.getByRole("tablist")).toHaveCount(0);
+  await expect(aside.getByText(copy.owner)).toHaveCount(0);
+  await expect(aside.getByText(copy.community)).toHaveCount(0);
+  await expect(aside.getByText(copy.video)).toHaveCount(0);
+  await expect(aside.getByText(copy.comesAfter)).toHaveCount(0);
+  await expect(aside.getByText(copy.locked)).toHaveCount(0);
+  await expect(aside.getByRole("link", { name: copy.visitorCta })).toHaveCount(0);
   await expectNoSeriousA11yViolations(page);
 
   await page.keyboard.press("Escape");
@@ -392,29 +409,40 @@ test("a topic opens beside the map with its levels, resources and checklist, and
   await expect(page.getByRole("button", { name: copy.jsNode })).toBeFocused();
 });
 
-test("level tabs follow the reading direction, a deep link opens the panel and a topic with fewer levels says so", async ({
+test("the panel follows the depth at the top of the page and says when that depth is not written", async ({
   page,
   lang,
 }) => {
   const copy = PANEL[lang];
-  await page.goto("/roadmaps/web-development?topic=git&level=mastery");
+  await page.goto("/roadmaps/web-development?topic=git&depth=mastery");
   const aside = page.getByRole("complementary", { name: copy.aside });
-  await expect(aside).toBeVisible();
   await expect(aside.getByText(copy.soonTitle)).toBeVisible();
-  await expect(aside.getByText(copy.comesAfter)).toBeVisible();
+  await expect(aside.getByRole("link", { name: copy.openStep })).toHaveAttribute(
+    "href",
+    inLanguage("/roadmaps/web-development/git?level=essentials"),
+  );
 
-  await page.goto("/roadmaps/web-development?topic=html");
-  const tabs = page.getByRole("tablist", { name: copy.levels });
-  await tabs.getByRole("tab", { selected: true }).focus();
-  await page.keyboard.press(copy.next);
-  await expect(page).toHaveURL(/level=practitioner/);
-  await expect(tabs.getByRole("tab", { selected: true })).toBeFocused();
+  // A stale `?level=` on a map address is ignored; the page's depth decides.
+  await page.goto("/roadmaps/web-development?topic=javascript&level=essentials&depth=practitioner");
+  await expect(aside.getByRole("link", { name: copy.openStep })).toHaveAttribute(
+    "href",
+    inLanguage("/roadmaps/web-development/javascript?level=practitioner"),
+  );
+  await expect(
+    aside.getByText(await levelGoal(page, "javascript", "practitioner", lang)),
+  ).toBeVisible();
 
-  await page.goto("/roadmaps/web-development?topic=html");
-  await page
-    .getByRole("complementary", { name: copy.aside })
-    .getByRole("button", { name: copy.close })
-    .click();
+  // Changing the depth at the top updates the open panel at once.
+  await page.getByRole("radio", { name: copy.essentialsRadio }).click();
+  await expect(aside.getByRole("link", { name: copy.openStep })).toHaveAttribute(
+    "href",
+    inLanguage("/roadmaps/web-development/javascript?level=essentials"),
+  );
+  await expect(
+    aside.getByText(await levelGoal(page, "javascript", "essentials", lang)),
+  ).toBeVisible();
+
+  await aside.getByRole("button", { name: copy.close }).click();
   await expect(page.getByRole("complementary")).toHaveCount(0);
 });
 
@@ -478,7 +506,7 @@ test.describe("a topic that fails to load", () => {
         name: lang === "ar" ? "أعد المحاولة" : "Try again",
       })
       .click();
-    await expect(aside.getByRole("tablist")).toBeVisible();
+    await expect(aside.getByRole("link", { name: copy.openStep })).toBeVisible();
   });
 });
 
@@ -493,7 +521,8 @@ test("on a phone the topic is a bottom sheet with a trapped focus that Escape an
   const sheet = page.getByRole("dialog", { name: copy.htmlTitle });
   await expect(sheet).toBeVisible();
   await expect(sheet.getByRole("button", { name: copy.back })).toBeFocused();
-  await expect(sheet.getByRole("tablist", { name: copy.levels })).toBeVisible();
+  await expect(sheet.getByRole("link", { name: copy.openStep })).toBeVisible();
+  await expect(sheet.getByRole("tablist")).toHaveCount(0);
   await expectNoHorizontalScroll(page);
   await expectNoSeriousA11yViolations(page);
   for (let index = 0; index < 40; index += 1) {

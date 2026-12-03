@@ -12,7 +12,7 @@ The public Courses catalogue (screen P04): one card per published course, filter
 
 - `CoursePage` loads `GET /api/courses/{slug}` through `useCourse`; unknown slug shows a not-found state, a failure an error with retry. Selected lesson is `?lesson=<position>` (`selectedPosition`: invalid means 1), changed with a replace-navigation.
 - `CoursePlayer` is a click-to-load facade: no request to the video host before the play button; then one sandboxed, lazy iframe whose `src` is an https URL from the API. A lesson without a valid `video_url` shows "not available yet". Remounted per lesson, so a new lesson starts at the poster.
-- `LessonList` (`ol` of buttons, `aria-current`), `PartOfChips` (links to `/roadmaps/<path>?topic=<topic>`), `TrainerLine` (links to `/trainers/<slug>`), `SideCard` (visitor sees "Track this course" linking to `/sign-in?next=<course path>`; signed-in tracking is feature 3).
+- `LessonList` (`ol` of buttons, `aria-current`), `PartOfChips` (links to the topic page `/roadmaps/<path>/<topic>`), `TrainerLine` (links to `/trainers/<slug>`), `SideCard` (visitor sees "Track this course" linking to `/sign-in?next=<course path>`; signed-in tracking is feature 3).
 - Strings: `courses:course.*`. Journeys: `frontend/e2e/course-page.spec.ts`.
 
 ## Tracking (P05 side card, feature 3)

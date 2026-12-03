@@ -4,6 +4,7 @@
  * the student's node states and rings. States: skeleton, error with retry, empty ("no live path").
  */
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
 import { useLanguage } from "../../i18n/useLanguage";
 import {
   PanelLayout,
@@ -19,6 +20,7 @@ import {
   LoadingState,
 } from "../../design-system";
 import { useLocalized } from "../../i18n/localized";
+import { topicPath } from "../topic-page/topicPath";
 import { ShareProgressPanel } from "../progress-card/ShareProgressPanel";
 import { DepthTryOut } from "../roadmap-map/DepthTryOut";
 import type { PathMapData } from "../roadmap-map/mapTypes";
@@ -111,6 +113,7 @@ function LoadedRoadmap({
   const { t } = useTranslation();
   const { lang } = useLanguage();
   const params = useMapParams();
+  const navigate = useNavigate();
   const phone = usePhone();
   const saveTarget = useSaveTarget(path.slug);
   const unlocking = useUnlocking(path.slug, path.nodes);
@@ -141,7 +144,7 @@ function LoadedRoadmap({
             nodes={path.nodes}
             target={progress.effective_target}
             onOpen={(slug, depth) => {
-              if (depth) params.openLevel(slug, depth);
+              if (depth) void navigate(topicPath(path.slug, slug, depth));
               else params.selectTopic(slug);
             }}
             onRaiseTarget={(depth) => {
@@ -193,10 +196,8 @@ function LoadedRoadmap({
               path={path}
               node={selectedNode}
               state={states.get(selectedNode.slug)}
-              tryOut={progress.effective_target}
-              level={params.level}
+              depth={progress.effective_target}
               onSelect={params.selectTopic}
-              onLevel={params.setLevel}
               onClose={params.closeTopic}
               student={(detail) =>
                 studentPanel(
@@ -207,7 +208,7 @@ function LoadedRoadmap({
                     t,
                     lang,
                     onChosen: (slug) => {
-                      params.openLevel(slug, "essentials");
+                      params.selectTopic(slug);
                     },
                   },
                   detail,

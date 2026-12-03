@@ -40,6 +40,8 @@ const COPY = {
     forkLocked: /يُفتح الاختيار بعد إكمال/,
     forkOpen: "يمكنك تجربة الفرع الآخر لاحقاً دون أن تفقد تقدّمك.",
     notDone: "لم يكتمل",
+    openStep: "افتح الخطوة",
+    javascript: "أساسيات JavaScript",
     backend: /Node\.js/,
     frontend: /React/,
   },
@@ -73,6 +75,8 @@ const COPY = {
     forkLocked: /The choice opens after you finish/,
     forkOpen: "You can try the other branch later without losing progress.",
     notDone: "Not done",
+    openStep: "Open step",
+    javascript: "JavaScript basics",
     backend: /Node\.js/,
     frontend: /React/,
   },
@@ -190,7 +194,7 @@ test("the seeded student sees the panel, progress, filled and available nodes an
   await expectNoSeriousA11yViolations(page);
 });
 
-test("Continue opens the next topic's level in the panel", async ({
+test("Continue opens the next topic's page at its level", async ({
   page,
   lang,
 }) => {
@@ -199,11 +203,11 @@ test("Continue opens the next topic's level in the panel", async ({
   await page
     .getByRole("button", { name: new RegExp(`^${COPY[lang].continuePrefix}`) })
     .click();
-  await expect(page).toHaveURL(/topic=javascript&level=practitioner/);
+  await expect(page).toHaveURL(
+    new RegExp(`${inLanguage("/roadmaps/web-development/javascript")}\\?level=practitioner$`),
+  );
   await expect(
-    page.getByRole("complementary", {
-      name: /^(تفاصيل الموضوع|Topic details)$/,
-    }),
+    page.getByRole("heading", { level: 1, name: COPY[lang].javascript }),
   ).toBeVisible();
 });
 
@@ -295,27 +299,23 @@ async function nodeState(page: Page, slug: string): Promise<string> {
   return (await page.locator(`[data-node="${slug}"]`).textContent()) ?? "";
 }
 
-test("complete a level, see the toast, undo from the toast", async ({
+const JAVASCRIPT_PAGE = "/roadmaps/web-development/javascript?level=essentials";
+
+test("complete a level on its page, undo from the toast, and the map shows it", async ({
   page,
   lang,
 }) => {
   const copy = COPY[lang];
   await signUpWithHtmlDone(page, lang);
-  await page.goto("/my/roadmap?topic=javascript&level=essentials");
+  await page.goto("/my/roadmap");
   await expect(page.locator('[data-node="git"]')).toContainText(copy.locked);
   const before = await serverPercent(page);
 
+  await page.goto(JAVASCRIPT_PAGE);
   const button = page.getByRole("button", { name: copy.complete });
   await button.dblclick();
   await expect(page.getByText(copy.levelDone)).toBeVisible();
   await expect(page.getByText(copy.wellDone)).toBeVisible();
-  await expect(page.locator('[data-node="javascript"]')).toContainText(
-    copy.done,
-  );
-  await expect(page.locator('[data-node="git"]')).toContainText(copy.available);
-  await expect(
-    page.getByRole("progressbar", { name: copy.progress }),
-  ).toHaveAttribute("aria-valuenow", String(await serverPercent(page)));
   expect(await serverPercent(page)).toBeGreaterThan(before);
   await expectNoSeriousA11yViolations(page);
 
@@ -323,28 +323,45 @@ test("complete a level, see the toast, undo from the toast", async ({
     .getByRole("status")
     .getByRole("button", { name: copy.undo })
     .click();
-  await expect(page.locator('[data-node="git"]')).toContainText(copy.locked);
   await expect(page.getByRole("button", { name: copy.complete })).toBeVisible();
+  expect(await serverPercent(page)).toBe(before);
+
+  await page.getByRole("button", { name: copy.complete }).click();
+  await expect(page.getByText(copy.levelDone)).toBeVisible();
+  await page.goto("/my/roadmap");
+  await expect(page.locator('[data-node="javascript"]')).toContainText(
+    copy.done,
+  );
+  await expect(page.locator('[data-node="git"]')).toContainText(copy.available);
+  await expect(
+    page.getByRole("progressbar", { name: copy.progress }),
+  ).toHaveAttribute("aria-valuenow", String(await serverPercent(page)));
 });
 
-test("a completed level offers Undo and Go deeper; a locked topic only a note", async ({
+test("a student's panel is the summary with the state and Open step, and nothing to complete", async ({
   page,
   lang,
 }) => {
   const copy = COPY[lang];
   await signUpWithHtmlDone(page, lang);
-  await page.goto("/my/roadmap?topic=html&level=essentials");
-  await expect(page.getByText(copy.levelDone)).toBeVisible();
-  await page.getByRole("button", { name: copy.deeper }).click();
-  await expect(page).toHaveURL(/level=practitioner/);
-  await expect(page.getByRole("button", { name: copy.complete })).toBeVisible();
-
-  await page.goto("/my/roadmap?topic=git&level=essentials");
-  await expect(page.getByText(copy.lockedNote)).toBeVisible();
-  await expect(page.getByRole("button", { name: copy.complete })).toHaveCount(
-    0,
+  await page.goto("/my/roadmap?topic=html");
+  const aside = page.getByRole("complementary", {
+    name: /^(تفاصيل الموضوع|Topic details)$/,
+  });
+  await expect(aside.getByText(copy.done, { exact: true })).toBeVisible();
+  await expect(aside.getByRole("link", { name: copy.openStep })).toHaveAttribute(
+    "href",
+    inLanguage("/roadmaps/web-development/html?level=essentials"),
   );
-  await expect(page.getByText(copy.notDone).first()).toBeVisible();
+  await expect(aside.getByRole("button", { name: copy.complete })).toHaveCount(0);
+  await expect(aside.getByRole("button", { name: copy.deeper })).toHaveCount(0);
+  await expect(aside.getByRole("tablist")).toHaveCount(0);
+
+  await page.goto("/my/roadmap?topic=git");
+  await expect(aside.getByText(copy.locked, { exact: true })).toBeVisible();
+  await expect(aside.getByText(copy.lockedNote)).toHaveCount(0);
+  await expect(aside.getByRole("link", { name: copy.openStep })).toBeVisible();
+  await expectNoSeriousA11yViolations(page);
 });
 
 test("the fork is disabled until Git is done, then a branch can be chosen and changed", async ({
@@ -361,7 +378,7 @@ test("the fork is disabled until Git is done, then a branch can be chosen and ch
   await page.reload();
   await expect(page.getByText(copy.forkOpen)).toBeVisible();
   await branch(page, copy.frontend).click();
-  await expect(page).toHaveURL(/topic=react&level=essentials/);
+  await expect(page).toHaveURL(/topic=react$/);
   await expect(page.locator('[data-node="react"]')).toContainText(
     copy.available,
   );

@@ -6,7 +6,7 @@ import { DeeperComingSoon, LevelView } from "../roadmap-map/LevelView";
 import { LevelTabs } from "../roadmap-map/LevelTabs";
 import type { TopicDetailData } from "../roadmap-map/mapTypes";
 import type { StudentExtras } from "../roadmap-map/studentExtras";
-import { VisitorPrompt } from "../roadmap-map/TopicBody";
+import { VisitorPrompt } from "./VisitorPrompt";
 import styles from "./TopicPage.module.css";
 
 interface LevelSectionProps {

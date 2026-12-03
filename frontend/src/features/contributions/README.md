@@ -3,7 +3,7 @@
 Community contributions: a learner suggests a resource for a topic level, the path owner accepts it, everyone sees accepted ones. Backend in `backend/app/contributions/`.
 
 ## Community block (feature `community`)
-- `CommunityBlock` is "From the community" in the topic panel. `RoadmapMapPage` renders it through the `children` render function of `TopicPanel`/`TopicBody`, which receives `{ depth }` (the open level tab, null for a fork or milestone). Item 7 reuses it for the student map.
+- `CommunityBlock` is "From the community" for one level of a topic. It lives on the topic page (`topic-page/LevelCommunity`, with `ContributeInline` keyed by topic and level); the side panel and the path page no longer render it (item 24).
 - Data: `GET /api/paths/{slug}/contributions?topic&depth&limit&offset` (`useCommunity`, 12 per page). "Show more" fetches the next page and stops on an empty page, never on `total` (rows with a bad link can be dropped, so `total` may exceed what is returned).
 - `UsefulButton` / `useUsefulVote`: `PUT`/`DELETE /api/contributions/{id}/useful`, optimistic with rollback. A visitor's button links to sign-in with `?next`; the viewer's own contribution is disabled.
 - A visitor sees "Sign up to contribute to this topic" (sign-up with `?next`); a signed-in student gets the optional `action` slot (the contribute form, feature `submit`).
@@ -33,7 +33,7 @@ Community contributions: a learner suggests a resource for a topic level, the pa
 - Journeys: `frontend/e2e/contributions-page.spec.ts`.
 
 ## Report link (roadmap item 20, user decision of 2026-11-30)
-- `ReportLink` (small underlined "Report") sits beside the useful button on `ContributionRow` (topic panel) and `ContributionCard` (path page) for a signed-in viewer, never on the viewer's own contribution. It opens a `Modal` asking why (5 to 300 characters, same limits as a suggestion) and sends `POST /api/community/contributions/{id}/report` (`useReportContribution`). Success closes the dialog and toasts; `reportFailure.ts` maps 409 `already_reported`, 429, 404 `contribution_not_found` and 422 to their own message inside the dialog.
+- `ReportLink` (small underlined "Report") sits beside the useful button on `ContributionRow` (topic page) and `ContributionCard` (path page) for a signed-in viewer, never on the viewer's own contribution. It opens a `Modal` asking why (5 to 300 characters, same limits as a suggestion) and sends `POST /api/community/contributions/{id}/report` (`useReportContribution`). Success closes the dialog and toasts; `reportFailure.ts` maps 409 `already_reported`, 429, 404 `contribution_not_found` and 422 to their own message inside the dialog.
 - Reports are handled in `features/admin-contributions`. Journeys: `frontend/e2e/admin-contributions.spec.ts`.
 
 ## Where "From the community" lives (item 24)
