@@ -51,6 +51,7 @@
         "users": "Users and roles",
         "paths": "Paths and owners",
         "content": "Courses and sessions",
+        "sections": "Site sections",
         "contrib": "Contributions and reports"
       }
     },

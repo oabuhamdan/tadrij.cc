@@ -2,24 +2,29 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { PUBLIC_PATHS } from "../../app/shell";
+import { useSiteSections } from "../site-sections/useSiteSections";
 import styles from "./Faq.module.css";
 
 const QUESTIONS = ["account", "depths", "free", "contribute"] as const;
 
-export function Faq() {
+/** `showContribute` is false while the community section is hidden; the contact line goes with the contact section. */
+export function Faq({ showContribute }: { showContribute: boolean }) {
   const { t } = useTranslation("landing");
+  const { isVisible } = useSiteSections();
   return (
     <section className={styles.section} aria-labelledby="faq-title">
       <div className={styles.intro}>
         <h2 id="faq-title" className={styles.title}>
           {t("faq.heading")}
         </h2>
-        <span className={styles.more}>
-          {t("faq.notFound")} <Link to={PUBLIC_PATHS.contact}>{t("faq.contact")}</Link>
-        </span>
+        {isVisible("contact") ? (
+          <span className={styles.more}>
+            {t("faq.notFound")} <Link to={PUBLIC_PATHS.contact}>{t("faq.contact")}</Link>
+          </span>
+        ) : null}
       </div>
       <div className={styles.list}>
-        {QUESTIONS.map((key) => (
+        {QUESTIONS.filter((key) => showContribute || key !== "contribute").map((key) => (
           <details key={key} className={styles.item}>
             <summary className={styles.summary}>
               {t(`faq.${key}.q`)}

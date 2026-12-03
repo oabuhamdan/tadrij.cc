@@ -1,0 +1,43 @@
+{
+  "page": {
+    "title": "Site sections",
+    "back": "Control panel",
+    "help": "Choose what visitors can see. Hidden sections stay available in the panels."
+  },
+  "names": {
+    "roadmaps": "Roadmaps",
+    "courses": "Courses",
+    "live": "Live sessions",
+    "calendar": "Calendar",
+    "trainers": "Trainers",
+    "contact": "Contact",
+    "community": "Community contributions"
+  },
+  "help": {
+    "roadmaps": "The paths, their maps and step pages.",
+    "courses": "The course list and course pages.",
+    "live": "The live training list and session pages.",
+    "calendar": "The live calendar page.",
+    "trainers": "The trainer directory and profiles.",
+    "contact": "The Contact us page.",
+    "community": "The contributions page, the home community block and its FAQ question."
+  },
+  "row": {
+    "switch": "Show {{name}}",
+    "visible": "Visible",
+    "hidden": "Hidden from the public",
+    "locked": "Always visible",
+    "needsLive": "Hidden because {{live}} is hidden",
+    "changedBy": "Last changed by {{name}}, {{date}}"
+  },
+  "announce": {
+    "visible": "{{name}} is now visible",
+    "hidden": "{{name}} is now hidden"
+  },
+  "error": {
+    "title": "The sections could not load",
+    "body": "Check your connection and try again.",
+    "save": "Could not save {{name}}. Nothing was changed.",
+    "locked": "This section is always visible."
+  }
+}

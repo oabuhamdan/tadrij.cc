@@ -24,6 +24,8 @@ function storedLanguage(lang: "ar" | "en") {
   };
 }
 
+const SECTIONS_SPEC = /site-sections\.spec\.ts$/;
+
 export default defineConfig<E2eOptions>({
   testDir: "./e2e",
   fullyParallel: true,
@@ -37,8 +39,21 @@ export default defineConfig<E2eOptions>({
     trace: "retain-on-failure",
   },
   projects: [
-    { name: "ar", use: { lang: "ar", locale: "ar", storageState: storedLanguage("ar") } },
-    { name: "en", use: { lang: "en", locale: "en", storageState: storedLanguage("en") } },
+    { name: "ar", testIgnore: SECTIONS_SPEC, use: { lang: "ar", locale: "ar", storageState: storedLanguage("ar") } },
+    { name: "en", testIgnore: SECTIONS_SPEC, use: { lang: "en", locale: "en", storageState: storedLanguage("en") } },
+    // Hides public sections for a while, so it runs after every other spec, English then Arabic.
+    {
+      name: "sections-en",
+      testMatch: SECTIONS_SPEC,
+      dependencies: ["ar", "en"],
+      use: { lang: "en", locale: "en", storageState: storedLanguage("en") },
+    },
+    {
+      name: "sections-ar",
+      testMatch: SECTIONS_SPEC,
+      dependencies: ["sections-en"],
+      use: { lang: "ar", locale: "ar", storageState: storedLanguage("ar") },
+    },
   ],
   webServer: [
     {

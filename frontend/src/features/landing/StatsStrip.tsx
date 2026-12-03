@@ -12,7 +12,7 @@ const TILES = [
   { key: "trainers", field: "trainers", icon: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" },
 ] as const;
 
-export function StatsStrip({ query }: { query: UseQueryResult<LandingStats> }) {
+export function StatsStrip({ query, showTrainers }: { query: UseQueryResult<LandingStats>; showTrainers: boolean }) {
   const { t } = useTranslation("landing");
   if (query.isError) return null;
   if (!query.data) {
@@ -26,7 +26,7 @@ export function StatsStrip({ query }: { query: UseQueryResult<LandingStats> }) {
   return (
     <section className={styles.strip} aria-label={t("stats.heading")}>
       <ul className={styles.card}>
-        {TILES.map((tile) => (
+        {TILES.filter((tile) => showTrainers || tile.key !== "trainers").map((tile) => (
           <li key={tile.key}>
             <LandingStat icon={tile.icon} value={stats[tile.field]} label={t(`stats.${tile.key}`, { count: stats[tile.field] })} />
           </li>

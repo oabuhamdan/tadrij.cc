@@ -8,12 +8,13 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { ButtonLink } from "../../design-system";
+import { useSiteSections } from "../../features/site-sections/useSiteSections";
 import { AccountMenu } from "./AccountMenu";
 import { LanguageButton } from "./LanguageButton";
 import { Logo } from "./Logo";
 import { PhoneMenu } from "./PhoneMenu";
 import styles from "./SiteHeader.module.css";
-import { ACCOUNT_PATHS, panelHomePath, PUBLIC_PATHS, PUBLIC_SECTIONS, type PublicSection } from "./sitePaths";
+import { ACCOUNT_PATHS, panelHomePath, PUBLIC_PATHS, type PublicSection } from "./sitePaths";
 import type { ViewerState } from "./viewer";
 
 interface SiteHeaderProps {
@@ -24,11 +25,12 @@ interface SiteHeaderProps {
 
 export function SiteHeader({ viewerState, active }: SiteHeaderProps) {
   const { t } = useTranslation();
+  const { menu } = useSiteSections();
   return (
     <div className={styles.row}>
       <Logo />
       <nav aria-label={t("app:nav.main")} className={styles.nav}>
-        {PUBLIC_SECTIONS.map((section) => (
+        {menu.map((section) => (
           <Link
             key={section}
             to={PUBLIC_PATHS[section]}

@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { useToday } from "../../clock";
 import { CookieSettingsButton } from "../../features/analytics/CookieSettingsButton";
+import { useSiteSections } from "../../features/site-sections/useSiteSections";
 import { useBrand } from "../../features/seo/useBrand";
 import { LanguageButton } from "./LanguageButton";
 import styles from "./SiteFooter.module.css";
@@ -39,6 +40,7 @@ function AccountLink({ viewerState }: SiteFooterProps) {
 export function SiteFooter({ viewerState }: SiteFooterProps) {
   const { t } = useTranslation();
   const site = useSiteInfo();
+  const { isVisible } = useSiteSections();
   const brand = useBrand();
   const year = useToday().slice(0, 4);
   return (
@@ -52,14 +54,14 @@ export function SiteFooter({ viewerState }: SiteFooterProps) {
         <nav aria-label={t("app:footer.learn")} className={styles.group}>
           <strong className={styles.heading}>{t("app:footer.learn")}</strong>
           <Link to={PUBLIC_PATHS.roadmaps} className={styles.link}>{t("app:nav.roadmaps")}</Link>
-          <Link to={PUBLIC_PATHS.courses} className={styles.link}>{t("app:nav.courses")}</Link>
-          <Link to={PUBLIC_PATHS.live} className={styles.link}>{t("app:nav.live")}</Link>
-          <Link to={PUBLIC_PATHS.calendar} className={styles.link}>{t("app:nav.calendar")}</Link>
+          {isVisible("courses") ? <Link to={PUBLIC_PATHS.courses} className={styles.link}>{t("app:nav.courses")}</Link> : null}
+          {isVisible("live") ? <Link to={PUBLIC_PATHS.live} className={styles.link}>{t("app:nav.live")}</Link> : null}
+          {isVisible("calendar") ? <Link to={PUBLIC_PATHS.calendar} className={styles.link}>{t("app:nav.calendar")}</Link> : null}
         </nav>
         <nav aria-label={t("app:footer.about")} className={styles.group}>
           <strong className={styles.heading}>{t("app:footer.about")}</strong>
-          <Link to={PUBLIC_PATHS.trainers} className={styles.link}>{t("app:nav.trainers")}</Link>
-          <Link to={PUBLIC_PATHS.contact} className={styles.link}>{t("app:nav.contact")}</Link>
+          {isVisible("trainers") ? <Link to={PUBLIC_PATHS.trainers} className={styles.link}>{t("app:nav.trainers")}</Link> : null}
+          {isVisible("contact") ? <Link to={PUBLIC_PATHS.contact} className={styles.link}>{t("app:nav.contact")}</Link> : null}
           <Link to={LEGAL_PATHS.privacy} className={styles.link}>{t("app:footer.privacy")}</Link>
           <Link to={LEGAL_PATHS.terms} className={styles.link}>{t("app:footer.terms")}</Link>
           <AccountLink viewerState={viewerState} />

@@ -8,6 +8,7 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { useSiteSections } from "../../features/site-sections/useSiteSections";
 import { Avatar, ButtonLink, ChevronForward, MenuIcon, Modal } from "../../design-system";
 import { LanguageButton } from "./LanguageButton";
 import { Logo } from "./Logo";
@@ -16,7 +17,7 @@ import { PANEL_LABEL_KEY } from "./panelLabels";
 import { PhonePanelBlock } from "./PhonePanelBlock";
 import styles from "./PhoneMenu.module.css";
 import { useSignOut } from "./useSignOut";
-import { ACCOUNT_PATHS, panelHomePath, PUBLIC_PATHS, PUBLIC_SECTIONS } from "./sitePaths";
+import { ACCOUNT_PATHS, panelHomePath, PUBLIC_PATHS } from "./sitePaths";
 import type { Viewer, ViewerState } from "./viewer";
 
 interface PhoneMenuProps {
@@ -31,6 +32,7 @@ export function PhoneMenu({ viewerState, place }: PhoneMenuProps) {
   const [open, setOpen] = useState(false);
   const dialogId = useId();
   const { signOut } = useSignOut();
+  const { menu } = useSiteSections();
   const close = () => {
     setOpen(false);
   };
@@ -69,7 +71,7 @@ export function PhoneMenu({ viewerState, place }: PhoneMenuProps) {
             </button>
           ) : null}
           <nav aria-label={t("app:nav.main")} className={styles.nav}>
-            {PUBLIC_SECTIONS.map((section) => (
+            {menu.map((section) => (
               <Link key={section} to={PUBLIC_PATHS[section]} className={styles.navLink} onClick={close}>
                 <span>{t(`app:nav.${section}`)}</span>
                 <ChevronForward className={styles.chevron} />

@@ -56,6 +56,7 @@ export const SWEEP_ROUTES: SweepRoute[] = [
   { pattern: "admin/users", role: "admin", url: "/admin/users" },
   { pattern: "admin/paths", role: "admin", url: "/admin/paths" },
   { pattern: "admin/content", role: "admin", url: "/admin/content" },
+  { pattern: "admin/sections", role: "admin", url: "/admin/sections" },
   { pattern: "admin/contributions", role: "admin", url: "/admin/contributions" },
 ];
 
