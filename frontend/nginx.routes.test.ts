@@ -15,7 +15,7 @@ const config = template
   .replaceAll("${MASAR_RESOLVER}", "127.0.0.11");
 
 /** Routes the server knows before the feature that renders them lands; none is pending now. */
-const PENDING_ROUTES: string[] = ["roadmaps/:param/:param"]; // the topic page (item 24, feature topic-page)
+const PENDING_ROUTES: string[] = [];
 /** Section names that have a server-rendered page (`/api/seo/page/...`). */
 const PUBLIC_SECTIONS = ["roadmaps", "trainers", "courses", "live", "calendar", "contact", "privacy", "terms"];
 

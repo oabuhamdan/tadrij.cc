@@ -113,6 +113,7 @@ e2e: env db-up
 	@$(load_env) export DATABASE_URL="$${DATABASE_URL%/*}/$(E2E_DB)" MASAR_ENV=test MAIL_BACKEND=memory \
 	  MASAR_NOW=$(FROZEN_NOW) MASAR_TZ=$(FROZEN_TZ) API_PORT=$(E2E_API_PORT) WEB_PORT=$(E2E_WEB_PORT) \
 	  CORS_ORIGINS=http://127.0.0.1:$(E2E_WEB_PORT) \
+	  WEB_SHELL_URL=http://127.0.0.1:$(E2E_WEB_PORT)/index.html \
 	  AUTH_ATTEMPTS_PER_MINUTE=1000 SIGN_IN_PER_EMAIL_PER_MINUTE=1000 RATE_LIMIT_WRITES_PER_MINUTE=1000 RATE_LIMIT_ACCOUNT_WRITES_PER_MINUTE=1000; \
 	cd backend && $(PY)/python -m app.core.db_admin recreate --require-prefix $(E2E_DB_PREFIX) \
 	  && $(PY)/alembic upgrade head && $(PY)/python -m app.seed \

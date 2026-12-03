@@ -1,0 +1,21 @@
+{
+  "backLabel": "Back to the map",
+  "loading": "Loading the step…",
+  "levels": "Levels of this step",
+  "details": "Step details",
+  "partOf": "Part of",
+  "pathNotFound": {
+    "title": "This path is not open yet or does not exist",
+    "body": "Check the address, or choose another path from the list.",
+    "link": "Back to Roadmaps"
+  },
+  "topicNotFound": {
+    "title": "We could not find this step",
+    "body": "It is not part of this path. Pick a step from the map.",
+    "link": "Back to the map"
+  },
+  "error": {
+    "title": "This step did not load",
+    "body": "We could not load this page. Please try again."
+  }
+}

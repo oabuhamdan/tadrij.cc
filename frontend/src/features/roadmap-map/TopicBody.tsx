@@ -73,7 +73,7 @@ function Neighbours({
   );
 }
 
-function VisitorPrompt() {
+export function VisitorPrompt() {
   const { t } = useTranslation();
   const signUpHref = useSignUpHref();
   return (
@@ -86,7 +86,7 @@ function VisitorPrompt() {
   );
 }
 
-function OwnerRow({ owner }: { owner: PathMapData["owner"] }) {
+export function OwnerRow({ owner }: { owner: PathMapData["owner"] }) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
   return (

@@ -35,3 +35,6 @@ Community contributions: a learner suggests a resource for a topic level, the pa
 ## Report link (roadmap item 20, user decision of 2026-11-30)
 - `ReportLink` (small underlined "Report") sits beside the useful button on `ContributionRow` (topic panel) and `ContributionCard` (path page) for a signed-in viewer, never on the viewer's own contribution. It opens a `Modal` asking why (5 to 300 characters, same limits as a suggestion) and sends `POST /api/community/contributions/{id}/report` (`useReportContribution`). Success closes the dialog and toasts; `reportFailure.ts` maps 409 `already_reported`, 429, 404 `contribution_not_found` and 422 to their own message inside the dialog.
 - Reports are handled in `features/admin-contributions`. Journeys: `frontend/e2e/admin-contributions.spec.ts`.
+
+## Where "From the community" lives (item 24)
+`CommunityBlock` and `ContributeInline` are also rendered on the topic page (`topic-page/LevelCommunity.tsx`) for the viewed level, keyed by topic and level.
