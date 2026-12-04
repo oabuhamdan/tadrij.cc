@@ -115,6 +115,7 @@ def test_the_english_page_is_ltr_with_its_own_canonical(seo_client: TestClient) 
         "live/first-github-repo",
         "calendar",
         "contact",
+        "sponsors",
         "privacy",
         "terms",
     ],

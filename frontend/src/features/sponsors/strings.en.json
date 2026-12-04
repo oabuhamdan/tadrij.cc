@@ -1,0 +1,32 @@
+{
+  "back": "Home",
+  "title": "Sponsors",
+  "description": "Back free learning in Arabic: what a sponsorship pays for and how to become a sponsor.",
+  "motto": "Free, well-made learning in Arabic exists because someone decided it should. Be that someone.",
+  "intro": "{{brand}} is open to every learner and every trainer. Sponsors keep it that way: a person, a team or a company that wants more people to learn well, in their own language, without a paywall.",
+  "reasons": {
+    "title": "Where your support goes",
+    "free": {
+      "title": "Free for every learner",
+      "body": "Browsing paths and following them costs learners nothing. Sponsorship is what lets that stay true."
+    },
+    "trainers": {
+      "title": "Trainers who draw the paths",
+      "body": "Real practitioners shape each path and keep it current. Support gives them time to do it well."
+    },
+    "independent": {
+      "title": "A platform that stays ours",
+      "body": "Steady backing keeps the site fast, safe and independent, with no ads between a learner and the next step."
+    }
+  },
+  "wall": {
+    "title": "Our sponsors",
+    "empty": "This space is waiting for its first sponsor. Yours could be the name that opens it."
+  },
+  "join": {
+    "title": "Become a sponsor",
+    "body": "Tell us who you are and how you would like to help. Write to <mail>{{email}}</mail> and we will reply personally.",
+    "bodyLoading": "Tell us who you are and how you would like to help, through the contact page.",
+    "action": "Write to us"
+  }
+}

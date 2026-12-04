@@ -28,6 +28,7 @@ export const SWEEP_ROUTES: SweepRoute[] = [
   { pattern: "contact", role: "visitor", url: "/contact" },
   { pattern: "privacy", role: "visitor", url: "/privacy" },
   { pattern: "terms", role: "visitor", url: "/terms" },
+  { pattern: "sponsors", role: "visitor", url: "/sponsors" },
   { pattern: "roadmaps", role: "visitor", url: "/roadmaps" },
   { pattern: "roadmaps/:slug", role: "visitor", url: "/roadmaps/web-development" },
   { pattern: "roadmaps/:slug/contributions", role: "visitor", url: "/roadmaps/web-development/contributions" },

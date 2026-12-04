@@ -1,0 +1,31 @@
+/** Journeys of the Sponsors page (feature `sponsors`): the footer link, the copy and the way to write to us. */
+import type { Page } from "@playwright/test";
+import { expect, expectNoSeriousA11yViolations, test, type Language } from "./fixtures";
+
+const COPY = {
+  ar: { link: "الرعاة", motto: /كن أنت ذلك الشخص/, reasons: "أين يذهب دعمك", wall: "رعاتنا", join: "كن راعياً", dir: "rtl" },
+  en: { link: "Sponsors", motto: /Be that someone/, reasons: "Where your support goes", wall: "Our sponsors", join: "Become a sponsor", dir: "ltr" },
+} as const;
+
+test("the footer opens the sponsors page with one h1, the motto and its sections", async ({ page, lang }: { page: Page; lang: Language }) => {
+  const copy = COPY[lang];
+  await page.goto("/roadmaps");
+  await page.getByRole("contentinfo").getByRole("link", { name: copy.link }).click();
+  await expect(page).toHaveURL(/\/sponsors$/);
+  await expect(page.locator("html")).toHaveAttribute("dir", copy.dir);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(copy.link);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.getByText(copy.motto)).toBeVisible();
+  for (const name of [copy.reasons, copy.wall, copy.join]) {
+    await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+  }
+  await expectNoSeriousA11yViolations(page);
+});
+
+test("the sponsors page shows the contact address as a left-to-right mail link", async ({ page }: { page: Page }) => {
+  const site = (await (await page.request.get("/api/site")).json()) as { contact_email: string };
+  await page.goto("/sponsors");
+  const mail = page.getByRole("main").locator('a[href^="mailto:"]');
+  await expect(mail).toHaveAttribute("href", `mailto:${site.contact_email}`);
+  await expect(mail).toHaveAttribute("dir", "ltr");
+});

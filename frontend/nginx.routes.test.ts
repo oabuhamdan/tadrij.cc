@@ -17,7 +17,7 @@ const config = template
 /** Routes the server knows before the feature that renders them lands; none is pending now. */
 const PENDING_ROUTES: string[] = [];
 /** Section names that have a server-rendered page (`/api/seo/page/...`). */
-const PUBLIC_SECTIONS = ["roadmaps", "trainers", "courses", "live", "calendar", "contact", "privacy", "terms"];
+const PUBLIC_SECTIONS = ["roadmaps", "trainers", "courses", "live", "calendar", "contact", "sponsors", "privacy", "terms"];
 
 /** The text of a `location <header> { ... }` block, found by its header line. */
 function block(header: string): string {

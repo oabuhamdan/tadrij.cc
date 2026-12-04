@@ -49,6 +49,7 @@ def test_the_sitemap_lists_every_public_address_in_both_languages(
         "",
         "/roadmaps",
         "/calendar",
+        "/sponsors",
         "/privacy",
         "/terms",
         "/roadmaps/web-development",
