@@ -67,7 +67,7 @@ class Cohort:
 def load_cohort(session: Session, path_id: int, now: datetime, zone: ZoneInfo) -> Cohort:
     """Read the path graph and its students' facts in seven queries, whatever their number."""
     topics = session.execute(
-        select(Topic.id, Topic.slug, Topic.kind, Topic.title_ar, Topic.title_en)
+        select(Topic.id, Topic.slug, Topic.kind, Topic.title_ar, Topic.title_en, Topic.from_depth)
         .where(Topic.path_id == path_id)
         .order_by(Topic.step, Topic.step_position)
     ).all()
@@ -89,7 +89,11 @@ def load_cohort(session: Session, path_id: int, now: datetime, zone: ZoneInfo) -
     graph = unlocking.PathGraph(
         tuple(
             unlocking.GraphNode(
-                row.slug, row.kind, len(offered.get(row.id, ())), tuple(after[row.slug])
+                row.slug,
+                row.kind,
+                len(offered.get(row.id, ())),
+                tuple(after[row.slug]),
+                row.from_depth,
             )
             for row in topics
         )

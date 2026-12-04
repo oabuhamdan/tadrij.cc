@@ -10,6 +10,7 @@ from app.core.db import SessionDep
 from app.core.errors import ApiErrorBody
 from app.core.pagination import MAX_OFFSET, Page
 from app.path_editor import (
+    depth_service,
     levels_service,
     links_service,
     overview_service,
@@ -27,7 +28,12 @@ from app.path_editor.levels_schemas import (
 from app.path_editor.links_schemas import PathLinksBody, PathLinksOut
 from app.path_editor.policy import EditablePathDep, require_owner
 from app.path_editor.schemas import EditorNode, EditorOverview, EditorOwnedPath, PublishResult
-from app.path_editor.topics_schemas import CreateTopicBody, EditorNodesOut, UpdateTopicBody
+from app.path_editor.topics_schemas import (
+    CreateTopicBody,
+    EditorNodesOut,
+    PositionBody,
+    UpdateTopicBody,
+)
 
 router = APIRouter(tags=["path-editor"])
 
@@ -86,6 +92,26 @@ def update_topic(
 ) -> EditorNodesOut:
     """Rename a node or replace what it comes after; returns every node (steps may change)."""
     return EditorNodesOut(topics=topics_service.rename_or_move(session, path.id, topic_slug, body))
+
+
+@router.put("/owner/paths/{slug}/topics/{topic_slug}/positions/{depth}", responses=NOT_ALLOWED)
+def put_position(
+    session: SessionDep,
+    path: EditablePathDep,
+    topic_slug: TopicSlug,
+    depth: Depth,
+    body: PositionBody,
+) -> EditorNode:
+    """Draw a node at (x, y) at one depth, leaving the other depths on the base position."""
+    return depth_service.put_position(session, path.id, topic_slug, depth, body.map_x, body.map_y)
+
+
+@router.delete("/owner/paths/{slug}/topics/{topic_slug}/positions/{depth}", responses=NOT_ALLOWED)
+def reset_position(
+    session: SessionDep, path: EditablePathDep, topic_slug: TopicSlug, depth: Depth
+) -> EditorNode:
+    """Reset a node to its base position at one depth (idempotent)."""
+    return depth_service.reset_position(session, path.id, topic_slug, depth)
 
 
 @router.delete(

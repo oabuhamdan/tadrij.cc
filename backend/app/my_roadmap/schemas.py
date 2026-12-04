@@ -8,7 +8,8 @@ from app.trainers.models import SLUG_PATTERN
 
 
 class NodeProgress(BaseModel):
-    """One node as this learner sees it; `counted` says it counts toward the percent."""
+    """One node as this learner sees it; `counted` says it counts toward the percent and
+    `hidden` that the topic appears only from a deeper depth than the target (depth-maps)."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -16,6 +17,7 @@ class NodeProgress(BaseModel):
     state: State
     completed_depths: list[Depth]
     counted: bool
+    hidden: bool
 
 
 class ForkProgress(BaseModel):

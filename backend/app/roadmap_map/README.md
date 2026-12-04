@@ -30,3 +30,9 @@ The visitor's map of one live path (P03, M02): header facts, the owner's links a
 - A stored resource url that fails `validate_user_url` is returned null and a link with one is dropped, logged by topic slug only. A topic's detail takes a fixed number of statements (one per table) for any number of levels and resources.
 - Seed levels (`level_seed.py`, data in `level_samples.py`): web 3,3,1,2,3,1,2,2,1 and data 3,3,2,2,2; `javascript` and `git` carry the design's detailed data, other topics its generated placeholders; no live-session resources (item 11).
 - Seed: web-development (11 nodes, 3 links) and data-analysis (7 nodes, 1 link); mobile-development has no map.
+
+## Depth maps (feature depth-maps)
+- `GET /api/paths/{slug}/map?depth=essentials|practitioner|mastery` (optional, anything else is 422): only topics with `from_depth <= depth`, `comes_after` with hidden topics bypassed (`depth_trail.py`, derived never stored), `map_x/map_y` of that depth's override else the base, `topic_count` of the shown topics. Without `depth` every node comes back with the stored trail and base position.
+- Every node also carries `from_depth` (1..3, default 1) and `positions [{depth 1..3, map_x, map_y}]` so the client can switch depth without a request.
+- Tables: `topics.from_depth` (check 1..3; forks and milestones stay 1) and `topic_depth_positions` (PK `(topic_id, depth)`, depth 1..3, coordinates 0..2000, cascade from the topic).
+- A path whose topics all have `from_depth = 1` and no override answers exactly as before.

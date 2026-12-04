@@ -2,10 +2,18 @@
 
 from typing import Annotated, Self
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    model_validator,
+)
 
 from app.contributions.text import clean_text
 from app.path_editor.schemas import EditorNode
+from app.roadmap_map.models import MAX_COORDINATE
 from app.roadmap_map.schemas import NodeKind
 
 MAX_TITLE_LENGTH = 120
@@ -21,6 +29,7 @@ TopicText = Annotated[
     str, StringConstraints(max_length=MAX_RAW_TITLE_LENGTH), AfterValidator(_title)
 ]
 ParentSlug = Annotated[str, StringConstraints(max_length=MAX_SLUG_LENGTH)]
+FromDepth = Annotated[int, Field(ge=1, le=3)]
 
 
 class TopicTitle(BaseModel):
@@ -43,21 +52,34 @@ class CreateTopicBody(BaseModel):
 
 
 class UpdateTopicBody(BaseModel):
-    """Rename and/or re-parent a node; an absent field stays, `comes_after: null` makes it
-    the first topic."""
+    """Rename, re-parent and/or set from which depth a topic appears (1..3); an absent field
+    stays, `comes_after: null` makes it the first topic."""
 
     model_config = ConfigDict(extra="forbid")
 
     title: TopicTitle | None = None
     comes_after: ParentSlug | None = None
+    from_depth: FromDepth | None = None
 
     @model_validator(mode="after")
     def _at_least_one_field(self) -> Self:
-        if not self.model_fields_set & {"title", "comes_after"} or (
-            "title" in self.model_fields_set and self.title is None
+        sent = self.model_fields_set
+        if not sent & {"title", "comes_after", "from_depth"}:
+            raise ValueError("send a title, comes_after or from_depth")
+        if ("title" in sent and self.title is None) or (
+            "from_depth" in sent and self.from_depth is None
         ):
-            raise ValueError("send a title or comes_after")
+            raise ValueError("title and from_depth cannot be null")
         return self
+
+
+class PositionBody(BaseModel):
+    """Where to draw a node at one depth; coordinates in the base map range 0..2000."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    map_x: int = Field(ge=0, le=MAX_COORDINATE)
+    map_y: int = Field(ge=0, le=MAX_COORDINATE)
 
 
 class EditorNodesOut(BaseModel):

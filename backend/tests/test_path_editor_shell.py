@@ -196,6 +196,8 @@ def test_nodes_come_in_route_order_with_their_parents(
         "levels_available",
         "map_x",
         "map_y",
+        "from_depth",
+        "positions",
     }
 
 

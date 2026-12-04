@@ -53,8 +53,9 @@ def weeks(cohort: Cohort, student: Student) -> list[int]:
 
 def stops(cohort: Cohort, student: Student) -> list[OwnerStudentStop]:
     """One entry per counted topic in route order: done, the current one, or still to do."""
-    counted = unlocking.counted_slugs(cohort.graph, student.choices)
-    route = [node.slug for node in cohort.graph.nodes if node.slug in counted]
+    visible = cohort.graph.at_depth(student.target or 1)
+    counted = unlocking.counted_slugs(visible, student.choices)
+    route = [node.slug for node in visible.nodes if node.slug in counted]
     done = {slug for slug in route if 1 in student.completed.get(slug, {})}
     current = _current(cohort, student, route, done)
     return [

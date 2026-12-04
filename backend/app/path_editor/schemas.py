@@ -6,7 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict
 
 from app.core.i18n import Localized
-from app.roadmap_map.schemas import NodeKind, PathLinkOut
+from app.roadmap_map.schemas import DepthPosition, NodeKind, PathLinkOut
 
 PathStatus = Literal["draft", "coming_soon", "live"]
 
@@ -42,6 +42,8 @@ class EditorNode(BaseModel):
     levels_available: int
     map_x: int | None
     map_y: int | None
+    from_depth: int
+    positions: list[DepthPosition]
 
 
 class EditorStats(BaseModel):

@@ -15,6 +15,7 @@ from app.path_editor.schemas import (
     ParentRef,
     PublishResult,
 )
+from app.roadmap_map.depth_positions import depth_positions
 from app.roadmap_map.levels import level_counts
 from app.roadmap_map.models import PathLink, PathProfile, TopicLink, TopicProfile
 from app.roadmap_map.schemas import PathLinkOut
@@ -62,7 +63,7 @@ def _links(session: Session, path_id: int) -> list[PathLinkOut]:
 
 
 def editor_nodes(session: Session, path_id: int) -> list[EditorNode]:
-    """Every node of the path in route order (step, position) with its parents; 4 queries."""
+    """Every node of the path in route order (step, position) with its parents; 5 queries."""
     topics = session.execute(
         select(Topic, TopicProfile.map_x, TopicProfile.map_y)
         .outerjoin(TopicProfile, TopicProfile.topic_id == Topic.id)
@@ -82,7 +83,9 @@ def editor_nodes(session: Session, path_id: int) -> list[EditorNode]:
         parents.setdefault(topic_id, []).append(
             ParentRef(slug=row.slug, title=Localized(ar=row.title_ar, en=row.title_en))
         )
-    levels = level_counts(session, [topic.id for topic, _, _ in topics])
+    ids = [topic.id for topic, _, _ in topics]
+    levels = level_counts(session, ids)
+    overrides = depth_positions(session, ids)
     return [
         EditorNode(
             slug=topic.slug,
@@ -92,6 +95,8 @@ def editor_nodes(session: Session, path_id: int) -> list[EditorNode]:
             levels_available=levels.get(topic.id, 0),
             map_x=map_x,
             map_y=map_y,
+            from_depth=topic.from_depth,
+            positions=overrides.get(topic.id, []),
         )
         for topic, map_x, map_y in topics
     ]

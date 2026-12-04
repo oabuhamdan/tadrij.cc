@@ -22,8 +22,23 @@ class PathLinkOut(BaseModel):
     url: str
 
 
+class DepthPosition(BaseModel):
+    """Where a node is drawn at one depth (1 essentials, 2 practitioner, 3 mastery) when that
+    differs from its base position."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    depth: int
+    map_x: int
+    map_y: int
+
+
 class MapNode(BaseModel):
-    """One node of the map: a topic, the fork or the milestone, with where it is drawn."""
+    """One node of the map: a topic, the fork or the milestone, with where it is drawn.
+
+    `from_depth` is the shallowest depth (1..3) it appears at and `positions` its per-depth
+    overrides, so the client can switch depth without a request. With a `depth` query, `map_x`,
+    `map_y` and `comes_after` already apply that depth."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -38,6 +53,8 @@ class MapNode(BaseModel):
     map_y: int | None
     available_levels: int
     comes_after: list[str]
+    from_depth: int
+    positions: list[DepthPosition]
 
 
 class PathMap(BaseModel):

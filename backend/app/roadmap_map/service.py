@@ -7,6 +7,8 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.core.i18n import Localized
 from app.core.media import InvalidMediaError, InvalidUserUrlError, media_url, validate_user_url
+from app.roadmap_map.depth_positions import depth_positions, position_at
+from app.roadmap_map.depth_trail import bypass_hidden
 from app.roadmap_map.levels import (
     level_checklists,
     level_counts,
@@ -19,6 +21,7 @@ from app.roadmap_map.levels import (
 from app.roadmap_map.models import PathLink, PathProfile, TopicLink, TopicProfile
 from app.roadmap_map.schemas import (
     DepthName,
+    DepthPosition,
     LevelOut,
     MapNode,
     Neighbour,
@@ -35,14 +38,18 @@ from app.trainers.models import Trainer
 logger = logging.getLogger(__name__)
 
 
-def get_path_map(session: Session, slug: str) -> PathMap | None:
+def get_path_map(session: Session, slug: str, depth: int | None = None) -> PathMap | None:
     """The map of a live path, or None; decides visibility, order and null-safe fields.
 
     Only `live` paths open (a draft, a coming-soon path and an unknown slug are all None, so
     nothing leaks about existence). Nodes come in route order (step, then position); a node
     without a `topic_profile` row has null coordinates and description, and the frontend lays
     it out. Links with a stored url that fails the https check are dropped and logged by path
-    slug. Four queries plus the level count, whatever the number of topics.
+    slug. Five queries plus the level count, whatever the number of topics.
+
+    With `depth` (1..3) only the topics on the map at that depth come back, their trail with
+    hidden topics bypassed and their position for that depth; without it every topic comes back
+    with the stored trail and base positions (design: depth-maps).
     """
     row = session.execute(
         select(Path, PathProfile.last_reviewed_on)
@@ -55,7 +62,7 @@ def get_path_map(session: Session, slug: str) -> PathMap | None:
     path, last_reviewed_on = row
     if path.owner is None or path.audience is None:
         return None  # unreachable: `live_is_complete` guarantees both
-    topics = _topics(session, path.id)
+    nodes = _nodes(session, _topics(session, path.id), depth)
     return PathMap(
         slug=path.slug,
         title=Localized(ar=path.title_ar, en=path.title_en),
@@ -69,8 +76,8 @@ def get_path_map(session: Session, slug: str) -> PathMap | None:
         owner=_owner(path.owner),
         last_reviewed_on=last_reviewed_on,
         links=_links(session, path),
-        topic_count=sum(1 for topic, _ in topics if topic.kind == "topic"),
-        nodes=_nodes(session, topics),
+        topic_count=sum(1 for node in nodes if node.kind == "topic"),
+        nodes=nodes,
     )
 
 
@@ -85,35 +92,56 @@ def _topics(session: Session, path_id: int) -> list[tuple[Topic, TopicProfile | 
     return [(topic, profile) for topic, profile in rows]
 
 
-def _nodes(session: Session, topics: list[tuple[Topic, TopicProfile | None]]) -> list[MapNode]:
-    """Map nodes in route order, with each node's `comes_after` slugs from one query."""
+def _nodes(
+    session: Session, topics: list[tuple[Topic, TopicProfile | None]], depth: int | None
+) -> list[MapNode]:
+    """Map nodes in route order. `topics` is every node of the path; with `depth` the ones that
+    appear from a deeper depth are left out and the rest get that depth's trail and position."""
     ids = [topic.id for topic, _ in topics]
     slug_of = {topic.id: topic.slug for topic, _ in topics}
-    after: dict[int, set[int]] = {}
+    after: dict[str, list[str]] = {topic.slug: [] for topic, _ in topics}
     for link in session.scalars(select(TopicLink).where(TopicLink.topic_id.in_(ids))):
-        after.setdefault(link.topic_id, set()).add(link.after_topic_id)
+        after[slug_of[link.topic_id]].append(slug_of[link.after_topic_id])
+    order = [topic.slug for topic, _ in topics]
+    rank = {slug: index for index, slug in enumerate(order)}
+    hidden = {t.slug for t, _ in topics if depth is not None and t.from_depth > depth}
+    stored = {slug: sorted(parents, key=rank.__getitem__) for slug, parents in after.items()}
+    trail = bypass_hidden(order, stored, hidden)
     levels = level_counts(session, ids)
-    order = {topic.id: index for index, (topic, _) in enumerate(topics)}
+    overrides = depth_positions(session, ids)
     return [
-        MapNode(
-            slug=topic.slug,
-            kind=topic.kind,
-            title=Localized(ar=topic.title_ar, en=topic.title_en),
-            short_title=Localized(ar=topic.short_title_ar, en=topic.short_title_en),
-            description=_description(profile),
-            step=topic.step,
-            step_position=topic.step_position,
-            map_x=profile.map_x if profile else None,
-            map_y=profile.map_y if profile else None,
-            available_levels=levels.get(topic.id, 0),
-            comes_after=[
-                slug_of[i]
-                for i in sorted(after.get(topic.id, ()), key=lambda i: order[i])
-                if i in slug_of
-            ],
-        )
+        _node(topic, profile, overrides.get(topic.id, []), depth, levels, trail)
         for topic, profile in topics
+        if topic.slug not in hidden
     ]
+
+
+def _node(
+    topic: Topic,
+    profile: TopicProfile | None,
+    overrides: list[DepthPosition],
+    depth: int | None,
+    levels: dict[int, int],
+    trail: dict[str, tuple[str, ...]],
+) -> MapNode:
+    """One map node with its position at `depth` and its trail at that depth."""
+    base = (profile.map_x, profile.map_y) if profile else None
+    at = position_at(base, overrides, depth)
+    return MapNode(
+        slug=topic.slug,
+        kind=topic.kind,
+        title=Localized(ar=topic.title_ar, en=topic.title_en),
+        short_title=Localized(ar=topic.short_title_ar, en=topic.short_title_en),
+        description=_description(profile),
+        step=topic.step,
+        step_position=topic.step_position,
+        map_x=at[0],
+        map_y=at[1],
+        available_levels=levels.get(topic.id, 0),
+        comes_after=list(trail[topic.slug]),
+        from_depth=topic.from_depth,
+        positions=overrides,
+    )
 
 
 def _description(profile: TopicProfile | None) -> Localized | None:

@@ -22,6 +22,7 @@ MAX_SLUG_LENGTH = 64
 
 _REFUSALS: dict[service.Refusal, tuple[int, str]] = {
     service.Refusal.topic_not_found: (404, "This topic does not exist on the path."),
+    service.Refusal.topic_not_at_depth: (409, "This topic is not on the map at your target depth."),
     service.Refusal.level_not_found: (404, "This level is not written yet."),
     service.Refusal.topic_locked: (409, "Finish the topics before this one first."),
     service.Refusal.previous_level_missing: (409, "Complete the previous level first."),

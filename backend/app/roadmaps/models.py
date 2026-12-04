@@ -102,6 +102,8 @@ class Topic(Base):
         CheckConstraint("length(trim(short_title_en)) >= 1", name="short_title_en_not_blank"),
         CheckConstraint("step BETWEEN 1 AND 200", name="step_in_range"),
         CheckConstraint("step_position BETWEEN 1 AND 20", name="step_position_in_range"),
+        CheckConstraint("from_depth BETWEEN 1 AND 3", name="from_depth_in_range"),
+        CheckConstraint("kind = 'topic' OR from_depth = 1", name="from_depth_topics_only"),
         UniqueConstraint("path_id", "slug"),
         # Deferrable so one transaction can renumber a path's steps (path editor, `layout`).
         UniqueConstraint(
@@ -122,3 +124,5 @@ class Topic(Base):
     short_title_en: Mapped[str] = mapped_column(String(60), nullable=False)
     step: Mapped[int] = mapped_column(SmallInteger, nullable=False)
     step_position: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    # depth-maps: the shallowest depth (1..3) at which a topic is on the map; 1 = every depth.
+    from_depth: Mapped[int] = mapped_column(SmallInteger, nullable=False, server_default="1")

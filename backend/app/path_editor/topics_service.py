@@ -15,7 +15,7 @@ from app.contributions.models import OPEN_STATUSES, Contribution
 from app.core.errors import ApiError
 from app.live.models import LiveSession
 from app.my_roadmap.models import ForkChoice, LevelCompletion
-from app.path_editor import layout
+from app.path_editor import depth_service, layout
 from app.path_editor.lookup import find_topic, lock_path
 from app.path_editor.overview_service import editor_nodes
 from app.path_editor.schemas import EditorNode
@@ -144,11 +144,14 @@ def _add_profile(session: Session, path_id: int, topic_id: int, parent_id: int) 
 def rename_or_move(
     session: Session, path_id: int, topic_slug: str, body: UpdateTopicBody
 ) -> list[EditorNode]:
-    """Change the title (the slug stays) and/or replace all parents, then renumber the path."""
+    """Change the title (the slug stays), the depth a topic appears from and/or replace all
+    parents, then renumber the path."""
     lock_path(session, path_id)
     topic = find_topic(session, path_id, topic_slug)
     if body.title is not None:
         _rename(topic, body.title)
+    if body.from_depth is not None:
+        depth_service.set_from_depth(topic, body.from_depth)
     if "comes_after" in body.model_fields_set:
         _move(session, path_id, topic, body.comes_after)
     session.flush()

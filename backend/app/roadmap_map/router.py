@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends
 from app.core.access import public
 from app.core.db import SessionDep
 from app.core.errors import ApiError
+from app.onboarding.schemas import Depth
 from app.roadmap_map import service
 from app.roadmap_map.schemas import PathMap, TopicDetail
 from app.roadmap_map.service import TopicMissing
@@ -19,11 +20,12 @@ MAX_SLUG_LENGTH = 64
 
 
 @router.get("/paths/{slug}/map")
-def get_path_map(slug: str, session: SessionDep) -> PathMap:
-    """The map of a live path; a malformed, unknown, draft or coming-soon slug is one 404."""
+def get_path_map(slug: str, session: SessionDep, depth: Depth | None = None) -> PathMap:
+    """The map of a live path (at one depth when `depth` is given); a malformed, unknown, draft
+    or coming-soon slug is one 404."""
     path_map = None
     if _well_formed(slug):
-        path_map = service.get_path_map(session, slug)
+        path_map = service.get_path_map(session, slug, None if depth is None else depth.number)
     if path_map is None:
         raise ApiError(404, "path_not_found", "This path is not open yet or does not exist.")
     return path_map

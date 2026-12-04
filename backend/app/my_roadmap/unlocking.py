@@ -6,8 +6,10 @@ spec "Decisions" of roadmap item 7 and design notes `n_unlock` (node fills on Es
 """
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
+
+from app.roadmap_map.depth_trail import bypass_hidden
 
 State = Literal["locked", "available", "done"]
 
@@ -20,6 +22,7 @@ class GraphNode:
     kind: str  # "topic" | "fork" | "milestone"
     available_levels: int
     comes_after: tuple[str, ...]
+    from_depth: int = 1  # depth-maps: the shallowest depth at which a topic is on the map
 
 
 @dataclass(frozen=True)
@@ -27,6 +30,20 @@ class PathGraph:
     """The nodes of one path in route order (step, then step position)."""
 
     nodes: tuple[GraphNode, ...]
+
+    def at_depth(self, target: int) -> "PathGraph":
+        """The graph a learner with this target depth walks: topics that appear from a deeper
+        depth are left out and their neighbours joined (design: depth-maps). The same graph
+        when nothing is hidden, so a path without differences behaves as before."""
+        hidden = {n.slug for n in self.nodes if n.from_depth > target}
+        if not hidden:
+            return self
+        trail = bypass_hidden(
+            [n.slug for n in self.nodes], {n.slug: n.comes_after for n in self.nodes}, hidden
+        )
+        return PathGraph(
+            tuple(replace(n, comes_after=trail[n.slug]) for n in self.nodes if n.slug in trail)
+        )
 
     def node(self, slug: str) -> GraphNode | None:
         """The node with this slug, or None."""
@@ -102,6 +119,7 @@ def node_states(graph: PathGraph, learner: LearnerState) -> dict[str, State]:
     chosen; a milestone once everything it needs is done. Otherwise `available` when every
     needed predecessor is done and `locked` if not (a node only on an unchosen branch is
     `locked` unless already done)."""
+    graph = graph.at_depth(learner.target)
     excluded = unchosen_only(graph, learner.choices)
     states: dict[str, State] = {}
 
@@ -137,6 +155,7 @@ def _cap(node: GraphNode, target: int) -> int:
 
 def _tally(graph: PathGraph, learner: LearnerState) -> tuple[int, int]:
     """(levels completed, levels that count) toward the learner's target."""
+    graph = graph.at_depth(learner.target)
     counted = counted_slugs(graph, learner.choices)
     total = done = 0
     for node in graph.nodes:
@@ -164,6 +183,7 @@ def is_complete(graph: PathGraph, learner: LearnerState) -> bool:
 def continue_target(graph: PathGraph, learner: LearnerState) -> Next | None:
     """The first counted, unlocked node in route order that is not finished at the target: a
     fork without a choice, or a topic with a level up to the target not completed."""
+    graph = graph.at_depth(learner.target)
     counted = counted_slugs(graph, learner.choices)
     states = node_states(graph, learner)
     for node in graph.nodes:

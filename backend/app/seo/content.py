@@ -259,7 +259,8 @@ def _live_path(session: Session, slug: str | None) -> tuple[Path, Field, Trainer
 
 
 def _path(session: Session, route: Route) -> Outcome:
-    """A live path with its topics in route order, each linking to its topic page."""
+    """A live path with its topics on the default (Essentials) map, in route order, each linking
+    to its topic page; a topic that appears from a deeper depth still has its own page."""
     lang, words = route.lang, WORDS[route.lang]
     found = _live_path(session, route.slug)
     if isinstance(found, int):
@@ -268,7 +269,7 @@ def _path(session: Session, route: Route) -> Outcome:
     stops = session.execute(
         select(Topic, TopicProfile.description_ar, TopicProfile.description_en)
         .outerjoin(TopicProfile, TopicProfile.topic_id == Topic.id)
-        .where(Topic.path_id == path.id, Topic.kind == "topic")
+        .where(Topic.path_id == path.id, Topic.kind == "topic", Topic.from_depth == 1)
         .order_by(Topic.step, Topic.step_position)
     ).all()
     path_title = _text(path, "title", lang)

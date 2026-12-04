@@ -26,6 +26,7 @@ class Refusal(StrEnum):
     """Why an action was refused; the router turns each into its HTTP error."""
 
     topic_not_found = "topic_not_found"
+    topic_not_at_depth = "topic_not_at_depth"
     level_not_found = "level_not_found"
     topic_locked = "topic_locked"
     previous_level_missing = "previous_level_missing"
@@ -45,6 +46,12 @@ class Loaded:
     target: Depth | None
     topic_ids: dict[str, int]
 
+    @property
+    def visible(self) -> unlocking.PathGraph:
+        """The graph at the learner's effective target: topics that appear from a deeper depth
+        are left out (depth-maps)."""
+        return self.graph.at_depth(self.learner.target)
+
 
 def load(session: Session, account_id: int, path: Path) -> Loaded:
     """Read the path, the learner's completions, choices and target in six queries."""
@@ -57,7 +64,7 @@ def load_many(session: Session, account_id: int, paths: list[Path]) -> list[Load
     topics_by_path: dict[int, list[Any]] = {i: [] for i in ids}
     slug_of: dict[int, str] = {}
     for row in session.execute(
-        select(Topic.id, Topic.path_id, Topic.slug, Topic.kind)
+        select(Topic.id, Topic.path_id, Topic.slug, Topic.kind, Topic.from_depth)
         .where(Topic.path_id.in_(ids))
         .order_by(Topic.path_id, Topic.step, Topic.step_position)
     ):
@@ -122,7 +129,11 @@ def _loaded(
     graph = unlocking.PathGraph(
         tuple(
             unlocking.GraphNode(
-                row.slug, row.kind, level_counts.get(row.id, 0), tuple(after[row.id])
+                row.slug,
+                row.kind,
+                level_counts.get(row.id, 0),
+                tuple(after[row.id]),
+                row.from_depth,
             )
             for row in topics
         )
@@ -137,27 +148,36 @@ def _loaded(
 
 
 def progress_of(loaded: Loaded) -> Progress:
-    """The progress answer for a loaded state."""
-    graph, learner = loaded.graph, loaded.learner
+    """The progress answer for a loaded state.
+
+    Topics that appear from a deeper depth than the learner's target stay in the list with
+    `hidden` set: they are never counted and never block anything, and their completions are
+    kept (depth-maps).
+    """
+    graph, learner = loaded.visible, loaded.learner
     states = unlocking.node_states(graph, learner)
     counted = unlocking.counted_slugs(graph, learner.choices)
     heads = graph.successors()
-    following = unlocking.continue_target(graph, learner)
+    following = unlocking.continue_target(loaded.graph, learner)
+    shown = {node.slug for node in graph.nodes}
+
+    def entry(node: unlocking.GraphNode) -> NodeProgress:
+        done = sorted(learner.completed.get(node.slug, ()))
+        hidden = node.slug not in shown
+        state: unlocking.State = "locked" if hidden else states[node.slug]
+        return NodeProgress(
+            slug=node.slug,
+            state="done" if hidden and 1 in done else state,
+            completed_depths=[Depth.from_number(d) for d in done],
+            counted=node.slug in counted,
+            hidden=hidden,
+        )
+
     return Progress(
         target=loaded.target,
         effective_target=Depth.from_number(learner.target),
-        percent=unlocking.percent(graph, learner),
-        nodes=[
-            NodeProgress(
-                slug=node.slug,
-                state=states[node.slug],
-                completed_depths=[
-                    Depth.from_number(d) for d in sorted(learner.completed.get(node.slug, ()))
-                ],
-                counted=node.slug in counted,
-            )
-            for node in graph.nodes
-        ],
+        percent=unlocking.percent(loaded.graph, learner),
+        nodes=[entry(node) for node in loaded.graph.nodes],
         forks=[
             ForkProgress(
                 fork=node.slug, chosen=learner.choices.get(node.slug), branches=heads[node.slug]
@@ -184,6 +204,8 @@ def _topic(loaded: Loaded, slug: str, depth: Depth) -> Refusal | unlocking.Graph
     node = loaded.graph.node(slug)
     if node is None or node.kind != "topic":
         return Refusal.topic_not_found
+    if loaded.visible.node(slug) is None:
+        return Refusal.topic_not_at_depth
     if depth.number > node.available_levels:
         return Refusal.level_not_found
     return node
@@ -226,7 +248,7 @@ def complete_level(
 
 def _started_after(loaded: Loaded, slug: str) -> bool:
     """True when a node after `slug` has a completion or a fork choice."""
-    later = loaded.graph.descendants(slug)
+    later = loaded.visible.descendants(slug)
     return any(loaded.learner.completed.get(s) or s in loaded.learner.choices for s in later)
 
 
@@ -265,7 +287,7 @@ def choose_branch(
     node = loaded.graph.node(fork)
     if node is None or node.kind != "fork":
         return Refusal.topic_not_found
-    if chosen not in loaded.graph.successors()[fork]:
+    if chosen not in loaded.visible.successors()[fork]:
         return Refusal.invalid_choice
     if unlocking.node_states(loaded.graph, loaded.learner)[fork] == "locked":
         return Refusal.fork_locked

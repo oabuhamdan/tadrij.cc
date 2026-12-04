@@ -191,8 +191,8 @@ def _focus(
 
 def _stops(state: roadmap.Loaded, current: str | None, infos: dict[str, TopicInfo]) -> list[Stop]:
     """The strip: route nodes of the chosen branch, windowed around `current`."""
-    off_route = unlocking.unchosen_only(state.graph, state.learner.choices)
-    route = [node.slug for node in state.graph.nodes if node.slug not in off_route]
+    off_route = unlocking.unchosen_only(state.visible, state.learner.choices)
+    route = [node.slug for node in state.visible.nodes if node.slug not in off_route]
     return [
         Stop(
             slug=item.slug,

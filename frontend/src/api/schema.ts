@@ -1725,6 +1725,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/owner/paths/{slug}/topics/{topic_slug}/positions/{depth}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Position
+         * @description Draw a node at (x, y) at one depth, leaving the other depths on the base position.
+         */
+        put: operations["put_position_api_owner_paths__slug__topics__topic_slug__positions__depth__put"];
+        post?: never;
+        /**
+         * Reset Position
+         * @description Reset a node to its base position at one depth (idempotent).
+         */
+        delete: operations["reset_position_api_owner_paths__slug__topics__topic_slug__positions__depth__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/paths": {
         parameters: {
             query?: never;
@@ -1796,7 +1820,8 @@ export interface paths {
         };
         /**
          * Get Path Map
-         * @description The map of a live path; a malformed, unknown, draft or coming-soon slug is one 404.
+         * @description The map of a live path (at one depth when `depth` is given); a malformed, unknown, draft
+         *     or coming-soon slug is one 404.
          */
         get: operations["get_path_map_api_paths__slug__map_get"];
         put?: never;
@@ -3174,6 +3199,19 @@ export interface components {
          */
         Depth: "essentials" | "practitioner" | "mastery";
         /**
+         * DepthPosition
+         * @description Where a node is drawn at one depth (1 essentials, 2 practitioner, 3 mastery) when that
+         *     differs from its base position.
+         */
+        DepthPosition: {
+            /** Depth */
+            depth: number;
+            /** Map X */
+            map_x: number;
+            /** Map Y */
+            map_y: number;
+        };
+        /**
          * DetailTrainer
          * @description The trainer of a course page, plus the live path they own, if any.
          */
@@ -3279,6 +3317,8 @@ export interface components {
         EditorNode: {
             /** Comes After */
             comes_after: components["schemas"]["ParentRef"][];
+            /** From Depth */
+            from_depth: number;
             /**
              * Kind
              * @enum {string}
@@ -3290,6 +3330,8 @@ export interface components {
             map_x: number | null;
             /** Map Y */
             map_y: number | null;
+            /** Positions */
+            positions: components["schemas"]["DepthPosition"][];
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
@@ -3802,6 +3844,10 @@ export interface components {
         /**
          * MapNode
          * @description One node of the map: a topic, the fork or the milestone, with where it is drawn.
+         *
+         *     `from_depth` is the shallowest depth (1..3) it appears at and `positions` its per-depth
+         *     overrides, so the client can switch depth without a request. With a `depth` query, `map_x`,
+         *     `map_y` and `comes_after` already apply that depth.
          */
         MapNode: {
             /** Available Levels */
@@ -3809,6 +3855,8 @@ export interface components {
             /** Comes After */
             comes_after: string[];
             description: components["schemas"]["Localized"] | null;
+            /** From Depth */
+            from_depth: number;
             /**
              * Kind
              * @enum {string}
@@ -3818,6 +3866,8 @@ export interface components {
             map_x: number | null;
             /** Map Y */
             map_y: number | null;
+            /** Positions */
+            positions: components["schemas"]["DepthPosition"][];
             short_title: components["schemas"]["Localized"];
             /** Slug */
             slug: string;
@@ -4027,13 +4077,16 @@ export interface components {
         };
         /**
          * NodeProgress
-         * @description One node as this learner sees it; `counted` says it counts toward the percent.
+         * @description One node as this learner sees it; `counted` says it counts toward the percent and
+         *     `hidden` that the topic appears only from a deeper depth than the target (depth-maps).
          */
         NodeProgress: {
             /** Completed Depths */
             completed_depths: components["schemas"]["Depth"][];
             /** Counted */
             counted: boolean;
+            /** Hidden */
+            hidden: boolean;
             /** Slug */
             slug: string;
             /**
@@ -4827,6 +4880,16 @@ export interface components {
             trainers: number;
         };
         /**
+         * PositionBody
+         * @description Where to draw a node at one depth; coordinates in the base map range 0..2000.
+         */
+        PositionBody: {
+            /** Map X */
+            map_x: number;
+            /** Map Y */
+            map_y: number;
+        };
+        /**
          * ProfileOption
          * @description A trainer profile no account runs yet: an option of the invite form's select.
          */
@@ -5595,12 +5658,14 @@ export interface components {
         };
         /**
          * UpdateTopicBody
-         * @description Rename and/or re-parent a node; an absent field stays, `comes_after: null` makes it
-         *     the first topic.
+         * @description Rename, re-parent and/or set from which depth a topic appears (1..3); an absent field
+         *     stays, `comes_after: null` makes it the first topic.
          */
         UpdateTopicBody: {
             /** Comes After */
             comes_after?: string | null;
+            /** From Depth */
+            from_depth?: number | null;
             title?: components["schemas"]["TopicTitle"] | null;
         };
         /**
@@ -9768,6 +9833,112 @@ export interface operations {
             };
         };
     };
+    put_position_api_owner_paths__slug__topics__topic_slug__positions__depth__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                depth: number;
+                slug: string;
+                topic_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PositionBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditorNode"];
+                };
+            };
+            /** @description forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_not_found (admin only) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    reset_position_api_owner_paths__slug__topics__topic_slug__positions__depth__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                depth: number;
+                slug: string;
+                topic_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditorNode"];
+                };
+            };
+            /** @description forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_not_found (admin only) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     list_paths_api_paths_get: {
         parameters: {
             query?: {
@@ -9870,7 +10041,9 @@ export interface operations {
     };
     get_path_map_api_paths__slug__map_get: {
         parameters: {
-            query?: never;
+            query?: {
+                depth?: components["schemas"]["Depth"] | null;
+            };
             header?: never;
             path: {
                 slug: string;

@@ -86,6 +86,25 @@ class TopicProfile(Base):
     description_en: Mapped[str | None] = mapped_column(String(400))
 
 
+class TopicDepthPosition(Base):
+    """Where a node is drawn at one depth when that differs from its base `topic_profile`
+    position (depth-maps); without a row the base position applies."""
+
+    __tablename__ = "topic_depth_positions"
+    __table_args__ = (
+        CheckConstraint("depth BETWEEN 1 AND 3", name="depth_in_range"),
+        CheckConstraint(f"map_x BETWEEN 0 AND {MAX_COORDINATE}", name="map_x_in_range"),
+        CheckConstraint(f"map_y BETWEEN 0 AND {MAX_COORDINATE}", name="map_y_in_range"),
+    )
+
+    topic_id: Mapped[int] = mapped_column(
+        ForeignKey("topics.id", ondelete="CASCADE"), primary_key=True
+    )
+    depth: Mapped[int] = mapped_column(SmallInteger, primary_key=True, autoincrement=False)
+    map_x: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    map_y: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+
+
 class TopicLink(Base):
     """`topic_id` comes after `after_topic_id`: the trail between two nodes."""
 

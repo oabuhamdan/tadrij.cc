@@ -103,3 +103,8 @@ Reads `paths`, `topics`, `topic_profile`, `topic_links`, `topic_levels`, `resour
   Readiness) and at least one resource = complete; else needs_details (design `levelState`).
 - Modules: `levels_service.py` (read, put, delete), `resources_service.py`, `levels_schemas.py`, `lookup.py`
   (lock path, find topic, shared with `topics_service`). Resource urls are links, never embeds, so no media allowlist applies.
+
+## Depth maps (feature depth-maps)
+- `PATCH /api/owner/paths/{slug}/topics/{topic_slug}` also takes `from_depth` 1..3 (422 `from_depth_topics_only` for a fork or milestone above 1).
+- `PUT|DELETE /api/owner/paths/{slug}/topics/{topic_slug}/positions/{depth}` (depth 1..3): set `{map_x, map_y}` (0..2000) or reset to the base position (idempotent). Both return the `EditorNode`.
+- `EditorNode` gains `from_depth` and `positions [{depth, map_x, map_y}]`.
