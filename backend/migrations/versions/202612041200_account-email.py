@@ -43,7 +43,9 @@ def upgrade() -> None:
             ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_account_identity")),
-        sa.UniqueConstraint("provider", "subject", name=op.f("uq_account_identity_provider_subject")),
+        sa.UniqueConstraint(
+            "provider", "subject", name=op.f("uq_account_identity_provider_subject")
+        ),
     )
     op.create_index(
         op.f("ix_account_identity_account_id"), "account_identity", ["account_id"], unique=False
