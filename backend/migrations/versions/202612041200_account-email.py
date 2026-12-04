@@ -3,7 +3,7 @@
 Every account that exists today counts as verified (grandfathered at its creation time).
 
 Revision ID: 202612041200_account_email
-Revises: 202612031000_site_sections
+Revises: 202612041200_depth_maps
 """
 
 from collections.abc import Sequence
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "202612041200_account_email"
-down_revision: str | None = "202612031000_site_sections"
+down_revision: str | None = "202612041200_depth_maps"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

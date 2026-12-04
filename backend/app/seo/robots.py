@@ -12,6 +12,9 @@ DISALLOWED = (
     "/onboarding",
     "/sign-in",
     "/sign-up",
+    "/verify-email",
+    "/forgot-password",
+    "/reset-password",
     "/invite/",
     "/p/",
 )
