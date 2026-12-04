@@ -6,6 +6,7 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Avatar, ChevronForward } from "../../design-system";
+import { useSiteSections } from "../../features/site-sections/useSiteSections";
 import { panelItems, type PanelPlace } from "./panelItems";
 import { PANEL_LABEL_KEY } from "./panelLabels";
 import styles from "./PhoneMenu.module.css";
@@ -20,6 +21,7 @@ interface PhonePanelBlockProps {
 
 export function PhonePanelBlock({ place, viewer, onNavigate }: PhonePanelBlockProps) {
   const { t } = useTranslation();
+  const { isVisible } = useSiteSections();
   const title = t(PANEL_LABEL_KEY[place.panel]);
   const others = viewer.panels.filter((panel) => panel !== place.panel);
   return (
@@ -32,7 +34,7 @@ export function PhonePanelBlock({ place, viewer, onNavigate }: PhonePanelBlockPr
         </span>
       </div>
       <nav aria-label={title} className={styles.nav}>
-        {panelItems(place.panel).map((item) => {
+        {panelItems(place.panel, isVisible).map((item) => {
           const current = item.key === place.active;
           return (
             <Link

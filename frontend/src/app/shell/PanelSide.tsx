@@ -7,6 +7,7 @@
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
 import { initialOf } from "../../design-system";
+import { useSiteSections } from "../../features/site-sections/useSiteSections";
 import { PANEL_LABEL_KEY } from "./panelLabels";
 import { panelItems, type PanelBadges, type PanelItemKey } from "./panelItems";
 import styles from "./PanelSide.module.css";
@@ -23,6 +24,7 @@ interface PanelSideProps<P extends Panel> {
 
 export function PanelSide<P extends Panel>({ panel, viewer, active, badges }: PanelSideProps<P>) {
   const { t } = useTranslation();
+  const { isVisible } = useSiteSections();
   const panelKey: Panel = panel;
   const title = t(PANEL_LABEL_KEY[panelKey]);
   const others = viewer.panels.filter((other) => other !== panel);
@@ -41,7 +43,7 @@ export function PanelSide<P extends Panel>({ panel, viewer, active, badges }: Pa
       </div>
       <nav aria-label={title} className={styles.nav}>
         <span aria-hidden="true" className={styles.dashes} />
-        {panelItems(panel).map((item) => {
+        {panelItems(panel, isVisible).map((item) => {
           const current = item.key === active;
           return (
             <Link

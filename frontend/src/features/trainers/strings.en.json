@@ -28,6 +28,7 @@
     "topicCount_other": "{{formatted}} topics",
     "about": "About",
     "topics": "Topics",
+    "moreTopics": "and {{count}} more, on the path maps",
     "links": {
       "label": "Follow",
       "newTab": "{{name}} (opens in a new tab)",

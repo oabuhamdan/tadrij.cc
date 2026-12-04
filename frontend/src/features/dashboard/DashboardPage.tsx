@@ -12,6 +12,7 @@ import {
 } from "../../app/shell";
 import { ButtonLink, EmptyState, ErrorState, LoadingState } from "../../design-system";
 import { useStudentBadges } from "../my-live/useStudentBadges";
+import { useSiteSections } from "../site-sections/useSiteSections";
 import { ContinueCard } from "./ContinueCard";
 import styles from "./DashboardPage.module.css";
 import { GoDeeperCard } from "./GoDeeperCard";
@@ -23,6 +24,7 @@ import { WeeklyGoalCard } from "./WeeklyGoalCard";
 
 export function DashboardPage() {
   const { t } = useTranslation();
+  const { isVisible } = useSiteSections();
   const { viewer } = useViewer();
   const query = useDashboard(viewer?.panels.includes("student") ?? false);
   const badges = useStudentBadges();
@@ -63,7 +65,7 @@ export function DashboardPage() {
             {data.paths.length > 0 ? <MyPathsCard rows={data.paths} /> : null}
           </div>
           <div className={styles.row}>
-            <NextSessionCard session={data.next_session} />
+            {isVisible("live") ? <NextSessionCard session={data.next_session} /> : null}
             {data.deeper ? <GoDeeperCard deeper={data.deeper} /> : null}
           </div>
         </div>

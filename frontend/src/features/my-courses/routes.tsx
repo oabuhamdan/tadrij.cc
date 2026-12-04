@@ -1,11 +1,7 @@
-/** The student's course list `/my/courses`; the page loads lazily. */
+/** The student's course list `/my/courses`; the page loads lazily and only while Courses shows (ADR 0015). */
 import type { RouteObject } from "react-router";
+import { gatedRoute } from "../site-sections/gatedRoute";
 
 export const routes: RouteObject[] = [
-  {
-    path: "my/courses",
-    lazy: async () => ({
-      Component: (await import("./MyCoursesPage")).MyCoursesPage,
-    }),
-  },
+  gatedRoute("my/courses", "courses", async () => (await import("./MyCoursesPage")).MyCoursesPage),
 ];

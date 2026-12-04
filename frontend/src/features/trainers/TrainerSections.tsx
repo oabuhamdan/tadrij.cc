@@ -6,10 +6,15 @@ import { OwnedPathCard } from "./OwnedPathCard";
 import styles from "./TrainerSections.module.css";
 import type { TrainerProfileData } from "./useTrainerProfile";
 
+/** The profile lists only the main topics; the map of each owned path has all of them. */
+const MAX_TOPICS = 6;
+
 export function TrainerSections({ trainer }: { trainer: TrainerProfileData }) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
-  const topics = trainer.owned_paths.flatMap((path) => path.topics);
+  const allTopics = trainer.owned_paths.flatMap((path) => path.topics);
+  const topics = allTopics.slice(0, MAX_TOPICS);
+  const hiddenTopics = allTopics.length - topics.length;
 
   return (
     <div className={styles.container}>
@@ -45,6 +50,7 @@ export function TrainerSections({ trainer }: { trainer: TrainerProfileData }) {
                   {topic.title[lang]}
                 </li>
               ))}
+              {hiddenTopics > 0 ? <li className={styles.topic}>{t("trainers:profile.moreTopics", { count: hiddenTopics })}</li> : null}
             </ul>
           </section>
         ) : null}
