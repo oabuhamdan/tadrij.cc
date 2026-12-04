@@ -352,11 +352,13 @@ def ensure_safe_for_production(settings: Settings) -> None:
 
 
 def _ensure_mail_is_safe(settings: Settings) -> None:
-    """Production sends through a verified SMTP relay from a real sender address."""
+    """Production sends through a verified SMTP relay from a real sender address.
+
+    An empty SMTP_HOST is allowed so a site can launch before its relay exists: every send
+    then fails as `mail_unavailable` (503) until the relay is configured (user, 2026-12-04).
+    """
     if settings.mail_backend != "smtp":
         raise UnsafeConfigurationError("MAIL_BACKEND", "must be smtp")
-    if not settings.smtp_host:
-        raise UnsafeConfigurationError("SMTP_HOST", "must name the SMTP relay")
     if settings.smtp_security == "none":
         raise UnsafeConfigurationError("SMTP_SECURITY", "must be starttls or tls")
     if _is_placeholder_mail(settings.mail_from):

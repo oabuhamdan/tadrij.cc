@@ -72,6 +72,8 @@ class SmtpMailer:
 
     def send(self, message: EmailMessage) -> None:
         """Deliver over SMTP; any failure becomes `MailUnavailableError`."""
+        if not self.host:
+            raise MailUnavailableError("SMTP_HOST is not configured")
         try:
             with self._connect() as connection:
                 if self.security == "starttls":

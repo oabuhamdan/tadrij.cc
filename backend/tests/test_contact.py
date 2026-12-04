@@ -307,7 +307,6 @@ def test_the_outbox_backend_writes_one_readable_eml(
     [
         ("MAIL_BACKEND", {"mail_backend": "memory"}),
         ("MAIL_BACKEND", {"mail_backend": "outbox"}),
-        ("SMTP_HOST", {"smtp_host": ""}),
         ("SMTP_SECURITY", {"smtp_security": "none"}),
         ("MAIL_FROM", {"mail_from": "no-reply@masar.example"}),
         ("MAIL_FROM", {"mail_from": "no-reply@example.com"}),
@@ -320,6 +319,17 @@ def test_production_refuses_unsafe_mail_settings(key: str, overrides: dict[str, 
     assert key in str(refused.value)
     for value in overrides.values():
         assert str(value) not in str(refused.value) or str(value) in key
+
+
+def test_production_starts_without_a_relay() -> None:
+    assert create_app(make_settings(**production(smtp_host=""))) is not None
+
+
+def test_smtp_without_a_relay_answers_mail_unavailable(app_factory: AppFactory) -> None:
+    app = app_factory(contact_email=TEAM, mail_from=SENDER, mail_backend="smtp", smtp_host="")
+    response = _post(with_csrf(client_for(app)))
+    assert response.status_code == 503
+    assert response.json()["code"] == "mail_unavailable"
 
 
 def test_production_accepts_a_real_smtp_configuration() -> None:

@@ -71,7 +71,7 @@ marked *CHANGE ME* are refused in production while they keep the placeholder.
 | `MEDIA_BASE_URL` | https base of your media CDN; stored media keys resolve against it. |
 | `MEDIA_ALLOWED_HOSTS` | Comma list of embed and CDN hosts; the web server's CSP allows media from exactly these. |
 | `CONTACT_EMAIL` | *CHANGE ME.* Real inbox shown in the footer and receiving Contact Us mail; example domains are refused. |
-| `SMTP_HOST`, `MAIL_FROM` | *CHANGE ME.* Relay host and a sender address the relay accepts. |
+| `SMTP_HOST`, `MAIL_FROM` | *CHANGE ME.* Relay host and a sender address the relay accepts. Empty `SMTP_HOST` keeps the site up, but Contact Us and invitations answer 503 until it is set. |
 | `SMTP_PORT`, `SMTP_SECURITY` | `587` with `starttls`, or `465` with `tls`; never `none`. |
 | `SMTP_USERNAME`, `SMTP_PASSWORD` | Relay login; empty when the relay needs none. |
 | `SMTP_TIMEOUT_SECONDS` | Timeout for each mail delivery. |
@@ -94,6 +94,7 @@ marked *CHANGE ME* are refused in production while they keep the placeholder.
 | `LOG_LEVEL` | `INFO` by default. |
 | `API_WORKERS` | uvicorn worker processes. |
 | `WEB_PUBLIC_PORT` | Host port `web` is published on (default 8080). |
+| `WEB_BIND_ADDRESS` | Host address that port binds to (default `127.0.0.1`, reachable only by a proxy on the same host). |
 | `REAL_IP_FROM` | Proxy CIDRs, see "Client address". |
 
 Backup settings are not in `deploy/.env`: they are environment variables of `deploy/backup.sh`
