@@ -20,6 +20,6 @@ switches sections on or off (on/off only; the menu order is the stored `position
 - Table `site_section(key PK, visible, position, updated_at, updated_by_account_id)` with checks for
   the seven keys, `key <> 'roadmaps' OR visible` and `position BETWEEN 1 AND 20`. Migration
   `202612031000_site-sections` inserts the rows (Courses and Live hidden).
-- Seed: with `MASAR_NOW` set every section is visible; otherwise it changes nothing.
+- Seed: with `APP_NOW` set every section is visible; otherwise it changes nothing.
 - Logs: `admin.site_section_changed section= visible= actor=`
   (ids only).

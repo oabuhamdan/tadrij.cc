@@ -43,8 +43,8 @@ if [ -s "$out/real-ip.conf" ]; then
   printf 'real_ip_header X-Forwarded-For;\nreal_ip_recursive on;\n' >> "$out/real-ip.conf"
 fi
 
-MASAR_MAX_BODY=$max_body MASAR_API_UPSTREAM=$api_upstream MASAR_RESOLVER=$dns_resolver \
-  envsubst '${MASAR_MAX_BODY} ${MASAR_API_UPSTREAM} ${MASAR_RESOLVER}' \
+NGINX_MAX_BODY=$max_body NGINX_API_UPSTREAM=$api_upstream NGINX_RESOLVER=$dns_resolver \
+  envsubst '${NGINX_MAX_BODY} ${NGINX_API_UPSTREAM} ${NGINX_RESOLVER}' \
   < "$conf_dir/nginx.conf.template" > "$out/nginx.conf"
 
 exec "$@"

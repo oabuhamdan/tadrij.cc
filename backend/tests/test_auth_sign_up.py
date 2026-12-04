@@ -91,7 +91,7 @@ def test_the_session_cookie_is_httponly_lax_secure_for_thirty_days(visitor: Test
 
 
 def test_the_session_cookie_is_not_secure_in_development(app_factory: AppFactory) -> None:
-    client = with_csrf(client_for(app_factory(masar_env="development")))
+    client = with_csrf(client_for(app_factory(app_env="development")))
     response = client.post(SIGN_UP, json=_form())
     assert _set_cookie(response)[COOKIE]["secure"] == ""
 

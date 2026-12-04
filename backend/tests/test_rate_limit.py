@@ -66,7 +66,7 @@ def test_requests_up_to_the_limit_pass_and_the_next_is_refused(build: ClientBuil
 
 
 def test_retry_after_counts_down_to_the_next_minute(build: ClientBuilder) -> None:
-    client = build(masar_now="2026-10-20T17:00:45+03:00")
+    client = build(app_now="2026-10-20T17:00:45+03:00")
     _hit(client, LIMIT)
     assert client.get("/api/probe/limited").headers["retry-after"] == "15"
 
@@ -90,8 +90,8 @@ def test_the_default_limit_comes_from_the_settings(build: ClientBuilder) -> None
 
 
 def test_the_next_app_clock_minute_starts_a_new_count(build: ClientBuilder) -> None:
-    _hit(build(masar_now="2026-10-20T17:00:59+03:00"), LIMIT + 1)
-    later = build(masar_now="2026-10-20T17:01:00+03:00")
+    _hit(build(app_now="2026-10-20T17:00:59+03:00"), LIMIT + 1)
+    later = build(app_now="2026-10-20T17:01:00+03:00")
     assert later.get("/api/probe/limited").status_code == 200
 
 
@@ -143,7 +143,7 @@ def test_counters_older_than_a_day_are_cleaned_up(build: ClientBuilder, engine: 
                 bucket=RATE_LIMIT_BUCKET, client_key="old", window_start=stale, hits=1
             )
         )
-    build(masar_now="2026-10-22T17:00:00+03:00").get("/api/probe/limited")
+    build(app_now="2026-10-22T17:00:00+03:00").get("/api/probe/limited")
     with engine.connect() as connection:
         keys = connection.scalars(
             select(RateLimitCounter.client_key).where(RateLimitCounter.bucket == RATE_LIMIT_BUCKET)

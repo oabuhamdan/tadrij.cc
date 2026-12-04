@@ -16,7 +16,7 @@ The student's home (roadmap item 12, feature `dashboard`, design S02). Also hold
 `weekly_goal` (`account_id` PK, FK cascade; `hours` CHECK in 2, 4, 6; `updated_at`), model in `models.py`.
 
 ## Rules
-- `weekly.py`: the week runs Saturday 00:00 to next Saturday 00:00 in `MASAR_TZ` (`ends_at` is the end). `learned_minutes` = hours (x60) of `level_completion` rows completed in the week + durations of `lesson_completions` finished in it (one query each); derived, never tracked, scoped to the session's account.
+- `weekly.py`: the week runs Saturday 00:00 to next Saturday 00:00 in `APP_TZ` (`ends_at` is the end). `learned_minutes` = hours (x60) of `level_completion` rows completed in the week + durations of `lesson_completions` finished in it (one query each); derived, never tracked, scoped to the session's account.
 - Focus path = `my_roadmap.current_path_slug` (latest saved target, else the first live path). Progress, `next` and `percent` come from `my_roadmap` (`load_many` loads every shown path in the same six queries).
 - `stops.py`: route = nodes of the chosen branch in route order (unchosen branches left out). The current node (the `next` node) sits at index 2 when possible, clamped at both ends; before it `done` (the strip is positional: raising the target can make an earlier stop `current` again), directly after `next`, the rest `later`. With nothing left to do the last five are all `done` and none is `current`.
 - `deeper.py`: topics tried from the most recently completed; the first whose level after its deepest completed one is written and deeper than the effective target is suggested.

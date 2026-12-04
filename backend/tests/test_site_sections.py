@@ -72,7 +72,7 @@ def test_the_seed_changes_nothing_without_a_frozen_clock(
     db_session: Session, admin: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _hide(admin, "courses")
-    monkeypatch.setattr(section_seed, "get_settings", lambda: make_settings(masar_now=None))
+    monkeypatch.setattr(section_seed, "get_settings", lambda: make_settings(app_now=None))
     section_seed.seed(db_session)
     db_session.flush()
     assert db_session.get(SiteSection, "courses") is not None

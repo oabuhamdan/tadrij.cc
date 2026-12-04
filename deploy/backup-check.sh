@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Round-trip proof for one slot: dump masar_test_<SLOT> (already migrated and seeded by
 # `make backup-check`), restore it into a scratch database, compare row counts and a content checksum of every table
-# and the alembic head, drop the scratch database and the dump. Needs MASAR_DB_NAME=masar_test_<n>
+# and the alembic head, drop the scratch database and the dump. Needs DB_NAME=masar_test_<n>
 # and talks to the dev Postgres container only; any other database name is refused.
 set -euo pipefail
 # shellcheck source=deploy/_db.sh
 . "$(dirname "${BASH_SOURCE[0]}")/_db.sh"
 
-source_db="${MASAR_DB_NAME:-}"
+source_db="${DB_NAME:-}"
 [[ "$source_db" =~ ^masar_test_[0-4]$ ]] || { echo "backup-check refuses database '$source_db': only masar_test_<slot>" >&2; exit 1; }
 scratch="${source_db}_restore"
 work="$(mktemp -d)"

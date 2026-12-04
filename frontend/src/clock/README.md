@@ -2,7 +2,7 @@
 
 The only source of "now" in the frontend (roadmap Decision; ESLint forbids `Date.now()` and `new Date()` outside this folder).
 
-- `ClockProvider` reads `GET /api/time` once (loading state until it answers; on failure the browser clock, silently). With a frozen server clock (`MASAR_NOW`, set by `make e2e`) time does not move.
+- `ClockProvider` reads `GET /api/time` once (loading state until it answers; on failure the browser clock, silently). With a frozen server clock (`APP_NOW`, set by `make e2e`) time does not move.
 - `useNow(intervalMs = 1000)`: the current instant as a `Date`, re-rendering every interval (constant when frozen).
 - `useToday()`: today's date `YYYY-MM-DD` in the display zone.
 - `useTimeZone()`: the viewer's IANA zone, else the platform zone from the API (Amman).

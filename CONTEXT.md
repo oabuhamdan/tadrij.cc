@@ -206,7 +206,7 @@ _Avoid_: upload, asset (in code)
 ### Time
 
 **App clock**:
-The single source of "now", owned by the backend and served to the frontend; it can be frozen (`MASAR_NOW`) for tests. Times display in the viewer's time zone, Amman by default.
+The single source of "now", owned by the backend and served to the frontend; it can be frozen (`APP_NOW`) for tests. Times display in the viewer's time zone, Amman by default.
 _Avoid_: system clock, Date.now
 
 ### Visibility

@@ -64,7 +64,7 @@ def end_expired(db: Session, account_id: int) -> None:
 
 def _secure(settings: Settings) -> bool:
     """`Secure` everywhere except local development over plain http."""
-    return settings.masar_env != "development"
+    return settings.app_env != "development"
 
 
 def start(

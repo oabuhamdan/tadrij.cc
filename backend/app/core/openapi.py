@@ -10,7 +10,7 @@ from app.core.settings import Settings
 
 def openapi_document() -> str:
     """The API's OpenAPI document as stable, sorted JSON."""
-    app = create_app(Settings(masar_env="development"))
+    app = create_app(Settings(app_env="development"))
     return json.dumps(app.openapi(), indent=2, sort_keys=True, ensure_ascii=False) + "\n"
 
 

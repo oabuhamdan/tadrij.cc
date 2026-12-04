@@ -36,7 +36,7 @@ def test_the_token_endpoint_sets_a_readable_lax_cookie(probe: TestClient) -> Non
 
 
 def test_the_cookie_is_not_secure_in_development(app_factory: AppFactory) -> None:
-    development = client_for(app_factory(masar_env="development"))
+    development = client_for(app_factory(app_env="development"))
     assert "Secure" not in _set_cookie_header(development)
 
 

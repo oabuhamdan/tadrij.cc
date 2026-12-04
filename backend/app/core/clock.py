@@ -1,6 +1,6 @@
 """The app clock: the single source of "now" (roadmap Decision "Never read the system clock").
 
-`MASAR_NOW` freezes it (tests and e2e, ADR 0004); a frozen clock does not tick. This is the
+`APP_NOW` freezes it (tests and e2e, ADR 0004); a frozen clock does not tick. This is the
 only module allowed to read the system clock (ruff `banned-api` enforces it elsewhere).
 """
 
@@ -20,8 +20,8 @@ class Clock:
 
     @classmethod
     def from_settings(cls, settings: Settings) -> "Clock":
-        """Build the clock `MASAR_NOW` and `MASAR_TZ` describe."""
-        frozen = settings.masar_now.astimezone(UTC) if settings.masar_now else None
+        """Build the clock `APP_NOW` and `APP_TZ` describe."""
+        frozen = settings.app_now.astimezone(UTC) if settings.app_now else None
         return cls(frozen_at=frozen, zone=settings.zone)
 
     def now(self) -> datetime:
@@ -46,17 +46,17 @@ def _clock() -> Clock:
 
 
 def now() -> datetime:
-    """The current instant (aware, UTC); `MASAR_NOW` converted to UTC when frozen."""
+    """The current instant (aware, UTC); `APP_NOW` converted to UTC when frozen."""
     return _clock().now()
 
 
 def is_frozen() -> bool:
-    """True when `MASAR_NOW` freezes the clock."""
+    """True when `APP_NOW` freezes the clock."""
     return _clock().frozen_at is not None
 
 
 def zone() -> ZoneInfo:
-    """The platform time zone (`MASAR_TZ`, Amman by default)."""
+    """The platform time zone (`APP_TZ`, Amman by default)."""
     return _clock().zone
 
 

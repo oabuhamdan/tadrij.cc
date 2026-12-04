@@ -37,8 +37,8 @@ def migrate_with(**overrides: str) -> subprocess.CompletedProcess[str]:
     )
     env = {
         "PATH": os.environ["PATH"],
-        "MASAR_ENV": "production",
-        "MASAR_NOW": "",
+        "APP_ENV": "production",
+        "APP_NOW": "",
         "DATABASE_URL": url.render_as_string(hide_password=False),
         "SECRET_KEY": values["SECRET_KEY"],
         "CORS_ORIGINS": values["CORS_ORIGINS"],

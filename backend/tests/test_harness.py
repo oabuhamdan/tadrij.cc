@@ -14,7 +14,7 @@ RUFF = str(BACKEND_DIR / ".venv" / "bin" / "ruff")
 
 def test_pytest_refuses_a_database_not_named_masar_test() -> None:
     dev_url = make_url(throwaway_database_url()).set(database="masar")
-    env = {**os.environ, "MASAR_TEST_DATABASE_URL": dev_url.render_as_string(hide_password=False)}
+    env = {**os.environ, "TEST_DATABASE_URL": dev_url.render_as_string(hide_password=False)}
     result = subprocess.run(
         [sys.executable, "-m", "pytest", "--collect-only", "tests/test_access.py"],
         cwd=BACKEND_DIR,

@@ -67,8 +67,8 @@ marked *CHANGE ME* are refused in production while they keep the placeholder.
 | `POSTGRES_USER`, `POSTGRES_DB` | Database role and name used by the `db` and API services. |
 | `POSTGRES_PASSWORD` | *CHANGE ME.* Database password; the dev value is refused. |
 | `DATABASE_URL` | *CHANGE ME.* Connection string of the API; repeats the three `POSTGRES_` values, host `db`. |
-| `MASAR_ENV` | `production`. |
-| `MASAR_NOW`, `DEMO_INVITATION_TOKEN` | Leave empty: real clock, no demo invitation. |
+| `APP_ENV` | `production`. |
+| `APP_NOW`, `DEMO_INVITATION_TOKEN` | Leave empty: real clock, no demo invitation. |
 | `MAIL_BACKEND` | `smtp`. |
 | `TRUST_PROXY_HEADERS` | `true`: the API trusts the `X-Forwarded-For` nginx in `web` writes. |
 | `API_UPSTREAM` | Where nginx in `web` finds the API (`api:8000`). |
@@ -90,7 +90,7 @@ marked *CHANGE ME* are refused in production while they keep the placeholder.
 | `WEB_SHELL_URL` | Where the API reads the built app shell to fill each public page (default `http://web:8080/index.html`, the web container on the internal network). |
 | `LEGAL_REVIEWED` | `true` once a lawyer has reviewed the Privacy and Terms texts; the site says so only then. |
 | `GA_MEASUREMENT_ID` | Google Analytics 4 ID (`G-` and capitals or digits). Empty (the default) means no analytics and no Google host in the CSP; set, the web server's CSP allows Google's analytics hosts and the site shows its consent banner. A malformed value stops the API and the web container from starting. |
-| `MASAR_TZ` | Platform time zone (default `Asia/Amman`). |
+| `APP_TZ` | Platform time zone (default `Asia/Amman`). |
 | `MAX_REQUEST_BYTES` | Request body limit, 1024 to 10485760; the API and nginx share it. |
 | `RATE_LIMIT_WRITES_PER_MINUTE` | Public write requests per client address per minute. |
 | `RATE_LIMIT_ACCOUNT_WRITES_PER_MINUTE` | Writes per signed-in account per minute across all routes (1 to 1000, default 60). Over the limit the API answers 429 `rate_limited` with `Retry-After`. |

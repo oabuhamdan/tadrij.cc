@@ -27,7 +27,7 @@ http {
   client_body_timeout 15s;
   send_timeout 15s;
   # Same body limit as the API (MAX_REQUEST_BYTES).
-  client_max_body_size ${MASAR_MAX_BODY};
+  client_max_body_size ${NGINX_MAX_BODY};
 
   # One JSON line per request: no client address, no query string, no referrer or agent.
   log_format masar escape=json
@@ -106,7 +106,7 @@ http {
 
   include /tmp/nginx/real-ip.conf;
   # Docker's DNS, re-read every 10 s so a restarted API container is found again.
-  resolver ${MASAR_RESOLVER} valid=10s ipv6=off;
+  resolver ${NGINX_RESOLVER} valid=10s ipv6=off;
 
   server {
     listen 8080;
@@ -128,7 +128,7 @@ http {
 
     # The API sends its own security headers; nginx only adds its errors' envelope.
     location /api/ {
-      set $api_upstream http://${MASAR_API_UPSTREAM};
+      set $api_upstream http://${NGINX_API_UPSTREAM};
       proxy_pass $api_upstream;
       proxy_read_timeout 15s;
       error_page 413 = @payload_too_large;
@@ -144,7 +144,7 @@ http {
     # shell, so the site still works; 404 and 410 pages pass through with their status.
     location ~ ^(/en)?(/(roadmaps|trainers|courses|live|calendar|contact|privacy|terms)|/(roadmaps|trainers|courses|live)/[a-z0-9-]+|/roadmaps/[a-z0-9-]+/(?!contributions/?\z)[a-z0-9-]+)?/?\z {
       limit_except GET { deny all; }
-      set $api_upstream http://${MASAR_API_UPSTREAM};
+      set $api_upstream http://${NGINX_API_UPSTREAM};
       proxy_pass $api_upstream/api/seo/page$uri$is_args$args;
       proxy_connect_timeout 1s;
       proxy_read_timeout 3s;
@@ -166,7 +166,7 @@ http {
     # API sends `X-Robots-Tag`). Any other `/p/...` address gets the app shell.
     location ~ "^(/en)?/p/[A-Za-z0-9_-]{22}/?\z" {
       limit_except GET { deny all; }
-      set $api_upstream http://${MASAR_API_UPSTREAM};
+      set $api_upstream http://${NGINX_API_UPSTREAM};
       proxy_pass $api_upstream/api/seo/page$uri;
       proxy_connect_timeout 1s;
       proxy_read_timeout 3s;
@@ -186,7 +186,7 @@ http {
     # Crawl and icon files are drawn by the API from the brand settings.
     location ~ ^/(?<crawl_file>robots\.txt|sitemap\.xml|favicon\.svg|manifest\.webmanifest)$ {
       limit_except GET { deny all; }
-      set $api_upstream http://${MASAR_API_UPSTREAM};
+      set $api_upstream http://${NGINX_API_UPSTREAM};
       proxy_pass $api_upstream/api/seo/$crawl_file;
       proxy_read_timeout 10s;
       error_page 502 503 504 = @api_unavailable;
@@ -194,7 +194,7 @@ http {
 
     location = /apple-touch-icon.png {
       limit_except GET { deny all; }
-      set $api_upstream http://${MASAR_API_UPSTREAM};
+      set $api_upstream http://${NGINX_API_UPSTREAM};
       proxy_pass $api_upstream/api/seo/icons/apple-touch-icon.png;
       proxy_read_timeout 10s;
       error_page 502 503 504 = @api_unavailable;
@@ -202,7 +202,7 @@ http {
 
     location ~ ^/icons/(?<icon_name>[a-z0-9-]+\.png)$ {
       limit_except GET { deny all; }
-      set $api_upstream http://${MASAR_API_UPSTREAM};
+      set $api_upstream http://${NGINX_API_UPSTREAM};
       proxy_pass $api_upstream/api/seo/icons/$icon_name;
       proxy_read_timeout 10s;
       error_page 502 503 504 = @api_unavailable;

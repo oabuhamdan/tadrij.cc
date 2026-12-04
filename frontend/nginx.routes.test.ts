@@ -10,9 +10,9 @@ import { claimedPaths, discoveredRouteModules } from "./src/app/featureRoutes";
  */
 const template = readFileSync(fileURLToPath(new URL("./nginx/nginx.conf.template", import.meta.url)), "utf8");
 const config = template
-  .replaceAll("${MASAR_MAX_BODY}", "1048576")
-  .replaceAll("${MASAR_API_UPSTREAM}", "api:8000")
-  .replaceAll("${MASAR_RESOLVER}", "127.0.0.11");
+  .replaceAll("${NGINX_MAX_BODY}", "1048576")
+  .replaceAll("${NGINX_API_UPSTREAM}", "api:8000")
+  .replaceAll("${NGINX_RESOLVER}", "127.0.0.11");
 
 /** Routes the server knows before the feature that renders them lands; none is pending now. */
 const PENDING_ROUTES: string[] = [];

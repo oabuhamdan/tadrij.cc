@@ -18,5 +18,5 @@ def database_answers(probe_engine: Engine) -> bool:
 
 
 def current_time() -> TimeOut:
-    """The app clock's reading (`MASAR_NOW` / `MASAR_TZ`)."""
+    """The app clock's reading (`APP_NOW` / `APP_TZ`)."""
     return TimeOut(now=clock.now(), timezone=clock.zone().key, frozen=clock.is_frozen())

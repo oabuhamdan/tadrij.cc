@@ -22,7 +22,7 @@ a path, and add, replace or remove the recording of an ended session. Writes go 
   unknown body fields refused.
 - `join_url` passes `validate_user_url`, then its host must belong to the platform: zoom =
   `zoom.us` or `*.zoom.us`; teams = `teams.microsoft.com` or `teams.live.com`.
-- `date` and `time` (`HH:MM`) are in the platform zone (`MASAR_TZ`); the start must be after now.
+- `date` and `time` (`HH:MM`) are in the platform zone (`APP_TZ`); the start must be after now.
   An edit checks this only when date or time is sent.
 - Slug: ASCII words of the title (else `session`) plus the start date, `-2`, `-3` on collision;
   never changes on edit.

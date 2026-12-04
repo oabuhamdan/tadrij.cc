@@ -53,8 +53,8 @@ def test_every_response_carries_the_security_headers_and_a_request_id(probe: Tes
 
 def test_hsts_is_sent_in_production_only(app_factory: AppFactory) -> None:
     production = app_factory(
-        masar_env="production",
-        masar_now=None,
+        app_env="production",
+        app_now=None,
         database_url="postgresql+psycopg://masar:prod-password@127.0.0.1:1/masar_test_x",
         cors_origins="https://masar.example",
         contact_email="hello@masar.org",

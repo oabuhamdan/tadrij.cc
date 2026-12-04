@@ -1,6 +1,6 @@
 """Test harness: a throw-away database per run, a rolled-back transaction per test.
 
-`make check-backend SLOT=<n>` sets `MASAR_TEST_DATABASE_URL` to `.../masar_test_<n>`; any other
+`make check-backend SLOT=<n>` sets `TEST_DATABASE_URL` to `.../masar_test_<n>`; any other
 database name is refused, so the dev database is never touched. The app clock is frozen at
 the design's sample instant (ADR 0004).
 """
@@ -31,7 +31,7 @@ from app.live.models import LiveRegistration
 from app.onboarding.models import PathTarget
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
-TEST_DB_ENV = "MASAR_TEST_DATABASE_URL"
+TEST_DB_ENV = "TEST_DATABASE_URL"
 TEST_DB_PREFIX = "masar_test_"
 FROZEN_NOW = "2026-10-20T17:00:00+03:00"
 FROZEN_TZ = "Asia/Amman"
@@ -73,11 +73,11 @@ def alembic_config(url: str) -> Config:
 def make_settings(**overrides: Any) -> Settings:
     """Explicit test settings (never the developer's `.env`), with the clock frozen."""
     values: dict[str, Any] = {
-        "masar_env": "test",
+        "app_env": "test",
         "database_url": throwaway_database_url(),
         "secret_key": "test-secret-key-that-is-long-enough-0123456789",
-        "masar_now": FROZEN_NOW,
-        "masar_tz": FROZEN_TZ,
+        "app_now": FROZEN_NOW,
+        "app_tz": FROZEN_TZ,
         "cors_origins": "http://127.0.0.1:5301",
         "media_base_url": "https://picsum.photos",
         "media_allowed_hosts": "www.youtube-nocookie.com,player.vimeo.com",

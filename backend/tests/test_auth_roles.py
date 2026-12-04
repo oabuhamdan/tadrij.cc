@@ -161,7 +161,7 @@ def test_seeding_again_keeps_one_row_per_demo_account_and_a_changed_hash(
 
 def test_production_seeds_no_demo_accounts(db_session: Session) -> None:
     db_session.execute(delete(Account).where(Account.email.in_(DEMO.values())))
-    seed_demo_accounts(db_session, make_settings(masar_env="production"))
+    seed_demo_accounts(db_session, make_settings(app_env="production"))
     assert _demo_rows(db_session) == (0, 0)
 
 
@@ -316,10 +316,10 @@ def test_create_admin_run_logs_the_grant_as_a_json_line(engine: Engine) -> None:
     email = "cli-admin@masar.example"
     env = {
         "PATH": os.environ["PATH"],
-        "MASAR_ENV": "test",
+        "APP_ENV": "test",
         "DATABASE_URL": engine.url.render_as_string(hide_password=False),
         "SECRET_KEY": "test-secret-key-that-is-long-enough-0123456789",
-        "MASAR_NOW": FROZEN_NOW,
+        "APP_NOW": FROZEN_NOW,
     }
     try:
         result = subprocess.run(

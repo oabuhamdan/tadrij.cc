@@ -89,11 +89,11 @@ class Settings(BaseSettings):
         frozen=True,
     )
 
-    masar_env: Literal["development", "test", "production"] = "development"
+    app_env: Literal["development", "test", "production"] = "development"
     database_url: str = f"postgresql+psycopg://masar:{DEV_DATABASE_PASSWORD}@127.0.0.1:5434/masar"
     secret_key: str = DEV_SECRET_KEY
-    masar_now: datetime | None = None
-    masar_tz: str = "Asia/Amman"
+    app_now: datetime | None = None
+    app_tz: str = "Asia/Amman"
     cors_origins: CommaList = ("http://127.0.0.1:5273", "http://localhost:5273")
     media_base_url: str = "https://picsum.photos"
     media_allowed_hosts: CommaList = (
@@ -160,25 +160,25 @@ class Settings(BaseSettings):
     # True once a lawyer has reviewed the Privacy and Terms texts (feature `legal-pages`).
     legal_reviewed: bool = False
 
-    @field_validator("masar_now")
+    @field_validator("app_now")
     @classmethod
     def _require_offset(cls, value: datetime | None) -> datetime | None:
         if value is not None and value.utcoffset() is None:
-            raise ValueError("MASAR_NOW must be ISO 8601 with a UTC offset")
+            raise ValueError("APP_NOW must be ISO 8601 with a UTC offset")
         return value
 
-    @field_validator("masar_now", mode="before")
+    @field_validator("app_now", mode="before")
     @classmethod
     def _empty_means_real_clock(cls, value: object) -> object:
         return None if value == "" else value
 
-    @field_validator("masar_tz")
+    @field_validator("app_tz")
     @classmethod
     def _require_known_zone(cls, value: str) -> str:
         try:
             ZoneInfo(value)
         except (ZoneInfoNotFoundError, ValueError):
-            raise ValueError("MASAR_TZ must be an IANA time zone") from None
+            raise ValueError("APP_TZ must be an IANA time zone") from None
         return value
 
     @field_validator("cors_origins", "media_allowed_hosts", mode="before")
@@ -291,13 +291,13 @@ class Settings(BaseSettings):
 
     @property
     def zone(self) -> ZoneInfo:
-        """The platform time zone (`MASAR_TZ`)."""
-        return ZoneInfo(self.masar_tz)
+        """The platform time zone (`APP_TZ`)."""
+        return ZoneInfo(self.app_tz)
 
     @property
     def is_production(self) -> bool:
-        """True when `MASAR_ENV=production`."""
-        return self.masar_env == "production"
+        """True when `APP_ENV=production`."""
+        return self.app_env == "production"
 
 
 class UnsafeConfigurationError(RuntimeError):
@@ -328,15 +328,15 @@ def _is_unsafe_origin(origin: str) -> bool:
 
 
 def ensure_safe_for_production(settings: Settings) -> None:
-    """Refuse dev defaults and test-only settings when `MASAR_ENV=production`."""
+    """Refuse dev defaults and test-only settings when `APP_ENV=production`."""
     if not settings.is_production:
         return
     if settings.secret_key == DEV_SECRET_KEY or len(settings.secret_key) < MIN_SECRET_KEY_LENGTH:
         raise UnsafeConfigurationError(
             "SECRET_KEY", f"must be a random value of at least {MIN_SECRET_KEY_LENGTH} characters"
         )
-    if settings.masar_now is not None:
-        raise UnsafeConfigurationError("MASAR_NOW", "must be empty (the clock is never frozen)")
+    if settings.app_now is not None:
+        raise UnsafeConfigurationError("APP_NOW", "must be empty (the clock is never frozen)")
     if any(_is_unsafe_origin(origin) for origin in settings.cors_origins):
         raise UnsafeConfigurationError(
             "CORS_ORIGINS", "must list https origins on public hosts only"

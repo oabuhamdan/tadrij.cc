@@ -245,7 +245,7 @@ def test_the_sixth_send_in_a_minute_is_rate_limited_until_the_next_minute(
     refused = _send(nour, url="https://example.org/rate-x")
     assert refused.json()["code"] == "rate_limited"
     assert 1 <= int(refused.headers["retry-after"]) <= 60
-    later = with_csrf(client_for(app_factory(masar_now="2026-10-20T17:05:00+03:00")))
+    later = with_csrf(client_for(app_factory(app_now="2026-10-20T17:05:00+03:00")))
     sign_in = {"email": "nour@masar.example", "password": get_settings().demo_account_password}
     assert later.post("/api/auth/sign-in", json=sign_in).status_code == 200
     assert _send(later, url="https://example.org/rate-later").status_code == 201

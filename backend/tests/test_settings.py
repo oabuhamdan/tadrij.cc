@@ -12,9 +12,9 @@ from tests.conftest import make_settings
 
 STRONG_SECRET = "prod-secret-0123456789abcdefghijklmnopqrstuvwxyz"
 PRODUCTION: dict[str, Any] = {
-    "masar_env": "production",
+    "app_env": "production",
     "secret_key": STRONG_SECRET,
-    "masar_now": None,
+    "app_now": None,
     "cors_origins": "https://masar.example.org",
     "database_url": "postgresql+psycopg://masar:prod-db-password-123@db:5432/masar",
     "contact_email": "hello@masar.org",
@@ -36,7 +36,7 @@ def production(**overrides: Any) -> dict[str, Any]:
     [
         ("SECRET_KEY", {"secret_key": DEV_SECRET_KEY}, DEV_SECRET_KEY),
         ("SECRET_KEY", {"secret_key": "s" * 31}, "s" * 31),
-        ("MASAR_NOW", {"masar_now": "2026-10-20T17:00:00+03:00"}, "2026-10-20"),
+        ("APP_NOW", {"app_now": "2026-10-20T17:00:00+03:00"}, "2026-10-20"),
         ("CORS_ORIGINS", {"cors_origins": "*"}, "'*'"),
         (
             "CORS_ORIGINS",

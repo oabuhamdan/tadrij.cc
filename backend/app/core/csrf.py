@@ -109,7 +109,7 @@ def set_token_cookie(response: Response, settings: Settings, token: str) -> None
         token,
         path="/",
         samesite="lax",
-        secure=settings.masar_env != "development",
+        secure=settings.app_env != "development",
         httponly=False,
     )
 

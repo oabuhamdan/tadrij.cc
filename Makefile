@@ -75,9 +75,9 @@ db-reset: env db-up
 
 # Lint, format check, strict types, tests on the throw-away database masar_test_$(SLOT).
 check-backend: env db-up
-	@$(load_env) export MASAR_ENV=test MASAR_NOW=$(FROZEN_NOW) MASAR_TZ=$(FROZEN_TZ) MAIL_BACKEND=memory \
+	@$(load_env) export APP_ENV=test APP_NOW=$(FROZEN_NOW) APP_TZ=$(FROZEN_TZ) MAIL_BACKEND=memory \
 	  WEB_SHELL_URL=http://127.0.0.1:9/index.html \
-	  MASAR_TEST_DATABASE_URL="$${DATABASE_URL%/*}/$(TEST_DB)"; \
+	  TEST_DATABASE_URL="$${DATABASE_URL%/*}/$(TEST_DB)"; \
 	cd backend && $(PY)/ruff check . && $(PY)/ruff format --check . && $(PY)/mypy && $(PY)/pytest
 
 # Migrate and seed the dev database, then the API on API_PORT (reload) and Vite on WEB_PORT
@@ -111,8 +111,8 @@ check-frontend: env
 # Auth and write throttling are lifted: the frozen clock keeps every request in one minute, so
 # the limits would count the whole run (pytest tests them).
 e2e: env db-up
-	@$(load_env) export DATABASE_URL="$${DATABASE_URL%/*}/$(E2E_DB)" MASAR_ENV=test MAIL_BACKEND=memory \
-	  MASAR_NOW=$(FROZEN_NOW) MASAR_TZ=$(FROZEN_TZ) API_PORT=$(E2E_API_PORT) WEB_PORT=$(E2E_WEB_PORT) \
+	@$(load_env) export DATABASE_URL="$${DATABASE_URL%/*}/$(E2E_DB)" APP_ENV=test MAIL_BACKEND=memory \
+	  APP_NOW=$(FROZEN_NOW) APP_TZ=$(FROZEN_TZ) API_PORT=$(E2E_API_PORT) WEB_PORT=$(E2E_WEB_PORT) \
 	  CORS_ORIGINS=http://127.0.0.1:$(E2E_WEB_PORT) \
 	  WEB_SHELL_URL=http://127.0.0.1:$(E2E_WEB_PORT)/index.html \
 	  AUTH_ATTEMPTS_PER_MINUTE=1000 SIGN_IN_PER_EMAIL_PER_MINUTE=1000 RATE_LIMIT_WRITES_PER_MINUTE=1000 RATE_LIMIT_ACCOUNT_WRITES_PER_MINUTE=1000; \
@@ -136,7 +136,7 @@ audit:
 
 DEPLOY_COMPOSE := docker compose --env-file deploy/.env.example
 # Validate the production compose file, build both images, and test the web image's rendered
-# nginx config (on the image compose resolved, so MASAR_WEB_IMAGE is honoured). Run by CI; pipelines skip it (slow, needs Docker builds).
+# nginx config (on the image compose resolved, so WEB_IMAGE is honoured). Run by CI; pipelines skip it (slow, needs Docker builds).
 deploy-check:
 	@$(DEPLOY_COMPOSE) config --quiet
 	@$(DEPLOY_COMPOSE) build --quiet
@@ -149,8 +149,8 @@ deploy-check:
 # $(E2E_API_PORT) and database $(E2E_DB) (frozen clock, same recipe as e2e); fails on any 5xx, 429
 # or p95 above LOAD_P95_MS (default 500). Stops the API afterwards.
 load-check: env db-up
-	@$(load_env) export DATABASE_URL="$${DATABASE_URL%/*}/$(E2E_DB)" MASAR_ENV=test MAIL_BACKEND=memory \
-	  MASAR_NOW=$(FROZEN_NOW) MASAR_TZ=$(FROZEN_TZ) API_PORT=$(E2E_API_PORT) \
+	@$(load_env) export DATABASE_URL="$${DATABASE_URL%/*}/$(E2E_DB)" APP_ENV=test MAIL_BACKEND=memory \
+	  APP_NOW=$(FROZEN_NOW) APP_TZ=$(FROZEN_TZ) API_PORT=$(E2E_API_PORT) \
 	  AUTH_ATTEMPTS_PER_MINUTE=1000 SIGN_IN_PER_EMAIL_PER_MINUTE=1000; \
 	cd backend && $(PY)/python -m app.core.db_admin recreate --require-prefix $(E2E_DB_PREFIX) \
 	  && $(PY)/alembic upgrade head && $(PY)/python -m app.seed \
@@ -162,9 +162,9 @@ load-check: env db-up
 # Round trip on the dev Postgres container using databases masar_test_$(SLOT) and its _restore
 # scratch twin only: seed, dump, restore, compare row counts and the alembic head, clean up.
 backup-check: env db-up
-	@$(load_env) export DATABASE_URL="$${DATABASE_URL%/*}/$(TEST_DB)" MASAR_ENV=test MAIL_BACKEND=memory \
-	  MASAR_NOW=$(FROZEN_NOW) MASAR_TZ=$(FROZEN_TZ); \
+	@$(load_env) export DATABASE_URL="$${DATABASE_URL%/*}/$(TEST_DB)" APP_ENV=test MAIL_BACKEND=memory \
+	  APP_NOW=$(FROZEN_NOW) APP_TZ=$(FROZEN_TZ); \
 	cd backend && $(PY)/python -m app.core.db_admin recreate --require-prefix $(TEST_DB_PREFIX) \
 	  && $(PY)/alembic upgrade head > /dev/null 2>&1 && $(PY)/python -m app.seed > /dev/null \
-	  && cd .. && MASAR_COMPOSE_FILE=docker-compose.yml MASAR_DB_SERVICE=db-dev MASAR_COMPOSE_ENV_FILE=.env MASAR_DB_NAME=$(TEST_DB) \
+	  && cd .. && DB_COMPOSE_FILE=docker-compose.yml DB_SERVICE=db-dev DB_COMPOSE_ENV_FILE=.env DB_NAME=$(TEST_DB) \
 	  deploy/backup-check.sh

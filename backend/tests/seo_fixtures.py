@@ -33,7 +33,7 @@ def advance_clock() -> Iterator[Callable[[timedelta], None]]:
 
     def advance(by: timedelta) -> None:
         moved = (clock.now() + by).isoformat()
-        clock.configure(make_settings(masar_now=moved))
+        clock.configure(make_settings(app_now=moved))
 
     yield advance
     clock.configure(make_settings())

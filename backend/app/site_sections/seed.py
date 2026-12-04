@@ -9,9 +9,9 @@ from app.site_sections.models import SiteSection
 
 
 def seed(session: Session) -> None:
-    """With `MASAR_NOW` set (tests, e2e) show every section; with it unset change nothing, so a
+    """With `APP_NOW` set (tests, e2e) show every section; with it unset change nothing, so a
     dev edit survives reseeding. Idempotent."""
-    if get_settings().masar_now is None:
+    if get_settings().app_now is None:
         return
     for key in SectionKey:
         row = session.get(SiteSection, key.value)

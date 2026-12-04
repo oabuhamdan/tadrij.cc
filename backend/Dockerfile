@@ -14,7 +14,7 @@ FROM python:3.12-slim
 ENV PATH=/opt/venv/bin:$PATH \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    MASAR_ENV=production \
+    APP_ENV=production \
     WEB_CONCURRENCY=2 \
     FORWARDED_ALLOW_IPS=*
 # Arabic shaping for share previews (Pillow's RAQM layout loads FriBiDi) and the font file.

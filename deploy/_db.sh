@@ -2,15 +2,15 @@
 # Everything runs inside the compose `db` container, whose local socket needs no password, so
 # no credential is ever read, passed as an argument or printed. User and default database come
 # from the container's own POSTGRES_USER and POSTGRES_DB.
-#   MASAR_COMPOSE_FILE      compose file (default docker-compose.yml at the repo root)
-#   MASAR_DB_SERVICE        compose service holding the database (default db; db-dev in development)
-#   MASAR_COMPOSE_ENV_FILE  optional --env-file for interpolation
-#   MASAR_DB_NAME           database to act on (default: the container's POSTGRES_DB)
+#   DB_COMPOSE_FILE      compose file (default docker-compose.yml at the repo root)
+#   DB_SERVICE        compose service holding the database (default db; db-dev in development)
+#   DB_COMPOSE_ENV_FILE  optional --env-file for interpolation
+#   DB_NAME           database to act on (default: the container's POSTGRES_DB)
 
 DEPLOY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-COMPOSE_FILE="${MASAR_COMPOSE_FILE:-$DEPLOY_DIR/../docker-compose.yml}"
-DB_SERVICE="${MASAR_DB_SERVICE:-db}"
-COMPOSE_ENV_FILE="${MASAR_COMPOSE_ENV_FILE:-}"
+COMPOSE_FILE="${DB_COMPOSE_FILE:-$DEPLOY_DIR/../docker-compose.yml}"
+DB_SERVICE="${DB_SERVICE:-db}"
+COMPOSE_ENV_FILE="${DB_COMPOSE_ENV_FILE:-}"
 
 # Run docker compose against the chosen file.
 dc() {
@@ -21,10 +21,10 @@ dc() {
   fi
 }
 
-# Print the database to act on: MASAR_DB_NAME or the container's POSTGRES_DB.
+# Print the database to act on: DB_NAME or the container's POSTGRES_DB.
 live_db_name() {
-  if [ -n "${MASAR_DB_NAME:-}" ]; then
-    printf '%s\n' "$MASAR_DB_NAME"
+  if [ -n "${DB_NAME:-}" ]; then
+    printf '%s\n' "$DB_NAME"
   else
     dc exec -T "$DB_SERVICE" sh -c 'printf "%s\n" "$POSTGRES_DB"'
   fi

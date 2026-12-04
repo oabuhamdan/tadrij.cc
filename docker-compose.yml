@@ -45,7 +45,7 @@ services:
 
   migrate:
     <<: *hardened
-    image: ${MASAR_API_IMAGE:-masar-api:latest}
+    image: ${API_IMAGE:-masar-api:latest}
     build: ./backend
     command: ["alembic", "upgrade", "head"]
     env_file: .env
@@ -58,7 +58,7 @@ services:
 
   api:
     <<: *hardened
-    image: ${MASAR_API_IMAGE:-masar-api:latest}
+    image: ${API_IMAGE:-masar-api:latest}
     build: ./backend
     restart: unless-stopped
     env_file: .env
@@ -73,7 +73,7 @@ services:
 
   web:
     <<: *hardened
-    image: ${MASAR_WEB_IMAGE:-masar-web:latest}
+    image: ${WEB_IMAGE:-masar-web:latest}
     build: ./frontend
     restart: unless-stopped
     env_file: .env

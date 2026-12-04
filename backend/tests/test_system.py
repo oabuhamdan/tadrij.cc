@@ -44,24 +44,24 @@ def test_time_reports_the_frozen_sample_instant(client: TestClient) -> None:
     }
 
 
-def test_time_follows_the_real_clock_without_masar_now(app_factory: AppFactory) -> None:
-    body = client_for(app_factory(masar_now=None)).get("/api/time").json()
+def test_time_follows_the_real_clock_without_app_now(app_factory: AppFactory) -> None:
+    body = client_for(app_factory(app_now=None)).get("/api/time").json()
     assert body["frozen"] is False
     assert body["now"].endswith("Z")
     assert body["now"] > "2026-10-20T14:00:00Z"
 
 
-def test_time_honours_masar_tz(app_factory: AppFactory) -> None:
-    body = client_for(app_factory(masar_tz="Europe/Berlin")).get("/api/time").json()
+def test_time_honours_app_tz(app_factory: AppFactory) -> None:
+    body = client_for(app_factory(app_tz="Europe/Berlin")).get("/api/time").json()
     assert body["timezone"] == "Europe/Berlin"
 
 
 @pytest.mark.parametrize(
     ("key", "value"),
     [
-        ("masar_tz", "Mars/Olympus"),
-        ("masar_now", "next tuesday"),
-        ("masar_now", "2026-10-20T17:00"),
+        ("app_tz", "Mars/Olympus"),
+        ("app_now", "next tuesday"),
+        ("app_now", "2026-10-20T17:00"),
     ],
 )
 def test_an_invalid_clock_setting_refuses_to_start(key: str, value: str) -> None:
