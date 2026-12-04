@@ -23,7 +23,7 @@ finished=0
 cleanup_partial() { [ "$finished" -eq 1 ] || rm -f "$target"; }
 trap cleanup_partial EXIT
 trap 'exit 1' INT TERM
-dc exec -T db sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d "$1"' sh "$db" > "$target"
+dc exec -T "$DB_SERVICE" sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d "$1"' sh "$db" > "$target"
 chmod 600 "$target"
 is_custom_dump "$target" || { echo "Backup is not a readable dump" >&2; exit 1; }
 finished=1

@@ -28,7 +28,7 @@ is_custom_dump "$dump" || { echo "'$dump' is not a custom-format pg_dump file (m
 
 restore_into() { # $1 database; extra pg_restore flags follow
   local db="$1"; shift
-  dc exec -T db sh -c 'db=$1; shift; pg_restore -U "$POSTGRES_USER" -d "$db" --no-owner --exit-on-error "$@"' sh "$db" "$@" < "$dump"
+  dc exec -T "$DB_SERVICE" sh -c 'db=$1; shift; pg_restore -U "$POSTGRES_USER" -d "$db" --no-owner --exit-on-error "$@"' sh "$db" "$@" < "$dump"
 }
 
 if [ "$over_live" -eq 1 ]; then

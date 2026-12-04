@@ -1,6 +1,6 @@
 """The deploy guide names only real keys, commands and files (roadmap item 21, `deploy-guide`).
 
-Reads `deploy/README.md` against `deploy/.env.example`, the compose file, the Makefile, the
+Reads `deploy/README.md` against `deploy/.env.example`, `docker-compose.yml`, the Makefile, the
 backup scripts and the settings module, so any drift fails here.
 """
 
@@ -12,7 +12,7 @@ from app.core.settings import Settings
 REPO = Path(__file__).resolve().parents[2]
 README = (REPO / "deploy" / "README.md").read_text()
 ENV_KEYS = re.findall(r"^([A-Z][A-Z0-9_]+)=", (REPO / "deploy" / ".env.example").read_text(), re.M)
-COMPOSE = (REPO / "deploy" / "docker-compose.yml").read_text()
+COMPOSE = (REPO / "docker-compose.yml").read_text()
 MAKEFILE = (REPO / "Makefile").read_text()
 
 
@@ -28,7 +28,8 @@ def test_every_env_key_is_documented_and_wired() -> None:
     for key in ENV_KEYS:
         assert f"`{key}`" in README, f"{key} missing from deploy/README.md"
         if key != "DEMO_ACCOUNT_PASSWORD":  # documented as unused in production
-            assert f"${{{key}" in COMPOSE, f"{key} is not passed on by docker-compose.yml"
+            passed_on = f"- {key}\n" in COMPOSE or f"${{{key}" in COMPOSE
+            assert passed_on, f"{key} is not passed on by docker-compose.yml"
 
 
 def test_documented_keys_are_real() -> None:

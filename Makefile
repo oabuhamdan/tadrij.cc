@@ -48,7 +48,7 @@ env:
 
 # Start the shared dev Postgres container (127.0.0.1:5434) and wait until it is healthy.
 db-up: env
-	@docker compose --env-file .env up -d --wait db
+	@docker compose --env-file .env up -d --wait db-dev
 
 # Bring a clean checkout to a migrated, seeded, installed state. Idempotent.
 setup: env db-up
@@ -134,7 +134,7 @@ audit:
 	@$(PY)/pip-audit --skip-editable --progress-spinner off
 	@cd frontend && node scripts/npm-audit.ts
 
-DEPLOY_COMPOSE := docker compose -f deploy/docker-compose.yml --env-file deploy/.env.example
+DEPLOY_COMPOSE := docker compose --env-file deploy/.env.example
 # Validate the production compose file, build both images, and test the web image's rendered
 # nginx config (on the image compose resolved, so MASAR_WEB_IMAGE is honoured). Run by CI; pipelines skip it (slow, needs Docker builds).
 deploy-check:
@@ -166,5 +166,5 @@ backup-check: env db-up
 	  MASAR_NOW=$(FROZEN_NOW) MASAR_TZ=$(FROZEN_TZ); \
 	cd backend && $(PY)/python -m app.core.db_admin recreate --require-prefix $(TEST_DB_PREFIX) \
 	  && $(PY)/alembic upgrade head > /dev/null 2>&1 && $(PY)/python -m app.seed > /dev/null \
-	  && cd .. && MASAR_COMPOSE_FILE=docker-compose.yml MASAR_COMPOSE_ENV_FILE=.env MASAR_DB_NAME=$(TEST_DB) \
+	  && cd .. && MASAR_COMPOSE_FILE=docker-compose.yml MASAR_DB_SERVICE=db-dev MASAR_COMPOSE_ENV_FILE=.env MASAR_DB_NAME=$(TEST_DB) \
 	  deploy/backup-check.sh

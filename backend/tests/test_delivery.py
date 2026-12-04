@@ -1,7 +1,7 @@
 """The production deploy fails loudly until real secrets are set (spec feature 4 `delivery`).
 
-`deploy/docker-compose.yml` runs `alembic upgrade head` (service `migrate`) before the API, with
-the environment built from `deploy/.env`. These tests run that command the same way, with the
+`docker-compose.yml` runs `alembic upgrade head` (service `migrate`) before the API, with
+the environment read from `.env`. These tests run that command the same way, with the
 committed placeholders of `deploy/.env.example`, against a database name that does not exist:
 a refusal must come from the production checks before any connection is tried.
 """

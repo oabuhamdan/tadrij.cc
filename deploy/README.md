@@ -2,7 +2,7 @@
 
 This guide takes an operator who has never seen the repo from an empty Linux server to a running, backed-up site. `docs/security-review.md` records what the production setup defends against.
 
-The production stack in `docker-compose.yml`: `db` (Postgres 16, named volume, no published
+The production stack in `docker-compose.yml` (repo root, also used in development): `db` (Postgres 16, named volume, no published
 port), `migrate` (the API image, one-shot `alembic upgrade head`), `api` (uvicorn, no published
 port) and `web` (nginx: the built web app, `/api/` proxied to `api`). Only `web` publishes a
 port (`WEB_PUBLIC_PORT`, default 8080); put your TLS proxy or load balancer in front of it.
@@ -14,21 +14,21 @@ port (`WEB_PUBLIC_PORT`, default 8080); put your TLS proxy or load balancer in f
 
 ## Build and run (first deploy)
 ```
-cp deploy/.env.example deploy/.env      # then replace every CHANGE ME value
-docker compose -f deploy/docker-compose.yml up -d --build --wait
+cp deploy/.env.example .env      # then replace every CHANGE ME value
+docker compose up -d --build --wait
 curl -fsS http://127.0.0.1:8080/api/health
 ```
 The placeholders in `.env.example` are refused on purpose: with them, `migrate` exits with
 `Refusing to start in production: <KEY> ...` and nothing else starts. Generate secrets with
 `openssl rand -hex 32` (URL-safe and free of `$`, which compose would interpolate).
 
-Stop with `docker compose -f deploy/docker-compose.yml down` (add `-v` only to delete the
+Stop with `docker compose down` (add `-v` only to delete the
 database volume). `make deploy-check` validates this file, builds both images and tests the
 rendered nginx config.
 
 ## What the images do
 - `backend/Dockerfile`: Python 3.12 slim, runtime dependencies only, user `masar` (uid 10001),
-  `uvicorn --proxy-headers`, workers from `API_WORKERS` (`WEB_CONCURRENCY`), healthcheck on
+  `uvicorn --proxy-headers`, workers from `WEB_CONCURRENCY` (`WEB_CONCURRENCY`), healthcheck on
   `/api/health`. Settings come only from the environment; production refuses dev secrets.
 - `frontend/Dockerfile`: Node 22 build, `nginx-unprivileged` runtime (uid 101, port 8080).
   `frontend/nginx/entrypoint.sh` renders the config at start: security headers and CSP from
@@ -66,6 +66,12 @@ marked *CHANGE ME* are refused in production while they keep the placeholder.
 |---|---|
 | `POSTGRES_USER`, `POSTGRES_DB` | Database role and name used by the `db` and API services. |
 | `POSTGRES_PASSWORD` | *CHANGE ME.* Database password; the dev value is refused. |
+| `DATABASE_URL` | *CHANGE ME.* Connection string of the API; repeats the three `POSTGRES_` values, host `db`. |
+| `MASAR_ENV` | `production`. |
+| `MASAR_NOW`, `DEMO_INVITATION_TOKEN` | Leave empty: real clock, no demo invitation. |
+| `MAIL_BACKEND` | `smtp`. |
+| `TRUST_PROXY_HEADERS` | `true`: the API trusts the `X-Forwarded-For` nginx in `web` writes. |
+| `API_UPSTREAM` | Where nginx in `web` finds the API (`api:8000`). |
 | `SECRET_KEY` | *CHANGE ME.* At least 32 random characters; signs CSRF tokens and rate-limit keys. |
 | `CORS_ORIGINS` | *CHANGE ME.* Public https origin(s) of the site, comma separated. |
 | `MEDIA_BASE_URL` | https base of your media CDN; stored media keys resolve against it. |
@@ -92,30 +98,29 @@ marked *CHANGE ME* are refused in production while they keep the placeholder.
 | `SIGN_IN_PER_EMAIL_PER_MINUTE` | Sign-in attempts per email per minute, from any address. |
 | `DEMO_ACCOUNT_PASSWORD` | Unused in production (no demo accounts are seeded); leave as is. |
 | `LOG_LEVEL` | `INFO` by default. |
-| `API_WORKERS` | uvicorn worker processes. |
+| `WEB_CONCURRENCY` | uvicorn worker processes. |
 | `WEB_PUBLIC_PORT` | Host port `web` is published on (default 8080). |
 | `WEB_BIND_ADDRESS` | Host address that port binds to (default `127.0.0.1`, reachable only by a proxy on the same host). |
 | `REAL_IP_FROM` | Proxy CIDRs, see "Client address". |
 
-Backup settings are not in `deploy/.env`: they are environment variables of `deploy/backup.sh`
+Backup settings are not in `.env`: they are environment variables of `deploy/backup.sh`
 (`BACKUP_DIR`, `BACKUP_KEEP`), described under "Backups". Check your file before starting:
 ```
-docker compose -f deploy/docker-compose.yml config --quiet
+docker compose config --quiet
 ```
-It prints nothing when valid and names the missing `deploy/.env` key otherwise.
+It prints nothing when valid and names the missing `.env` key otherwise.
 
 ## First admin
 No account exists after the first deploy. Create the admin on the server; the password is typed
 without echo (twice) and never lands in a file or the shell history:
 ```
-docker compose -f deploy/docker-compose.yml run --rm api python -m app.auth.create_admin --email you@your-domain.example --name "Your Name"
+docker compose run --rm api python -m app.auth.create_admin --email you@your-domain.example --name "Your Name"
 ```
 If that email already signed up, add `--existing` and type that account's current password.
 Exit status 0 means the admin can sign in.
 
 ## SMTP relay
-Contact Us and invitation emails go through `SMTP_HOST` (`MAIL_BACKEND` is fixed to `smtp` by
-the compose file). Use a transactional relay, put SPF and DKIM on the domain of `MAIL_FROM`,
+Contact Us and invitation emails go through `SMTP_HOST` (`MAIL_BACKEND` is `smtp`). Use a transactional relay, put SPF and DKIM on the domain of `MAIL_FROM`,
 and use port 587 with `starttls` (or 465 with `tls`). Delivery uses `SMTP_TIMEOUT_SECONDS`, so
 a slow relay cannot hang a request. Test by sending a message through the Contact page and
 checking the `CONTACT_EMAIL` inbox.
@@ -123,7 +128,7 @@ checking the `CONTACT_EMAIL` inbox.
 ## TLS
 `web` speaks plain HTTP on `WEB_PUBLIC_PORT`; terminate TLS in a proxy on the same host and set
 `REAL_IP_FROM` to that proxy's address (`127.0.0.1/32` when it runs on the host or `172.16.0.0/12`
-for Docker bridge traffic) so rate limits see the visitor, not the proxy. The compose file sets
+for Docker bridge traffic) so rate limits see the visitor, not the proxy. `.env` sets
 `TRUST_PROXY_HEADERS=true` for the API because nginx in `web` already rewrites
 `X-Forwarded-For`. Both examples use the example domain `masar.example.org`.
 
@@ -177,10 +182,10 @@ in both, and resubmit it after a large content change.
 
 ## Logs and health
 - `GET /api/health` answers 200 when the API and database are up (also the container healthcheck).
-- `docker compose -f deploy/docker-compose.yml ps` shows service state; `logs -f api` and
+- `docker compose ps` shows service state; `logs -f api` and
   `logs -f web` follow the structured JSON logs. Each line carries a request id; send
   `X-Request-ID` to trace a request across the proxy. Logs hold no personal data or secrets.
-- `LOG_LEVEL` raises or lowers detail; restart with `up -d` after changing `deploy/.env`.
+- `LOG_LEVEL` raises or lowers detail; restart with `up -d` after changing `.env`.
 
 ## Backups
 `deploy/backup.sh` dumps the live database (custom format, mode 0600) into `BACKUP_DIR`
@@ -197,7 +202,7 @@ deploy/restore.sh /var/backups/masar/<file>.dump --into masar_drill
 ```
 It restores into a new scratch database and prints `restored into new database masar_drill`;
 inspect it, then drop it with
-`docker compose -f deploy/docker-compose.yml exec db sh -c 'dropdb -U "$POSTGRES_USER" masar_drill'`.
+`docker compose exec db sh -c 'dropdb -U "$POSTGRES_USER" masar_drill'`.
 Developers can prove the round trip on the dev database with `make backup-check`.
 
 Restore over the live database (data loss since the dump):
@@ -211,25 +216,25 @@ transaction and restarts `api`.
 ```
 git pull
 deploy/backup.sh
-docker compose -f deploy/docker-compose.yml up -d --build --wait
+docker compose up -d --build --wait
 curl -fsS http://127.0.0.1:8080/api/health
 ```
 `migrate` runs `alembic upgrade head` before `api` starts; a failed migration keeps the new
 `api` from starting. Read the commit log for settings added to `deploy/.env.example` and copy
-them into `deploy/.env` (defaults apply when a key is missing, except the CHANGE ME ones).
+them into `.env` (defaults apply when a key is missing, except the CHANGE ME ones).
 
 ## Rollback
 Migrations are reversible, but the safe rollback is the backup taken before the upgrade:
 ```
 git checkout <previous-tag-or-commit>
-docker compose -f deploy/docker-compose.yml up -d --build --wait
+docker compose up -d --build --wait
 deploy/restore.sh /var/backups/masar/<file-before-upgrade>.dump --over-live --yes
 ```
 Skip the restore step when the upgrade ran no migration.
 
 ## Pre-launch checklist
-- [ ] `deploy/.env` has no CHANGE ME placeholder; secrets from `openssl rand -hex 32`; file not in git.
-- [ ] `docker compose -f deploy/docker-compose.yml config --quiet` prints nothing.
+- [ ] `.env` has no CHANGE ME placeholder; secrets from `openssl rand -hex 32`; file not in git.
+- [ ] `docker compose config --quiet` prints nothing.
 - [ ] `/api/health` answers 200 through the public https address; HTTP redirects to https.
 - [ ] First admin created; sign-in works; a Contact Us message reaches `CONTACT_EMAIL`.
 - [ ] `REAL_IP_FROM` set to the proxy; the proxy overwrites `X-Forwarded-For`.
