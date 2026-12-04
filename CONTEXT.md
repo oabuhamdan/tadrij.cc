@@ -1,8 +1,8 @@
-# Masar
+# Tadrij
 
 A learning platform built around illustrated roadmaps: visitors browse, learners follow a path at a chosen depth, trainers curate paths, staff oversee the platform. Used in Arabic and English.
 
-**Masar** ("مسار"):
+**Tadrij** ("تدريج"):
 The product's name as users see it. The design calls the name and colours proposals, so treat the brand string as one configurable value.
 _Avoid_: Roadmap (the product), Path (as the product name)
 
@@ -91,7 +91,7 @@ Someone without an account. May open every public page, watch videos and read re
 A signed-in person. Saves progress, sets a target depth, joins live sessions, contributes.
 
 **Trainer**:
-A public profile of someone who teaches on Masar: a name in both languages and a photo or illustrated portrait. Shown on cards, courses and the trainers page; it is not an account.
+A public profile of someone who teaches on Tadrij: a name in both languages and a photo or illustrated portrait. Shown on cards, courses and the trainers page; it is not an account.
 An account with the trainer role may be linked to one profile (`trainers.user_id`), set by accepting a trainer invitation.
 _Avoid_: teacher, instructor, user
 
@@ -180,7 +180,7 @@ Per stop, the share of the students who started it that finished each level. A l
 ### Support
 
 **Contact message**:
-What a person writes on Contact Us: their name, a reply address, a subject (a question about a path or course, becoming a trainer, a technical problem, a suggestion) and the text. It is emailed to the team's inbox and replied to by email; Masar keeps no inbox of these.
+What a person writes on Contact Us: their name, a reply address, a subject (a question about a path or course, becoming a trainer, a technical problem, a suggestion) and the text. It is emailed to the team's inbox and replied to by email; Tadrij keeps no inbox of these.
 _Avoid_: ticket, inquiry, submission
 
 ### Live
@@ -200,7 +200,7 @@ The hours per week a student aims to learn: 2, 4 or 6 (6 until chosen). Learned 
 ### Media
 
 **Media**:
-Any image or video shown in the product. Never stored by Masar: a media key or `https` URL pointing at a third-party host (CDN or video provider).
+Any image or video shown in the product. Never stored by Tadrij: a media key or `https` URL pointing at a third-party host (CDN or video provider).
 _Avoid_: upload, asset (in code)
 
 ### Time

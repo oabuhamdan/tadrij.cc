@@ -131,25 +131,25 @@ checking the `CONTACT_EMAIL` inbox.
 `REAL_IP_FROM` to that proxy's address (`127.0.0.1/32` when it runs on the host or `172.16.0.0/12`
 for Docker bridge traffic) so rate limits see the visitor, not the proxy. `.env` sets
 `TRUST_PROXY_HEADERS=true` for the API because nginx in `web` already rewrites
-`X-Forwarded-For`. Both examples use the example domain `masar.example.org`.
+`X-Forwarded-For`. Both examples use the example domain `tadrij.example.org`.
 
 Caddy (automatic certificates), `/etc/caddy/Caddyfile`:
 ```
-masar.example.org {
+tadrij.example.org {
     reverse_proxy 127.0.0.1:8080
 }
 ```
-nginx with certbot, `/etc/nginx/conf.d/masar.conf` after `certbot --nginx -d masar.example.org`:
+nginx with certbot, `/etc/nginx/conf.d/tadrij.conf` after `certbot --nginx -d tadrij.example.org`:
 ```
 server {
     listen 80;
-    server_name masar.example.org;
+    server_name tadrij.example.org;
     return 301 https://$host$request_uri;
 }
 
 server {
     listen 443 ssl;
-    server_name masar.example.org;
+    server_name tadrij.example.org;
     # certbot adds ssl_certificate and ssl_certificate_key here
     client_max_body_size 1m;
     location / {
@@ -161,24 +161,24 @@ server {
 }
 ```
 Session cookies are `Secure` in production, so sign-in only works over https.
-Set `CORS_ORIGINS` and `PUBLIC_BASE_URL` to `https://masar.example.org`, then check
-`curl -fsS https://masar.example.org/api/health`.
+Set `CORS_ORIGINS` and `PUBLIC_BASE_URL` to `https://tadrij.example.org`, then check
+`curl -fsS https://tadrij.example.org/api/health`.
 
 ## Search visibility
 Public pages are real HTML: the web server asks the API for the page at the same address
 (`/api/seo/page/...`), and serves the plain app shell if the API cannot answer, so the site
 works either way. Check a page, its status and its crawl files from any machine:
 ```
-curl -s https://masar.example.org/roadmaps/web-development | head -40
-curl -I https://masar.example.org/roadmaps/not-a-path
-curl -s https://masar.example.org/robots.txt
-curl -s https://masar.example.org/sitemap.xml | head
+curl -s https://tadrij.example.org/roadmaps/web-development | head -40
+curl -I https://tadrij.example.org/roadmaps/not-a-path
+curl -s https://tadrij.example.org/robots.txt
+curl -s https://tadrij.example.org/sitemap.xml | head
 ```
 The first shows the `<title>`, canonical, `hreflang` links, Open Graph tags and the topics in
 the body; the second answers `404` with `X-Robots-Tag: noindex` (a draft path answers `410`).
 English lives under `/en/`. An owner's edit reaches crawlers within 30 seconds. After the first
 deploy, and whenever `PUBLIC_BASE_URL` changes, add the site in Google Search Console and Bing
-Webmaster Tools (the verification tokens above), submit `https://masar.example.org/sitemap.xml`
+Webmaster Tools (the verification tokens above), submit `https://tadrij.example.org/sitemap.xml`
 in both, and resubmit it after a large content change.
 
 ## Logs and health
@@ -195,20 +195,20 @@ and keeps the newest `BACKUP_KEEP` dumps (default 14, a positive integer). A fai
 no partial file. It runs inside the `db` container, so no password is passed anywhere.
 Schedule it daily with cron, then copy the directory off the host:
 ```
-17 2 * * * cd /srv/masar && BACKUP_DIR=/var/backups/masar BACKUP_KEEP=14 deploy/backup.sh >> /var/log/masar-backup.log 2>&1
+17 2 * * * cd /srv/tadrij && BACKUP_DIR=/var/backups/tadrij BACKUP_KEEP=14 deploy/backup.sh >> /var/log/tadrij-backup.log 2>&1
 ```
 A backup that was never restored is a hope, not a backup. Run the drill monthly:
 ```
-deploy/restore.sh /var/backups/masar/<file>.dump --into masar_drill
+deploy/restore.sh /var/backups/tadrij/<file>.dump --into tadrij_drill
 ```
-It restores into a new scratch database and prints `restored into new database masar_drill`;
+It restores into a new scratch database and prints `restored into new database tadrij_drill`;
 inspect it, then drop it with
-`docker compose exec db sh -c 'dropdb -U "$POSTGRES_USER" masar_drill'`.
+`docker compose exec db sh -c 'dropdb -U "$POSTGRES_USER" tadrij_drill'`.
 Developers can prove the round trip on the dev database with `make backup-check`.
 
 Restore over the live database (data loss since the dump):
 ```
-deploy/restore.sh /var/backups/masar/<file>.dump --over-live --yes
+deploy/restore.sh /var/backups/tadrij/<file>.dump --over-live --yes
 ```
 It first takes a safety backup (and stops if that fails), stops `api`, restores in one
 transaction and restarts `api`.
@@ -229,7 +229,7 @@ Migrations are reversible, but the safe rollback is the backup taken before the 
 ```
 git checkout <previous-tag-or-commit>
 docker compose up -d --build --wait
-deploy/restore.sh /var/backups/masar/<file-before-upgrade>.dump --over-live --yes
+deploy/restore.sh /var/backups/tadrij/<file-before-upgrade>.dump --over-live --yes
 ```
 Skip the restore step when the upgrade ran no migration.
 
