@@ -70,6 +70,9 @@ http {
     ~^(/en)?/terms/?$ 1;
     ~^(/en)?/p/[^/]+/?$ 1;
     ~^(/en)?/sign-in/?$ 1;
+    ~^(/en)?/verify-email/?$ 1;
+    ~^(/en)?/forgot-password/?$ 1;
+    ~^(/en)?/reset-password/?$ 1;
     ~^(/en)?/sign-up/?$ 1;
     ~^(/en)?/onboarding/?$ 1;
     ~^(/en)?/dashboard/?$ 1;
@@ -95,7 +98,7 @@ http {
   # are served (status 200, the shell) but never indexed.
   map $uri $private_route_robots {
     default "";
-    ~^(/en)?/(dashboard|onboarding|sign-in|sign-up|admin|owner|my|invite|p)(/|$) "noindex";
+    ~^(/en)?/(dashboard|onboarding|sign-in|sign-up|verify-email|forgot-password|reset-password|admin|owner|my|invite|p)(/|$) "noindex";
     ~^(/en)?/roadmaps/[^/]+/contributions/?$ "noindex";
   }
 

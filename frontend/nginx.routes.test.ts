@@ -154,7 +154,7 @@ describe("nginx public routes", () => {
   it("marks private routes noindex in both languages, still serving the shell", () => {
     const entries = mapEntries("map $uri $private_route_robots");
     const isNoindex = (uri: string) => entries.some(([regex]) => regex.test(uri));
-    const privateStarts = ["dashboard", "onboarding", "sign-in", "sign-up", "admin", "owner", "my", "invite", "p"];
+    const privateStarts = ["dashboard", "onboarding", "sign-in", "sign-up", "verify-email", "forgot-password", "reset-password", "admin", "owner", "my", "invite", "p"];
     for (const route of claimed) {
       const isPrivate = privateStarts.includes(route.split("/")[0] ?? "") || route.endsWith("/contributions") && route.startsWith("roadmaps");
       for (const lang of ["ar", "en"] as const) {
