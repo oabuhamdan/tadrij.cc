@@ -16,7 +16,7 @@ import {
   usePageTitle,
   useViewer,
 } from "../../app/shell";
-import { LoadingState } from "../../design-system";
+import { Alert, LoadingState } from "../../design-system";
 import styles from "./AuthPage.module.css";
 import { AUTH_PANEL_ID, AuthTabs, authTabId, type AuthTab } from "./AuthTabs";
 import { parseCarriedRoute } from "../onboarding/carriedRoute";
@@ -60,6 +60,9 @@ export function AuthPage({ tab }: AuthPageProps) {
             <>
               <AuthTabs selected={tab} next={next} carried={carried} />
               <div id={AUTH_PANEL_ID} role="tabpanel" aria-labelledby={authTabId(tab)} className={styles.panel}>
+                {searchParams.get("error") === "google" ? (
+                  <Alert tone="error" title={t("auth:google.failed")} />
+                ) : null}
                 {tab === "signUp" ? (
                   <SignUpForm
                     next={next}
@@ -69,7 +72,7 @@ export function AuthPage({ tab }: AuthPageProps) {
                     }}
                   />
                 ) : (
-                  <SignInForm />
+                  <SignInForm next={next} />
                 )}
               </div>
             </>

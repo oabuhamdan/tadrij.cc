@@ -2,13 +2,14 @@
  * The "Sign in" tab (P12): email and password. The browser only checks that both are filled
  * (the server does not reveal its rules here); a wrong email or password gets one generic alert,
  * the password is cleared and focus goes back to the email. Where to go afterwards is the page's
- * signed-in redirect. The design's "Continue with Google" and its divider are not built.
+ * signed-in redirect. "Continue with Google" shows above the fields when the site offers it.
  */
 import { useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "../../api/ApiError";
 import { Alert, Button, Field } from "../../design-system";
 import styles from "./AuthPage.module.css";
+import { GoogleButton } from "./GoogleButton";
 import { ForgotPassword } from "./ForgotPassword";
 import { fieldMessageKey, serverFieldErrors } from "./signUpMessages";
 import type { SignUpErrors } from "./signUpRules";
@@ -41,7 +42,12 @@ function failureAlert(error: unknown): FailureAlert | null {
 }
 
 /** The sign-in form: checks for empty fields, sends, and shows field errors or the failure alert. */
-export function SignInForm() {
+interface SignInFormProps {
+  /** The raw `?next`, carried through Google sign-in when safe. */
+  next: string | null;
+}
+
+export function SignInForm({ next }: SignInFormProps) {
   const { t } = useTranslation();
   const idPrefix = useId();
   const signIn = useSignIn();
@@ -88,6 +94,7 @@ export function SignInForm() {
   return (
     <form className={styles.form} noValidate onSubmit={onSubmit}>
       <h1 className={styles.heading}>{t("auth:signIn.heading")}</h1>
+      <GoogleButton next={next} />
       <Field
         id={ids.email}
         label={t("auth:email.label")}

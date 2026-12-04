@@ -5,6 +5,7 @@
  */
 import type { ReactNode } from "react";
 import { SkipLink } from "../../design-system";
+import { VerifyEmailNotice } from "../../features/auth/VerifyEmailNotice";
 import { ConsentBanner } from "../../features/analytics/ConsentBanner";
 import { usePageViews } from "../../features/analytics/useAnalytics";
 import { BackBar, type BackLink } from "./BackBar";
@@ -35,6 +36,7 @@ export function SiteLayout({ active, back, crumb, children }: SiteLayoutProps) {
         <SiteHeader viewerState={viewerState} active={active} />
         {back ? <BackBar back={back} crumb={crumb} /> : null}
       </header>
+      <VerifyEmailNotice />
       <main id="main" tabIndex={-1} className={styles.main}>
         {children}
       </main>

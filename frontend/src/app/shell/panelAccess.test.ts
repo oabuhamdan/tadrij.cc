@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { canEnterPanel, isAdminOutsideOwnerPanel } from "./panelAccess";
 import type { Panel, Viewer } from "./viewer";
 
-const viewerWith = (...panels: Panel[]): Viewer => ({ display_name: "Test", panels });
+const viewerWith = (...panels: Panel[]): Viewer => ({ display_name: "Test", email_verified: true, panels });
 
 describe("canEnterPanel", () => {
   it("lets a student into the student panel only", () => {

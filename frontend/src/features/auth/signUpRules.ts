@@ -56,7 +56,7 @@ function isMailAddress(email: string): boolean {
   );
 }
 
-function emailReason(raw: string): FieldReason | undefined {
+export function emailReason(raw: string): FieldReason | undefined {
   const email = raw.trim();
   if (email === "") return "missing";
   if (characters(email) > EMAIL_MAX) return "too_long";
@@ -64,7 +64,7 @@ function emailReason(raw: string): FieldReason | undefined {
   return undefined;
 }
 
-function passwordReason(password: string): FieldReason | undefined {
+export function passwordReason(password: string): FieldReason | undefined {
   if (password === "") return "missing";
   if (characters(password) < PASSWORD_MIN) return "too_short";
   if (characters(password) > PASSWORD_MAX) return "too_long";

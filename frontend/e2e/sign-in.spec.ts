@@ -21,8 +21,6 @@ const COPY = {
     rateLimited: "محاولات كثيرة. انتظر دقيقة ثم حاول مجدداً.",
     generic: "حدث خطأ ما. حاول مجدداً.",
     forgot: "نسيت كلمة المرور؟",
-    forgotNoEmail: "راسلنا من صفحة تواصل معنا بالبريد الذي سجّلت به وسيساعدك الفريق على الدخول.",
-    contactLink: "تواصل معنا",
     signInTitle: "سجّل الدخول لتفتح لوحتك",
     myPanel: "لوحتي",
     account: "قائمة الحساب",
@@ -47,8 +45,6 @@ const COPY = {
     rateLimited: "Too many attempts. Wait a minute and try again.",
     generic: "Something went wrong. Try again.",
     forgot: "Forgot your password?",
-    forgotNoEmail: "Write to us through Contact Us from the address you signed up with and the team will help you back in.",
-    contactLink: "Contact Us",
     signInTitle: "Sign in to open your panel",
     myPanel: "My panel",
     account: "Account menu",
@@ -273,35 +269,11 @@ test.describe("a failing sign out", () => {
   });
 });
 
-test("Forgot your password? reveals how to get back in through the contact email", async ({ page, lang }) => {
+test("Forgot your password? opens the reset page", async ({ page, lang }) => {
   const copy = COPY[lang];
-  const site = (await (await page.request.get("/api/site")).json()) as { contact_email: string };
   await page.goto("/sign-in");
-  const forgot = page.getByRole("button", { name: copy.forgot });
-  await expect(forgot).toHaveAttribute("aria-expanded", "false");
-  await expect(page.getByRole("main").getByRole("link", { name: site.contact_email })).toHaveCount(0);
-  await forgot.click();
-  await expect(forgot).toHaveAttribute("aria-expanded", "true");
-  await expect(page.getByRole("main").locator(`a[href="mailto:${site.contact_email}"]`)).toHaveText(site.contact_email);
-  await expectNoSeriousA11yViolations(page);
-  await forgot.click();
-  await expect(forgot).toHaveAttribute("aria-expanded", "false");
-});
-
-test.describe("without the site info", () => {
-  test.use({ expectedConsoleErrors: [/status of 500/] });
-
-  test("the forgot note points to Contact Us", async ({ page, lang }) => {
-    const copy = COPY[lang];
-    await page.route("**/api/site", (route) =>
-      route.fulfill({ status: 500, json: { code: "internal_error", message: "x", fields: {} } }),
-    );
-    await page.goto("/sign-in");
-    await page.getByRole("button", { name: copy.forgot }).click();
-    await expect(page.getByText(copy.forgotNoEmail)).toBeVisible();
-    await page.getByRole("main").getByRole("link", { name: copy.contactLink }).click();
-    await expect(page).toHaveURL(inLanguage("/contact"));
-  });
+  await page.getByRole("link", { name: copy.forgot }).click();
+  await expect(page).toHaveURL(inLanguage("/forgot-password"));
 });
 
 test.describe("a throttled or failing server", () => {

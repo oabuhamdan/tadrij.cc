@@ -1,0 +1,9 @@
+.notice {
+  padding: 12px 24px 0;
+}
+
+.actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

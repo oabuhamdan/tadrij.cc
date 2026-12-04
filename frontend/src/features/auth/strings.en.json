@@ -54,8 +54,49 @@
     "keepBrowsing": "Keep browsing without an account"
   },
   "forgot": {
-    "link": "Forgot your password?",
-    "body": "Write to us at <mail>{{email}}</mail> from the address you signed up with and the team will help you back in.",
-    "bodyNoEmail": "Write to us through <contact>Contact Us</contact> from the address you signed up with and the team will help you back in."
+    "link": "Forgot your password?"
+  },
+  "google": {
+    "button": "Continue with Google",
+    "divider": "or with email",
+    "failed": "Google sign-in did not work. Try again or use your email."
+  },
+  "verify": {
+    "title": "Confirm your email",
+    "checking": "Confirming your email…",
+    "success": "Your email is confirmed.",
+    "continue": "Go to my dashboard",
+    "invalid": "This link is invalid or has expired.",
+    "invalidHelp": "Sign in and use “Resend” in the notice at the top to get a new link.",
+    "signIn": "Sign in"
+  },
+  "verifyNotice": {
+    "label": "Email confirmation",
+    "text": "Confirm your email: we sent you a link when you signed up.",
+    "resend": "Resend",
+    "dismiss": "Dismiss",
+    "sent": "A new link is on its way.",
+    "wait": "Please wait a minute before asking again.",
+    "unavailable": "We cannot send email right now. Try again later."
+  },
+  "forgotPage": {
+    "title": "Reset your password",
+    "intro": "Enter your email and we will send you a link to choose a new password.",
+    "submit": "Send reset link",
+    "busy": "Sending…",
+    "sent": "If that address has an account, a reset link is on its way.",
+    "sentHelp": "The link works for one hour. Check your spam folder if it does not arrive.",
+    "backToSignIn": "Back to sign in"
+  },
+  "resetPage": {
+    "title": "Choose a new password",
+    "newPassword": "New password",
+    "submit": "Save new password",
+    "busy": "Saving…",
+    "success": "Your password is changed. Sign in with the new one.",
+    "signIn": "Sign in",
+    "invalid": "This reset link is invalid or has expired.",
+    "invalidHelp": "Links work once and for one hour.",
+    "askAgain": "Ask for a new link"
   }
 }

@@ -7,6 +7,7 @@
  */
 import type { ReactNode } from "react";
 import { SkipLink } from "../../design-system";
+import { VerifyEmailNotice } from "../../features/auth/VerifyEmailNotice";
 import { BackBar, type BackLink } from "./BackBar";
 import { PanelGuardState } from "./PanelGuardState";
 import { PanelHeader } from "./PanelHeader";
@@ -42,6 +43,7 @@ export function PanelLayout<P extends Panel>({ panel, active, back, crumb, badge
         <PanelHeader place={{ panel, active }} viewer={viewer} />
         {back ? <BackBar back={back} crumb={crumb} /> : null}
       </header>
+      <VerifyEmailNotice />
       <div className={styles.body}>
         <PanelSide panel={panel} viewer={viewer} active={active} badges={badges} />
         <main id="main" tabIndex={-1} className={styles.main}>

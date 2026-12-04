@@ -2,7 +2,7 @@
  * The "Create account" tab (P12): name, email and password, checked in the browser with the
  * server's rules, then sent. Field problems show under their field and focus moves to the first
  * one; a taken email offers "Sign in instead"; throttling and other failures show an alert.
- * The design's "Continue with Google" and its divider are not built (social login is out of v1).
+ * "Continue with Google" shows above the fields when the site offers it (ADR 0016).
  */
 import { useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,6 +10,7 @@ import { ApiError } from "../../api/ApiError";
 import { ACCOUNT_PATHS } from "../../app/shell";
 import { Alert, Button, ButtonLink, Field } from "../../design-system";
 import styles from "./AuthPage.module.css";
+import { GoogleButton } from "./GoogleButton";
 import { withNext } from "./safeNext";
 import { fieldMessageKey, serverFieldErrors } from "./signUpMessages";
 import { validateSignUp, type SignUpErrors, type SignUpField, type SignUpValues } from "./signUpRules";
@@ -85,6 +86,7 @@ export function SignUpForm({ next, onSignedUp }: SignUpFormProps) {
   return (
     <form className={styles.form} noValidate onSubmit={onSubmit}>
       <h1 className={styles.heading}>{t("auth:signUp.heading")}</h1>
+      <GoogleButton next={next} />
       <Field
         id={ids.name}
         label={t("auth:name.label")}

@@ -154,41 +154,57 @@
   }
 }
 
-/* "Forgot your password?": a link-styled button under the password (P12, 14px). */
+/* "Forgot your password?": a link under the password (P12, 14px). */
 .forgot {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
 }
 
-.forgotButton {
-  padding: 0;
-  border: 0;
-  background: none;
+.forgotLink {
   color: var(--color-brand);
-  font: inherit;
   font-size: 14px; /* P12 forgot link */
   text-decoration: underline;
-  cursor: pointer;
 }
 
-.forgotButton:hover {
+.forgotLink:hover {
   color: var(--color-brand-deep);
 }
 
-.forgotNote {
+/* "or with email" divider and the Google button (P12). */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin: 0;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  background: var(--color-mist);
-  color: var(--color-text);
+  color: var(--color-text-muted);
   font-size: var(--font-size-caption);
-  line-height: 1.7;
 }
 
-.forgotNote a {
-  color: var(--color-brand);
+.divider::before,
+.divider::after {
+  flex: 1;
+  block-size: 1px;
+  background: var(--color-neutral-300);
+  content: "";
+}
+
+.google {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--control-height-lg);
+  padding-inline: 24px;
+  border: 2px solid var(--color-neutral-300);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  color: var(--color-ink);
   font-weight: var(--font-weight-semibold);
-  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.google:hover {
+  box-shadow: var(--shadow-button-hover);
 }
