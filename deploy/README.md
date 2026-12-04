@@ -90,6 +90,7 @@ marked *CHANGE ME* are refused in production while they keep the placeholder.
 | `WEB_SHELL_URL` | Where the API reads the built app shell to fill each public page (default `http://web:8080/index.html`, the web container on the internal network). |
 | `LEGAL_REVIEWED` | `true` once a lawyer has reviewed the Privacy and Terms texts; the site says so only then. |
 | `GA_MEASUREMENT_ID` | Google Analytics 4 ID (`G-` and capitals or digits). Empty (the default) means no analytics and no Google host in the CSP; set, the web server's CSP allows Google's analytics hosts and the site shows its consent banner. A malformed value stops the API and the web container from starting. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in (ADR 0016). Both empty (the default) hides the "Continue with Google" button; both set turns it on; only one set stops the API. Manual steps: in Google Cloud Console create a project, configure the OAuth consent screen, create an OAuth client of type *Web application*, add the authorised redirect URI `<PUBLIC_BASE_URL>/api/auth/google/callback` (and the same path on `http://localhost:5273` for development), then put the client ID and secret here. |
 | `APP_TZ` | Platform time zone (default `Asia/Amman`). |
 | `MAX_REQUEST_BYTES` | Request body limit, 1024 to 10485760; the API and nginx share it. |
 | `RATE_LIMIT_WRITES_PER_MINUTE` | Public write requests per client address per minute. |

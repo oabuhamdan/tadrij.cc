@@ -2,6 +2,7 @@
 (spec features 1 `sign-up` and 2 `sign-in`)."""
 
 import logging
+from collections.abc import Callable
 from typing import NoReturn
 
 from fastapi import Request, Response
@@ -37,11 +38,15 @@ def _viewer(db: Session, account: Account) -> Viewer:
     return Viewer(
         display_name=account.display_name,
         panels=panels_for(account, ownership.owns_any_path(db, account.id)),
+        email_verified=account.email_verified_at is not None,
     )
 
 
-def create_account(db: Session, form: SignUpForm) -> Account | None:
+def create_account(db: Session, form: SignUpForm, verified: bool = True) -> Account | None:
     """Insert the account and return it; None when the email is taken.
+
+    `verified` stamps `email_verified_at` now: seeds and `create_admin` keep the default,
+    public sign-up passes False and mails a confirmation link instead (ADR 0016).
 
     `ON CONFLICT DO NOTHING` on `uq_account_email` makes two racing sign-ups with one email
     give one account and one 409, never a 500.
@@ -53,6 +58,7 @@ def create_account(db: Session, form: SignUpForm) -> Account | None:
             display_name=form.display_name,
             password_hash=passwords.hash_password(form.password),
             created_at=clock.now(),
+            email_verified_at=clock.now() if verified else None,
         )
         .on_conflict_do_nothing(constraint="uq_account_email")
         .returning(Account)
@@ -71,17 +77,24 @@ def grant_role(db: Session, account_id: int, role: Role) -> None:
 
 
 def sign_up(
-    db: Session, form: SignUpForm, request: Request, response: Response, settings: Settings
+    db: Session,
+    form: SignUpForm,
+    request: Request,
+    response: Response,
+    settings: Settings,
+    on_created: Callable[[Account], None],
 ) -> Viewer:
     """Create the account and sign the browser in; 409 `account_exists` for a taken email.
+    `on_created` runs for the new account (the router queues its confirmation mail).
 
     The form is already validated and normalised (trimmed name, trimmed lower-case email).
     """
-    account = create_account(db, form)
+    account = create_account(db, form, verified=False)
     if account is None:
         logger.info("auth.sign_up outcome=exists")
         raise ApiError(409, "account_exists", "An account with this email already exists.")
     sessions.start(db, account.id, request, response, settings)
+    on_created(account)
     logger.info("auth.sign_up outcome=created account_id=%s", account.id)
     return _viewer(db, account)
 

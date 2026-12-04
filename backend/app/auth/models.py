@@ -40,6 +40,11 @@ class Account(Base):
     display_name: Mapped[str] = mapped_column(String(80), nullable=False)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    # Set when the person proved the inbox (verification link, password reset, Google); null
+    # until then. Soft policy: an unverified account keeps full access (ADR 0016).
+    email_verified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     # Rows go with the account in the database (ON DELETE CASCADE), never loaded to delete.
     role_grants: Mapped[list["AccountRole"]] = relationship(
         cascade="all, delete-orphan", passive_deletes=True
@@ -87,3 +92,25 @@ class AccountSession(Base):
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class AccountIdentity(Base):
+    """A sign-in identity at an outside provider (only `google`), linked to one account.
+
+    `(provider, subject)` is unique, so one Google person is one account (ADR 0016).
+    """
+
+    __tablename__ = "account_identity"
+    __table_args__ = (
+        UniqueConstraint("provider", "subject"),
+        CheckConstraint("provider IN ('google')", name="provider_known"),
+        CheckConstraint("char_length(subject) BETWEEN 1 AND 255", name="subject_length"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    provider: Mapped[str] = mapped_column(String(16), nullable=False)
+    subject: Mapped[str] = mapped_column(String(255), nullable=False)
+    account_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("account.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

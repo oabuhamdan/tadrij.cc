@@ -206,3 +206,7 @@ def with_csrf(client: TestClient) -> TestClient:
 
     client.event_hooks["request"].append(follow_cookie)
     return client
+
+
+# Fixtures of the account-email tests; imported last because that module imports this one.
+from tests.account_email_support import browser, fresh_buckets  # noqa: E402, F401

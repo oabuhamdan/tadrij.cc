@@ -5,7 +5,7 @@ The limits match the frontend's checks (spec features 1 `sign-up` and 2 `sign-in
 
 import unicodedata
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, StringConstraints
 from pydantic_core import PydanticCustomError
@@ -128,3 +128,37 @@ class SignInForm(BaseModel):
 
     email: SignInEmail
     password: SignInPassword
+
+
+class VerifyEmailForm(BaseModel):
+    """What the `/verify-email` page sends: the token from the mailed link."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    token: Annotated[str, StringConstraints(max_length=4096)]
+
+
+class ForgotPasswordForm(BaseModel):
+    """What the forgot-password page sends: the address to mail a reset link to."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    email: Email
+
+
+class ResetPasswordForm(BaseModel):
+    """What the reset page sends: the token from the mailed link and the new password, under
+    the sign-up password policy."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    token: Annotated[str, StringConstraints(max_length=4096)]
+    password: Password
+
+
+class ForgotPasswordAccepted(BaseModel):
+    """The one answer of forgot-password, whether or not the address has an account."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    status: Literal["accepted"] = "accepted"

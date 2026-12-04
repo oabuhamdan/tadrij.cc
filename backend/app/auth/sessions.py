@@ -47,7 +47,7 @@ def end(db: Session, request: Request, response: Response) -> None:
     _forget(db, request)
     settings: Settings = request.app.state.settings
     response.delete_cookie(
-        COOKIE_NAME, path="/", samesite="lax", httponly=True, secure=_secure(settings)
+        COOKIE_NAME, path="/", samesite="lax", httponly=True, secure=secure(settings)
     )
     csrf.reissue_token(response, settings, None)
 
@@ -62,7 +62,7 @@ def end_expired(db: Session, account_id: int) -> None:
     )
 
 
-def _secure(settings: Settings) -> bool:
+def secure(settings: Settings) -> bool:
     """`Secure` everywhere except local development over plain http."""
     return settings.app_env != "development"
 
@@ -92,7 +92,7 @@ def start(
         path="/",
         samesite="lax",
         httponly=True,
-        secure=_secure(settings),
+        secure=secure(settings),
     )
     csrf.reissue_token(response, settings, token)
 

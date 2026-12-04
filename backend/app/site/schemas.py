@@ -34,6 +34,7 @@ class SiteInfo(BaseModel):
     brand: BrandInfo
     public_base_url: str
     legal_reviewed: bool
+    google_sign_in: bool  # true when the Google client keys are set (ADR 0016)
     ga_measurement_id: str  # empty when analytics is off; the frontend loads Google only if set
 
 
@@ -44,6 +45,7 @@ class Viewer(BaseModel):
 
     display_name: str = Field(min_length=1, max_length=80)
     panels: list[Panel]
+    email_verified: bool  # soft policy: unverified accounts keep full access (ADR 0016)
 
     @field_validator("panels")
     @classmethod

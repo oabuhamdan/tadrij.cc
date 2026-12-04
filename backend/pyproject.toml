@@ -13,6 +13,10 @@ dependencies = [
   "pydantic-settings>=2.7",
   "tzdata>=2024.2",
   "argon2-cffi>=25.1",  # argon2id password hashes (MIT, the reference binding)
+  "itsdangerous>=2.2",  # signed, expiring email tokens (BSD-3-Clause, Pallets)
+  "authlib>=1.6",  # Google OpenID Connect code exchange (BSD-3-Clause)
+  "joserfc>=1.6.8",  # ID token signature and claims (BSD-3-Clause, authlib's own JOSE library)
+  "httpx>=0.28",  # HTTP client behind authlib, with timeouts (BSD-3-Clause)
   "pillow>=11.3",  # share-preview and icon images (HPND licence, actively maintained)
 ]
 
@@ -62,7 +66,7 @@ files = ["app", "tests", "migrations", "tools"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["alembic.*"]
+module = ["alembic.*", "authlib.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

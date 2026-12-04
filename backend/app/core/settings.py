@@ -10,7 +10,7 @@ from typing import Annotated, Literal
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 from sqlalchemy.engine import make_url
 
@@ -157,6 +157,9 @@ class Settings(BaseSettings):
     # The built app shell the API fills with a page's content: an http(s) URL (the web container)
     # or a file path (tests).
     web_shell_url: str = Field(default=DEV_WEB_SHELL_URL, min_length=1, max_length=2048)
+    # ADR 0016: Google sign-in is on when both are set, off when both are empty.
+    google_client_id: str = Field(default="", max_length=256)
+    google_client_secret: str = Field(default="", max_length=256)
     # True once a lawyer has reviewed the Privacy and Terms texts (feature `legal-pages`).
     legal_reviewed: bool = False
 
@@ -282,6 +285,17 @@ class Settings(BaseSettings):
         if value and not (HOST_NAME.match(value.lower()) or _is_ip_literal(value)):
             raise ValueError("SMTP_HOST must be a host name or an IP address")
         return value
+
+    @model_validator(mode="after")
+    def _google_keys_come_together(self) -> "Settings":
+        if bool(self.google_client_id) != bool(self.google_client_secret):
+            raise ValueError("GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must be set together")
+        return self
+
+    @property
+    def google_sign_in_enabled(self) -> bool:
+        """True when the Google client keys are configured (ADR 0016)."""
+        return bool(self.google_client_id)
 
     @property
     def mail_outbox_path(self) -> Path:

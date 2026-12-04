@@ -100,7 +100,9 @@ def test_signing_in_returns_the_viewer_and_signs_the_browser_in(
 ) -> None:
     response = browser.post(SIGN_IN, json=_credentials())
     assert response.status_code == 200
-    assert response.json() == {"viewer": {"display_name": "Nour", "panels": ["student"]}}
+    assert response.json() == {
+        "viewer": {"display_name": "Nour", "panels": ["student"], "email_verified": False}
+    }
     assert browser.get(VIEWER).json() == response.json()
     morsel = _set_cookie(response)[COOKIE]
     assert (morsel["httponly"], morsel["samesite"], morsel["path"]) == (True, "lax", "/")
@@ -115,7 +117,11 @@ def test_signing_in_replaces_the_session_the_browser_sent(
     new_token = _set_cookie(signed_up.post(SIGN_IN, json=_credentials()))[COOKIE].value
     assert new_token != account
     assert _reads_as(app_factory, account) is None
-    assert _reads_as(app_factory, new_token) == {"display_name": "Nour", "panels": ["student"]}
+    assert _reads_as(app_factory, new_token) == {
+        "display_name": "Nour",
+        "panels": ["student"],
+        "email_verified": False,
+    }
 
 
 def test_signing_in_deletes_the_accounts_expired_sessions_only(

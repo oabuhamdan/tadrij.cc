@@ -20,6 +20,7 @@ def site_info(settings: Settings) -> SiteInfo:
         ),
         public_base_url=settings.public_base_url,
         legal_reviewed=settings.legal_reviewed,
+        google_sign_in=settings.google_sign_in_enabled,
         ga_measurement_id=settings.ga_measurement_id,
     )
 

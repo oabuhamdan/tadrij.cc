@@ -76,7 +76,13 @@ def _set_cookie(response: Any) -> SimpleCookie:
 def test_sign_up_creates_an_account_and_signs_the_browser_in(visitor: TestClient) -> None:
     response = visitor.post(SIGN_UP, json=_form())
     assert response.status_code == 201
-    assert response.json() == {"viewer": {"display_name": "Nour Suleiman", "panels": ["student"]}}
+    assert response.json() == {
+        "viewer": {
+            "display_name": "Nour Suleiman",
+            "panels": ["student"],
+            "email_verified": False,
+        }
+    }
     assert visitor.get("/api/viewer").json() == response.json()
 
 
@@ -106,7 +112,7 @@ def test_a_response_setting_a_cookie_is_never_cached(visitor: TestClient, path: 
 def test_the_response_carries_only_the_viewer(visitor: TestClient) -> None:
     body = visitor.post(SIGN_UP, json=_form()).json()
     assert set(body) == {"viewer"}
-    assert set(body["viewer"]) == {"display_name", "panels"}
+    assert set(body["viewer"]) == {"display_name", "panels", "email_verified"}
     schemas = visitor.get("/openapi.json").json()
     created = schemas["paths"][SIGN_UP]["post"]["responses"]["201"]
     assert created["content"]["application/json"]["schema"]["$ref"].endswith("/ViewerOut")

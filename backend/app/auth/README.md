@@ -46,3 +46,17 @@ Rules:
 Module interface: `passwords.hash_password(plain)`, `passwords.verify_password(hash, plain)`, `passwords.needs_rehash(hash)`, `passwords.dummy_hash()`; `sessions.start(db, account_id, request, response, settings)`, `sessions.account_for(db, request)`, `sessions.end(db, request, response)`, `sessions.end_expired(db, account_id)`; `service.sign_up(db, form, request, response, settings) -> Viewer`, `service.sign_in(db, form, request, response, settings) -> Viewer`, `service.sign_out(db, request, response)`, `service.limit_sign_in_by_address(request, settings)`, `service.viewer_for(request, db) -> Viewer | None`, `service.panels_for(account, owns_path)`, `service.account_with_email(db, email)`, `service.create_account(db, form)`, `service.grant_role(db, account_id, role)`; `policies.require_student`, `policies.require_admin`, `policies.CurrentAccountDep`; `seed.seed_demo_accounts(session, settings)`; `create_admin.main(argv, bind=None)`.
 
 Files: `models.py`, `passwords.py`, `sessions.py`, `account_limit.py` (app-wide limit on a signed-in account's writes, `RATE_LIMIT_ACCOUNT_WRITES_PER_MINUTE`, SEC-05), `schemas.py` (`Role`, `SignUpForm`, `SignInForm`, `normalise_email`), `service.py`, `policies.py`, `router.py`, `seed.py`, `create_admin.py`. Tests: `tests/test_auth_sign_up.py`, `tests/test_auth_sign_in.py`, `tests/test_auth_roles.py`.
+
+## Email confirmation, password reset and Google sign-in (item 26 `account-email`, ADR 0016)
+
+| Endpoint | Access | Response |
+|---|---|---|
+| `POST /api/auth/verify-email {token}` | public, CSRF, `verify-email` per address | 204 (again is fine); 400 `invalid_token`. |
+| `POST /api/auth/resend-verification` | signed in, CSRF, one a minute per account | 204 (also when already verified, no mail); 401; 429; 503 `mail_unavailable`. |
+| `POST /api/auth/forgot-password {email}` | public, CSRF, per address and 3 a minute per email | always 202 `{"status": "accepted"}`; 422 for a malformed address; 429. |
+| `POST /api/auth/reset-password {token, password}` | public, CSRF, `reset-password` per address | 204, all sessions of the account end, the email counts as verified; 400 `invalid_token`; 422 `fields.password` as in sign-up. |
+| `GET /api/auth/google/start?next=` | public, 404 when off | 302 to Google plus the `masar_google_state` cookie (HttpOnly, SameSite=Lax, 10 minutes, path `/api/auth/google`). |
+| `GET /api/auth/google/callback?code&state` | public, 404 when off | 302 to `next`, else `/onboarding` (new account) or `/dashboard`, with a new session; any failure 302 to `/sign-in?error=google`. |
+
+The viewer gains `email_verified`; `GET /api/site` gains `google_sign_in`. Tables: `account.email_verified_at` (nullable), `account_identity` (`provider`, `subject` unique, `account_id` FK cascade) in `202612041200_account-email.py`. Files: `email_tokens.py` (signed tokens), `account_mail.py` (bilingual mails), `email_service.py`, `google.py` (the only module that speaks to Google; `fetch_identity` is the test seam), `google_service.py` (state cookie, linking rules). Settings: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (both or neither). Tests: `tests/test_account_email.py`, `tests/test_google_sign_in.py`.
+

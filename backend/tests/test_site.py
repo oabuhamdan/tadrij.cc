@@ -104,10 +104,12 @@ def test_viewer_is_null_for_a_visitor_and_never_cached(client: TestClient) -> No
     assert response.headers["cache-control"] == "no-store"
 
 
-def test_the_viewer_schema_exposes_only_the_display_name_and_panels(client: TestClient) -> None:
+def test_the_viewer_schema_exposes_only_the_display_name_panels_and_verified_flag(
+    client: TestClient,
+) -> None:
     schemas = client.get("/openapi.json").json()["components"]["schemas"]
     viewer = schemas["Viewer"]
-    assert set(viewer["properties"]) == {"display_name", "panels"}
+    assert set(viewer["properties"]) == {"display_name", "panels", "email_verified"}
     assert viewer["additionalProperties"] is False
     assert viewer["properties"]["display_name"]["maxLength"] == 80
     assert viewer["properties"]["display_name"]["minLength"] == 1

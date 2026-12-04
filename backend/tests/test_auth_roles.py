@@ -200,6 +200,7 @@ def test_create_admin_makes_an_admin_who_can_sign_in(
     assert browser.get(VIEWER).json()["viewer"] == {
         "display_name": "Sami Admin",
         "panels": ["student", "admin"],
+        "email_verified": True,
     }
     output = capsys.readouterr()
     assert "(new account) is an admin." in output.out
@@ -252,6 +253,7 @@ def test_create_admin_existing_grants_admin_with_the_current_password(
     assert browser.get(VIEWER).json()["viewer"] == {
         "display_name": "Huda",
         "panels": ["student", "admin"],
+        "email_verified": False,
     }
 
 
