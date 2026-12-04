@@ -44,6 +44,12 @@
     box-shadow var(--motion-duration-fast) var(--motion-easing);
 }
 
+.node[data-draggable] {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
 .node:hover {
   box-shadow: var(--shadow-card-hover);
 }

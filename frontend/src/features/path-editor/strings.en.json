@@ -139,8 +139,11 @@
       "needs_parent": "This needs a topic to come after.",
       "too_many_topics": "A path has at most 60 topics, forks and milestones.",
       "topic_not_found": "That topic no longer exists. Reload the page.",
-      "generic": "Could not save. Try again."
-    }
+      "generic": "Could not save. Try again.",
+      "from_depth_topics_only": "Only a topic can appear from a deeper depth."
+    },
+    "appearsFrom": "Appears from",
+    "appearsFromHint": "Students aiming at a shallower depth do not see this topic."
   },
   "level": {
     "title": "Levels",
@@ -295,5 +298,13 @@
       "level_not_found": "This level is not offered any more. Reload the page.",
       "generic": "Could not save. Try again."
     }
+  },
+  "depthMap": {
+    "label": "Map shown at",
+    "base": "Base layout",
+    "hint": "Drag a topic, or focus it and use the arrow keys, to give it its own place at this depth.",
+    "hiddenHere": "\"{{title}}\" does not appear at this depth.",
+    "reset": "Reset \"{{title}}\" to base position",
+    "error": "Could not save the position. Try again."
   }
 }

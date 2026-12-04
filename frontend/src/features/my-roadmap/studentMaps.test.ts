@@ -8,9 +8,9 @@ const node = (slug: string, kind: "topic" | "fork" | "milestone"): MapNodeData =
 
 const progress = {
   nodes: [
-    { slug: "html", state: "done", completed_depths: ["essentials", "practitioner"], counted: true },
-    { slug: "git", state: "available", completed_depths: [], counted: true },
-    { slug: "fork", state: "done", completed_depths: [], counted: false },
+    { slug: "html", state: "done", completed_depths: ["essentials", "practitioner"], counted: true, hidden: false },
+    { slug: "git", state: "available", completed_depths: [], counted: true, hidden: false },
+    { slug: "fork", state: "done", completed_depths: [], counted: false, hidden: false },
   ],
 } as unknown as ProgressData;
 

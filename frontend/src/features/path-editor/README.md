@@ -41,3 +41,8 @@ The owner's Path editor (O03), roadmap item 15. Backend in `backend/app/path_edi
 - Pure logic with Vitest: `stepLines.ts`, `detailCount.ts` (same rule as the server's `resource_detail_count`; a complete resource has 4 of 5).
 - Additive changes outside the feature: `roadmap-map/ResourceCard` exports `KindIcon` and takes `defaultOpen`.
 - Strings: `resource.*`. Journey: `frontend/e2e/resource-editor.spec.ts` (Sara writes resources on a topic she creates, removed in afterEach, in both languages; Layla reads seeded cards at 390 px).
+
+## Depth maps (feature depth-maps)
+- `TopicHeader`: "Appears from" select (Essentials, Practitioner, Mastery) for a topic only (`PATCH ... from_depth`).
+- `MapDepthSwitch` (radio group "Map shown at": Base layout or a depth, desktop map only) drives `EditorMap`: at a depth the map shows `depthPlacement.placedAt` (hidden topics dropped, that depth's places). A topic is moved by dragging or by the arrow keys when focused (`PUT .../positions/{depth}`); while the map is a computed layout the other topics are written too so the depth becomes a complete layout. `DepthPlacementBar` offers "Reset ... to base position" (`DELETE`) when the selected topic has its own place there.
+- Strings: `topic.appearsFrom*`, `depthMap.*`. Journey: `frontend/e2e/depth-maps.spec.ts` (makes its own live path as the admin, sets it back to draft afterwards).

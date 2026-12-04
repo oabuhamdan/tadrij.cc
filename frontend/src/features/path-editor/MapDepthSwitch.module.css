@@ -1,0 +1,47 @@
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-neutral-100);
+}
+
+.legend {
+  padding-inline: 8px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  float: inline-start;
+}
+
+.choice {
+  position: relative;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.on {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choice:focus-within {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}

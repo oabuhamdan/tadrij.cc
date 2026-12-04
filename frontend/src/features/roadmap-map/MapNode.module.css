@@ -6,6 +6,17 @@
   align-items: center;
   gap: 6px;
   inline-size: 140px;
+
+  /* depth-maps: nodes glide to their place when the depth changes. */
+  transition:
+    inset-inline-start 260ms ease,
+    inset-block-start 260ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .node {
+    transition: none;
+  }
 }
 
 .button {

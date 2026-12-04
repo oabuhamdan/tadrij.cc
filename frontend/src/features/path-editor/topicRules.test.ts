@@ -19,6 +19,8 @@ const node = (
   levels_available: 0,
   map_x: null,
   map_y: null,
+  from_depth: 1,
+  positions: [],
 });
 
 const nodes = [

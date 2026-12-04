@@ -45,3 +45,7 @@
   color: var(--color-text-muted);
   text-align: center;
 }
+
+.depth {
+  padding: 0 18px 10px;
+}

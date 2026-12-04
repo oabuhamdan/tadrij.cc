@@ -19,6 +19,8 @@ function node(
     step_position: 1,
     map_x: x,
     map_y: y,
+    from_depth: 1,
+    positions: [],
     available_levels: 1,
     comes_after: after,
   };

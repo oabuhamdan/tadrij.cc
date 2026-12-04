@@ -28,3 +28,8 @@ The visitor's map of one live path (screen P03; phone M02). Feature `path-map`: 
 
 ## Topic page (item 24)
 The levels, resources, checklist and community of a topic are also read on the topic page (`topic-page` feature), which reuses `LevelTabs`, `LevelView`, `ResourceCard` and `levelChoice.ts` from here.
+
+## Depth maps (feature depth-maps)
+- `depthView.ts` (pure, Vitest): from the one map response, `nodesAtDepth(nodes, depth)` drops topics whose `from_depth` is deeper, bypasses them in `comes_after` and applies that depth's `positions` entry else the base place (mirrors `depth_trail.py`); `pathWithNodes` also fixes `topic_count`. The visitor's map and list follow the try-out depth (`?depth=`, default Essentials) with no request; a topic hidden at that depth shows no panel (it is not "missing").
+- Nodes glide to their new place (`MapNode.module.css`), off under `prefers-reduced-motion`; zoom and pan keep their state because the drawing size does not change.
+- The student's `/my/roadmap` uses the saved target depth and also drops every node the progress marks `hidden` (`my-roadmap/MyRoadmapPage.tsx`).

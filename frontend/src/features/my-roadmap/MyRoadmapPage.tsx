@@ -23,6 +23,12 @@ import { useLocalized } from "../../i18n/localized";
 import { topicPath } from "../topic-page/topicPath";
 import { ShareProgressPanel } from "../progress-card/ShareProgressPanel";
 import { DepthTryOut } from "../roadmap-map/DepthTryOut";
+import {
+  depthNumber,
+  nodesAtDepth,
+  pathWithNodes,
+  withoutHidden,
+} from "../roadmap-map/depthView";
 import type { PathMapData } from "../roadmap-map/mapTypes";
 import { MapLegend } from "../roadmap-map/MapLegend";
 import { MapView } from "../roadmap-map/MapView";
@@ -104,7 +110,7 @@ function PageBody({ state }: { state: MyRoadmapState }) {
 }
 
 function LoadedRoadmap({
-  path,
+  path: fullPath,
   progress,
 }: {
   path: PathMapData;
@@ -115,12 +121,25 @@ function LoadedRoadmap({
   const params = useMapParams();
   const navigate = useNavigate();
   const phone = usePhone();
-  const saveTarget = useSaveTarget(path.slug);
+  const saveTarget = useSaveTarget(fullPath.slug);
+  // depth-maps: the map at the saved target depth, without the topics the server marks hidden.
+  const hidden = new Set(
+    progress.nodes.filter((item) => item.hidden).map((item) => item.slug),
+  );
+  const path = pathWithNodes(
+    fullPath,
+    withoutHidden(
+      nodesAtDepth(fullPath.nodes, depthNumber(progress.effective_target)),
+      hidden,
+    ),
+  );
   const unlocking = useUnlocking(path.slug, path.nodes);
   const { states, completedDepths } = studentMaps(path.nodes, progress);
   const selectedNode = path.nodes.find((node) => node.slug === params.topic);
   const selected = selectedNode?.slug ?? null;
-  const unknownTopic = params.topic !== null && !selectedNode;
+  const unknownTopic =
+    params.topic !== null &&
+    !fullPath.nodes.some((node) => node.slug === params.topic);
 
   return (
     <>

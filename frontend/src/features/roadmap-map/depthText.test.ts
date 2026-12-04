@@ -11,6 +11,8 @@ const base = {
   step_position: 1,
   map_x: 0,
   map_y: 0,
+  from_depth: 1,
+  positions: [],
   comes_after: [],
 };
 const topic = (levels: number): MapNodeData => ({

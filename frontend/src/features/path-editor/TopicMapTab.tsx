@@ -4,6 +4,9 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { Button } from "../../design-system";
 import { AddNodeModal } from "./AddNodeModal";
+import { DepthPlacementBar } from "./DepthPlacementBar";
+import type { MapDepth } from "./depthPlacement";
+import { MapDepthSwitch } from "./MapDepthSwitch";
 import { EditorMap } from "./EditorMap";
 import { EditorNodeList } from "./EditorNodeList";
 import { LevelEditor } from "./LevelEditor";
@@ -11,6 +14,7 @@ import styles from "./TopicMapTab.module.css";
 import { TopicHeader } from "./TopicHeader";
 import type { EditorNode, NodeKind } from "./topicRules";
 import { useNarrowEditor } from "./useNarrowEditor";
+import { useSetPosition } from "./useTopicWrites";
 
 const ADD_KINDS: readonly NodeKind[] = ["topic", "fork", "milestone"];
 
@@ -24,6 +28,8 @@ export function TopicMapTab({ slug, nodes }: TopicMapTabProps) {
   const narrow = useNarrowEditor();
   const [params, setParams] = useSearchParams();
   const [adding, setAdding] = useState<NodeKind | null>(null);
+  const [depth, setDepth] = useState<MapDepth>(0);
+  const setPosition = useSetPosition(slug);
   const selected = nodes.find((node) => node.slug === params.get("topic")) ?? nodes[0];
 
   function select(topicSlug: string | null): void {
@@ -59,7 +65,25 @@ export function TopicMapTab({ slug, nodes }: TopicMapTabProps) {
           {narrow ? (
             <EditorNodeList nodes={nodes} selected={selected.slug} onSelect={select} />
           ) : (
-            <EditorMap nodes={nodes} selected={selected.slug} onSelect={select} />
+            <>
+              <div className={styles.depth}>
+                <MapDepthSwitch value={depth} onChange={setDepth} />
+              </div>
+              <EditorMap
+                nodes={nodes}
+                selected={selected.slug}
+                onSelect={select}
+                depth={depth}
+                onMove={(moves) => {
+                  void (async () => {
+                    for (const { slug: topic, point } of moves) {
+                      await setPosition.mutateAsync({ topic, depth, map_x: point.x, map_y: point.y });
+                    }
+                  })().catch(() => undefined);
+                }}
+              />
+              <DepthPlacementBar slug={slug} depth={depth} selected={selected} failed={setPosition.isError} />
+            </>
           )}
           <TopicHeader
             key={selected.slug}

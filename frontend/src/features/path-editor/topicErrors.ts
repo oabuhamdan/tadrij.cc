@@ -11,6 +11,7 @@ const CODES = new Set([
   "needs_parent",
   "too_many_topics",
   "topic_not_found",
+  "from_depth_topics_only",
 ]);
 
 export function topicErrorKey(error: unknown): string {

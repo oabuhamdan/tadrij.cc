@@ -1,7 +1,7 @@
 /** The selected topic: its title in both languages (autosaved when valid), "Comes after", and delete. */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Field } from "../../design-system";
+import { DEPTHS, Field } from "../../design-system";
 import { useLanguage } from "../../i18n/useLanguage";
 import { DeleteTopicButton } from "./DeleteTopicButton";
 import { NodeTile } from "./NodeTile";
@@ -31,6 +31,7 @@ interface TopicHeaderProps {
 /** Everything about one topic that the owner edits; render it with `key={topic.slug}` so its drafts reset per topic. */
 export function TopicHeader({ slug, topic, nodes, onDeleted }: TopicHeaderProps) {
   const { t } = useTranslation("path-editor");
+  const { t: common } = useTranslation();
   const { lang } = useLanguage();
   const update = useUpdateTopic(slug, topic.slug);
   const [title, setTitle] = useState<TitleDraft>(topic.title);
@@ -77,6 +78,24 @@ export function TopicHeader({ slug, topic, nodes, onDeleted }: TopicHeaderProps)
             </option>
           ))}
         </Field>
+        {topic.kind === "topic" ? (
+          <Field
+            as="select"
+            label={t("topic.appearsFrom")}
+            hint={t("topic.appearsFromHint")}
+            value={String(topic.from_depth)}
+            disabled={update.isPending}
+            onChange={(event) => {
+              update.mutate({ from_depth: Number(event.target.value) });
+            }}
+          >
+            {DEPTHS.map((depth, index) => (
+              <option key={depth} value={index + 1}>
+                {common(`design-system:depth.${depth}`)}
+              </option>
+            ))}
+          </Field>
+        ) : null}
       </div>
       <div className={styles.titles}>
         <Field

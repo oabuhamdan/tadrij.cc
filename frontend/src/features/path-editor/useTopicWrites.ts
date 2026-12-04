@@ -50,3 +50,32 @@ export function useDeleteTopic(slug: string, topic: string) {
     onSuccess: refresh,
   });
 }
+
+/** `PUT .../topics/{topic}/positions/{depth}` gives a topic its own place at one depth (depth-maps). */
+export function useSetPosition(slug: string) {
+  const refresh = useRefresh(slug);
+  return useMutation({
+    mutationFn: (args: { topic: string; depth: number; map_x: number; map_y: number }) =>
+      ok(
+        api.PUT("/api/owner/paths/{slug}/topics/{topic_slug}/positions/{depth}", {
+          params: { path: { slug, topic_slug: args.topic, depth: args.depth } },
+          body: { map_x: args.map_x, map_y: args.map_y },
+        }),
+      ),
+    onSuccess: refresh,
+  });
+}
+
+/** `DELETE .../topics/{topic}/positions/{depth}` returns a topic to its base place at that depth. */
+export function useResetPosition(slug: string) {
+  const refresh = useRefresh(slug);
+  return useMutation({
+    mutationFn: (args: { topic: string; depth: number }) =>
+      ok(
+        api.DELETE("/api/owner/paths/{slug}/topics/{topic_slug}/positions/{depth}", {
+          params: { path: { slug, topic_slug: args.topic, depth: args.depth } },
+        }),
+      ),
+    onSuccess: refresh,
+  });
+}

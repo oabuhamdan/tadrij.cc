@@ -16,6 +16,7 @@ import {
 import { useLocalized } from "../../i18n/localized";
 import { DepthChip } from "./DepthChip";
 import { DepthTryOut } from "./DepthTryOut";
+import { depthNumber, nodesAtDepth, pathWithNodes } from "./depthView";
 import type { PathMapData } from "./mapTypes";
 import { MapLegend } from "./MapLegend";
 import { MapView } from "./MapView";
@@ -79,14 +80,22 @@ function PageBody({ query }: { query: ReturnType<typeof useRoadmapMap> }) {
   return <LoadedMap path={query.data} />;
 }
 
-function LoadedMap({ path }: { path: PathMapData }) {
+function LoadedMap({ path: fullPath }: { path: PathMapData }) {
   const { t } = useTranslation();
   const { viewer } = useViewer();
   const params = useMapParams();
   const phone = usePhone();
+  // depth-maps: the map at the try-out depth (hidden topics dropped, trail and places of that depth).
+  const path = pathWithNodes(
+    fullPath,
+    nodesAtDepth(fullPath.nodes, depthNumber(params.depth)),
+  );
   const selectedNode = path.nodes.find((node) => node.slug === params.topic);
   const selected = selectedNode?.slug ?? null;
-  const unknownTopic = params.topic !== null && !selectedNode;
+  // A topic that only appears at a deeper depth is a real topic: no panel, but not "missing".
+  const unknownTopic =
+    params.topic !== null &&
+    !fullPath.nodes.some((node) => node.slug === params.topic);
 
   return (
     <>
