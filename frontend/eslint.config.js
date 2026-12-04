@@ -1,5 +1,5 @@
 /**
- * Lint rules (spec feature 3), each enforcing a CLAUDE.md rule mechanically:
+ * Lint rules (spec feature 3), each enforcing a README.md rule mechanically:
  * time only from src/clock/, HTTP only through src/api/client.ts, no dangerouslySetInnerHTML,
  * no literal JSX text (every string goes through i18n), accessible markup (jsx-a11y).
  */

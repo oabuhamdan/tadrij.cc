@@ -1,10 +1,10 @@
-"""Rate limits for write routes (CLAUDE.md "rate limits on public write endpoints").
+"""Rate limits for write routes (README.md "rate limits on public write endpoints").
 
 `rate_limit(bucket, per_minute)` is a route dependency. Each request adds one hit to the
 `rate_limit_counter` row of (bucket, client key, current app-clock minute) in a single upsert
 committed on its own, so failed requests count too and every worker shares the count. Above
 the limit the request gets 429 `rate_limited` with `Retry-After`. The client key is an HMAC
-of the client address, never the address itself (CLAUDE.md "no personal data").
+of the client address, never the address itself (README.md "no personal data").
 """
 
 import hashlib

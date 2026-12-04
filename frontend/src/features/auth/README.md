@@ -1,6 +1,6 @@
 # auth (frontend)
 
-The sign-in and sign-up screen P12 (roadmap item 3, spec `.scratch/auth/spec.md`, canvas version 1795091191-02be). Features 1 `sign-up` and 2 `sign-in` (frontend); sign out lives in the shell (`src/app/shell/useSignOut.ts`).
+The sign-in and sign-up screen P12 (roadmap item 3, canvas version 1795091191-02be). Features 1 `sign-up` and 2 `sign-in` (frontend); sign out lives in the shell (`src/app/shell/useSignOut.ts`).
 
 ## Routes
 

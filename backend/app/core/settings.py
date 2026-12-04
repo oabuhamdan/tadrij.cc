@@ -1,4 +1,4 @@
-"""Typed configuration: the only module that reads the environment (CLAUDE.md "Config")."""
+"""Typed configuration: the only module that reads the environment (README.md "Config")."""
 
 import re
 import unicodedata

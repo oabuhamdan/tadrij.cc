@@ -33,3 +33,11 @@ deploy/backups/
 # local copies of the design (the link is the source of truth, never commit them)
 .design-cache/
 backups/
+
+# personal AI-assistant files (never shared)
+CLAUDE.md
+.claude/
+.scratch/
+docs/agents/
+docs/run-log.md
+docs/roadmap.md

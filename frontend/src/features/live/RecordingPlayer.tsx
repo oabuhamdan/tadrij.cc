@@ -1,6 +1,6 @@
 /**
  * The recording of an ended session. An embeddable one (YouTube or Vimeo on the privacy domain) loads
- * only on a click, in a lazy sandboxed iframe; any other link opens in a new tab (CLAUDE.md "Media").
+ * only on a click, in a lazy sandboxed iframe; any other link opens in a new tab (README.md "Media").
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

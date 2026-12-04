@@ -1,5 +1,5 @@
 """Password hashing: argon2id through `argon2-cffi` with its defaults (RFC 9106, second
-recommendation). Only the PHC hash string is ever stored (CLAUDE.md "argon2id passwords")."""
+recommendation). Only the PHC hash string is ever stored (README.md "argon2id passwords")."""
 
 import secrets
 

@@ -1,4 +1,4 @@
-"""CORS for the configured origins only (CLAUDE.md "CORS limited to configured origins").
+"""CORS for the configured origins only (README.md "CORS limited to configured origins").
 
 Written here rather than taken from Starlette because Starlette's middleware sends
 `Access-Control-Allow-Credentials` to any origin and answers a refused preflight in plain

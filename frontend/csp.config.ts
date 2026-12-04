@@ -2,7 +2,7 @@
  * The web app's Content-Security-Policy and security headers (spec feature 3 "Web server CSP").
  *
  * Built from MEDIA_BASE_URL and MEDIA_ALLOWED_HOSTS so images, video and embeds load only from
- * the configured media hosts (CLAUDE.md "Media"). `vite preview` (and so e2e) sends the
+ * the configured media hosts (README.md "Media"). `vite preview` (and so e2e) sends the
  * production policy; `vite dev` adds only what HMR needs. The nginx image renders the same
  * policy (feature 4), and a test compares the two.
  */

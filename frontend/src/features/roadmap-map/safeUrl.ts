@@ -1,5 +1,5 @@
 /**
- * Stored resource links are shown only when they are absolute `https` addresses (CLAUDE.md
+ * Stored resource links are shown only when they are absolute `https` addresses (README.md
  * "Production and security": user URLs are checked before they are linked). The API already
  * nulls bad values; this is the second line of defence in the browser.
  */

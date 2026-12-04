@@ -2,7 +2,7 @@ SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -ec
 .DEFAULT_GOAL := help
 
-# Slot 0..4 isolates test and e2e databases and ports between parallel pipelines (CLAUDE.md).
+# Slot 0..4 isolates test and e2e databases and ports between parallel pipelines (README.md).
 SLOT ?= 0
 ifeq ($(filter $(SLOT),0 1 2 3 4),)
 $(error SLOT must be 0 to 4, got '$(SLOT)')
@@ -18,7 +18,7 @@ TEST_DB_PREFIX := masar_test_
 E2E_DB_PREFIX := masar_e2e_
 FE_BIN := $(CURDIR)/frontend/node_modules/.bin
 API_SCHEMA := src/api/schema.ts
-# e2e runs on slot-local ports and database, independent of `make dev` (CLAUDE.md "Parallel work").
+# e2e runs on slot-local ports and database, independent of `make dev`.
 E2E_DB := masar_e2e_$(SLOT)
 E2E_API_PORT := 820$(SLOT)
 E2E_WEB_PORT := 530$(SLOT)
@@ -36,7 +36,7 @@ load_env = [ -f .env ] || cp .env.example .env; \
   check audit deploy-check load-check backup-check
 
 help:
-	@echo "Targets: env db-up setup dev migrate seed db-reset check-backend gen-api check-frontend e2e check audit deploy-check load-check backup-check (SLOT=$(SLOT)); see CLAUDE.md"
+	@echo "Targets: env db-up setup dev migrate seed db-reset check-backend gen-api check-frontend e2e check audit deploy-check load-check backup-check (SLOT=$(SLOT)); see README.md"
 
 # Append keys that .env.example gained since .env was copied (never edits a value).
 env:

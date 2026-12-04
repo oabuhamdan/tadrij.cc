@@ -1,4 +1,4 @@
-"""One pagination contract for every list endpoint (CLAUDE.md "pagination on every list")."""
+"""One pagination contract for every list endpoint (README.md "pagination on every list")."""
 
 from typing import Annotated
 

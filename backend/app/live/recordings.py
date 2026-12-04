@@ -1,4 +1,4 @@
-"""Turn a stored recording URL into a privacy-friendly embed URL, or refuse (CLAUDE.md "Media")."""
+"""Turn a stored recording URL into a privacy-friendly embed URL, or refuse (README.md "Media")."""
 
 import re
 from urllib.parse import parse_qs, urlsplit

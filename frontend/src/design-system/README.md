@@ -32,4 +32,4 @@ Component styles are CSS Modules (`Thing.module.css`) using tokens and logical p
 
 ## Portraits and media
 - Portrait keys map to the `Avatar` board's people in order: p01 layla, p02 sara, p03 omar, p04 yousef, p05 reem, p06 khaled, p07 nour, p08 muna, p09 ahmad, p10 hiba, p11 sameer, p12 rana. Traits (hair long/short/curly, hijab, beard, glasses) are data in `portraits.ts`; colours are `--illus-<key>-*` tokens. The sample names are design data, never product logic.
-- Media rule (CLAUDE.md "Media"): `Avatar` and `Thumb` accept only full `https:` URLs from the API (`media.ts`); anything else, or an image that fails to load, draws the illustration. No media file lives in the repo; the CSP limits the hosts.
+- Media rule (README.md "Media"): `Avatar` and `Thumb` accept only full `https:` URLs from the API (`media.ts`); anything else, or an image that fails to load, draws the illustration. No media file lives in the repo; the CSP limits the hosts.

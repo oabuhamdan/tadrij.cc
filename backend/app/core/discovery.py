@@ -1,6 +1,6 @@
 """Find feature routers, models and seeds by package scan, so no central list exists.
 
-A feature is a subpackage of `app` other than `core` (CLAUDE.md "Feature folders").
+A feature is a subpackage of `app` other than `core` (README.md "Feature folders").
 """
 
 import heapq

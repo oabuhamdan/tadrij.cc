@@ -1,4 +1,4 @@
-"""Security headers on every API response (CLAUDE.md "Transport and headers").
+"""Security headers on every API response (README.md "Transport and headers").
 
 The API serves JSON only, so its CSP allows nothing. The web app's CSP is set by the web
 server (Vite preview, nginx), not here. HSTS is sent in production only.

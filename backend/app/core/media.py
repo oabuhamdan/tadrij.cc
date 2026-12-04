@@ -1,4 +1,4 @@
-"""Media and user URLs (CLAUDE.md "Media" and "URLs the user supplies").
+"""Media and user URLs (README.md "Media" and "URLs the user supplies").
 
 The database stores a media key (`covers/intro.webp`) or an absolute https URL; `media_url`
 turns either into the full URL the frontend receives. Every URL a user or owner types goes

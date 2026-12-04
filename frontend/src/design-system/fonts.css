@@ -1,5 +1,5 @@
 /*
- * App fonts, self-hosted in the bundle (CLAUDE.md "Media": no third-party font request, CSP
+ * App fonts, self-hosted in the bundle (README.md "Media": no third-party font request, CSP
  * `font-src 'self'`). IBM Plex Sans (latin, latin-ext) and IBM Plex Sans Arabic (Arabic only),
  * weights 400 to 700, woff2, from @fontsource (OFL-1.1). Ranges copied from the packages'
  * full-weight CSS, so a page loads only the subsets its text uses.

@@ -1,6 +1,6 @@
 /**
- * A small "Report" link on an accepted contribution for a signed-in viewer (user decision of
- * 2026-11-30 in `.scratch/admin-content/spec.md`; the design has no such control). It opens a
+ * A small "Report" link on an accepted contribution for a signed-in viewer (a user decision;
+ * the design has no such control). It opens a
  * short dialog asking why, and sends the report to the admins. Not shown to a visitor or on the
  * viewer's own contribution (the server refuses that too).
  */

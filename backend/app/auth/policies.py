@@ -1,4 +1,4 @@
-"""Access policies by role (spec feature 3 `roles`; CLAUDE.md "Auth and access").
+"""Access policies by role (spec feature 3 `roles`; README.md "Auth and access").
 
 A route opts in with `dependencies=[Depends(require_admin)]`, or takes the signed-in account
 as a parameter, `account: CurrentAccountDep`. Ownership checks (a path's owner) are the

@@ -1,6 +1,6 @@
 # core (shared, owned by roadmap items 1 and 2)
 
-The platform every feature plugs into. Later items extend it only additively (CLAUDE.md "Parallel work").
+The platform every feature plugs into. Later items extend it only additively (README.md "Contributing").
 
 | Module | Job |
 |---|---|

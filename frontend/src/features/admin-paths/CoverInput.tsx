@@ -10,7 +10,7 @@ interface Props {
   onChange: (link: string) => void;
 }
 
-/** A link is typed, never uploaded (CLAUDE.md "Media"); the link is always left to right. */
+/** A link is typed, never uploaded (README.md "Media"); the link is always left to right. */
 export function CoverInput({ value, error, onChange }: Props) {
   const { t } = useTranslation("admin-paths");
   return (

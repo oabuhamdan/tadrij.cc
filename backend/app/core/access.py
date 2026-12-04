@@ -1,4 +1,4 @@
-"""Access policies, deny by default (CLAUDE.md "Auth and access").
+"""Access policies, deny by default (README.md "Auth and access").
 
 A policy is a FastAPI dependency registered with `@access_policy`. Every `/api` route must
 depend on at least one (on the route, its router, or through another dependency); the app

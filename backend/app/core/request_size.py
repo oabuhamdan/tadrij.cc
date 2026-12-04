@@ -1,4 +1,4 @@
-"""Request body size limit (`MAX_REQUEST_BYTES`, CLAUDE.md "request size limits").
+"""Request body size limit (`MAX_REQUEST_BYTES`, README.md "request size limits").
 
 A declared `Content-Length` over the limit is refused before the body is read. A body without
 one (chunked) is counted while it streams and cut off at the limit; the 413 raised from
