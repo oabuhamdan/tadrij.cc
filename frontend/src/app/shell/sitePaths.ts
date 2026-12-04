@@ -23,6 +23,9 @@ export const PUBLIC_PATHS: Record<PublicSection, string> = {
 /** The legal pages the footer links to (feature `legal`). */
 export const LEGAL_PATHS = { privacy: "/privacy", terms: "/terms" } as const;
 
+/** The project's source code, linked from the footer (opens in a new tab). */
+export const GITHUB_URL = "https://github.com/oabuhamdan/tadrij.cc";
+
 /** The page that invites sponsors (feature `sponsors`). */
 export const SPONSORS_PATH = "/sponsors";
 

@@ -116,6 +116,8 @@
     "sponsors": "Sponsors",
     "privacy": "Privacy Policy",
     "terms": "Terms of Use",
+    "github": "Code on GitHub",
+    "githubNewTab": "Code on GitHub (opens in a new tab)",
     "copyright": "© {{year}} {{brand}}"
   },
   "menu": {

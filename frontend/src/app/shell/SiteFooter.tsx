@@ -11,7 +11,7 @@ import { useSiteSections } from "../../features/site-sections/useSiteSections";
 import { useBrand } from "../../features/seo/useBrand";
 import { LanguageButton } from "./LanguageButton";
 import styles from "./SiteFooter.module.css";
-import { ACCOUNT_PATHS, LEGAL_PATHS, panelHomePath, PUBLIC_PATHS, SPONSORS_PATH } from "./sitePaths";
+import { ACCOUNT_PATHS, LEGAL_PATHS, panelHomePath, GITHUB_URL, PUBLIC_PATHS, SPONSORS_PATH } from "./sitePaths";
 import { useSiteInfo } from "./useSiteInfo";
 import type { ViewerState } from "./viewer";
 
@@ -74,6 +74,9 @@ export function SiteFooter({ viewerState }: SiteFooterProps) {
               {site.contact_email}
             </a>
           ) : null}
+          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={styles.email} aria-label={t("app:footer.githubNewTab")}>
+            {t("app:footer.github")}
+          </a>
           <LanguageButton look="footer" />
           <CookieSettingsButton />
           <span className={styles.copyright}>{t("app:footer.copyright", { year })}</span>

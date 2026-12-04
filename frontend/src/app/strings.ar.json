@@ -120,6 +120,8 @@
     "sponsors": "الرعاة",
     "privacy": "سياسة الخصوصية",
     "terms": "شروط الاستخدام",
+    "github": "الكود على GitHub",
+    "githubNewTab": "الكود على GitHub (يفتح في تبويب جديد)",
     "copyright": "© {{year}} {{brand}}"
   },
   "menu": {
