@@ -3,8 +3,9 @@ import type { Page } from "@playwright/test";
 import { expect, expectNoSeriousA11yViolations, test, type Language } from "./fixtures";
 
 const COPY = {
-  ar: { link: "الرعاة", motto: /كن أنت ذلك الشخص/, reasons: "أين يذهب دعمك", wall: "رعاتنا", join: "كن راعياً", dir: "rtl" },
-  en: { link: "Sponsors", motto: /Be that someone/, reasons: "Where your support goes", wall: "Our sponsors", join: "Become a sponsor", dir: "ltr" },
+  ar: {
+    header: "ادعمنا", band: "ساعد في إبقاء التعلّم مجانياً", cta: "كن راعياً", link: "الرعاة", motto: /كن أنت ذلك الشخص/, reasons: "أين يذهب دعمك", wall: "رعاتنا", join: "كن راعياً", dir: "rtl" },
+  en: { header: "Sponsor us", band: "Help keep learning free", cta: "Become a sponsor", link: "Sponsors", motto: /Be that someone/, reasons: "Where your support goes", wall: "Our sponsors", join: "Become a sponsor", dir: "ltr" },
 } as const;
 
 test("the footer opens the sponsors page with one h1, the motto and its sections", async ({ page, lang }: { page: Page; lang: Language }) => {
@@ -28,4 +29,15 @@ test("the sponsors page shows the contact address as a left-to-right mail link",
   const mail = page.getByRole("main").locator('a[href^="mailto:"]');
   await expect(mail).toHaveAttribute("href", `mailto:${site.contact_email}`);
   await expect(mail).toHaveAttribute("dir", "ltr");
+});
+
+test("the header and the Home page both invite people to sponsor", async ({ page, lang }: { page: Page; lang: Language }) => {
+  const copy = COPY[lang];
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 2, name: copy.band })).toBeVisible();
+  await page.getByRole("banner").getByRole("link", { name: copy.header }).click();
+  await expect(page).toHaveURL(/\/sponsors$/);
+  await page.goto("/");
+  await page.getByRole("region", { name: copy.band }).getByRole("link", { name: copy.cta }).click();
+  await expect(page).toHaveURL(/\/sponsors$/);
 });

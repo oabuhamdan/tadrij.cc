@@ -4,6 +4,10 @@
   "description": "Back free learning in Arabic: what a sponsorship pays for and how to become a sponsor.",
   "motto": "Free, well-made learning in Arabic exists because someone decided it should. Be that someone.",
   "intro": "{{brand}} is open to every learner and every trainer. Sponsors keep it that way: a person, a team or a company that wants more people to learn well, in their own language, without a paywall.",
+  "band": {
+    "title": "Help keep learning free",
+    "action": "Become a sponsor"
+  },
   "reasons": {
     "title": "Where your support goes",
     "free": {

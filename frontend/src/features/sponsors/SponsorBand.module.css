@@ -1,0 +1,32 @@
+/* Home page sponsor call: a warm amber card, distinct from the teal closing band. */
+.band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  padding: 36px 40px;
+  border-radius: 28px;
+  background: var(--color-amber-soft);
+  color: var(--color-amber-text);
+}
+
+.text {
+  display: flex;
+  flex: 1 1 420px;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-amber-text);
+  font-size: var(--font-size-h2);
+  line-height: var(--line-height-h2);
+}
+
+.body {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 18px;
+  line-height: 1.8;
+}

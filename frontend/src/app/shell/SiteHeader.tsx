@@ -14,8 +14,11 @@ import { LanguageButton } from "./LanguageButton";
 import { Logo } from "./Logo";
 import { PhoneMenu } from "./PhoneMenu";
 import styles from "./SiteHeader.module.css";
-import { ACCOUNT_PATHS, panelHomePath, PUBLIC_PATHS, type PublicSection } from "./sitePaths";
+import { ACCOUNT_PATHS, panelHomePath, PUBLIC_PATHS, SPONSORS_PATH, type PublicSection } from "./sitePaths";
 import type { ViewerState } from "./viewer";
+
+/** Marks the Sponsors link; decorative, so hidden from screen readers. */
+const HEART = "♥";
 
 interface SiteHeaderProps {
   viewerState: ViewerState;
@@ -41,6 +44,9 @@ export function SiteHeader({ viewerState, active }: SiteHeaderProps) {
           </Link>
         ))}
       </nav>
+      <Link to={SPONSORS_PATH} className={styles.sponsor}>
+        <span aria-hidden="true">{HEART}</span> {t("app:nav.sponsors")}
+      </Link>
       <div className={styles.wide}>
         <LanguageButton look="header" />
         <AccountArea viewerState={viewerState} />

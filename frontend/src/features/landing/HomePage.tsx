@@ -2,6 +2,7 @@
 import { useTranslation } from "react-i18next";
 import { useSiteSections } from "../site-sections/useSiteSections";
 import { SiteLayout, usePageTitle } from "../../app/shell";
+import { SponsorBand } from "../sponsors/SponsorBand";
 import { ClosingCta } from "./ClosingCta";
 import { CommunitySection } from "./CommunitySection";
 import { Faq } from "./Faq";
@@ -27,6 +28,7 @@ export function HomePage() {
       <div className={styles.sections}>
         <RoutePicker query={paths} />
         <OpenPaths query={paths} />
+        <SponsorBand />
         {isVisible("community") ? <CommunitySection /> : null}
         <Faq showContribute={isVisible("community")} />
         <ClosingCta />

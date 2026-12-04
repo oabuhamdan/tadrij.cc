@@ -17,7 +17,7 @@ import { PANEL_LABEL_KEY } from "./panelLabels";
 import { PhonePanelBlock } from "./PhonePanelBlock";
 import styles from "./PhoneMenu.module.css";
 import { useSignOut } from "./useSignOut";
-import { ACCOUNT_PATHS, panelHomePath, PUBLIC_PATHS } from "./sitePaths";
+import { ACCOUNT_PATHS, panelHomePath, PUBLIC_PATHS, SPONSORS_PATH } from "./sitePaths";
 import type { Viewer, ViewerState } from "./viewer";
 
 interface PhoneMenuProps {
@@ -25,6 +25,9 @@ interface PhoneMenuProps {
   /** Set inside a panel: the menu leads with that panel's items. */
   place?: PanelPlace;
 }
+
+/** Marks the Sponsors link, as in the navbar. */
+const HEART = "♥";
 
 /** The "Menu" button and the menu it opens. */
 export function PhoneMenu({ viewerState, place }: PhoneMenuProps) {
@@ -78,6 +81,10 @@ export function PhoneMenu({ viewerState, place }: PhoneMenuProps) {
               </Link>
             ))}
           </nav>
+          <Link to={SPONSORS_PATH} className={styles.navLink} onClick={close}>
+            <span>{HEART} {t("app:nav.sponsors")}</span>
+            <ChevronForward className={styles.chevron} />
+          </Link>
           <LanguageButton look="menu" />
         </div>
       </Modal>
