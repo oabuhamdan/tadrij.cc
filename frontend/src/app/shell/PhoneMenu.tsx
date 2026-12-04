@@ -9,7 +9,7 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { useSiteSections } from "../../features/site-sections/useSiteSections";
-import { Avatar, ButtonLink, ChevronForward, MenuIcon, Modal } from "../../design-system";
+import { Avatar, ButtonLink, ChevronForward, GithubIcon, MenuIcon, Modal } from "../../design-system";
 import { LanguageButton } from "./LanguageButton";
 import { Logo } from "./Logo";
 import type { PanelPlace } from "./panelItems";
@@ -17,7 +17,7 @@ import { PANEL_LABEL_KEY } from "./panelLabels";
 import { PhonePanelBlock } from "./PhonePanelBlock";
 import styles from "./PhoneMenu.module.css";
 import { useSignOut } from "./useSignOut";
-import { ACCOUNT_PATHS, panelHomePath, PUBLIC_PATHS, SPONSORS_PATH } from "./sitePaths";
+import { ACCOUNT_PATHS, panelHomePath, GITHUB_URL, PUBLIC_PATHS, SPONSORS_PATH } from "./sitePaths";
 import type { Viewer, ViewerState } from "./viewer";
 
 interface PhoneMenuProps {
@@ -85,6 +85,11 @@ export function PhoneMenu({ viewerState, place }: PhoneMenuProps) {
             <span>{HEART} {t("app:nav.sponsors")}</span>
             <ChevronForward className={styles.chevron} />
           </Link>
+          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={styles.navLink} aria-label={t("app:footer.githubNewTab")}>
+            <span>
+              <GithubIcon size={18} /> {t("app:footer.github")}
+            </span>
+          </a>
           <LanguageButton look="menu" />
         </div>
       </Modal>

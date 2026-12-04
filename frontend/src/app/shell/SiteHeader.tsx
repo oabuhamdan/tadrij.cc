@@ -7,14 +7,14 @@
  */
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { ButtonLink } from "../../design-system";
+import { ButtonLink, GithubIcon } from "../../design-system";
 import { useSiteSections } from "../../features/site-sections/useSiteSections";
 import { AccountMenu } from "./AccountMenu";
 import { LanguageButton } from "./LanguageButton";
 import { Logo } from "./Logo";
 import { PhoneMenu } from "./PhoneMenu";
 import styles from "./SiteHeader.module.css";
-import { ACCOUNT_PATHS, panelHomePath, PUBLIC_PATHS, SPONSORS_PATH, type PublicSection } from "./sitePaths";
+import { ACCOUNT_PATHS, panelHomePath, GITHUB_URL, PUBLIC_PATHS, SPONSORS_PATH, type PublicSection } from "./sitePaths";
 import type { ViewerState } from "./viewer";
 
 /** Marks the Sponsors link; decorative, so hidden from screen readers. */
@@ -48,6 +48,9 @@ export function SiteHeader({ viewerState, active }: SiteHeaderProps) {
         <span aria-hidden="true">{HEART}</span> {t("app:nav.sponsors")}
       </Link>
       <div className={styles.wide}>
+        <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={styles.github} aria-label={t("app:footer.githubNewTab")}>
+          <GithubIcon />
+        </a>
         <LanguageButton look="header" />
         <AccountArea viewerState={viewerState} />
       </div>

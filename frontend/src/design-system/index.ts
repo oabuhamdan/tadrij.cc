@@ -10,7 +10,7 @@ export { EmptyState } from "./EmptyState";
 export { ErrorState } from "./ErrorState";
 export { Field } from "./Field";
 export { initialOf } from "./initial";
-export { CheckIcon, ChevronBack, ChevronForward, CloseIcon, MapIcon, MenuIcon } from "./icons";
+export { CheckIcon, ChevronBack, ChevronForward, CloseIcon, GithubIcon, MapIcon, MenuIcon } from "./icons";
 export { LoadingState } from "./LoadingState";
 export { Modal } from "./Modal";
 export { PORTRAIT_KEYS, type PortraitKey } from "./portraits";

@@ -59,6 +59,25 @@
   color: var(--color-ink);
 }
 
+/* The GitHub link: an icon-only square, outlined like the language button beside it. */
+.github {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.github:hover {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
 .wide {
   display: flex;
   flex: none;
