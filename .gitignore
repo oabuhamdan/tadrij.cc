@@ -38,6 +38,4 @@ backups/
 CLAUDE.md
 .claude/
 .scratch/
-docs/agents/
-docs/run-log.md
-docs/roadmap.md
+docs/

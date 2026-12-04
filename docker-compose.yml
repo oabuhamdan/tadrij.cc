@@ -1,6 +1,6 @@
-# One compose file for development and production. It holds no setting values: every variable
-# a service needs is passed through by name and read from `.env` (copy `.env.example` for
-# development, `deploy/.env.example` for production; see deploy/README.md).
+# One compose file for development and production. It holds no settings: every service reads
+# them from `.env` (copy `.env.example` for development, `deploy/.env.example` for production;
+# see deploy/README.md).
 #   development: make db-up            (starts only `db-dev`, Postgres on 127.0.0.1:5434)
 #   production:  docker compose up -d --build --wait
 # In production only `web` publishes a port; TLS is terminated by the operator's proxy in front.
@@ -19,10 +19,7 @@ x-hardened: &hardened
 
 x-database: &database
   image: postgres:16
-  environment:
-    - POSTGRES_USER
-    - POSTGRES_PASSWORD
-    - POSTGRES_DB
+  env_file: .env
   volumes:
     - dbdata:/var/lib/postgresql/data
   healthcheck:
@@ -30,46 +27,6 @@ x-database: &database
     interval: 5s
     timeout: 3s
     retries: 30
-
-x-api-env: &api-env
-  - MASAR_ENV
-  - DATABASE_URL
-  - SECRET_KEY
-  - MASAR_NOW
-  - MASAR_TZ
-  - CORS_ORIGINS
-  - MEDIA_BASE_URL
-  - MEDIA_ALLOWED_HOSTS
-  - CONTACT_EMAIL
-  - PUBLIC_BASE_URL
-  - DEMO_INVITATION_TOKEN
-  - BRAND_NAME_AR
-  - BRAND_NAME_EN
-  - BRAND_TAGLINE_AR
-  - BRAND_TAGLINE_EN
-  - BRAND_MARK
-  - OG_FONT_PATH
-  - GOOGLE_SITE_VERIFICATION
-  - BING_SITE_VERIFICATION
-  - WEB_SHELL_URL
-  - LEGAL_REVIEWED
-  - GA_MEASUREMENT_ID
-  - MAIL_BACKEND
-  - MAIL_FROM
-  - SMTP_HOST
-  - SMTP_PORT
-  - SMTP_SECURITY
-  - SMTP_USERNAME
-  - SMTP_PASSWORD
-  - SMTP_TIMEOUT_SECONDS
-  - MAX_REQUEST_BYTES
-  - RATE_LIMIT_WRITES_PER_MINUTE
-  - RATE_LIMIT_ACCOUNT_WRITES_PER_MINUTE
-  - AUTH_ATTEMPTS_PER_MINUTE
-  - SIGN_IN_PER_EMAIL_PER_MINUTE
-  - TRUST_PROXY_HEADERS
-  - LOG_LEVEL
-  - WEB_CONCURRENCY
 
 services:
   # Production database: reachable only from the API and the migrate step.
@@ -91,7 +48,7 @@ services:
     image: ${MASAR_API_IMAGE:-masar-api:latest}
     build: ./backend
     command: ["alembic", "upgrade", "head"]
-    environment: *api-env
+    env_file: .env
     restart: "no"
     depends_on:
       db:
@@ -104,7 +61,7 @@ services:
     image: ${MASAR_API_IMAGE:-masar-api:latest}
     build: ./backend
     restart: unless-stopped
-    environment: *api-env
+    env_file: .env
     depends_on:
       db:
         condition: service_healthy
@@ -119,13 +76,7 @@ services:
     image: ${MASAR_WEB_IMAGE:-masar-web:latest}
     build: ./frontend
     restart: unless-stopped
-    environment:
-      - MEDIA_BASE_URL
-      - MEDIA_ALLOWED_HOSTS
-      - GA_MEASUREMENT_ID
-      - MAX_REQUEST_BYTES
-      - REAL_IP_FROM
-      - API_UPSTREAM
+    env_file: .env
     ports:
       # Loopback by default: only the host's TLS proxy reaches it (Docker bypasses ufw).
       - "${WEB_BIND_ADDRESS:-127.0.0.1}:${WEB_PUBLIC_PORT:-8080}:8080"

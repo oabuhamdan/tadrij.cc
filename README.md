@@ -5,7 +5,7 @@ A learning platform built around illustrated roadmaps, in Arabic and English wit
 Stack: FastAPI, SQLAlchemy and Alembic on Postgres 16; React, Vite and TypeScript; Playwright and pytest for tests.
 
 ## Design
-The designs are not in this repo. They are read from the published canvas: https://claude.ai/artifact/1AT7WjaeHpCpwztak2bgfY (open it, use the pages menu, press Play to click through). `docs/design.md` maps each screen code to its file and summarises tokens and behaviour. The domain glossary is `CONTEXT.md`; architecture decisions are in `docs/adr/`.
+The designs are not in this repo. They are read from the published canvas: https://claude.ai/artifact/1AT7WjaeHpCpwztak2bgfY (open it, use the pages menu, press Play to click through). The domain glossary is `CONTEXT.md`.
 
 ## Prerequisites
 Docker (runs Postgres), Python 3.12 or newer, Node.js with npm, Google Chrome (end-to-end tests drive the installed Chrome).
@@ -30,7 +30,6 @@ Production: one `docker-compose.yml` at the repo root (database for development,
 - `backend/`: FastAPI service, migrations and seed, API `Dockerfile`; one folder per feature in `backend/app/<feature>/`
 - `frontend/`: React and TypeScript web app, one folder per feature in `frontend/src/features/<feature>/`, Playwright suite in `frontend/e2e/`, web `Dockerfile` and `nginx/`
 - `deploy/`: production env template, backup and restore scripts, deploy guide; `.github/workflows/`: CI
-- `docs/`: `design.md`, security review, architecture decisions in `adr/`
 
 ## Contributing
 Open an issue or pull request. Run `make check` before you push; a failing test gets its code fixed, never its assertion loosened. Keep diffs small: no drive-by formatting or renames outside the feature you change. Shared code (`backend/app/core/`, `frontend/src/{api,clock,i18n,design-system}/`) takes small additive changes only. Commits use Conventional Commits (`feat(roadmaps): add roadmaps list API`, imperative, at most 72 characters, the feature as scope). Migrations are one file per feature, named `<UTC yyyymmddHHMM>_<slug>.py`, reversible, with a single Alembic head.

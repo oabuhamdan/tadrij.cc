@@ -1,5 +1,5 @@
 /**
- * Depths a learner can target, shallow to deep (`docs/design.md` depth note), and the keyboard
+ * Depths a learner can target, shallow to deep, and the keyboard
  * rule of the depth switch: the ARIA radio pattern, with left and right meaning "visually
  * previous / next", so in RTL ArrowLeft moves to the next depth.
  */

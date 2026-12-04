@@ -43,7 +43,7 @@ a {
   border: 0;
 }
 
-/* design note: "everything off under prefers-reduced-motion" (docs/design.md, Motion) */
+/* design note: "everything off under prefers-reduced-motion" */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

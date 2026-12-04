@@ -1,6 +1,6 @@
 # Deploy guide
 
-This guide takes an operator who has never seen the repo from an empty Linux server to a running, backed-up site. `docs/security-review.md` records what the production setup defends against.
+This guide takes an operator who has never seen the repo from an empty Linux server to a running, backed-up site.
 
 The production stack in `docker-compose.yml` (repo root, also used in development): `db` (Postgres 16, named volume, no published
 port), `migrate` (the API image, one-shot `alembic upgrade head`), `api` (uvicorn, no published
@@ -239,4 +239,4 @@ Skip the restore step when the upgrade ran no migration.
 - [ ] First admin created; sign-in works; a Contact Us message reaches `CONTACT_EMAIL`.
 - [ ] `REAL_IP_FROM` set to the proxy; the proxy overwrites `X-Forwarded-For`.
 - [ ] Backup cron installed, one dump copied off the host, restore drill run once.
-- [ ] `make audit` clean; findings in `docs/security-review.md` read.
+- [ ] `make audit` clean.

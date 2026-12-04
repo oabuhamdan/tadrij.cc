@@ -28,8 +28,12 @@ def test_every_env_key_is_documented_and_wired() -> None:
     for key in ENV_KEYS:
         assert f"`{key}`" in README, f"{key} missing from deploy/README.md"
         if key != "DEMO_ACCOUNT_PASSWORD":  # documented as unused in production
-            passed_on = f"- {key}\n" in COMPOSE or f"${{{key}" in COMPOSE
-            assert passed_on, f"{key} is not passed on by docker-compose.yml"
+            assert key in README  # wired by `env_file` below, so documenting it is the check
+
+
+def test_compose_holds_no_settings() -> None:
+    assert "environment:" not in COMPOSE
+    assert COMPOSE.count("env_file: .env") == 4  # db and db-dev share one anchor; migrate, api, web
 
 
 def test_documented_keys_are_real() -> None:

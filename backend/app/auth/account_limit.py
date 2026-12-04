@@ -1,4 +1,4 @@
-"""One default rate limit for signed-in writes (SEC-05, `docs/security-review.md`).
+"""One default rate limit for signed-in writes.
 
 `limit_account_writes` is an app-level dependency (see `app_factory`): every POST, PUT, PATCH
 and DELETE from a signed-in browser counts one hit against its account in the shared

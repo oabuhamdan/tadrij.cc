@@ -1,4 +1,4 @@
-"""Regression tests for findings of `docs/security-review.md`, through the HTTP API."""
+"""Regression tests for findings of the security review, through the HTTP API."""
 
 import pytest
 from sqlalchemy import func, select, update
