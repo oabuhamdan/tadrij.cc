@@ -183,10 +183,10 @@ PYTHON = StarterTopic(
 
 MODELING = StarterTopic(
     "data-modeling",
-    ("نمذجة البيانات ومستودعاتها", "Data modeling and warehousing"),
+    ("Data Modeling وData Warehousing", "Data modeling and warehousing"),
     ("النمذجة", "Modeling"),
     (
-        "صمّم جداول الحقائق والأبعاد وطبقات التخزين.",
+        "صمّم جداول Fact وDimension وطبقات التخزين.",
         "Design fact and dimension tables and storage layers.",
     ),
     510,
@@ -194,23 +194,23 @@ MODELING = StarterTopic(
     (
         L(
             (
-                "افهم المخطط النجمي وجداول الحقائق والأبعاد.",
+                "افهم الـ Star Schema وجداول Fact وDimension.",
                 "Understand the star schema, fact tables and dimensions.",
             ),
             5,
             (
-                ("تفرّق بين الحقيقة والبُعد", "Tell a fact from a dimension"),
-                ("ترسم مخططاً نجمياً لعمل تجاري بسيط", "Draw a star schema for a simple business"),
+                ("تفرّق بين Fact وDimension", "Tell a fact from a dimension"),
+                ("ترسم Star Schema لعمل تجاري بسيط", "Draw a star schema for a simple business"),
             ),
             (
-                ("شاهدت شرح المخطط النجمي", "Watched the star schema walkthrough"),
+                ("شاهدت شرح الـ Star Schema", "Watched the star schema walkthrough"),
                 ("رسمت مخططاً لمتجر إلكتروني", "Sketched a schema for an online shop"),
             ),
             (
                 video(
                     "gRE3E7VUzRU",
                     (
-                        "نمذجة البيانات: المخطط النجمي بأسلوب كيمبال",
+                        "Data Modeling: الـ Star Schema بأسلوب كيمبال",
                         "Data Modeling Tutorial: Star Schema (aka Kimball Approach)",
                     ),
                     "Kahan Data Solutions",
@@ -218,7 +218,7 @@ MODELING = StarterTopic(
                 article(
                     "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
                     (
-                        "تقنيات النمذجة البُعدية عند كيمبال",
+                        "تقنيات Dimensional Modeling عند كيمبال",
                         "Kimball's dimensional modeling techniques",
                     ),
                     "Kimball Group",
@@ -226,10 +226,13 @@ MODELING = StarterTopic(
             ),
         ),
         L(
-            ("ابنِ مستودعاً صغيراً من جداول المصدر.", "Build a small warehouse from source tables."),
+            (
+                "ابنِ Data Warehouse صغيراً من جداول المصدر.",
+                "Build a small warehouse from source tables.",
+            ),
             8,
             (
-                ("تحوّل جداول تشغيلية إلى نموذج نجمي", "Turn operational tables into a star model"),
+                ("تحوّل جداول تشغيلية إلى Star Schema", "Turn operational tables into a star model"),
                 ("تقرر حبيبة الجدول بوعي", "Choose a table's grain deliberately"),
             ),
             (
@@ -240,7 +243,7 @@ MODELING = StarterTopic(
                 video(
                     "A74ZLOKKJvE",
                     (
-                        "مستودع البيانات: كيف تنشئ مخططاً نجمياً",
+                        "Data Warehouse: كيف تنشئ Star Schema",
                         "Data Warehouse: How to Create a Star Schema",
                     ),
                     "Monadonna",
@@ -249,7 +252,7 @@ MODELING = StarterTopic(
         ),
         L(
             (
-                "نظّم المستودع في طبقات: برونزية وفضية وذهبية.",
+                "نظّم الـ Warehouse في طبقات: برونزية وفضية وذهبية.",
                 "Organise the warehouse in layers: bronze, silver, gold.",
             ),
             10,
@@ -274,8 +277,8 @@ MODELING = StarterTopic(
 
 PIPELINES = StarterTopic(
     "pipelines",
-    ("خطوط البيانات: Docker وAirflow وdbt", "Data pipelines: Docker, Airflow and dbt"),
-    ("خطوط البيانات", "Pipelines"),
+    ("Data Pipelines: Docker وAirflow وdbt", "Data pipelines: Docker, Airflow and dbt"),
+    ("Pipelines", "Pipelines"),
     (
         "اجعل نقل البيانات وتحويلها مؤتمتاً ومجدولاً وقابلاً للاختبار.",
         "Make moving and transforming data automated, scheduled and testable.",
@@ -285,7 +288,7 @@ PIPELINES = StarterTopic(
     (
         L(
             (
-                "ابنِ أول خط بيانات وشغّله في حاويات Docker.",
+                "ابنِ أول Data Pipeline وشغّله في حاويات Docker.",
                 "Build a first data pipeline and run it in Docker containers.",
             ),
             10,
@@ -351,7 +354,7 @@ PIPELINES = StarterTopic(
         ),
         L(
             (
-                "حوّل البيانات داخل المستودع بـ dbt مع اختبارات.",
+                "حوّل البيانات داخل الـ Warehouse بـ dbt مع اختبارات.",
                 "Transform data inside the warehouse with dbt, with tests.",
             ),
             16,
@@ -384,7 +387,7 @@ PIPELINES = StarterTopic(
 
 SPARK = StarterTopic(
     "spark",
-    ("معالجة البيانات الكبيرة بـ Spark", "Big data processing with Spark"),
+    ("معالجة الـ Big Data بـ Spark", "Big data processing with Spark"),
     ("Spark", "Spark"),
     (
         "عالج بيانات أكبر من ذاكرة جهاز واحد بالتوزيع على عدة أجهزة.",
@@ -484,7 +487,7 @@ SPARK = StarterTopic(
 
 STREAMING = StarterTopic(
     "streaming",
-    ("البث الفوري مع Kafka", "Streaming with Kafka"),
+    ("Streaming مع Kafka", "Streaming with Kafka"),
     ("Kafka", "Kafka"),
     (
         "تعامل مع الأحداث لحظة وقوعها بدلاً من انتظار الدفعة التالية.",
@@ -495,13 +498,13 @@ STREAMING = StarterTopic(
     (
         L(
             (
-                "افهم فكرة سجل الأحداث والمنتجين والمستهلكين.",
+                "افهم فكرة Event Log والـ Producers والـ Consumers.",
                 "Understand the event log, producers and consumers.",
             ),
             6,
             (
-                ("تشرح الموضوعات والأقسام", "Explain topics and partitions"),
-                ("تفرّق بين الطابور والنشر والاشتراك", "Tell a queue from publish and subscribe"),
+                ("تشرح الـ Topics والـ Partitions", "Explain topics and partitions"),
+                ("تفرّق بين Queue وPub/Sub", "Tell a queue from publish and subscribe"),
             ),
             (
                 ("شاهدت الدورة السريعة", "Watched the crash course"),
@@ -522,17 +525,17 @@ STREAMING = StarterTopic(
         ),
         L(
             (
-                "شغّل Kafka محلياً واكتب منتجاً ومستهلكاً.",
+                "شغّل Kafka محلياً واكتب Producer وConsumer.",
                 "Run Kafka locally and write a producer and a consumer.",
             ),
             10,
             (
                 ("ترسل رسائل وتقرؤها", "Send and read messages"),
-                ("تفهم مجموعات المستهلكين", "Understand consumer groups"),
+                ("تفهم Consumer Groups", "Understand consumer groups"),
             ),
             (
                 ("نفّذت البدء السريع", "Followed the quickstart"),
-                ("كتبت مستهلكاً بلغة أعرفها", "Wrote a consumer in a language I know"),
+                ("كتبت Consumer بلغة أعرفها", "Wrote a consumer in a language I know"),
             ),
             (
                 video(
@@ -557,7 +560,7 @@ PATH = StarterPath(
     "data-engineering",
     ("هندسة البيانات", "Data Engineering"),
     (
-        "من SQL وPython إلى خطوط البيانات وSpark وKafka: المسار الذي يبني منك مهندس بيانات،"
+        "من SQL وPython إلى Data Pipelines وSpark وKafka: المسار الذي يبني منك مهندس بيانات،"
         " بمصادر مجانية من الإنترنت.",
         "From SQL and Python to data pipelines, Spark and Kafka: the route that turns you into a"
         " data engineer, using free resources from around the web.",

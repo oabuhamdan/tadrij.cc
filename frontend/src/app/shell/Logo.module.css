@@ -1,4 +1,4 @@
-/* Logo (SiteHeader.dc.html): 36px tile and the brand word at 24px bold. */
+/* Logo: the 36px-high symbol and the brand word at 24px bold. */
 .logo {
   display: flex;
   flex: none;
@@ -8,24 +8,10 @@
   text-decoration: none;
 }
 
-.tile {
-  fill: var(--color-ink);
-}
-
-.trail {
-  stroke: var(--color-mist-strong);
-}
-
-.bar {
-  fill: var(--color-amber);
-}
-
-.barFaint {
-  opacity: 0.55;
-}
-
-.start {
-  fill: var(--color-surface);
+.symbol {
+  display: block;
+  block-size: 36px;
+  inline-size: auto;
 }
 
 .word {

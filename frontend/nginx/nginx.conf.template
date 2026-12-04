@@ -184,19 +184,12 @@ http {
       error_page 502 503 504 = @spa_shell;
     }
 
-    # Crawl and icon files are drawn by the API from the brand settings.
+    # Crawl files and the manifest are drawn by the API from the brand settings; the favicons,
+    # apple-touch-icon and logo are static files of the web image (frontend/public).
     location ~ ^/(?<crawl_file>robots\.txt|sitemap\.xml|favicon\.svg|manifest\.webmanifest)$ {
       limit_except GET { deny all; }
       set $api_upstream http://${NGINX_API_UPSTREAM};
       proxy_pass $api_upstream/api/seo/$crawl_file;
-      proxy_read_timeout 10s;
-      error_page 502 503 504 = @api_unavailable;
-    }
-
-    location = /apple-touch-icon.png {
-      limit_except GET { deny all; }
-      set $api_upstream http://${NGINX_API_UPSTREAM};
-      proxy_pass $api_upstream/api/seo/icons/apple-touch-icon.png;
       proxy_read_timeout 10s;
       error_page 502 503 504 = @api_unavailable;
     }

@@ -1,18 +1,18 @@
 {
   "back": "Home",
   "title": "Sponsors",
-  "description": "Back free learning in Arabic: what a sponsorship pays for and how to become a sponsor.",
-  "motto": "Free, well-made learning in Arabic exists because someone decided it should. Be that someone.",
-  "intro": "{{brand}} is open to every learner and every trainer. Sponsors keep it that way: a person, a team or a company that wants more people to learn well, in their own language, without a paywall.",
+  "description": "Back open learning in Arabic: what a sponsorship pays for, what is free and what may change, and how to become a sponsor.",
+  "motto": "Well-made learning in Arabic exists because someone decided it should. Be that someone.",
+  "intro": "{{brand}} is open to every learner and every trainer. Sponsors help keep it that way: a person, a team or a company that wants more people to learn well, in their own language.",
   "band": {
-    "title": "Help keep learning free",
+    "title": "Help keep learning open",
     "action": "Become a sponsor"
   },
   "reasons": {
     "title": "Where your support goes",
     "free": {
-      "title": "Free for every learner",
-      "body": "Browsing paths and following them costs learners nothing. Sponsorship is what lets that stay true."
+      "title": "Open to every learner",
+      "body": "Browsing paths and following them is open to everyone today. Sponsorship is what lets the core stay that way."
     },
     "trainers": {
       "title": "Trainers who draw the paths",
@@ -22,6 +22,10 @@
       "title": "A platform that stays ours",
       "body": "Steady backing keeps the site fast, safe and independent, with no ads between a learner and the next step."
     }
+  },
+  "note": {
+    "title": "What is free, and what may change",
+    "body": "Every feature on {{brand}} is free today. In the future some features may be paid, and we will make that clear. Sponsorship helps keep the core open to everyone."
   },
   "wall": {
     "title": "Our sponsors",

@@ -56,30 +56,30 @@ HOW_SEARCH_WORKS = StarterTopic(
         ),
         L(
             (
-                "خذ الصورة الكاملة لتحسين محركات البحث من الألف إلى الياء.",
+                "خذ الصورة الكاملة لـ SEO من الألف إلى الياء.",
                 "Get the full picture of SEO from start to finish.",
             ),
             6,
             (
-                ("تعرف مكوّنات السيو الأربعة", "Know the four parts of SEO"),
+                ("تعرف مكوّنات SEO الأربعة", "Know the four parts of SEO"),
                 ("تضع خطة أولية لموقع", "Draft a first plan for a site"),
             ),
             (
-                ("أنهيت دورة السيو للمبتدئين", "Finished the SEO course for beginners"),
-                ("قرأت دليل جوجل لبدء السيو", "Read Google's SEO starter guide"),
+                ("أنهيت دورة SEO للمبتدئين", "Finished the SEO course for beginners"),
+                ("قرأت دليل جوجل لبدء SEO", "Read Google's SEO starter guide"),
             ),
             (
                 video(
                     "xsVTqzratPs",
                     (
-                        "دورة السيو الكاملة للمبتدئين",
+                        "دورة SEO الكاملة للمبتدئين",
                         "Complete SEO Course for Beginners: Learn to Rank #1 in Google",
                     ),
                     AHREFS,
                 ),
                 article(
                     "https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
-                    ("دليل جوجل لبدء السيو", "Google's SEO starter guide"),
+                    ("دليل جوجل لبدء SEO", "Google's SEO starter guide"),
                     GOOGLE,
                 ),
             ),
@@ -122,8 +122,8 @@ HOW_SEARCH_WORKS = StarterTopic(
 
 KEYWORDS = StarterTopic(
     "keyword-research",
-    ("البحث عن الكلمات المفتاحية", "Keyword research"),
-    ("الكلمات المفتاحية", "Keywords"),
+    ("Keyword Research", "Keyword research"),
+    ("Keywords", "Keywords"),
     (
         "اعرف ماذا يكتب الناس فعلاً، وماذا يريدون من وراء ذلك.",
         "Find out what people really type, and what they want behind it.",
@@ -133,7 +133,7 @@ KEYWORDS = StarterTopic(
     (
         L(
             (
-                "حلّل نيّة الباحث واختر كلمات تستحق الاستهداف.",
+                "حلّل نيّة الباحث واختر Keywords تستحق الاستهداف.",
                 "Analyse searcher intent and pick keywords worth targeting.",
             ),
             4,
@@ -143,42 +143,42 @@ KEYWORDS = StarterTopic(
             ),
             (
                 ("شاهدت درس نيّة الباحث", "Watched the searcher-intent lesson"),
-                ("أعددت قائمة من عشر كلمات لموقعي", "Built a list of ten keywords for my site"),
+                ("أعددت قائمة من عشر Keywords لموقعي", "Built a list of ten keywords for my site"),
             ),
             (
                 video(
                     "zXPZ0L2cOw4",
                     (
-                        "البحث عن الكلمات المفتاحية: تحليل نيّة الباحث",
+                        "Keyword Research: تحليل نيّة الباحث",
                         "Keyword Research Pt 1: How to Analyze Searcher Intent",
                     ),
                     AHREFS,
                 ),
                 article(
                     "https://ahrefs.com/blog/keyword-research/",
-                    ("دليل البحث عن الكلمات المفتاحية", "Keyword research: the beginner's guide"),
+                    ("دليل Keyword Research", "Keyword research: the beginner's guide"),
                     AHREFS,
                 ),
             ),
         ),
         L(
             (
-                "نظّم كلماتك في مجموعات تغطي موضوعاً كاملاً.",
+                "نظّم Keywords في مجموعات تغطي موضوعاً كاملاً.",
                 "Group your keywords into clusters that cover a whole topic.",
             ),
             4,
             (
-                ("تجمع الكلمات حسب الموضوع", "Group keywords by topic"),
+                ("تجمع Keywords حسب الموضوع", "Group keywords by topic"),
                 ("تخطط محتوى يغطي كل مجموعة", "Plan content to cover each group"),
             ),
             (
-                ("قرأت فصل الكلمات المفتاحية في دليل Moz", "Read Moz's keyword research chapter"),
+                ("قرأت فصل Keyword Research في دليل Moz", "Read Moz's keyword research chapter"),
                 ("حوّلت قائمتي إلى خطة محتوى", "Turned my list into a content plan"),
             ),
             (
                 article(
                     "https://moz.com/beginners-guide-to-seo/keyword-research",
-                    ("البحث عن الكلمات المفتاحية", "Keyword research"),
+                    ("Keyword Research", "Keyword research"),
                     "Moz",
                 ),
             ),
@@ -188,8 +188,8 @@ KEYWORDS = StarterTopic(
 
 ON_PAGE = StarterTopic(
     "on-page-seo",
-    ("تحسين الصفحة", "On-page SEO"),
-    ("تحسين الصفحة", "On-page"),
+    ("On-Page SEO", "On-page SEO"),
+    ("On-Page SEO", "On-page"),
     (
         "اكتب عناوين ومحتوى يجيب عن نيّة الباحث بوضوح.",
         "Write titles and content that answer the searcher's intent clearly.",
@@ -208,22 +208,22 @@ ON_PAGE = StarterTopic(
                 ("ترتّب العناوين الفرعية جيداً", "Structure headings well"),
             ),
             (
-                ("شاهدت درسَي تحسين الصفحة", "Watched both on-page lessons"),
+                ("شاهدت درسَي On-Page SEO", "Watched both on-page lessons"),
                 ("حسّنت صفحة واحدة من موقعي", "Optimised one page of my site"),
             ),
             (
-                video("lu9-GvQGZAE", ("ما هو تحسين الصفحة", "What is On-Page SEO"), AHREFS),
+                video("lu9-GvQGZAE", ("ما هو On-Page SEO", "What is On-Page SEO"), AHREFS),
                 video(
                     "IrFAeQgzE7w",
                     (
-                        "كيف تحسّن صفحة لكلمة مفتاحية",
+                        "كيف تحسّن صفحة لـ Keyword",
                         "On-Page SEO Pt 2: How to Optimize a Page for a Keyword",
                     ),
                     AHREFS,
                 ),
                 article(
                     "https://ahrefs.com/blog/on-page-seo/",
-                    ("دليل تحسين الصفحة", "On-page SEO: the beginner's guide"),
+                    ("دليل On-Page SEO", "On-page SEO: the beginner's guide"),
                     AHREFS,
                 ),
             ),
@@ -261,8 +261,8 @@ ON_PAGE = StarterTopic(
 
 TECHNICAL = StarterTopic(
     "technical-seo",
-    ("السيو التقني", "Technical SEO"),
-    ("السيو التقني", "Technical"),
+    ("Technical SEO", "Technical SEO"),
+    ("Technical SEO", "Technical"),
     (
         "اجعل موقعك سهل الزحف سريعاً وقابلاً للفهم لمحركات البحث.",
         "Make your site easy to crawl, fast and understandable to search engines.",
@@ -272,7 +272,7 @@ TECHNICAL = StarterTopic(
     (
         L(
             (
-                "افهم أساسيات السيو التقني وما يمنع الزحف والفهرسة.",
+                "افهم أساسيات Technical SEO وما يمنع الزحف والفهرسة.",
                 "Learn technical SEO basics and what blocks crawling and indexing.",
             ),
             4,
@@ -282,7 +282,7 @@ TECHNICAL = StarterTopic(
             ),
             (
                 (
-                    "شاهدت درس أفضل ممارسات السيو التقني",
+                    "شاهدت درس أفضل ممارسات Technical SEO",
                     "Watched the technical SEO best practices lesson",
                 ),
                 ("فحصت موقعي بقائمة المقال", "Audited my site with the article's checklist"),
@@ -291,39 +291,39 @@ TECHNICAL = StarterTopic(
                 video(
                     "RFlpwKQ0bEs",
                     (
-                        "أفضل ممارسات السيو التقني للمبتدئين",
+                        "أفضل ممارسات Technical SEO للمبتدئين",
                         "Technical SEO Best Practices for Beginners",
                     ),
                     AHREFS,
                 ),
                 article(
                     "https://ahrefs.com/blog/technical-seo/",
-                    ("دليل السيو التقني", "Technical SEO: the beginner's guide"),
+                    ("دليل Technical SEO", "Technical SEO: the beginner's guide"),
                     AHREFS,
                 ),
             ),
         ),
         L(
             (
-                "أرشد الزاحف: خرائط الموقع وملف robots والتنظيم.",
+                "أرشد الزاحف: Sitemaps وملف robots والتنظيم.",
                 "Guide the crawler: sitemaps, robots.txt and structure.",
             ),
             6,
             (
-                ("تنشئ خريطة موقع صحيحة", "Create a valid sitemap"),
+                ("تنشئ Sitemap صحيحة", "Create a valid sitemap"),
                 (
                     "تكتب قواعد robots دون حجب مهم",
                     "Write robots rules without blocking what matters",
                 ),
             ),
             (
-                ("قرأت دليل خرائط الموقع", "Read the sitemaps guide"),
-                ("أرسلت خريطة موقعي إلى جوجل", "Submitted my sitemap to Google"),
+                ("قرأت دليل Sitemaps", "Read the sitemaps guide"),
+                ("أرسلت Sitemap موقعي إلى جوجل", "Submitted my sitemap to Google"),
             ),
             (
                 article(
                     "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview",
-                    ("نظرة عامة على خرائط الموقع", "Learn about sitemaps"),
+                    ("نظرة عامة على Sitemaps", "Learn about sitemaps"),
                     GOOGLE,
                 ),
                 article(
@@ -335,17 +335,20 @@ TECHNICAL = StarterTopic(
         ),
         L(
             (
-                "حسّن سرعة الصفحة والبيانات المنظّمة وتجربة المستخدم.",
+                "حسّن سرعة الصفحة وStructured Data وتجربة المستخدم.",
                 "Improve page speed, structured data and user experience.",
             ),
             8,
             (
                 ("تقيس Core Web Vitals وتحسّنها", "Measure and improve Core Web Vitals"),
-                ("تضيف بيانات منظّمة صحيحة", "Add valid structured data"),
+                ("تضيف Structured Data صحيحة", "Add valid structured data"),
             ),
             (
                 ("شاهدت شرح Core Web Vitals", "Watched the Core Web Vitals explainer"),
-                ("أضفت بيانات منظّمة لصفحة واختبرتها", "Added and tested structured data on a page"),
+                (
+                    "أضفت Structured Data لصفحة واختبرتها",
+                    "Added and tested structured data on a page",
+                ),
             ),
             (
                 video(
@@ -363,7 +366,7 @@ TECHNICAL = StarterTopic(
                 ),
                 article(
                     "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data",
-                    ("مقدمة إلى البيانات المنظّمة", "Intro to structured data"),
+                    ("مقدمة إلى Structured Data", "Intro to structured data"),
                     GOOGLE,
                 ),
             ),
@@ -373,7 +376,7 @@ TECHNICAL = StarterTopic(
 
 LINKS = StarterTopic(
     "link-building",
-    ("بناء الروابط", "Link building"),
+    ("Link Building", "Link building"),
     ("الروابط", "Links"),
     (
         "اكسب روابط من مواقع موثوقة تشير إلى أن محتواك يستحق.",
@@ -384,30 +387,30 @@ LINKS = StarterTopic(
     (
         L(
             (
-                "افهم ما الرابط الخلفي ولماذا يهم الترتيب.",
+                "افهم ما الـ Backlink ولماذا يهم الترتيب.",
                 "Understand what a backlink is and why it matters for ranking.",
             ),
             3,
             (
-                ("تشرح قيمة الرابط الخلفي", "Explain a backlink's value"),
+                ("تشرح قيمة الـ Backlink", "Explain a backlink's value"),
                 ("تميز الرابط الجيد من الضعيف", "Tell a good link from a weak one"),
             ),
             (
-                ("شاهدت درس مقدمة بناء الروابط", "Watched the link building intro"),
-                ("قرأت ما هي الروابط الخلفية", "Read what backlinks are"),
+                ("شاهدت درس مقدمة Link Building", "Watched the link building intro"),
+                ("قرأت ما هي الـ Backlinks", "Read what backlinks are"),
             ),
             (
                 video(
                     "oFyF417Q0oM",
                     (
-                        "ما هو بناء الروابط ولماذا يهم",
+                        "ما هو Link Building ولماذا يهم",
                         "What is Link Building and Why is it Important?",
                     ),
                     AHREFS,
                 ),
                 article(
                     "https://ahrefs.com/blog/what-are-backlinks/",
-                    ("ما هي الروابط الخلفية", "What are backlinks?"),
+                    ("ما هي الـ Backlinks", "What are backlinks?"),
                     AHREFS,
                 ),
             ),
@@ -430,21 +433,21 @@ LINKS = StarterTopic(
                 video(
                     "5lkzCLsOKrI",
                     (
-                        "ثلاث استراتيجيات لكسب الروابط الخلفية",
+                        "ثلاث استراتيجيات لكسب الـ Backlinks",
                         "3 Link Building Strategies to Get Backlinks",
                     ),
                     AHREFS,
                 ),
                 video(
                     "Yf1Bc3JsTSA",
-                    ("ما الذي يجعل الرابط الخلفي جيداً", 'What makes a backlink "Good"?'),
+                    ("ما الذي يجعل الـ Backlink جيداً", 'What makes a backlink "Good"?'),
                     AHREFS,
                 ),
             ),
         ),
         L(
             (
-                "خذ الدليل الكامل لبناء الروابط وطبّقه على مشروعك.",
+                "خذ الدليل الكامل لLink Building وطبّقه على مشروعك.",
                 "Take the full link building guide and apply it to your project.",
             ),
             5,
@@ -459,7 +462,7 @@ LINKS = StarterTopic(
             (
                 article(
                     "https://ahrefs.com/blog/link-building/",
-                    ("دليل بناء الروابط الكامل", "Link building: the complete guide"),
+                    ("دليل Link Building الكامل", "Link building: the complete guide"),
                     AHREFS,
                 ),
             ),
@@ -535,10 +538,10 @@ MEASURE = StarterTopic(
 
 PATH = StarterPath(
     "seo-mastery",
-    ("إتقان السيو", "SEO Mastery"),
+    ("إتقان الـ SEO", "SEO Mastery"),
     (
-        "افهم كيف تعمل محركات البحث، ثم أتقن الكلمات المفتاحية والمحتوى والجانب التقني"
-        " وبناء الروابط وقياس النتائج، بمصادر مجانية من الإنترنت.",
+        "افهم كيف تعمل محركات البحث، ثم أتقن Keywords والمحتوى والجانب التقني"
+        " وLink Building وقياس النتائج، بمصادر مجانية من الإنترنت.",
         "Understand how search engines work, then master keywords, content, technical SEO, link"
         " building and measurement, using free resources from around the web.",
     ),

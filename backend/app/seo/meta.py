@@ -81,7 +81,9 @@ def render_head(meta: PageMeta, settings: Settings, brand: Brand) -> str:
     if meta.verification:
         lines += _verification_tags(settings)
     lines += [
-        '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
+        '<link rel="icon" href="/favicon.ico" sizes="48x48">',
+        '<link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png">',
+        '<link rel="icon" href="/favicon-16x16.png" sizes="16x16" type="image/png">',
         '<link rel="manifest" href="/manifest.webmanifest">',
     ]
     lines += [json_ld(block) for block in meta.json_ld]

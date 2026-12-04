@@ -4,8 +4,8 @@ import { expect, expectNoSeriousA11yViolations, mediaHosts, inLanguage, test, ty
 
 const BRAND: Record<Language, string> = { ar: "مسار", en: "Masar" };
 const HOME_TITLE: Record<Language, string> = {
-  ar: "تعلّم أي موضوع بخريطة واضحة، خطوة بخطوة",
-  en: "Learn any subject with a clear map, one step at a time",
+  ar: "تعلّم بتدريج: أي موضوع بخريطة واضحة",
+  en: "Learn step by step with Masar: any subject, one clear map",
 };
 const DIR: Record<Language, string> = { ar: "rtl", en: "ltr" };
 const NOT_FOUND: Record<Language, string> = { ar: "الصفحة غير موجودة", en: "Page not found" };

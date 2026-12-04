@@ -109,7 +109,7 @@
     "home": "Home"
   },
   "footer": {
-    "tagline": "Learning maps in Arabic, drawn by real trainers who walk them with you.",
+    "tagline": "Learn step by step with {{brand}}: learning maps in Arabic, drawn by real trainers who walk them with you.",
     "learn": "Learn",
     "about": "{{brand}}",
     "writeToUs": "Write to us",

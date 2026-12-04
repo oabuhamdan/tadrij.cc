@@ -41,9 +41,8 @@ def build_manifest(brand: Brand) -> str:
         "theme_color": BRAND_COLOUR,
         "background_color": BACKGROUND_COLOUR,
         "icons": [
-            {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
-            {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
-            {"src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml"},
+            {"src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png"},
+            {"src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png"},
         ],
     }
     return json.dumps(manifest, ensure_ascii=False)

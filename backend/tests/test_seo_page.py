@@ -86,10 +86,13 @@ def test_a_live_path_page_is_arabic_html_with_head_and_summary(
     assert [item.split(" - ")[0] for item in page.list_items[-len(stops) :]] == stops
 
 
-def test_the_head_has_one_icon_one_manifest_and_one_touch_icon(seo_client: TestClient) -> None:
+def test_the_head_has_three_icon_sizes_one_manifest_and_one_touch_icon(
+    seo_client: TestClient,
+) -> None:
     page = read_page(seo_client.get(f"{PAGE}/roadmaps").text)
     rels = [item.get("rel") for item in page.links]
-    for rel in ("icon", "manifest", "apple-touch-icon"):
+    assert rels.count("icon") == 3
+    for rel in ("manifest", "apple-touch-icon"):
         assert rels.count(rel) == 1
 
 
@@ -250,7 +253,7 @@ def test_structured_data_per_page_kind(seo_client: TestClient, db_session: Sessi
     _insert_course(db_session, slug="seo-course")
     home = json_ld_blocks(seo_client.get(f"{PAGE}/en").text)
     assert {block["@type"] for block in home} == {"WebSite", "Organization"}
-    assert home[1]["logo"] == f"{BASE}/favicon.svg"
+    assert home[1]["logo"] == f"{BASE}/logo.png"
     assert json_ld_blocks(seo_client.get(f"{PAGE}/roadmaps").text) == []
 
     path = json_ld_blocks(seo_client.get(f"{PAGE}/en/roadmaps/{WEB}").text)

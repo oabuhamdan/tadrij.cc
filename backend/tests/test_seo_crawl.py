@@ -184,9 +184,8 @@ def test_the_manifest_names_the_brand_and_lists_the_icons(seo_client: TestClient
     assert (manifest["start_url"], manifest["display"]) == ("/", "standalone")
     assert manifest["theme_color"] == "#0E6B6B"
     assert [icon["src"] for icon in manifest["icons"]] == [
-        "/icons/icon-192.png",
-        "/icons/icon-512.png",
-        "/favicon.svg",
+        "/android-chrome-192x192.png",
+        "/android-chrome-512x512.png",
     ]
 
 

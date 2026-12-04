@@ -20,7 +20,7 @@ def _organization(base: str, brand: Brand, lang: Lang) -> dict[str, Any]:
         "@type": "Organization",
         "name": brand.name(lang),
         "url": absolute_url(base, lang, "/"),
-        "logo": f"{base}/favicon.svg",
+        "logo": f"{base}/logo.png",
     }
 
 

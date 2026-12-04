@@ -1,7 +1,7 @@
 {
   "pageTitle": "Learning maps in Arabic",
   "hero": {
-    "title": "Learn any subject with a clear map, one step at a time",
+    "title": "Learn step by step with {{brand}}: any subject, one clear map",
     "intro": "Pick your destination, choose how deep you want to go, and learn from real trainers who draw the way and review your projects. Everything is open to browse without an account.",
     "start": "Start your path for free",
     "openPanel": "Open my panel",
@@ -67,7 +67,7 @@
     }
   },
   "closing": {
-    "title": "Your first step is closer than you think",
+    "title": "Your first step with {{brand}} is closer than you think",
     "body": "Create a free account, answer three questions, and we suggest where to start.",
     "teach": "Teach on {{brand}}?",
     "becomeTrainer": "Become a trainer"

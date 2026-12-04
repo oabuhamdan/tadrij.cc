@@ -36,6 +36,12 @@ export function SponsorsPage() {
             ))}
           </ul>
         </section>
+        <section aria-labelledby="sponsors-note" className={styles.section}>
+          <h2 id="sponsors-note" className={styles.heading}>{t("note.title")}</h2>
+          <Card className={styles.wall}>
+            <p className={styles.wallBody}>{t("note.body")}</p>
+          </Card>
+        </section>
         <section aria-labelledby="sponsors-wall" className={styles.section}>
           <h2 id="sponsors-wall" className={styles.heading}>{t("wall.title")}</h2>
           <Card className={styles.wall}>

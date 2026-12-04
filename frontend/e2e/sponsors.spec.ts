@@ -4,8 +4,8 @@ import { expect, expectNoSeriousA11yViolations, test, type Language } from "./fi
 
 const COPY = {
   ar: {
-    header: "ادعمنا", band: "ساعد في إبقاء التعلّم مجانياً", cta: "كن راعياً", link: "الرعاة", motto: /كن أنت ذلك الشخص/, reasons: "أين يذهب دعمك", wall: "رعاتنا", join: "كن راعياً", dir: "rtl" },
-  en: { header: "Sponsor us", band: "Help keep learning free", cta: "Become a sponsor", link: "Sponsors", motto: /Be that someone/, reasons: "Where your support goes", wall: "Our sponsors", join: "Become a sponsor", dir: "ltr" },
+    header: "ادعمنا", band: "ساهم في إبقاء التعلّم متاحاً للجميع", cta: "كن راعياً", link: "الرعاة", motto: /كن واحداً منهم/, reasons: "إلى أين يذهب دعمك؟", note: "ما المجاني وما قد يتغيّر", wall: "رعاتنا", join: "كن راعياً", dir: "rtl" },
+  en: { header: "Sponsor us", band: "Help keep learning open", cta: "Become a sponsor", link: "Sponsors", motto: /Be that someone/, reasons: "Where your support goes", note: "What is free, and what may change", wall: "Our sponsors", join: "Become a sponsor", dir: "ltr" },
 } as const;
 
 test("the footer opens the sponsors page with one h1, the motto and its sections", async ({ page, lang }: { page: Page; lang: Language }) => {
@@ -17,7 +17,7 @@ test("the footer opens the sponsors page with one h1, the motto and its sections
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(copy.link);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.getByText(copy.motto)).toBeVisible();
-  for (const name of [copy.reasons, copy.wall, copy.join]) {
+  for (const name of [copy.reasons, copy.note, copy.wall, copy.join]) {
     await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
   }
   await expectNoSeriousA11yViolations(page);

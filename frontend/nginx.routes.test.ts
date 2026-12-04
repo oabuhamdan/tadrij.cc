@@ -146,7 +146,8 @@ describe("nginx public routes", () => {
       expect(files).toContain(name);
     }
     expect(files).toContain("proxy_pass $api_upstream/api/seo/$crawl_file;");
-    expect(block("location = /apple-touch-icon.png")).toContain("/api/seo/icons/apple-touch-icon.png;");
+    // the favicons and the apple-touch-icon are static files of the web image, not API routes
+    expect(config).not.toContain("location = /apple-touch-icon.png");
     expect(block("location ~ ^/icons/")).toContain("proxy_pass $api_upstream/api/seo/icons/$icon_name;");
   });
 

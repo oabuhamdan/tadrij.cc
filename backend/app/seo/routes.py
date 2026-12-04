@@ -85,8 +85,9 @@ STATIC_PAGES: dict[str, StaticPage] = {
     "sponsors": StaticPage(
         "الرعاة",
         "Sponsors",
-        "ادعم التعلّم المجاني بالعربية: ما الذي تموّله الرعاية وكيف تصبح راعياً.",
-        "Back free learning in Arabic: what a sponsorship pays for and how to become a sponsor.",
+        "ادعم التعلّم المفتوح بالعربية: أين يذهب دعمك، وما المجاني وما قد يتغيّر، وكيف تصبح راعياً.",
+        "Back open learning in Arabic: what a sponsorship pays for, what is free and what may "
+        "change, and how to become a sponsor.",
     ),
     "privacy": StaticPage(
         "سياسة الخصوصية",
