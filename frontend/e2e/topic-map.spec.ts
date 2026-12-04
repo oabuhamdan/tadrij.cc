@@ -55,7 +55,7 @@ async function signIn(page: Page, lang: Language, email: string): Promise<void> 
   await page.getByLabel(copy.email).fill(email);
   await page
     .getByLabel(copy.password)
-    .fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password");
+    .fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password");
   await page
     .getByRole("main")
     .getByRole("button", { name: copy.signIn, exact: true })
@@ -113,7 +113,7 @@ test("the owner adds, renames, moves and deletes a topic, and is told when a top
 }) => {
   test.skip(lang !== "en", "one run writes; Arabic is covered read-only");
   const copy = COPY[lang];
-  await signIn(page, lang, "sara@masar.example");
+  await signIn(page, lang, "sara@tadrij.example");
   const before = await nodes(page);
   const count = await topicCount(page);
   const first = before[0] as Node;
@@ -183,7 +183,7 @@ test("the owner adds, renames, moves and deletes a topic, and is told when a top
 test("the owner reads the topic map in Arabic, right to left", async ({ page, lang }) => {
   test.skip(lang !== "ar", "the English run writes and reads in English");
   const copy = COPY.ar;
-  await signIn(page, lang, "sara@masar.example");
+  await signIn(page, lang, "sara@tadrij.example");
   const [first, second] = (await nodes(page)) as [Node, Node];
   await page.goto("/owner/editor");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
@@ -202,7 +202,7 @@ test("the owner reads the topic map in Arabic, right to left", async ({ page, la
 });
 
 test("the topic map becomes a list on a phone without sideways page scroll", async ({ page, lang }) => {
-  await signIn(page, lang, "layla@masar.example");
+  await signIn(page, lang, "layla@tadrij.example");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/owner/editor");
   const list = page.getByRole("list", { name: COPY[lang].list });

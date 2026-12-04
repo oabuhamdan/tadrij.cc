@@ -7,7 +7,7 @@ const COPY = {
   en: { share: "Share", copy: "Copy link", copied: "Copied", channels: ["WhatsApp", "X", "LinkedIn"], kit: "Share your path", download: "Download image" },
 } as const;
 
-const DEMO_PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password";
+const DEMO_PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password";
 
 async function signInAs(page: Page, email: string): Promise<void> {
   const csrf = (await (await page.request.get("/api/csrf")).json()) as { token: string };
@@ -97,7 +97,7 @@ test("a blocked clipboard offers the link in a read-only field", async ({ page, 
 
 test("the owner share kit shows both links, the image and the post text", async ({ page, lang }: { page: Page; lang: Language }) => {
   const copy = COPY[lang];
-  await signInAs(page, "layla@masar.example");
+  await signInAs(page, "layla@tadrij.example");
   await page.goto("/owner");
   await expect(page.getByRole("heading", { name: copy.kit })).toBeVisible();
   const base = await publicBase(page);

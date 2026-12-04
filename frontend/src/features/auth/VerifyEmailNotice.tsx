@@ -13,7 +13,7 @@ import styles from "./VerifyEmailNotice.module.css";
 import { VERIFY_EMAIL_PATH } from "./accountPaths";
 import { useResendVerification } from "./useAccountEmail";
 
-const DISMISSED_KEY = "masar.verifyNoticeDismissed";
+const DISMISSED_KEY = "tadrij.verifyNoticeDismissed";
 
 /** True when this tab already dismissed the notice; storage may be blocked, then it just shows. */
 function wasDismissed(): boolean {

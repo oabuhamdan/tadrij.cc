@@ -17,11 +17,11 @@ from sqlalchemy.engine import make_url
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 DEV_SECRET_KEY = "dev-only-insecure-secret-key-do-not-use-in-production"  # noqa: S105 - dev default, refused in production
-DEV_DATABASE_PASSWORD = "masar-dev"  # noqa: S105 - dev default, refused in production
+DEV_DATABASE_PASSWORD = "tadrij-dev"  # noqa: S105 - dev default, refused in production
 MIN_SECRET_KEY_LENGTH = 32
-DEV_CONTACT_EMAIL = "contact@masar.example"  # dev default, refused in production
-DEV_MAIL_FROM = "no-reply@masar.example"  # dev default, refused in production
-DEV_DEMO_ACCOUNT_PASSWORD = "masar-demo-password"  # noqa: S105 - dev default, seeded outside production only
+DEV_CONTACT_EMAIL = "contact@tadrij.example"  # dev default, refused in production
+DEV_MAIL_FROM = "no-reply@tadrij.example"  # dev default, refused in production
+DEV_DEMO_ACCOUNT_PASSWORD = "tadrij-demo-password"  # noqa: S105 - dev default, seeded outside production only
 DEV_PUBLIC_BASE_URL = "http://localhost:5273"  # dev default, refused in production
 DEV_DEMO_INVITATION_TOKEN = "dev-demo-invitation-token-0123456789abcdef"  # noqa: S105 - seeded outside production only
 DEMO_INVITATION_TOKEN_PATTERN = re.compile(r"^[A-Za-z0-9_-]{32,128}$")
@@ -90,7 +90,7 @@ class Settings(BaseSettings):
     )
 
     app_env: Literal["development", "test", "production"] = "development"
-    database_url: str = f"postgresql+psycopg://masar:{DEV_DATABASE_PASSWORD}@127.0.0.1:5434/masar"
+    database_url: str = f"postgresql+psycopg://tadrij:{DEV_DATABASE_PASSWORD}@127.0.0.1:5434/tadrij"
     secret_key: str = DEV_SECRET_KEY
     app_now: datetime | None = None
     app_tz: str = "Asia/Amman"
@@ -127,11 +127,11 @@ class Settings(BaseSettings):
     mail_outbox_dir: str = ".mail-outbox"
     # Origin of the public site: the host of the links in invitation mail (ADR 0007).
     public_base_url: str = DEV_PUBLIC_BASE_URL
-    # Token of the seeded pending invitation for invitee@masar.example (e2e); empty seeds none.
+    # Token of the seeded pending invitation for invitee@tadrij.example (e2e); empty seeds none.
     demo_invitation_token: str = DEV_DEMO_INVITATION_TOKEN
     # Brand shown in page titles, share cards, the favicon and structured data (ADR 0011).
-    brand_name_ar: str = Field(default="مسار", min_length=1, max_length=40)
-    brand_name_en: str = Field(default="Masar", min_length=1, max_length=40)
+    brand_name_ar: str = Field(default="تدريج", min_length=1, max_length=40)
+    brand_name_en: str = Field(default="Tadrij", min_length=1, max_length=40)
     brand_tagline_ar: str = Field(
         default="خرائط تعلّم بالعربية، يرسمها مدرّبون حقيقيون ويمشونها معك.",
         min_length=1,
@@ -142,7 +142,7 @@ class Settings(BaseSettings):
         min_length=1,
         max_length=160,
     )
-    brand_mark: str = Field(default="م", min_length=1, max_length=2)  # the favicon's glyph
+    brand_mark: str = Field(default="ت", min_length=1, max_length=2)  # the favicon's glyph
     # The font drawn into share previews and icons; installed by the API image (fonts-dejavu-core),
     # never stored in the repo. A missing file falls back to Pillow's font in development only.
     og_font_path: str = Field(

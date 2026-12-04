@@ -29,7 +29,7 @@ from app.core.i18n import Localized
 from app.core.pagination import PageParams
 from app.roadmaps.models import Path, Topic
 
-logger = logging.getLogger("masar.admin")
+logger = logging.getLogger("tadrij.admin")
 
 _ReportRow = Row[ContributionReport, Contribution, Account, Topic, Path]
 _ReportSelect = Select[ContributionReport, Contribution, Account, Topic, Path]

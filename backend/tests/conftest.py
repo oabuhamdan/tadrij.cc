@@ -1,6 +1,6 @@
 """Test harness: a throw-away database per run, a rolled-back transaction per test.
 
-`make check-backend SLOT=<n>` sets `TEST_DATABASE_URL` to `.../masar_test_<n>`; any other
+`make check-backend SLOT=<n>` sets `TEST_DATABASE_URL` to `.../tadrij_test_<n>`; any other
 database name is refused, so the dev database is never touched. The app clock is frozen at
 the design's sample instant (ADR 0004).
 """
@@ -32,7 +32,7 @@ from app.onboarding.models import PathTarget
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 TEST_DB_ENV = "TEST_DATABASE_URL"
-TEST_DB_PREFIX = "masar_test_"
+TEST_DB_PREFIX = "tadrij_test_"
 FROZEN_NOW = "2026-10-20T17:00:00+03:00"
 FROZEN_TZ = "Asia/Amman"
 
@@ -45,7 +45,7 @@ def field_id(session: Session, slug: str = "software") -> int:
 
 
 def throwaway_database_url() -> str:
-    """The run's database URL; refuses (UsageError) anything not named `masar_test_*`."""
+    """The run's database URL; refuses (UsageError) anything not named `tadrij_test_*`."""
     url = os.environ.get(TEST_DB_ENV, "")
     if not url:
         raise pytest.UsageError(f"{TEST_DB_ENV} is not set; run `make check-backend SLOT=<n>`")
@@ -200,7 +200,7 @@ def with_csrf(client: TestClient) -> TestClient:
     client.headers["X-CSRF-Token"] = default
 
     def follow_cookie(request: Any) -> None:
-        tokens = [c.value for c in client.cookies.jar if c.name == "masar_csrf"]
+        tokens = [c.value for c in client.cookies.jar if c.name == "tadrij_csrf"]
         if tokens and request.headers.get("x-csrf-token") == default:
             request.headers["X-CSRF-Token"] = tokens[-1]
 

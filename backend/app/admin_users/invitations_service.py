@@ -30,7 +30,7 @@ from app.core.pagination import Page, PageParams
 from app.core.settings import Settings
 from app.trainers.models import Trainer
 
-logger = logging.getLogger("masar.admin")
+logger = logging.getLogger("tadrij.admin")
 
 INVITATION_LIFETIME = timedelta(days=14)  # design/roadmap: an invitation lasts 14 days
 TOKEN_BYTES = 32

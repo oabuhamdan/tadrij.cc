@@ -50,7 +50,7 @@ async function signIn(page: Page, lang: Language, email: string): Promise<void> 
   const copy = COPY[lang];
   await page.goto("/sign-in");
   await page.getByLabel(copy.email).fill(email);
-  await page.getByLabel(copy.password).fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password");
+  await page.getByLabel(copy.password).fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password");
   await page.getByRole("main").getByRole("button", { name: copy.signIn, exact: true }).click();
   await expect(page).not.toHaveURL(/sign-in/);
 }
@@ -63,7 +63,7 @@ test("a visitor and a student see the panel guard, not the queue", async ({ page
   const copy = COPY[lang];
   await page.goto("/owner/contributions");
   await expect(page.getByRole("heading", { name: copy.signInTitle })).toBeVisible();
-  await signIn(page, lang, "nour@masar.example");
+  await signIn(page, lang, "nour@tadrij.example");
   await page.goto("/owner/contributions");
   await expect(page.getByRole("heading", { name: copy.noAccessTitle })).toBeVisible();
   await expect(page.getByRole("tablist")).toHaveCount(0);
@@ -71,7 +71,7 @@ test("a visitor and a student see the panel guard, not the queue", async ({ page
 
 test("the owner sees the waiting queue, its detail and the duplicate warning", async ({ page, lang }) => {
   const copy = COPY[lang];
-  await signIn(page, lang, "layla@masar.example");
+  await signIn(page, lang, "layla@tadrij.example");
   const waiting = await queue(page, "waiting");
   const duplicate = waiting.items.find((item) => item.possible_duplicate !== null);
   expect(duplicate).toBeDefined();
@@ -117,7 +117,7 @@ test("the owner sees the waiting queue, its detail and the duplicate warning", a
 
 test("the done tab lists decided rows that cannot be opened", async ({ page, lang }) => {
   const copy = COPY[lang];
-  await signIn(page, lang, "layla@masar.example");
+  await signIn(page, lang, "layla@tadrij.example");
   await page.goto("/owner/contributions");
   const list = page.getByRole("region", { name: copy.queue });
   // Another journey may decide rows meanwhile, and the page shows the answer it loaded, so compare the
@@ -149,7 +149,7 @@ test("the done tab lists decided rows that cannot be opened", async ({ page, lan
 });
 
 test("the queue fits a phone without sideways page scroll", async ({ page, lang }) => {
-  await signIn(page, lang, "layla@masar.example");
+  await signIn(page, lang, "layla@tadrij.example");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/owner/contributions");
   await expect(page.getByRole("heading", { level: 1, name: COPY[lang].title })).toBeVisible();

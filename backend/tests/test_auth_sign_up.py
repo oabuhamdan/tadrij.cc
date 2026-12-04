@@ -23,7 +23,7 @@ from app.core.models import RateLimitCounter
 from tests.conftest import AppFactory, client_for, make_settings, with_csrf
 
 SIGN_UP = "/api/auth/sign-up"
-COOKIE = "masar_session"
+COOKIE = "tadrij_session"
 PASSWORD = "correct horse battery"
 THIRTY_DAYS = 30 * 24 * 60 * 60
 
@@ -48,7 +48,7 @@ def visitor(app_factory: AppFactory) -> TestClient:
 
 
 # The seeded demo accounts (feature 3 `roles`) are in every test database; leave them out.
-NOT_DEMO = Account.email.not_like("%@masar.example")
+NOT_DEMO = Account.email.not_like("%@tadrij.example")
 
 
 def _form(**overrides: Any) -> dict[str, Any]:

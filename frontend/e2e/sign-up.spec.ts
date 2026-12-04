@@ -7,7 +7,7 @@ import { expect, expectNoSeriousA11yViolations, inLanguage, test, type Language 
 const COPY = {
   ar: {
     signUpLink: "أنشئ حساباً",
-    title: "إنشاء حساب · مسار",
+    title: "إنشاء حساب · تدريج",
     crumb: "الدخول والتسجيل",
     tabs: "الدخول أو التسجيل",
     tabSignUp: "إنشاء حساب",
@@ -38,7 +38,7 @@ const COPY = {
   },
   en: {
     signUpLink: "Sign up",
-    title: "Create account · Masar",
+    title: "Create account · Tadrij",
     crumb: "Sign in and sign up",
     tabs: "Sign in or sign up",
     tabSignUp: "Create account",

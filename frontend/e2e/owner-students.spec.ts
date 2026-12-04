@@ -4,7 +4,7 @@ import { expect, expectNoSeriousA11yViolations, inLanguage, test, type Language 
 
 const COPY = {
   ar: {
-    title: "طلاب المسار · مسار",
+    title: "طلاب المسار · تدريج",
     heading: "طلاب المسار",
     signInTitle: "سجّل الدخول لتفتح لوحتك",
     noAccessTitle: "ليست لديك هذه اللوحة",
@@ -25,7 +25,7 @@ const COPY = {
     weeks: /نشِط في \d+ من 8 أسابيع/,
   },
   en: {
-    title: "Path students · Masar",
+    title: "Path students · Tadrij",
     heading: "Path students",
     signInTitle: "Sign in to open your panel",
     noAccessTitle: "You do not have this panel",
@@ -48,7 +48,7 @@ const COPY = {
 } as const;
 
 const PHONE = { width: 390, height: 844 };
-const DEMO_PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password";
+const DEMO_PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password";
 const PATH = "web-development";
 const LIST_API = "**/api/owner/paths/*/students?*";
 
@@ -91,7 +91,7 @@ async function studentsOf(page: Page, query = ""): Promise<StudentsBody> {
 
 for (const [who, email] of [
   ["a visitor", null],
-  ["a student", "nour@masar.example"],
+  ["a student", "nour@tadrij.example"],
 ] as const) {
   test(`${who} gets the panel guard on /owner/students and no request to the students`, async ({ page, lang }: { page: Page; lang: Language }) => {
     const copy = COPY[lang];
@@ -110,7 +110,7 @@ for (const [who, email] of [
 
 test.describe("as the seeded owner Layla", () => {
   test.beforeEach(async ({ page }) => {
-    await signInAs(page, "layla@masar.example");
+    await signInAs(page, "layla@tadrij.example");
   });
 
   test("the page shows the groups with their counts, the table with real headers and the first student's panel", async ({ page, lang }) => {

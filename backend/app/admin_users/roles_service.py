@@ -14,7 +14,7 @@ from app.core.errors import ApiError
 from app.roadmaps.models import Path
 from app.trainers.models import Trainer
 
-logger = logging.getLogger("masar.admin")
+logger = logging.getLogger("tadrij.admin")
 
 
 def _lock_admins(db: Session) -> set[int]:

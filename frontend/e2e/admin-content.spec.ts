@@ -8,7 +8,7 @@ import { expect, expectNoSeriousA11yViolations, test, type Language } from "./fi
 
 const COPY = {
   ar: {
-    title: "الدورات والجلسات · مسار",
+    title: "الدورات والجلسات · تدريج",
     heading: "الدورات والجلسات",
     tabCourses: "الدورات (2 بانتظارك)",
     tabLives: "الجلسات المباشرة",
@@ -32,7 +32,7 @@ const COPY = {
     noAccessTitle: "ليست لديك هذه اللوحة",
   },
   en: {
-    title: "Courses and live sessions · Masar",
+    title: "Courses and live sessions · Tadrij",
     heading: "Courses and live sessions",
     tabCourses: "Courses (2 waiting)",
     tabLives: "Live sessions",
@@ -57,7 +57,7 @@ const COPY = {
   },
 } as const;
 
-const DEMO_PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password";
+const DEMO_PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password";
 const COURSES = "**/api/admin/courses?*";
 
 interface CourseRow {
@@ -97,7 +97,7 @@ function named(courses: CourseRow[], route: Route): CourseRow {
 
 test("tabs, approve and ask-for-changes validation", async ({ page, lang }: { page: Page; lang: Language }) => {
   const copy = COPY[lang];
-  await signInAs(page, "muna@masar.example");
+  await signInAs(page, "muna@tadrij.example");
   const courses = await waitingCourses(page);
   const title = (courses[0] as CourseRow).title[lang];
   await page.route("**/api/admin/courses/*/approve", (route: Route) =>
@@ -140,7 +140,7 @@ test("tabs, approve and ask-for-changes validation", async ({ page, lang }: { pa
 
 test("the live tab lists sessions with details links, arrow keys switch tabs", async ({ page, lang }: { page: Page; lang: Language }) => {
   const copy = COPY[lang];
-  await signInAs(page, "muna@masar.example");
+  await signInAs(page, "muna@tadrij.example");
   await page.goto("/admin/content");
   const courses = page.getByRole("tab", { name: copy.tabCourses });
   await courses.focus();
@@ -159,7 +159,7 @@ test.describe("failures", () => {
 
   test("a refused approval shows the API message", async ({ page, lang }: { page: Page; lang: Language }) => {
     const copy = COPY[lang];
-    await signInAs(page, "muna@masar.example");
+    await signInAs(page, "muna@tadrij.example");
     const course = await waitingCourse(page);
     await page.route("**/api/admin/courses/*/approve", (route: Route) =>
       route.fulfill({ status: 409, json: { code: "course_incomplete", message: "That course has no lessons.", fields: {} } }),
@@ -179,7 +179,7 @@ test.describe("failures", () => {
 
   test("empty and error with retry", async ({ page, lang }: { page: Page; lang: Language }) => {
     const copy = COPY[lang];
-    await signInAs(page, "muna@masar.example");
+    await signInAs(page, "muna@tadrij.example");
     let failing = true;
     await page.route(COURSES, (route: Route) =>
       failing
@@ -198,7 +198,7 @@ test.describe("failures", () => {
 
 for (const [who, email] of [
   ["a visitor", null],
-  ["a student", "nour@masar.example"],
+  ["a student", "nour@tadrij.example"],
 ] as const) {
   test(`${who} gets the panel guard and no request to the courses`, async ({ page, lang }: { page: Page; lang: Language }) => {
     const copy = COPY[lang];

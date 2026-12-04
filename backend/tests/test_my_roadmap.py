@@ -315,7 +315,7 @@ def test_the_seeded_student_has_three_rings_and_git_available(
     app_factory: AppFactory, db_session: Session
 ) -> None:
     browser = with_csrf(client_for(app_factory()))
-    body = {"email": "nour@masar.example", "password": get_settings().demo_account_password}
+    body = {"email": "nour@tadrij.example", "password": get_settings().demo_account_password}
     assert browser.post("/api/auth/sign-in", json=body).status_code == 200
     data = browser.get(PROGRESS).json()
     states = _states(data)

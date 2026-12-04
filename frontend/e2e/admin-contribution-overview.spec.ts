@@ -49,7 +49,7 @@ const COPY = {
   },
 } as const;
 
-const DEMO_PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password";
+const DEMO_PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password";
 const TABLE = "**/api/admin/contributions?*";
 const CARDS = "**/api/admin/contributions/paths*";
 
@@ -57,7 +57,7 @@ async function signInAsAdmin(page: Page): Promise<void> {
   const csrf = (await (await page.request.get("/api/csrf")).json()) as { token: string };
   const response = await page.request.post("/api/auth/sign-in", {
     headers: { "X-CSRF-Token": csrf.token },
-    data: { email: "muna@masar.example", password: DEMO_PASSWORD },
+    data: { email: "muna@tadrij.example", password: DEMO_PASSWORD },
   });
   expect(response.status()).toBe(200);
 }

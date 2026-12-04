@@ -10,7 +10,7 @@ const COVER = "https://picsum.photos/seed/new-path/640/360";
 
 const COPY = {
   ar: {
-    title: "المسارات والمالكون · مسار",
+    title: "المسارات والمالكون · تدريج",
     heading: "المسارات والمالكون",
     newPath: "+ مسار جديد",
     editor: (title: string) => `افتح المحرّر: ${title}`,
@@ -49,7 +49,7 @@ const COPY = {
     noAccessTitle: "ليست لديك هذه اللوحة",
   },
   en: {
-    title: "Paths and owners · Masar",
+    title: "Paths and owners · Tadrij",
     heading: "Paths and owners",
     newPath: "+ New path",
     editor: (title: string) => `Open editor: ${title}`,
@@ -89,7 +89,7 @@ const COPY = {
   },
 } as const;
 
-const DEMO_PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password";
+const DEMO_PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password";
 const LIST = "**/api/admin/paths?*";
 
 interface Trainer {
@@ -175,7 +175,7 @@ function withLateDataAnalysis(rows: PathRow[]): PathRow[] {
 
 test("the list matches the seed, the owner change sends only the owner, Escape returns focus", async ({ page, lang }: { page: Page; lang: Language }) => {
   const copy = COPY[lang];
-  await signInAs(page, "muna@masar.example");
+  await signInAs(page, "muna@tadrij.example");
   const rows = await seededPaths(page);
   const web = row(rows, "web-development");
   const data = row(withLateDataAnalysis(rows), "data-analysis");
@@ -221,7 +221,7 @@ test("the list matches the seed, the owner change sends only the owner, Escape r
 
 test("the real list parses: one card per seeded path with owner, backup and the no sign-in marker", async ({ page, lang }: { page: Page; lang: Language }) => {
   if (lang !== "en") test.skip(true, "the real-list read is language independent; English is enough");
-  await signInAs(page, "muna@masar.example");
+  await signInAs(page, "muna@tadrij.example");
   const rows = await seededPaths(page);
   const withoutSignIn = rows.filter((item) => [item.owner, item.backup_owner].some((person) => person && !person.has_account));
   expect(withoutSignIn.length, "the seed holds a trainer without a sign-in").toBeGreaterThan(0);
@@ -238,7 +238,7 @@ test("the real list parses: one card per seeded path with owner, backup and the 
 
 test("Set review date opens on the date, starting at today, and sends only the review", async ({ page, lang }: { page: Page; lang: Language }) => {
   const copy = COPY[lang];
-  await signInAs(page, "muna@masar.example");
+  await signInAs(page, "muna@tadrij.example");
   const rows = withLateDataAnalysis(await seededPaths(page));
   const data = row(rows, "data-analysis");
   const mocked = await mockPaths(page, rows, (current, body) => ({
@@ -262,7 +262,7 @@ test("Set review date opens on the date, starting at today, and sends only the r
 
 test("taking a live path down asks for confirmation first", async ({ page, lang }: { page: Page; lang: Language }) => {
   const copy = COPY[lang];
-  await signInAs(page, "muna@masar.example");
+  await signInAs(page, "muna@tadrij.example");
   const rows = await seededPaths(page);
   const web = row(rows, "web-development");
   const mocked = await mockPaths(page, rows, (current, body) => ({ ...current, status: body.status as PathRow["status"] }));
@@ -283,7 +283,7 @@ test("taking a live path down asks for confirmation first", async ({ page, lang 
 
 test("create checks both languages, then shows the new draft focused", async ({ page, lang }: { page: Page; lang: Language }) => {
   const copy = COPY[lang];
-  await signInAs(page, "muna@masar.example");
+  await signInAs(page, "muna@tadrij.example");
   const rows = await seededPaths(page);
   const created: PathRow = {
     slug: "new-path",
@@ -343,7 +343,7 @@ test.describe("failures", () => {
 
   test("a live path missing things lists them from the server", async ({ page, lang }: { page: Page; lang: Language }) => {
     const copy = COPY[lang];
-    await signInAs(page, "muna@masar.example");
+    await signInAs(page, "muna@tadrij.example");
     const web = row(await seededPaths(page), "web-development");
     await page.route(`**/api/admin/paths/${web.slug}`, (route: Route) =>
       route.request().method() === "PATCH"
@@ -361,7 +361,7 @@ test.describe("failures", () => {
 
   test("empty and error with retry", async ({ page, lang }: { page: Page; lang: Language }) => {
     const copy = COPY[lang];
-    await signInAs(page, "muna@masar.example");
+    await signInAs(page, "muna@tadrij.example");
     let failing = true;
     await page.route(LIST, (route: Route) =>
       failing
@@ -378,7 +378,7 @@ test.describe("failures", () => {
 
 for (const [who, email] of [
   ["a visitor", null],
-  ["a student", "nour@masar.example"],
+  ["a student", "nour@tadrij.example"],
 ] as const) {
   test(`${who} gets the panel guard and no request to the paths`, async ({ page, lang }: { page: Page; lang: Language }) => {
     const copy = COPY[lang];

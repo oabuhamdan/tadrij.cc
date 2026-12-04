@@ -18,8 +18,8 @@ from tests.conftest import AppFactory, client_for, with_csrf
 
 SESSION = "/api/live/sessions/js-qa"
 REGISTRATION = f"{SESSION}/registration"
-STUDENT = "nour@masar.example"
-OTHER_STUDENT = "layla@masar.example"
+STUDENT = "nour@tadrij.example"
+OTHER_STUDENT = "layla@tadrij.example"
 JOIN_URL = "https://zoom.us/j/1000000004"
 NOT_SIGNED_IN = {"code": "not_signed_in", "message": "Sign in to continue.", "fields": {}}
 AUTH_BUCKETS = ("sign-up", "sign-in", "sign-in-email")
@@ -101,7 +101,7 @@ def test_an_unknown_or_malformed_slug_is_404(client: TestClient, slug: str) -> N
 
 
 def test_a_garbage_or_expired_cookie_is_a_visitor(client: TestClient) -> None:
-    client.cookies.set("masar_session", "garbage" * 8)
+    client.cookies.set("tadrij_session", "garbage" * 8)
     response = client.get(SESSION)
     assert response.status_code == 200
     assert response.json()["viewer"] is None

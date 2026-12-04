@@ -38,7 +38,7 @@ const COPY = {
     reload: "إعادة التحميل",
   },
   en: {
-    home: "Masar home",
+    home: "Tadrij home",
     mainNav: "Main navigation",
     nav: ["Roadmaps", "Courses", "Live Training", "Our Calendar", "Trainers", "Contact Us"],
     otherLang: "العربية",
@@ -56,8 +56,8 @@ const COPY = {
     notFound: "Page not found",
     liveHeading: "Learn with the trainer, live",
     learn: "Learn",
-    about: "Masar",
-    copyright: "© 2026 Masar",
+    about: "Tadrij",
+    copyright: "© 2026 Tadrij",
     sponsors: "Sponsors",
     legal: ["Privacy Policy", "Terms of Use"],
     menu: "Menu",
@@ -145,7 +145,7 @@ test("the current section is underlined and announced as the current page", asyn
   await expect(current).toHaveText(copy.nav[2]);
   await expect(current).toHaveCSS("border-bottom-style", "solid");
   await expect(nav.getByRole("link", { name: copy.nav[0] })).toHaveCSS("border-bottom-color", "rgba(0, 0, 0, 0)");
-  await expect(page).toHaveTitle(lang === "ar" ? "التدريب المباشر · مسار" : "Live Training · Masar");
+  await expect(page).toHaveTitle(lang === "ar" ? "التدريب المباشر · تدريج" : "Live Training · Tadrij");
 });
 
 test("not found has the back bar and breadcrumb; Back returns home", async ({ page, lang }) => {
@@ -154,7 +154,7 @@ test("not found has the back bar and breadcrumb; Back returns home", async ({ pa
   const crumbs = page.getByRole("navigation", { name: copy.crumbs });
   await expect(crumbs.getByRole("link", { name: copy.homeCrumb, exact: true })).toHaveAttribute("href", inLanguage("/"));
   await expect(crumbs.locator("[aria-current='page']")).toHaveText(copy.notFound);
-  await expect(page).toHaveTitle(lang === "ar" ? "الصفحة غير موجودة · مسار" : "Page not found · Masar");
+  await expect(page).toHaveTitle(lang === "ar" ? "الصفحة غير موجودة · تدريج" : "Page not found · Tadrij");
   await expectNoSeriousA11yViolations(page);
   await banner(page).getByRole("link", { name: copy.back, exact: true }).click();
   await expect(page).toHaveURL(inLanguage("/"));

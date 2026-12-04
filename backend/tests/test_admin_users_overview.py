@@ -38,7 +38,7 @@ def _clean_buckets(engine: Engine) -> Iterator[None]:
 def _sign_in(client: TestClient, who: str) -> TestClient:
     response = client.post(
         "/api/auth/sign-in",
-        json={"email": f"{who}@masar.example", "password": get_settings().demo_account_password},
+        json={"email": f"{who}@tadrij.example", "password": get_settings().demo_account_password},
         headers={"X-CSRF-Token": client.get("/api/csrf").json()["token"]},
     )
     assert response.status_code == 200, response.text
@@ -55,7 +55,7 @@ def _at(day: int, hour: int, minute: int, month: int = 10) -> datetime:
 
 
 def _account_id(db: Session, who: str) -> int:
-    return db.scalars(select(Account.id).where(Account.email == f"{who}@masar.example")).one()
+    return db.scalars(select(Account.id).where(Account.email == f"{who}@tadrij.example")).one()
 
 
 def test_defaults_and_series_lengths(admin: TestClient) -> None:
@@ -170,7 +170,7 @@ def test_courses_in_review_counts_only_that_status(admin: TestClient, db_session
 
 def test_no_account_email_or_name_in_the_response(admin: TestClient) -> None:
     text = admin.get(URL).text
-    assert "@masar.example" not in text
+    assert "@tadrij.example" not in text
     assert "منى" not in text
 
 

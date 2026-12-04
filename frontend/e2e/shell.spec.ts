@@ -2,10 +2,10 @@
 import { buildCsp } from "../csp.config.ts";
 import { expect, expectNoSeriousA11yViolations, mediaHosts, inLanguage, test, type Language } from "./fixtures";
 
-const BRAND: Record<Language, string> = { ar: "مسار", en: "Masar" };
+const BRAND: Record<Language, string> = { ar: "مسار", en: "Tadrij" };
 const HOME_TITLE: Record<Language, string> = {
   ar: "تعلّم بتدريج: أي موضوع بخريطة واضحة",
-  en: "Learn step by step with Masar: any subject, one clear map",
+  en: "Learn step by step with Tadrij: any subject, one clear map",
 };
 const DIR: Record<Language, string> = { ar: "rtl", en: "ltr" };
 const NOT_FOUND: Record<Language, string> = { ar: "الصفحة غير موجودة", en: "Page not found" };
@@ -104,6 +104,6 @@ test("the API's CSRF cookie reaches the browser on the e2e origin", async ({ pag
   const ok = await page.evaluate(async () => (await window.fetch("/api/csrf")).ok);
   expect(ok).toBe(true);
   const cookies = await context.cookies();
-  expect(cookies.map((cookie) => cookie.name)).toContain("masar_csrf");
-  expect(await page.evaluate(() => document.cookie)).toContain("masar_csrf=");
+  expect(cookies.map((cookie) => cookie.name)).toContain("tadrij_csrf");
+  expect(await page.evaluate(() => document.cookie)).toContain("tadrij_csrf=");
 });

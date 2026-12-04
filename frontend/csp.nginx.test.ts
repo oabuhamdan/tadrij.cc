@@ -31,7 +31,7 @@ function nginxHeaders(hosts: MediaHosts): Record<string, string> {
 
 const samples: [string, MediaHosts][] = [
   ["the dev and e2e hosts", { mediaBaseUrl: "https://picsum.photos", mediaAllowedHosts: "www.youtube-nocookie.com,player.vimeo.com" }],
-  ["a CDN path, spaces and capitals", { mediaBaseUrl: "https://CDN.Example.org/masar/", mediaAllowedHosts: " WWW.youtube-nocookie.com , player.vimeo.com " }],
+  ["a CDN path, spaces and capitals", { mediaBaseUrl: "https://CDN.Example.org/tadrij/", mediaAllowedHosts: " WWW.youtube-nocookie.com , player.vimeo.com " }],
   ["no embed host", { mediaBaseUrl: "https://cdn.example.org", mediaAllowedHosts: "" }],
   ["an explicit port", { mediaBaseUrl: "https://cdn.example.org:8443/m", mediaAllowedHosts: "player.vimeo.com" }],
   ["the default port", { mediaBaseUrl: "https://cdn.example.org:443", mediaAllowedHosts: "player.vimeo.com" }],
@@ -58,6 +58,6 @@ describe("nginx security headers", () => {
     const result = renderNginx(hosts);
     expect(result.status).not.toBe(0);
     expect(result.stdout).toBe("");
-    expect(result.stderr).toMatch(/^masar-web: MEDIA_/);
+    expect(result.stderr).toMatch(/^tadrij-web: MEDIA_/);
   });
 });

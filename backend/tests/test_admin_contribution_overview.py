@@ -34,7 +34,7 @@ def _clean_buckets(engine: Engine) -> Iterator[None]:
 
 def _signed_in(app_factory: AppFactory, who: str) -> TestClient:
     browser = with_csrf(client_for(app_factory()))
-    body = {"email": f"{who}@masar.example", "password": get_settings().demo_account_password}
+    body = {"email": f"{who}@tadrij.example", "password": get_settings().demo_account_password}
     assert browser.post("/api/auth/sign-in", json=body).status_code == 200
     return browser
 
@@ -200,7 +200,7 @@ def test_the_table_lists_newest_first_without_private_fields(admin: TestClient) 
     assert set(items[0]) == {"id", "title", "author", "path", "topic", "state", "date"}
     assert set(items[0]["author"]) == {"name"}
     text = admin.get(f"{TABLE}?limit=100").text
-    for leak in ("masar.example", "example.org", "reviewer_note", "reason", "url"):
+    for leak in ("tadrij.example", "example.org", "reviewer_note", "reason", "url"):
         assert leak not in text
 
 

@@ -157,7 +157,7 @@ def test_start_redirects_to_google_with_a_signed_http_only_state_cookie(on: Brow
     assert query["response_type"] == ["code"] and query["scope"] == ["openid email profile"]
     assert query["state"][0] != query["nonce"][0]
     cookie = response.headers["set-cookie"].lower()
-    assert "masar_google_state=" in cookie and "httponly" in cookie and "samesite=lax" in cookie
+    assert "tadrij_google_state=" in cookie and "httponly" in cookie and "samesite=lax" in cookie
     assert "max-age=600" in cookie
 
 
@@ -166,7 +166,7 @@ def test_a_new_google_person_gets_a_verified_account_and_a_session(
 ) -> None:
     response = _finish(on, provider)
     assert (response.status_code, response.headers["location"]) == (302, "/onboarding")
-    assert "masar_session=" in response.headers["set-cookie"]
+    assert "tadrij_session=" in response.headers["set-cookie"]
     viewer = on.viewer()
     assert viewer is not None
     assert (viewer["display_name"], viewer["email_verified"]) == ("Sara Haddad", True)
@@ -247,7 +247,7 @@ def test_an_existing_unverified_account_loses_its_password_and_sessions(
 
 def _assert_refused(response: Any, db_session: Session) -> None:
     assert (response.status_code, response.headers["location"]) == (302, FAILED)
-    assert "masar_session=" not in response.headers["set-cookie"]
+    assert "tadrij_session=" not in response.headers["set-cookie"]
     assert "token" not in response.headers["location"]
     assert db_session.scalar(select(func.count()).select_from(AccountIdentity)) == 0
 

@@ -1,14 +1,14 @@
 """CSRF protection by signed double submit (spec feature 2 "CSRF").
 
 `GET /api/csrf` hands out a token (random part + `.` + its HMAC with `SECRET_KEY`) in the body
-and in the `masar_csrf` cookie. Every POST, PUT, PATCH and DELETE must echo it in
+and in the `tadrij_csrf` cookie. Every POST, PUT, PATCH and DELETE must echo it in
 `X-CSRF-Token`, matching the cookie and correctly signed, and an `Origin` header, when sent,
 must be a configured origin or the request's own. Anything else is 403 `csrf_failed`.
 
-The signature also covers the session the token was issued for (a hash of the `masar_session`
+The signature also covers the session the token was issued for (a hash of the `tadrij_session`
 cookie, empty when signed out), so a token taken from one session is refused on another and a
 signed-out token stops working once the browser signs in (SEC-02). Sign-in, sign-up and sign-out
-set a fresh `masar_csrf` cookie with the session cookie (`set_token_cookie`).
+set a fresh `tadrij_csrf` cookie with the session cookie (`set_token_cookie`).
 """
 
 import hashlib
@@ -26,8 +26,8 @@ from app.core.access import public
 from app.core.errors import error_response
 from app.core.settings import Settings
 
-COOKIE_NAME = "masar_csrf"
-SESSION_COOKIE_NAME = "masar_session"  # the auth feature's cookie; only its hash is read here
+COOKIE_NAME = "tadrij_csrf"
+SESSION_COOKIE_NAME = "tadrij_session"  # the auth feature's cookie; only its hash is read here
 HEADER_NAME = "X-CSRF-Token"
 CHECKED_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 MAX_TOKEN_LENGTH = 128
@@ -103,7 +103,7 @@ class CsrfTokenOut(BaseModel):
 
 
 def set_token_cookie(response: Response, settings: Settings, token: str) -> None:
-    """Put `token` in the `masar_csrf` cookie (readable by the client, which echoes it)."""
+    """Put `token` in the `tadrij_csrf` cookie (readable by the client, which echoes it)."""
     response.set_cookie(
         COOKIE_NAME,
         token,

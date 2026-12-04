@@ -1,4 +1,4 @@
-/** The two UI languages, their direction, and the stored choice (`localStorage['masar.lang']`). */
+/** The two UI languages, their direction, and the stored choice (`localStorage['tadrij.lang']`). */
 
 import { languageOfPath } from "../features/seo/languagePrefix";
 
@@ -9,7 +9,7 @@ export type Direction = "rtl" | "ltr";
 /** Arabic first (roadmap Decision): a first visit opens in Arabic, right to left. */
 export const DEFAULT_LANGUAGE: Language = "ar";
 /** Read by `public/boot.js` too, before the app loads; keep the two in step. */
-export const STORAGE_KEY = "masar.lang";
+export const STORAGE_KEY = "tadrij.lang";
 
 export function isLanguage(value: unknown): value is Language {
   return value === "ar" || value === "en";

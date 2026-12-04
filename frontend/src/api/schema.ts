@@ -589,7 +589,7 @@ export interface paths {
         put?: never;
         /**
          * Sign In
-         * @description Sign the browser in with email and password (new `masar_session` cookie); 401
+         * @description Sign the browser in with email and password (new `tadrij_session` cookie); 401
          *     `invalid_credentials` whichever was wrong, 429 when throttled by address or by email.
          */
         post: operations["sign_in_api_auth_sign_in_post"];
@@ -630,7 +630,7 @@ export interface paths {
         put?: never;
         /**
          * Sign Up
-         * @description Create an account and sign the browser in (cookie `masar_session`); 409 if the email
+         * @description Create an account and sign the browser in (cookie `tadrij_session`); 409 if the email
          *     already has an account. A confirmation mail goes out after the response.
          */
         post: operations["sign_up_api_auth_sign_up_post"];
@@ -5010,7 +5010,7 @@ export interface components {
         };
         /**
          * People
-         * @description "Who is on Masar": the directory's role counts under their overview names.
+         * @description "Who is on Tadrij": the directory's role counts under their overview names.
          */
         People: {
             /** Admins */
@@ -7712,8 +7712,8 @@ export interface operations {
             header?: never;
             path?: never;
             cookie?: {
-                masar_csrf?: string | null;
-                masar_session?: string | null;
+                tadrij_csrf?: string | null;
+                tadrij_session?: string | null;
             };
         };
         requestBody?: never;

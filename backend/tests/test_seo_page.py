@@ -29,7 +29,7 @@ pytest_plugins = ["tests.seo_fixtures"]  # fixtures: seo_client, shell_file, adv
 
 PAGE = "/api/seo/page"
 WEB = "web-development"
-BASE = "https://masar.test"
+BASE = "https://tadrij.test"
 HOSTILE = "</title></script><script>alert(1)</script>\"'&<!--"
 Advance = Callable[[timedelta], None]
 
@@ -70,7 +70,7 @@ def test_a_live_path_page_is_arabic_html_with_head_and_summary(
     assert response.headers["content-type"] == "text/html; charset=utf-8"
     page = read_page(response.text)
     assert page.html_attrs == {"lang": "ar", "dir": "rtl"}
-    assert 1 <= len(page.title) <= 70 and page.title.endswith(" · مسار")
+    assert 1 <= len(page.title) <= 70 and page.title.endswith(" · تدريج")
     assert "placeholder" not in response.text
     assert 1 <= len(page.metas["description"]) <= 160
     assert link(page, "canonical") == f"{BASE}/roadmaps/{WEB}"
@@ -99,7 +99,7 @@ def test_the_head_has_three_icon_sizes_one_manifest_and_one_touch_icon(
 def test_the_english_page_is_ltr_with_its_own_canonical(seo_client: TestClient) -> None:
     page = read_page(seo_client.get(f"{PAGE}/en/roadmaps/{WEB}").text)
     assert page.html_attrs == {"lang": "en", "dir": "ltr"}
-    assert page.title.endswith(" · Masar")
+    assert page.title.endswith(" · Tadrij")
     assert link(page, "canonical") == f"{BASE}/en/roadmaps/{WEB}"
     assert page.metas["og:locale"] == "en_US"
     assert page.metas["og:locale:alternate"] == "ar_AR"
@@ -202,10 +202,12 @@ def test_unknown_malformed_and_coming_soon_addresses_are_404_noindex(
     page = read_page(response.text)
     assert page.metas["robots"] == "noindex"
     assert response.headers["x-robots-tag"] == "noindex"
-    expected = "Page not found · Masar" if address.startswith("en/") else "الصفحة غير موجودة · مسار"
+    expected = (
+        "Page not found · Tadrij" if address.startswith("en/") else "الصفحة غير موجودة · تدريج"
+    )
     assert page.title == expected
     assert not [item for item in page.links if item.get("rel") in ("canonical", "alternate")]
-    assert "mobile" not in response.text.lower().replace("masar", "")
+    assert "mobile" not in response.text.lower().replace("tadrij", "")
 
 
 def test_a_draft_path_and_unpublished_courses_are_410(
@@ -220,7 +222,7 @@ def test_a_draft_path_and_unpublished_courses_are_410(
         assert read_page(response.text).metas["robots"] == "noindex"
         assert "Hidden" not in response.text
     english = read_page(seo_client.get(f"{PAGE}/en/roadmaps/secret-draft").text)
-    assert english.title == "Page unavailable · Masar"
+    assert english.title == "Page unavailable · Tadrij"
 
 
 def test_draft_and_coming_soon_content_never_reaches_a_list_or_a_session_page(
@@ -241,7 +243,7 @@ def test_an_admin_setting_a_path_to_draft_turns_200_into_410(
     advance_clock: Advance,
 ) -> None:
     app = app_factory(web_shell_url=str(shell_file))
-    admin = _signed_in(lambda **_: app, "muna@masar.example")
+    admin = _signed_in(lambda **_: app, "muna@tadrij.example")
     assert admin.get(f"{PAGE}/roadmaps/{WEB}").status_code == 200
     changed = admin.patch(f"/api/admin/paths/{WEB}", json={"status": "draft"})
     assert changed.status_code == 200, changed.text
@@ -263,7 +265,7 @@ def test_structured_data_per_page_kind(seo_client: TestClient, db_session: Sessi
 
     course = json_ld_blocks(seo_client.get(f"{PAGE}/courses/seo-course").text)
     assert [block["@type"] for block in course] == ["BreadcrumbList", "Course"]
-    assert course[1]["provider"]["name"] == "مسار"
+    assert course[1]["provider"]["name"] == "تدريج"
 
     trainer = json_ld_blocks(seo_client.get(f"{PAGE}/en/trainers/layla-haddad").text)
     assert [block["@type"] for block in trainer] == ["BreadcrumbList", "Person"]
@@ -294,7 +296,7 @@ def test_hostile_titles_cannot_break_out_of_the_head_a_script_or_the_body(
         assert response.status_code == 200, address
         text = response.text
         assert "<script>alert" not in text and "</script><script" not in text
-        assert "</title></script" not in text and "<!--" not in text.replace("<!--masar", "")
+        assert "</title></script" not in text and "<!--" not in text.replace("<!--tadrij", "")
         blocks = json_ld_blocks(text)  # parses, and holds no `</`
         page = read_page(text)
         assert page.script_count == 1 + len(blocks)  # the shell's boot script plus our blocks
@@ -334,7 +336,7 @@ def test_a_shell_without_a_marker_is_a_503_envelope(
     app_factory: AppFactory, tmp_path: FilePath, caplog: pytest.LogCaptureFixture
 ) -> None:
     broken = tmp_path / "broken.html"
-    broken.write_text("<html><head><!--masar:head--></head><body></body></html>")
+    broken.write_text("<html><head><!--tadrij:head--></head><body></body></html>")
     client = client_for(app_factory(web_shell_url=str(broken)))
     with caplog.at_level(logging.ERROR):
         response = client.get(f"{PAGE}/roadmaps")
@@ -399,7 +401,7 @@ def test_an_edit_appears_after_the_cache_time(
     assert read_page(seo_client.get(f"{PAGE}/en/roadmaps/{WEB}").text).title == before.title
     advance_clock(timedelta(seconds=31))
     after = read_page(seo_client.get(f"{PAGE}/en/roadmaps/{WEB}").text)
-    assert after.title == "A brand new title · Masar"
+    assert after.title == "A brand new title · Tadrij"
 
 
 def test_list_pages_show_at_most_fifty_children(
@@ -467,7 +469,7 @@ def test_legal_pages_show_draft_prefix_when_not_reviewed(
     draft_prefix: str,
 ) -> None:
     """Legal pages show a draft prefix when LEGAL_REVIEWED is false."""
-    settings = {"web_shell_url": str(shell_file), "public_base_url": "https://masar.test"}
+    settings = {"web_shell_url": str(shell_file), "public_base_url": "https://tadrij.test"}
     client = client_for(app_factory(**settings))
     response = client.get(f"{PAGE}/{address}")
     assert response.status_code == 200
@@ -494,7 +496,7 @@ def test_legal_pages_drop_draft_prefix_when_reviewed(
     """Legal pages drop the draft prefix when LEGAL_REVIEWED is true."""
     settings = {
         "web_shell_url": str(shell_file),
-        "public_base_url": "https://masar.test",
+        "public_base_url": "https://tadrij.test",
         "legal_reviewed": True,
     }
     client = client_for(app_factory(**settings))
@@ -550,7 +552,7 @@ def test_a_topic_page_lists_every_written_level_with_head_and_breadcrumb(
     response = seo_client.get(f"{PAGE}/en/roadmaps/topic-demo/arrays")
     assert response.status_code == 200
     page = read_page(response.text)
-    assert page.title == "Arrays · Demo path · Masar"
+    assert page.title == "Arrays · Demo path · Tadrij"
     assert page.headings == ["Arrays"]
     assert link(page, "canonical") == f"{BASE}/en/roadmaps/topic-demo/arrays"
     assert link(page, "alternate", "ar") == f"{BASE}/roadmaps/topic-demo/arrays"
@@ -646,7 +648,7 @@ def test_hostile_topic_titles_are_escaped_on_the_topic_page(
     ):
         text = seo_client.get(f"{PAGE}/{address}").text
         assert "<script>alert" not in text and "</title></script" not in text
-        assert "<!--" not in text.replace("<!--masar", "")
+        assert "<!--" not in text.replace("<!--tadrij", "")
         blocks = json_ld_blocks(text)
         page = read_page(text)
         assert page.script_count == 1 + len(blocks) and len(page.headings) == 1

@@ -9,7 +9,7 @@ import type { Page } from "@playwright/test";
 import { expect, expectNoSeriousA11yViolations, test, type Language } from "./fixtures";
 
 const MEASUREMENT_ID = "G-TESTID1234";
-const CONSENT_KEY = "masar.analytics-consent";
+const CONSENT_KEY = "tadrij.analytics-consent";
 
 const FLOW = {
   ar: { name: "الاسم", email: "البريد الإلكتروني", password: "كلمة المرور", signUp: "أنشئ حسابي", data: "تحليل البيانات", beginner: "مبتدئ", mastery: "الإتقان", next: "التالي", start: "ابدأ المسار", share: "مشاركة", copy: "نسخ الرابط" },

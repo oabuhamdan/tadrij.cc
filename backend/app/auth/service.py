@@ -20,7 +20,7 @@ from app.core.settings import Settings
 from app.roadmaps import ownership
 from app.site.schemas import Panel, Viewer
 
-logger = logging.getLogger("masar.auth")
+logger = logging.getLogger("tadrij.auth")
 
 
 def panels_for(account: Account, owns_path: bool) -> list[Panel]:

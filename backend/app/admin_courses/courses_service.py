@@ -28,7 +28,7 @@ from app.courses.models import Course, CourseTopic, Lesson
 from app.roadmaps.models import Path, Topic
 from app.trainers.models import SLUG_PATTERN, Trainer
 
-logger = logging.getLogger("masar.admin")
+logger = logging.getLogger("tadrij.admin")
 
 MAX_SLUG_LENGTH = 64
 

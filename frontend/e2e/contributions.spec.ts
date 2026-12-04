@@ -80,10 +80,10 @@ test("a student marks a contribution useful and undoes it; their own is disabled
 }) => {
   const copy = COPY[lang];
   await page.goto("/sign-in");
-  await page.getByLabel(copy.email).fill("nour@masar.example");
+  await page.getByLabel(copy.email).fill("nour@tadrij.example");
   await page
     .getByLabel(copy.password)
-    .fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password");
+    .fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password");
   await page
     .getByRole("main")
     .getByRole("button", { name: copy.submit, exact: true })
@@ -128,10 +128,10 @@ test.describe("a failed vote", () => {
   test("a failed vote rolls back and says so", async ({ page, lang }) => {
     const copy = COPY[lang];
     await page.goto("/sign-in");
-    await page.getByLabel(copy.email).fill("nour@masar.example");
+    await page.getByLabel(copy.email).fill("nour@tadrij.example");
     await page
       .getByLabel(copy.password)
-      .fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password");
+      .fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password");
     await page
       .getByRole("main")
       .getByRole("button", { name: copy.submit, exact: true })
@@ -162,10 +162,10 @@ test.describe("a failed vote", () => {
 async function signInAsNour(page: Page, lang: Language): Promise<void> {
   const copy = COPY[lang];
   await page.goto("/sign-in");
-  await page.getByLabel(copy.email).fill("nour@masar.example");
+  await page.getByLabel(copy.email).fill("nour@tadrij.example");
   await page
     .getByLabel(copy.password)
-    .fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password");
+    .fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password");
   await page
     .getByRole("main")
     .getByRole("button", { name: copy.submit, exact: true })

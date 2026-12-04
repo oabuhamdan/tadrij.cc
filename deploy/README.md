@@ -27,7 +27,7 @@ database volume). `make deploy-check` validates this file, builds both images an
 rendered nginx config.
 
 ## What the images do
-- `backend/Dockerfile`: Python 3.12 slim, runtime dependencies only, user `masar` (uid 10001),
+- `backend/Dockerfile`: Python 3.12 slim, runtime dependencies only, user `tadrij` (uid 10001),
   `uvicorn --proxy-headers`, workers from `WEB_CONCURRENCY` (`WEB_CONCURRENCY`), healthcheck on
   `/api/health`. Settings come only from the environment; production refuses dev secrets.
 - `frontend/Dockerfile`: Node 22 build, `nginx-unprivileged` runtime (uid 101, port 8080).
@@ -190,7 +190,7 @@ in both, and resubmit it after a large content change.
 
 ## Backups
 `deploy/backup.sh` dumps the live database (custom format, mode 0600) into `BACKUP_DIR`
-(default `deploy/backups`, gitignored, directory mode 0700) as `masar-<UTC timestamp>.dump`
+(default `deploy/backups`, gitignored, directory mode 0700) as `tadrij-<UTC timestamp>.dump`
 and keeps the newest `BACKUP_KEEP` dumps (default 14, a positive integer). A failed run leaves
 no partial file. It runs inside the `db` container, so no password is passed anywhere.
 Schedule it daily with cron, then copy the directory off the host:

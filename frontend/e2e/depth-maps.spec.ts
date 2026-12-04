@@ -22,7 +22,7 @@ const COPY = {
   },
 } as const;
 
-const PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password";
+const PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password";
 
 interface MadePath {
   slug: string;
@@ -41,7 +41,7 @@ async function csrf(page: Page): Promise<Record<string, string>> {
 async function signInAsAdmin(page: Page): Promise<void> {
   const response = await page.request.post("/api/auth/sign-in", {
     headers: await csrf(page),
-    data: { email: "muna@masar.example", password: PASSWORD },
+    data: { email: "muna@tadrij.example", password: PASSWORD },
   });
   expect(response.status()).toBe(200);
 }

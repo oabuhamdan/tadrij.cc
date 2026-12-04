@@ -7,6 +7,6 @@ Operator tools that are not part of the API.
   `/api/live/sessions`) and, signed in as the demo student, `/api/me/dashboard` and
   `/api/me/roadmap`. Fails on any non-200 (5xx, 429), transport error, or p95 above
   `LOAD_P95_MS` (default 500). Run through `make load-check SLOT=n`, which recreates
-  `masar_e2e_<n>`, seeds it, runs the API on 8200+n with the frozen clock and stops it after.
+  `tadrij_e2e_<n>`, seeds it, runs the API on 8200+n with the frozen clock and stops it after.
   Each client signs in, makes one unrecorded warm-up pass, and all start timing together, so
   start-up cost (first connections, password hashing) is not counted. Standard library only. The query-count guard lives in `tests/test_query_budget.py`.

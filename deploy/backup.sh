@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dump the production database to BACKUP_DIR/masar-<UTC yyyymmddTHHMMSSZ>.dump (custom format,
+# Dump the production database to BACKUP_DIR/tadrij-<UTC yyyymmddTHHMMSSZ>.dump (custom format,
 # mode 0600) and keep the newest BACKUP_KEEP dumps. A partial file is removed on any failure.
 #   BACKUP_DIR   target directory (default deploy/backups, gitignored)
 #   BACKUP_KEEP  number of dumps to keep (default 14)
@@ -16,7 +16,7 @@ mkdir -p "$BACKUP_DIR"
 chmod 700 "$BACKUP_DIR"
 db="$(live_db_name)"
 require_plain_name "$db"
-target="$BACKUP_DIR/masar-$(date -u +%Y%m%dT%H%M%SZ).dump"
+target="$BACKUP_DIR/tadrij-$(date -u +%Y%m%dT%H%M%SZ).dump"
 
 # Any exit before the dump is verified (error inside a function, INT, TERM) removes the file.
 finished=0
@@ -29,7 +29,7 @@ is_custom_dump "$target" || { echo "Backup is not a readable dump" >&2; exit 1; 
 finished=1
 
 # Prune: empty files never count as a kept backup; names sort by timestamp, so everything before the newest BACKUP_KEEP goes.
-mapfile -t dumps < <(find "$BACKUP_DIR" -maxdepth 1 -name 'masar-*.dump' -type f -size +0 | sort)
+mapfile -t dumps < <(find "$BACKUP_DIR" -maxdepth 1 -name 'tadrij-*.dump' -type f -size +0 | sort)
 excess=$(( ${#dumps[@]} - BACKUP_KEEP ))
 for ((i = 0; i < excess; i++)); do rm -f "${dumps[$i]}"; done
 

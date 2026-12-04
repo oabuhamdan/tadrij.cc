@@ -1,6 +1,6 @@
 """The student dashboard `GET /api/me/dashboard` (spec item `student-panel`, feature `dashboard`).
 
-The demo student (`nour@masar.example`) checks the seed; every other test signs up a fresh
+The demo student (`nour@tadrij.example`) checks the seed; every other test signs up a fresh
 student so progress never leaks between tests.
 """
 
@@ -53,7 +53,7 @@ def student(app_factory: AppFactory) -> TestClient:
 @pytest.fixture
 def nour(app_factory: AppFactory) -> TestClient:
     """A browser signed in as the demo student."""
-    return _signed_in(app_factory, "nour@masar.example")
+    return _signed_in(app_factory, "nour@tadrij.example")
 
 
 def _get(client: TestClient) -> dict[str, Any]:

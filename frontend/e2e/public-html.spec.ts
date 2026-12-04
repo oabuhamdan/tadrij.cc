@@ -13,7 +13,7 @@ const PREFIX: Record<Language, string> = { ar: "", en: "/en" };
 const ROADMAPS: Record<Language, string> = { ar: "المسارات", en: "Roadmaps" };
 const SIGN_IN: Record<Language, string> = { ar: "تسجيل الدخول", en: "Sign in" };
 const SWITCH: Record<Language, string> = { ar: "English", en: "العربية" };
-const HOME: Record<Language, string> = { ar: "مسار، الصفحة الرئيسية", en: "Masar home" };
+const HOME: Record<Language, string> = { ar: "مسار، الصفحة الرئيسية", en: "Tadrij home" };
 
 function banner(page: Page) {
   return page.getByRole("banner");

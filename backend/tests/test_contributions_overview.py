@@ -29,7 +29,7 @@ def _overview(client: TestClient) -> dict[str, Any]:
 def _nour_count(client: TestClient, db_session: Session) -> int:
     """How many accepted rows of Nour the top list counts (0 when she is not listed)."""
     name = db_session.scalars(
-        select(Account.display_name).where(Account.email == "nour@masar.example")
+        select(Account.display_name).where(Account.email == "nour@tadrij.example")
     ).one()
     top = _overview(client)["top_contributors"]
     return next((c["count"] for c in top if c["name"] == name), 0)

@@ -41,7 +41,7 @@ def sign_in(app_factory: AppFactory) -> Callable[[str | None], TestClient]:
             response = client.post(
                 "/api/auth/sign-in",
                 json={
-                    "email": f"{who}@masar.example",
+                    "email": f"{who}@tadrij.example",
                     "password": get_settings().demo_account_password,
                 },
             )
@@ -153,7 +153,7 @@ def test_a_write_without_a_csrf_token_is_refused(app_factory: AppFactory) -> Non
     client = client_for(app_factory())
     client.post(
         "/api/auth/sign-in",
-        json={"email": "layla@masar.example", "password": get_settings().demo_account_password},
+        json={"email": "layla@tadrij.example", "password": get_settings().demo_account_password},
         headers={"X-CSRF-Token": client.get("/api/csrf").json()["token"]},
     )
     assert client.put(_level_url("git"), json=_level_body()).status_code == 403

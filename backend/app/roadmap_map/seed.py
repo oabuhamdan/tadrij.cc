@@ -56,17 +56,17 @@ WEB = MapSeed(
         Link(
             "discord",
             ("انضم لمجتمع تطوير الويب", "Join the Web Development community"),
-            "https://discord.gg/masar-web",
+            "https://discord.gg/tadrij-web",
         ),
         Link(
             "telegram",
             ("قناة إعلانات المسار", "Path announcements channel"),
-            "https://t.me/masar_web",
+            "https://t.me/tadrij_web",
         ),
         Link(
             "github",
             ("أمثلة المسار على GitHub", "Path examples on GitHub"),
-            "https://github.com/masar/web-path",
+            "https://github.com/tadrij/web-path",
         ),
     ),
     (
@@ -187,7 +187,7 @@ DATA = MapSeed(
         Link(
             "github",
             ("أمثلة المسار على GitHub", "Path examples on GitHub"),
-            "https://github.com/masar/data-path",
+            "https://github.com/tadrij/data-path",
         ),
     ),
     (

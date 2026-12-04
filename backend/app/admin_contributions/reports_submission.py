@@ -12,7 +12,7 @@ from app.core import clock
 from app.core.errors import ApiError
 from app.roadmaps.models import Path, Topic
 
-logger = logging.getLogger("masar.report")
+logger = logging.getLogger("tadrij.report")
 
 
 def report_contribution(

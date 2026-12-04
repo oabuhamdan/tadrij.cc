@@ -34,7 +34,7 @@ def _records(output: str) -> list[dict[str, Any]]:
 
 
 def _access_lines(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    return [record for record in records if record["logger"] == "masar.access"]
+    return [record for record in records if record["logger"] == "tadrij.access"]
 
 
 @pytest.mark.parametrize(
@@ -59,15 +59,15 @@ def test_every_record_of_a_request_carries_its_id(
     capsys.readouterr()
     probe.get("/api/probe/log", headers={"X-Request-ID": "trace-0001"})
     records = _records(capsys.readouterr().out)
-    mine = [record for record in records if record["logger"] in {"masar.probe", "masar.access"}]
-    assert [record["logger"] for record in mine] == ["masar.probe", "masar.access"]
+    mine = [record for record in records if record["logger"] in {"tadrij.probe", "tadrij.access"}]
+    assert [record["logger"] for record in mine] == ["tadrij.probe", "tadrij.access"]
     assert {record["request_id"] for record in mine} == {"trace-0001"}
 
 
 def test_the_access_line_names_the_route_template_and_nothing_personal(
     probe: TestClient, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    probe.cookies.set("masar_session", "cookie-value-123")
+    probe.cookies.set("tadrij_session", "cookie-value-123")
     with_csrf(probe)  # the token is bound to the session cookie, so set the cookie first
     capsys.readouterr()
     probe.post(
@@ -104,7 +104,7 @@ def test_an_unhandled_error_logs_its_stack_with_the_request_id(
     capsys.readouterr()
     probe.get("/api/probe/boom", headers={"X-Request-ID": "trace-0003"})
     records = _records(capsys.readouterr().out)
-    (error,) = [record for record in records if record["logger"] == "masar.errors"]
+    (error,) = [record for record in records if record["logger"] == "tadrij.errors"]
     assert error["level"] == "ERROR"
     assert error["request_id"] == "trace-0003"
     assert "builtins.RuntimeError" in error["msg"]
@@ -163,4 +163,4 @@ def test_the_server_log_carries_no_exception_message_or_query_string(
     assert "Exception in ASGI application" not in output
     assert "sqlstate=22P02" in output  # the failure itself is logged
     records = _records(output)
-    assert {record["logger"] for record in records} >= {"masar.access", "masar.errors"}
+    assert {record["logger"] for record in records} >= {"tadrij.access", "tadrij.errors"}

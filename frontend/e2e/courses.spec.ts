@@ -4,7 +4,7 @@ import { expect, expectNoSeriousA11yViolations, inLanguage, test } from "./fixtu
 
 const COPY = {
   ar: {
-    title: "الدورات · مسار",
+    title: "الدورات · تدريج",
     heading: "الدورات",
     filter: "تصفية حسب المسار",
     all: "كل الدورات",
@@ -21,7 +21,7 @@ const COPY = {
     moreError: "تعذّر تحميل دورات أخرى.",
   },
   en: {
-    title: "Courses · Masar",
+    title: "Courses · Tadrij",
     heading: "Courses",
     filter: "Filter by roadmap",
     all: "All courses",

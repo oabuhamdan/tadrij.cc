@@ -1,4 +1,4 @@
-"""Demo target for dev and test databases (not production): `nour@masar.example` also aims for
+"""Demo target for dev and test databases (not production): `nour@tadrij.example` also aims for
 Essentials on data-analysis, saved before her web-development target so web stays "Continue"."""
 
 from datetime import datetime
@@ -14,7 +14,7 @@ from app.roadmaps.models import Path
 
 DEPENDS_ON = ("auth", "roadmaps", "my_roadmap")
 
-EMAIL = "nour@masar.example"
+EMAIL = "nour@tadrij.example"
 PATH_SLUG = "data-analysis"
 TARGET_DEPTH = 1
 SAVED_AT = datetime.fromisoformat("2026-10-14T18:00:00+03:00")  # design S02: two paths

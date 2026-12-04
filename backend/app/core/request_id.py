@@ -21,7 +21,7 @@ from app.core.logs import request_id_var
 REQUEST_ID_HEADER = "X-Request-ID"
 _VALID_REQUEST_ID = re.compile(r"[A-Za-z0-9-]{8,64}")
 
-access_logger = logging.getLogger("masar.access")
+access_logger = logging.getLogger("tadrij.access")
 
 
 def _incoming_request_id(scope: Scope) -> str:

@@ -33,13 +33,13 @@ class SampleReport:
 # design note: A05 "بلاغات عن مساهمات منشورة", two open reports
 SAMPLE_REPORTS = (
     SampleReport(
-        "muna@masar.example",
+        "muna@tadrij.example",
         "async-await",
         "الرابط يفتح صفحة قديمة لا تطابق العنوان.",
         timedelta(hours=5),
     ),
     SampleReport(
-        "nour@masar.example",
+        "nour@tadrij.example",
         "react-todo",
         "الفيديو يستخدم إصداراً قديماً من المكتبة.",
         timedelta(days=1),

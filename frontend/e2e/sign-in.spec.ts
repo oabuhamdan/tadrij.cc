@@ -7,7 +7,7 @@ import { expect, expectNoSeriousA11yViolations, inLanguage, test, type Language 
 const COPY = {
   ar: {
     signInLink: "تسجيل الدخول",
-    title: "تسجيل الدخول · مسار",
+    title: "تسجيل الدخول · تدريج",
     tabSignIn: "تسجيل الدخول",
     heading: "أهلاً بعودتك",
     email: "البريد الإلكتروني",
@@ -31,7 +31,7 @@ const COPY = {
   },
   en: {
     signInLink: "Sign in",
-    title: "Sign in · Masar",
+    title: "Sign in · Tadrij",
     tabSignIn: "Sign in",
     heading: "Welcome back",
     email: "Email",

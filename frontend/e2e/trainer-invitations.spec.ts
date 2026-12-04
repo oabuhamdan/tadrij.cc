@@ -41,10 +41,10 @@ const COPY = {
     alreadyTrainer: "This person is already a trainer.",
     profilesError: "The profiles did not load. You can still invite by email.",
     retry: "Try again",
-    visitorTitle: "You are invited to teach on Masar",
+    visitorTitle: "You are invited to teach on Tadrij",
     signIn: "Sign in",
     signUp: "Sign up",
-    signedInTitle: "You are invited to become a trainer on Masar",
+    signedInTitle: "You are invited to become a trainer on Tadrij",
     accept: "Accept the invitation",
     successTitle: "You are now a trainer",
     ownerNote: "The owner panel appears once a path is assigned to you.",
@@ -56,7 +56,7 @@ const COPY = {
 } as const;
 
 const TOKEN = process.env.DEMO_INVITATION_TOKEN ?? "dev-demo-invitation-token-0123456789abcdef";
-const PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password";
+const PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password";
 
 async function signInAs(page: Page, email: string): Promise<void> {
   const csrf = (await (await page.request.get("/api/csrf")).json()) as { token: string };
@@ -74,7 +74,7 @@ async function expectNoHorizontalScroll(page: Page): Promise<void> {
 
 test.describe("the invite dialog, as the seeded admin", () => {
   test.beforeEach(async ({ page }) => {
-    await signInAs(page, "muna@masar.example");
+    await signInAs(page, "muna@tadrij.example");
   });
 
   test("checks the email without a request, sends, toasts, and returns focus", async ({ page, lang }) => {
@@ -104,12 +104,12 @@ test.describe("the invite dialog, as the seeded admin", () => {
     await expect(opener).toBeFocused();
 
     await opener.click();
-    await email.fill("new.trainer@masar.example");
+    await email.fill("new.trainer@tadrij.example");
     const request = page.waitForRequest((r) => r.method() === "POST" && r.url().includes("/api/admin/trainer-invitations"));
     await dialog.getByRole("button", { name: copy.send }).click();
-    expect((await request).postDataJSON()).toEqual({ email: "new.trainer@masar.example", trainer_slug: null });
+    expect((await request).postDataJSON()).toEqual({ email: "new.trainer@tadrij.example", trainer_slug: null });
     await expect(dialog).toBeHidden();
-    await expect(page.getByText(copy.sent("new.trainer@masar.example"))).toBeVisible();
+    await expect(page.getByText(copy.sent("new.trainer@tadrij.example"))).toBeVisible();
   });
 
   test.describe("server refusal", () => {
@@ -119,7 +119,7 @@ test.describe("the invite dialog, as the seeded admin", () => {
       await page.goto("/admin/users");
       await page.getByRole("button", { name: copy.open }).click();
       const dialog = page.getByRole("dialog", { name: copy.title });
-      await dialog.getByLabel(copy.email).fill("sara@masar.example");
+      await dialog.getByLabel(copy.email).fill("sara@tadrij.example");
       await dialog.getByRole("button", { name: copy.send }).click();
       await expect(dialog.getByRole("alert")).toHaveText(copy.alreadyTrainer);
       await expect(dialog.getByRole("button", { name: copy.send })).toBeEnabled();
@@ -172,7 +172,7 @@ test.describe("the invitation page", () => {
 
     test("a different account sees the wrong-account state with Sign out", async ({ page, lang }) => {
       const copy = COPY[lang];
-      await signInAs(page, "nour@masar.example");
+      await signInAs(page, "nour@tadrij.example");
       await page.goto(`/invite/${TOKEN}`);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(copy.signedInTitle);
       await page.getByRole("button", { name: copy.accept }).click();
@@ -184,7 +184,7 @@ test.describe("the invitation page", () => {
 
     test("an unknown token and an expired one have their own states", async ({ page, lang }) => {
       const copy = COPY[lang];
-      await signInAs(page, "nour@masar.example");
+      await signInAs(page, "nour@tadrij.example");
       await page.goto("/invite/unknown-token-0123456789abcdef0123");
       await page.getByRole("button", { name: copy.accept }).click();
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(copy.notFoundTitle);
@@ -207,7 +207,7 @@ test.describe("the invitation page", () => {
     await page.goto(`/invite/${TOKEN}`);
     await page.getByRole("main").getByRole("link", { name: copy.signUp }).click();
     await page.getByLabel("Name").fill("Invited Person");
-    await page.getByLabel("Email").fill("invitee@masar.example");
+    await page.getByLabel("Email").fill("invitee@tadrij.example");
     await page.getByLabel("Password").fill("a-long-test-password-1");
     await page.getByRole("button", { name: "Create my account" }).click();
     // Sign-up returns to the invitation because `next` is an /invite path.

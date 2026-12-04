@@ -40,7 +40,7 @@ def _clean_buckets(engine: Engine) -> Iterator[None]:
 
 def _signed_in(app_factory: AppFactory, who: str) -> TestClient:
     browser = with_csrf(client_for(app_factory()))
-    body = {"email": f"{who}@masar.example", "password": get_settings().demo_account_password}
+    body = {"email": f"{who}@tadrij.example", "password": get_settings().demo_account_password}
     assert browser.post("/api/auth/sign-in", json=body).status_code == 200
     return browser
 
@@ -94,7 +94,7 @@ def test_the_two_seeded_reports_list_without_private_fields(
     assert first["contribution"]["author"] == {"name": "أحمد يوسف"}
     assert set(first["contribution"]["path"]) == {"slug", "title"}
     text = admin.get(REPORTS).text
-    assert "masar.example" not in text
+    assert "tadrij.example" not in text
     assert "reporter" not in text
 
 
@@ -370,7 +370,7 @@ def test_seeding_twice_adds_two_open_reports_and_hides_nothing(db_session: Sessi
             )
         )
     )
-    assert reporters == {"muna@masar.example", "nour@masar.example"}
+    assert reporters == {"muna@tadrij.example", "nour@tadrij.example"}
 
 
 def test_one_account_is_throttled_across_addresses(
@@ -378,7 +378,7 @@ def test_one_account_is_throttled_across_addresses(
 ) -> None:
     target = _id_of(db_session, "react-todo")
     url = f"/api/community/contributions/{target}/report"
-    body = {"email": "ahmad@masar.example", "password": get_settings().demo_account_password}
+    body = {"email": "ahmad@tadrij.example", "password": get_settings().demo_account_password}
     codes = []
     for address in ("10.0.0.1", "10.0.0.2"):
         browser = with_csrf(client_for(app_factory(), (address, 50000)))
@@ -406,7 +406,7 @@ def test_reopening_an_open_report_changes_and_logs_nothing(
     admin: TestClient, caplog: pytest.LogCaptureFixture
 ) -> None:
     report = _report_ids(admin)[0]
-    with caplog.at_level(logging.INFO, logger="masar.admin"):
+    with caplog.at_level(logging.INFO, logger="tadrij.admin"):
         response = admin.post(f"{REPORTS}/{report['id']}/reopen")
     assert response.json()["state"] == "open"
     assert "admin.report_reopened" not in caplog.text
@@ -421,10 +421,10 @@ def test_hide_racing_with_keep_waits_and_ends_consistent(engine: Engine) -> None
         assert hidden_report is not None
         contribution_id = hidden_report.contribution_id
         other = setup.scalars(
-            select(Account.id).where(Account.email == "ahmad@masar.example")
+            select(Account.id).where(Account.email == "ahmad@tadrij.example")
         ).one()
         admin_id = setup.scalars(
-            select(Account.id).where(Account.email == "muna@masar.example")
+            select(Account.id).where(Account.email == "muna@tadrij.example")
         ).one()
         extra = ContributionReport(
             contribution_id=contribution_id,

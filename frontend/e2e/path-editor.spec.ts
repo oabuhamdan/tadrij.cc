@@ -45,7 +45,7 @@ async function signIn(page: Page, lang: Language, email: string): Promise<void> 
   const copy = COPY[lang];
   await page.goto("/sign-in");
   await page.getByLabel(copy.email).fill(email);
-  await page.getByLabel(copy.password).fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password");
+  await page.getByLabel(copy.password).fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password");
   await page.getByRole("main").getByRole("button", { name: copy.signIn, exact: true }).click();
   await expect(page).not.toHaveURL(/sign-in/);
 }
@@ -54,7 +54,7 @@ test("a visitor and a student see the panel guard, not the editor", async ({ pag
   const copy = COPY[lang];
   await page.goto("/owner/editor");
   await expect(page.getByRole("heading", { name: copy.signInTitle })).toBeVisible();
-  await signIn(page, lang, "nour@masar.example");
+  await signIn(page, lang, "nour@tadrij.example");
   await page.goto("/owner/editor");
   await expect(page.getByRole("heading", { name: copy.noAccessTitle })).toBeVisible();
   await expect(page.getByRole("tablist")).toHaveCount(0);
@@ -63,7 +63,7 @@ test("a visitor and a student see the panel guard, not the editor", async ({ pag
 // Publishes Sara's path: roadmap-map.spec asserts the review date of web-development, which a publish would change.
 test("the owner sees the real numbers, switches tabs and publishes", async ({ page, lang }) => {
   const copy = COPY[lang];
-  await signIn(page, lang, "sara@masar.example");
+  await signIn(page, lang, "sara@tadrij.example");
   await page.goto("/owner/editor");
   await expect(page.getByRole("heading", { level: 1, name: copy.publishedPathTitle })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("dir", lang === "ar" ? "rtl" : "ltr");
@@ -100,7 +100,7 @@ test("the owner sees the real numbers, switches tabs and publishes", async ({ pa
 });
 
 test("the editor fits a phone without sideways page scroll", async ({ page, lang }) => {
-  await signIn(page, lang, "layla@masar.example");
+  await signIn(page, lang, "layla@tadrij.example");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/owner/editor");
   await expect(page.getByRole("heading", { level: 1, name: COPY[lang].title })).toBeVisible();

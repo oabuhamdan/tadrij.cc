@@ -1,4 +1,4 @@
-"""Demo student progress for dev and test databases (not production): `nour@masar.example`
+"""Demo student progress for dev and test databases (not production): `nour@tadrij.example`
 aims for Practitioner on web-development and finished html 1-2 and javascript 1."""
 
 from datetime import datetime
@@ -15,7 +15,7 @@ from app.roadmaps.models import Path, Topic
 
 DEPENDS_ON = ("auth", "roadmap_map", "roadmaps")
 
-EMAIL = "nour@masar.example"
+EMAIL = "nour@tadrij.example"
 PATH_SLUG = "web-development"
 TARGET_DEPTH = 2
 # design sample: (topic slug, depth, completed at), 2026-10-12 to 2026-10-18 at 18:00 +03:00.

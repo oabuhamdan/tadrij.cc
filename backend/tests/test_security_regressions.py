@@ -50,7 +50,7 @@ def test_a_student_can_still_cancel_a_registration_when_the_path_goes_back_to_dr
 ) -> None:
     """SEC-01 follow-up: only public reads and new registrations are hidden, leaving is not."""
     student = with_csrf(client_for(app_factory()))
-    body = {"email": "nour@masar.example", "password": get_settings().demo_account_password}
+    body = {"email": "nour@tadrij.example", "password": get_settings().demo_account_password}
     assert student.post("/api/auth/sign-in", json=body).status_code == 200
     live = db_session.scalars(select(LiveSession).where(LiveSession.slug == "js-qa")).one()
     registration = "/api/live/sessions/js-qa/registration"

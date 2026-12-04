@@ -52,13 +52,13 @@ def _signed_in(app_factory: AppFactory, email: str) -> TestClient:
 @pytest.fixture
 def student(app_factory: AppFactory) -> TestClient:
     """A browser signed in as the demo student."""
-    return _signed_in(app_factory, "nour@masar.example")
+    return _signed_in(app_factory, "nour@tadrij.example")
 
 
 @pytest.fixture
 def other_student(app_factory: AppFactory) -> TestClient:
     """A browser signed in as a second account."""
-    return _signed_in(app_factory, "layla@masar.example")
+    return _signed_in(app_factory, "layla@tadrij.example")
 
 
 def _finish(client: TestClient, position: int, slug: str = SLUG) -> Any:

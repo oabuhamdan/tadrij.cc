@@ -134,7 +134,8 @@ def test_resend_answers_503_when_mail_is_unavailable(app_factory: AppFactory) ->
 
 def test_existing_accounts_are_grandfathered_as_verified(browser: Browser) -> None:
     signed_in = browser.client.post(
-        "/api/auth/sign-in", json={"email": "nour@masar.example", "password": "masar-demo-password"}
+        "/api/auth/sign-in",
+        json={"email": "nour@tadrij.example", "password": "tadrij-demo-password"},
     )
     assert signed_in.json()["viewer"]["email_verified"] is True
 

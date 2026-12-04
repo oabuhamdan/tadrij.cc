@@ -4,7 +4,7 @@ import { expect, expectNoSeriousA11yViolations, inLanguage, test } from "./fixtu
 
 const COPY = {
   ar: {
-    title: "JavaScript من الصفر · مسار",
+    title: "JavaScript من الصفر · تدريج",
     lessonOf: (n: number) => `الدرس ${n} من 12`,
     lesson1: "ما هي JavaScript؟",
     lesson5: "الدوال",
@@ -24,7 +24,7 @@ const COPY = {
     unavailable: "فيديو هذا الدرس غير متاح بعد",
   },
   en: {
-    title: "JavaScript from Scratch · Masar",
+    title: "JavaScript from Scratch · Tadrij",
     lessonOf: (n: number) => `Lesson ${n} of 12`,
     lesson1: "What is JavaScript?",
     lesson5: "Functions",

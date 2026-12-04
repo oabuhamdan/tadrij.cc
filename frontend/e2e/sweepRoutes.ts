@@ -16,9 +16,9 @@ export interface SweepRoute {
 
 /** The seeded demo account each signed-in role uses. */
 export const SWEEP_ACCOUNTS: Record<Exclude<SweepRole, "visitor">, string> = {
-  student: "nour@masar.example",
-  owner: "layla@masar.example",
-  admin: "muna@masar.example",
+  student: "nour@tadrij.example",
+  owner: "layla@tadrij.example",
+  admin: "muna@tadrij.example",
 };
 
 export const SWEEP_ROUTES: SweepRoute[] = [

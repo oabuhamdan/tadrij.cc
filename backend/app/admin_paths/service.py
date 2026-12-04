@@ -26,7 +26,7 @@ from app.roadmap_map.models import PathProfile
 from app.roadmaps.models import Path
 from app.trainers.models import Trainer
 
-logger = logging.getLogger("masar.admin")
+logger = logging.getLogger("tadrij.admin")
 
 NEW_PATH_LOCK = 20_261_130  # serialises creates so the slug and display order stay unique
 

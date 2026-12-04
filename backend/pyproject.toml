@@ -1,7 +1,7 @@
 [project]
-name = "masar-backend"
+name = "tadrij-backend"
 version = "0.1.0"
-description = "Masar API (FastAPI, SQLAlchemy 2, Alembic, PostgreSQL)"
+description = "Tadrij API (FastAPI, SQLAlchemy 2, Alembic, PostgreSQL)"
 requires-python = ">=3.12"
 dependencies = [
   "fastapi>=0.121",

@@ -9,7 +9,7 @@ import {
 const ok: LinkDraft = {
   kind: "discord",
   label: { ar: "مجتمع", en: "Community" },
-  url: "https://discord.gg/masar",
+  url: "https://discord.gg/tadrij",
 };
 
 describe("validateLink", () => {

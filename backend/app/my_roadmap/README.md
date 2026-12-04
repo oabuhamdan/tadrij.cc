@@ -21,7 +21,7 @@ A student's progress on one path (roadmap item 7, feature `level-progress`): com
 - Percent: per counted topic `cap = min(target, written levels)`; done levels up to `cap` over the sum of caps, half rounded up; 0 with nothing to count.
 - Next: first counted unlocked node in route order that is unfinished at the target (a fork without choice, or the first missing level).
 - Undo is refused when a deeper level is complete or a later node has a completion or choice. Changing a choice deletes nothing.
-- The service reads with a fixed six queries; seed (`seed.py`, not in production) gives `nour@masar.example` the design's sample progress.
+- The service reads with a fixed six queries; seed (`seed.py`, not in production) gives `nour@tadrij.example` the design's sample progress.
 
 ## Depth maps (feature depth-maps)
 - The learner's effective target decides the graph (`PathGraph.at_depth`): a topic with `from_depth` above it is hidden, not counted in the percent, never blocks the next node (its predecessors connect to its successors) and cannot get a level (409 `topic_not_at_depth`).

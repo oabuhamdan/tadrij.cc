@@ -52,8 +52,8 @@ const COPY = {
 
 /** Where each language's journey runs: the owner who signs in and the path they own. */
 const OWNERS = {
-  ar: { email: "layla@masar.example", path: "web-development" },
-  en: { email: "sara@masar.example", path: "data-analysis" },
+  ar: { email: "layla@tadrij.example", path: "web-development" },
+  en: { email: "sara@tadrij.example", path: "data-analysis" },
 } as const;
 
 const AUTHOR = "E2E Contributor";
@@ -100,7 +100,7 @@ async function signIn(page: Page, lang: Language, email: string): Promise<void> 
   const copy = COPY[lang];
   await page.goto("/sign-in");
   await page.getByLabel(copy.email).fill(email);
-  await page.getByLabel(copy.password).fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password");
+  await page.getByLabel(copy.password).fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password");
   await page.getByRole("main").getByRole("button", { name: copy.signIn, exact: true }).click();
   await expect(page).not.toHaveURL(/sign-in/);
 }

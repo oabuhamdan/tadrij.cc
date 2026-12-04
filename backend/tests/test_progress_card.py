@@ -32,7 +32,7 @@ WEB = "web-development"
 SHARE = f"/api/me/paths/{WEB}/share"
 BASE = f"/api/me/paths/{WEB}"
 CARDS = "/api/progress-cards"
-ORIGIN = "https://masar.test"
+ORIGIN = "https://tadrij.test"
 NOT_FOUND = {
     "code": "card_not_found",
     "message": "This card is not available any more.",
@@ -246,7 +246,7 @@ def test_the_public_card_has_exactly_the_agreed_fields(
     assert body["path"]["slug"] == WEB and set(body["path"]["title"]) == {"ar", "en"}
     assert set(body["field"]) == {"slug", "name"}
     assert (body["reached_depth"], body["percent"]) == (None, 17)
-    assert "masar.example" not in response.text and "example.test" not in response.text
+    assert "tadrij.example" not in response.text and "example.test" not in response.text
 
 
 @pytest.mark.parametrize(

@@ -75,7 +75,7 @@ const COPY = {
 } as const;
 
 const DEMO_PASSWORD =
-  process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password";
+  process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password";
 
 interface FieldRow {
   slug: string;
@@ -90,7 +90,7 @@ async function signInAsAdmin(page: Page): Promise<void> {
   };
   const response = await page.request.post("/api/auth/sign-in", {
     headers: { "X-CSRF-Token": csrf.token },
-    data: { email: "muna@masar.example", password: DEMO_PASSWORD },
+    data: { email: "muna@tadrij.example", password: DEMO_PASSWORD },
   });
   expect(response.status()).toBe(200);
 }

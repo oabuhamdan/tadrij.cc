@@ -40,7 +40,7 @@ def sign_in(app_factory: AppFactory) -> Callable[[str | None], TestClient]:
             response = client.post(
                 "/api/auth/sign-in",
                 json={
-                    "email": f"{who}@masar.example",
+                    "email": f"{who}@tadrij.example",
                     "password": get_settings().demo_account_password,
                 },
             )
@@ -77,7 +77,7 @@ def test_access_rules(sign_in: Callable[[str | None], TestClient], app_factory: 
     client = client_for(app_factory())
     client.post(
         "/api/auth/sign-in",
-        json={"email": "layla@masar.example", "password": get_settings().demo_account_password},
+        json={"email": "layla@tadrij.example", "password": get_settings().demo_account_password},
     )
     assert client.put(RECORDING, json={"recording_url": YOUTUBE}).status_code == 403
 

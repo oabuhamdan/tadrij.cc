@@ -59,7 +59,7 @@ def _statements_for(db: Session, call: Callable[[], object]) -> int:
 
 
 def _author(db: Session, email: str) -> int:
-    return db.scalars(select(Account.id).where(Account.email == f"{email}@masar.example")).one()
+    return db.scalars(select(Account.id).where(Account.email == f"{email}@tadrij.example")).one()
 
 
 def test_the_queue_refuses_signed_out_students_and_other_owners(sign_in: SeedClient) -> None:  # noqa: F811
@@ -205,10 +205,10 @@ def test_a_duplicate_is_the_same_link_or_title_of_an_accepted_row_of_the_topic(
     db_session: Session,
 ) -> None:
     layla = sign_in("layla")
-    base = "https://example.org/Masar/x"
+    base = "https://example.org/Tadrij/x"
     _make(db_session, url=base, title="Hello   World")
     for url, title in (
-        ("http://WWW.example.org/Masar/x/?a=1#top", "Something else"),
+        ("http://WWW.example.org/Tadrij/x/?a=1#top", "Something else"),
         ("https://example.org/other", "hello world"),
     ):
         row = _make(db_session, url=url, title=title, status="in_review", decided_at=None)
@@ -218,7 +218,7 @@ def test_a_duplicate_is_the_same_link_or_title_of_an_accepted_row_of_the_topic(
         db_session.flush()
     lone = _make(
         db_session,
-        url="https://example.org/Masar/X",
+        url="https://example.org/Tadrij/X",
         title="Unrelated one",
         status="in_review",
         decided_at=None,

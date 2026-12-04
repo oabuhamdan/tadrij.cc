@@ -8,7 +8,7 @@ import type { Page } from "@playwright/test";
 import { expect, expectNoSeriousA11yViolations, test } from "./fixtures";
 import { SWEEP_ACCOUNTS, SWEEP_ROUTES, type SweepRole } from "./sweepRoutes";
 
-const DEMO_PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password";
+const DEMO_PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password";
 const TAB_STOPS = 6;
 
 async function signInAs(page: Page, role: Exclude<SweepRole, "visitor">): Promise<void> {

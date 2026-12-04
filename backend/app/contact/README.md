@@ -1,6 +1,6 @@
 # contact
 
-Contact Us: a visitor's **contact message** is emailed to the team (`CONTACT_EMAIL`) and the team replies by email. Masar keeps no copy: no table, migration or seed (roadmap Decision "no in-platform inbox").
+Contact Us: a visitor's **contact message** is emailed to the team (`CONTACT_EMAIL`) and the team replies by email. Tadrij keeps no copy: no table, migration or seed (roadmap Decision "no in-platform inbox").
 
 | Endpoint | Access | Response |
 |---|---|---|
@@ -10,7 +10,7 @@ Body: `name` 1..80 (no control characters, no U+2028/U+2029 separators, no `=?`)
 
 Errors (envelope `{code, message, fields}`): 403 `csrf_failed`, 413 `payload_too_large`, 422 `validation_error` (`fields.<name>`: `missing`, `too_short`, `too_long`, `invalid_choice`, `invalid_format`), 429 `rate_limited` with `Retry-After`, 503 `mail_unavailable`. `GET /api/contact` is 405.
 
-What the team receives (`service.compose`): `To` = `CONTACT_EMAIL`; `From` = "Masar contact form" `<MAIL_FROM>`; `Reply-To` = the sender; `Subject` = `[Masar] <English subject label> from <name>`; `Date` and "Sent at" from the app clock; plain UTF-8 body with name, email, subject, language, time and text. The strict SMTP policy refuses a CR or LF in any header.
+What the team receives (`service.compose`): `To` = `CONTACT_EMAIL`; `From` = "Tadrij contact form" `<MAIL_FROM>`; `Reply-To` = the sender; `Subject` = `[Tadrij] <English subject label> from <name>`; `Date` and "Sent at" from the app clock; plain UTF-8 body with name, email, subject, language, time and text. The strict SMTP policy refuses a CR or LF in any header.
 
 Mail interface (`mailer.py`, `MAIL_BACKEND`): `smtp` (stdlib, verified TLS, STARTTLS required for `starttls`, login only with `SMTP_USERNAME`, `SMTP_TIMEOUT_SECONDS`), `outbox` (one `.eml` per message in `MAIL_OUTBOX_DIR`, dev), `memory` (records in `sent`, sends nothing; tests and e2e). The mailer is built on first use and kept on `app.state.mailer`. Every delivery failure is `MailUnavailableError`; the only log line has the request id and the exception type, never the message, address or credentials.
 

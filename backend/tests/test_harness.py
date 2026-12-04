@@ -12,8 +12,8 @@ from tests.conftest import BACKEND_DIR, throwaway_database_url
 RUFF = str(BACKEND_DIR / ".venv" / "bin" / "ruff")
 
 
-def test_pytest_refuses_a_database_not_named_masar_test() -> None:
-    dev_url = make_url(throwaway_database_url()).set(database="masar")
+def test_pytest_refuses_a_database_not_named_tadrij_test() -> None:
+    dev_url = make_url(throwaway_database_url()).set(database="tadrij")
     env = {**os.environ, "TEST_DATABASE_URL": dev_url.render_as_string(hide_password=False)}
     result = subprocess.run(
         [sys.executable, "-m", "pytest", "--collect-only", "tests/test_access.py"],
@@ -25,7 +25,7 @@ def test_pytest_refuses_a_database_not_named_masar_test() -> None:
         timeout=60,
     )
     assert result.returncode != 0
-    assert "Refusing database 'masar'" in result.stdout + result.stderr
+    assert "Refusing database 'tadrij'" in result.stdout + result.stderr
 
 
 @pytest.mark.parametrize(

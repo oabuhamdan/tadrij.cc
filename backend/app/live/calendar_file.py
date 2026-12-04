@@ -56,11 +56,11 @@ def build_ics(event: CalendarEvent, now: datetime) -> str:
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//Masar//Live training//EN",
+        "PRODID:-//Tadrij//Live training//EN",
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
         "BEGIN:VEVENT",
-        f"UID:{event.slug}@masar",
+        f"UID:{event.slug}@tadrij",
         f"DTSTAMP:{_stamp(now)}",
         f"DTSTART:{_stamp(event.starts_at)}",
         f"DTEND:{_stamp(event.ends_at)}",

@@ -48,13 +48,13 @@ def fresh_auth_buckets(engine: Engine) -> Iterator[None]:
 @pytest.fixture
 def student(app_factory: AppFactory) -> TestClient:
     """A browser signed in as the demo student."""
-    return _signed_in(app_factory, "nour@masar.example")
+    return _signed_in(app_factory, "nour@tadrij.example")
 
 
 @pytest.fixture
 def other_student(app_factory: AppFactory) -> TestClient:
     """A browser signed in as a second account."""
-    return _signed_in(app_factory, "layla@masar.example")
+    return _signed_in(app_factory, "layla@tadrij.example")
 
 
 def _slugs(client: TestClient, url: str = REGISTRATIONS) -> list[str]:

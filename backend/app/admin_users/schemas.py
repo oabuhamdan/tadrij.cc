@@ -176,7 +176,7 @@ class DailyPoint(BaseModel):
 
 
 class People(BaseModel):
-    """ "Who is on Masar": the directory's role counts under their overview names."""
+    """ "Who is on Tadrij": the directory's role counts under their overview names."""
 
     model_config = ConfigDict(extra="forbid")
 

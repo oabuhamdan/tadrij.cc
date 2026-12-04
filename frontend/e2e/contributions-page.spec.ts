@@ -134,10 +134,10 @@ test("a student's Suggest a resource opens the dialog on this path", async ({
 }) => {
   const copy = COPY[lang];
   await page.goto("/sign-in");
-  await page.getByLabel(copy.email).fill("nour@masar.example");
+  await page.getByLabel(copy.email).fill("nour@tadrij.example");
   await page
     .getByLabel(copy.password)
-    .fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password");
+    .fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password");
   await page
     .getByRole("main")
     .getByRole("button", { name: copy.signIn, exact: true })

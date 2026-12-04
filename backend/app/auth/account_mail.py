@@ -16,10 +16,10 @@ from app.contact.mailer import Mailer, MailUnavailableError
 from app.core import clock
 from app.core.settings import Settings
 
-logger = logging.getLogger("masar.auth")
+logger = logging.getLogger("tadrij.auth")
 
-VERIFY_SUBJECT = "[Masar] Confirm your email | أكّد بريدك الإلكتروني في مسار"
-RESET_SUBJECT = "[Masar] Reset your password | إعادة تعيين كلمة المرور في مسار"
+VERIFY_SUBJECT = "[Tadrij] Confirm your email | أكّد بريدك الإلكتروني في مسار"
+RESET_SUBJECT = "[Tadrij] Reset your password | إعادة تعيين كلمة المرور في تدريج"
 
 
 def verification_link(settings: Settings, token: str) -> str:
@@ -48,11 +48,11 @@ def compose_verification(settings: Settings, to: str, token: str) -> EmailMessag
     """The confirmation mail with its link, valid three days."""
     link = verification_link(settings, token)
     body = (
-        "مرحبًا بك في مسار. أكّد بريدك الإلكتروني بفتح الرابط:\n"
+        "مرحبًا بك في تدريج. أكّد بريدك الإلكتروني بفتح الرابط:\n"
         f"{link}\n"
         "يعمل الرابط ثلاثة أيام. إن لم تنشئ حسابًا فتجاهل هذه الرسالة.\n"
         "\n"
-        "Welcome to Masar. Confirm your email by opening this link:\n"
+        "Welcome to Tadrij. Confirm your email by opening this link:\n"
         f"{link}\n"
         "The link works for three days. If you did not create an account, ignore this mail.\n"
     )
@@ -63,11 +63,11 @@ def compose_reset(settings: Settings, to: str, token: str) -> EmailMessage:
     """The reset mail with its link, valid one hour and once."""
     link = reset_link(settings, token)
     body = (
-        "طلبتَ إعادة تعيين كلمة المرور في مسار. افتح الرابط لاختيار كلمة مرور جديدة:\n"
+        "طلبتَ إعادة تعيين كلمة المرور في تدريج. افتح الرابط لاختيار كلمة مرور جديدة:\n"
         f"{link}\n"
         "يعمل الرابط ساعة واحدة ولمرة واحدة. إن لم تطلب ذلك فتجاهل هذه الرسالة.\n"
         "\n"
-        "You asked to reset your Masar password. Open this link to choose a new one:\n"
+        "You asked to reset your Tadrij password. Open this link to choose a new one:\n"
         f"{link}\n"
         "The link works for one hour and once. If you did not ask for this, ignore this mail.\n"
     )

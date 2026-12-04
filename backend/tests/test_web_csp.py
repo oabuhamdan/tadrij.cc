@@ -76,4 +76,4 @@ def test_a_malformed_id_stops_the_web_container(bad: str) -> None:
     result = render(GA_MEASUREMENT_ID=bad)
     assert result.returncode != 0
     assert result.stdout == ""
-    assert result.stderr.startswith("masar-web: GA_MEASUREMENT_ID")
+    assert result.stderr.startswith("tadrij-web: GA_MEASUREMENT_ID")

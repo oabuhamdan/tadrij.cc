@@ -23,7 +23,7 @@ def shell_file(tmp_path: FilePath) -> FilePath:
 @pytest.fixture
 def seo_client(app_factory: AppFactory, shell_file: FilePath) -> TestClient:
     """A client of an app whose shell is the fixture file and whose origin is a test domain."""
-    settings = {"web_shell_url": str(shell_file), "public_base_url": "https://masar.test"}
+    settings = {"web_shell_url": str(shell_file), "public_base_url": "https://tadrij.test"}
     return client_for(app_factory(**settings))
 
 

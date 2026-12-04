@@ -23,9 +23,9 @@ class DemoAccount:
 
 
 DEMO_ACCOUNTS = (
-    DemoAccount("نور سليمان", "nour@masar.example", ()),
-    DemoAccount("ليلى حدّاد", "layla@masar.example", (Role.trainer,)),
-    DemoAccount("منى العمري", "muna@masar.example", (Role.admin,)),
+    DemoAccount("نور سليمان", "nour@tadrij.example", ()),
+    DemoAccount("ليلى حدّاد", "layla@tadrij.example", (Role.trainer,)),
+    DemoAccount("منى العمري", "muna@tadrij.example", (Role.admin,)),
 )
 
 

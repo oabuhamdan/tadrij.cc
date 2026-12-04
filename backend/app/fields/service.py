@@ -23,7 +23,7 @@ from app.path_editor.topics_service import slugify
 from app.roadmaps.models import Path
 from app.trainers.models import Trainer
 
-logger = logging.getLogger("masar.admin")
+logger = logging.getLogger("tadrij.admin")
 
 MAX_SLUG_LENGTH = 64
 NEW_FIELD_LOCK = 20_261_201  # serialises creates so the slug and display order stay unique

@@ -48,7 +48,7 @@ def test_the_web_map_has_header_links_and_nodes_in_route_order(client: TestClien
     assert body["last_reviewed_on"] == "2026-09-28"
     assert body["topic_count"] == 9
     assert [link["kind"] for link in body["links"]] == ["discord", "telegram", "github"]
-    assert body["links"][0]["url"] == "https://discord.gg/masar-web"
+    assert body["links"][0]["url"] == "https://discord.gg/tadrij-web"
     nodes = {node["slug"]: node for node in body["nodes"]}
     assert len(nodes) == 11
     order = [(n["step"], n["step_position"]) for n in body["nodes"]]

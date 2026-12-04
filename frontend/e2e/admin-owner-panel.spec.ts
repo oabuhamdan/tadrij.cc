@@ -7,7 +7,7 @@ import type { Page } from "@playwright/test";
 import { expect, expectNoSeriousA11yViolations, inLanguage, test, type Language } from "./fixtures";
 
 const DEMO_PASSWORD =
-  process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password";
+  process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password";
 const SLUG = "web-development";
 
 const COPY = {
@@ -62,7 +62,7 @@ test("an admin opens the editor from Paths and owners, moves through the owner p
   lang: Language;
 }) => {
   const copy = COPY[lang];
-  await signInAs(page, "muna@masar.example");
+  await signInAs(page, "muna@tadrij.example");
   const rows = (
     (await (await page.request.get("/api/admin/paths?limit=50")).json()) as {
       items: { slug: string; title: Record<Language, string> }[];
@@ -120,7 +120,7 @@ test("an admin without or with a malformed ?path= is offered Paths and owners", 
   lang: Language;
 }) => {
   const copy = COPY[lang];
-  await signInAs(page, "muna@masar.example");
+  await signInAs(page, "muna@tadrij.example");
   const ownerListRequests = watchOwnerPathList(page);
   for (const address of ["/owner", "/owner/editor?path=Not%20A%20Slug"]) {
     await page.goto(address);
@@ -146,7 +146,7 @@ test.describe("an unknown path", () => {
     lang: Language;
   }) => {
     const copy = COPY[lang];
-    await signInAs(page, "muna@masar.example");
+    await signInAs(page, "muna@tadrij.example");
     await page.goto("/owner/editor?path=no-such-path");
     await expect(page.getByText(copy.notFound)).toBeVisible();
     await expectNoSeriousA11yViolations(page);
@@ -155,7 +155,7 @@ test.describe("an unknown path", () => {
 
 for (const [who, email] of [
   ["a visitor", null],
-  ["a student", "nour@masar.example"],
+  ["a student", "nour@tadrij.example"],
 ] as const) {
   test(`${who} still gets the panel guard on an owner page`, async ({
     page,

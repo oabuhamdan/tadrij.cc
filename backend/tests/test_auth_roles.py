@@ -40,9 +40,9 @@ STUDENT_ROUTE = "/api/roles-probe/student"
 ADMIN_ROUTE = "/api/roles-probe/admin"
 AUTH_BUCKETS = ("sign-up", "sign-in", "sign-in-email")
 DEMO = {
-    "student": "nour@masar.example",
-    "trainer": "layla@masar.example",
-    "admin": "muna@masar.example",
+    "student": "nour@tadrij.example",
+    "trainer": "layla@tadrij.example",
+    "admin": "muna@tadrij.example",
 }
 NOT_SIGNED_IN = {"code": "not_signed_in", "message": "Sign in to continue.", "fields": {}}
 FORBIDDEN = {"code": "forbidden", "message": "You do not have access to this.", "fields": {}}
@@ -195,8 +195,8 @@ def test_create_admin_makes_an_admin_who_can_sign_in(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     stdin = f"{NEW_ADMIN_PASSWORD}\n{NEW_ADMIN_PASSWORD}\n"
-    assert _run_command(monkeypatch, connection, " Sami@Masar.example ", stdin) == 0
-    _sign_in(browser, "sami@masar.example", NEW_ADMIN_PASSWORD)
+    assert _run_command(monkeypatch, connection, " Sami@Tadrij.example ", stdin) == 0
+    _sign_in(browser, "sami@tadrij.example", NEW_ADMIN_PASSWORD)
     assert browser.get(VIEWER).json()["viewer"] == {
         "display_name": "Sami Admin",
         "panels": ["student", "admin"],
@@ -263,23 +263,23 @@ def test_create_admin_existing_refuses_an_email_with_no_account(
     db_session: Session,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    args = (monkeypatch, connection, "new@masar.example", "whatever pass\n", "--existing")
+    args = (monkeypatch, connection, "new@tadrij.example", "whatever pass\n", "--existing")
     assert _run_command(*args) == 1
     assert capsys.readouterr().err.startswith("Refused: email: no account has this email")
-    new_accounts = select(func.count()).where(Account.email == "new@masar.example")
+    new_accounts = select(func.count()).where(Account.email == "new@tadrij.example")
     assert db_session.scalar(new_accounts) == 0
 
 
 @pytest.mark.parametrize(
     ("email", "stdin", "reason"),
     [
-        ("new@masar.example", "seven77\nseven77\n", "password"),
+        ("new@tadrij.example", "seven77\nseven77\n", "password"),
         (
-            "new@masar.example",
+            "new@tadrij.example",
             f"{NEW_ADMIN_PASSWORD}\n{NEW_ADMIN_PASSWORD}x\n",
             "password: the two entries do not match",
         ),
-        ("new@masar.example", f"{NEW_ADMIN_PASSWORD}\n", "password: the repeat is missing"),
+        ("new@tadrij.example", f"{NEW_ADMIN_PASSWORD}\n", "password: the repeat is missing"),
         ("not-an-email", f"{NEW_ADMIN_PASSWORD}\n{NEW_ADMIN_PASSWORD}\n", "email"),
     ],
     ids=["seven-characters", "mismatched-repeat", "missing-repeat", "malformed-email"],
@@ -298,11 +298,11 @@ def test_create_admin_refuses_bad_input_naming_the_field(
     assert output.err.startswith(f"Refused: {reason}")
     assert "seven77" not in output.out + output.err
     assert NEW_ADMIN_PASSWORD not in output.out + output.err
-    new_accounts = select(func.count()).where(Account.email == "new@masar.example")
+    new_accounts = select(func.count()).where(Account.email == "new@tadrij.example")
     assert db_session.scalar(new_accounts) == 0
 
 
-@pytest.mark.parametrize("argv", [["--name", "Sami"], ["--email", "sami@masar.example"]])
+@pytest.mark.parametrize("argv", [["--name", "Sami"], ["--email", "sami@tadrij.example"]])
 def test_create_admin_exits_1_when_an_argument_is_missing(
     capsys: pytest.CaptureFixture[str], argv: list[str]
 ) -> None:
@@ -315,7 +315,7 @@ def test_create_admin_exits_1_when_an_argument_is_missing(
 def test_create_admin_run_logs_the_grant_as_a_json_line(engine: Engine) -> None:
     """A real run (its own process, the slot's database) writes `auth.admin_granted` to
     stdout through the app's logging, with no email or password."""
-    email = "cli-admin@masar.example"
+    email = "cli-admin@tadrij.example"
     env = {
         "PATH": os.environ["PATH"],
         "APP_ENV": "test",

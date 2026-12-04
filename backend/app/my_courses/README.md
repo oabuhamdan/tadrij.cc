@@ -14,4 +14,4 @@ None of its own: reads `course_enrollments`, `lesson_completions`, `lessons`, `c
 - Percent is the floor of 100 * finished / lessons, 100 once completed. `next_lesson` is the first unfinished lesson (minutes rounded, at least 1).
 - In progress: latest of last finished lesson and `tracked_at`, newest first, then slug. Completed: `completed_at` newest first, then slug.
 - Three queries however many courses (counts, page, next lessons).
-- Seed (`seed.py`, not in production): `nour@masar.example` tracks git-and-github (3 finished), sql-for-data-analysis (2), and finished javascript-from-scratch.
+- Seed (`seed.py`, not in production): `nour@tadrij.example` tracks git-and-github (3 finished), sql-for-data-analysis (2), and finished javascript-from-scratch.

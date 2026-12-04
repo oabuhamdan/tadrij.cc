@@ -46,7 +46,7 @@ def _sign_in(app_factory: AppFactory, email: str) -> TestClient:
 
 @pytest.fixture
 def admin(app_factory: AppFactory) -> TestClient:
-    return _sign_in(app_factory, "muna@masar.example")
+    return _sign_in(app_factory, "muna@tadrij.example")
 
 
 def _hide(admin: TestClient, key: str) -> None:
@@ -113,7 +113,7 @@ def test_the_admin_list_shape_and_order(admin: TestClient) -> None:
 def test_a_change_saves_stamps_the_actor_and_logs_once(
     admin: TestClient, caplog: pytest.LogCaptureFixture
 ) -> None:
-    with caplog.at_level(logging.INFO, logger="masar.admin"):
+    with caplog.at_level(logging.INFO, logger="tadrij.admin"):
         response = admin.put(f"{ADMIN}/trainers", json={"visible": False})
         again = admin.put(f"{ADMIN}/trainers", json={"visible": False})
     assert response.status_code == again.status_code == 200
@@ -154,11 +154,11 @@ def test_admin_routes_refuse_visitors_and_other_roles_and_a_missing_token(
     visitor = with_csrf(client_for(app_factory()))
     for method, url, body in calls:
         assert visitor.request(method, url, json=body).status_code == 401
-    for email in ("nour@masar.example", "layla@masar.example"):
+    for email in ("nour@tadrij.example", "layla@tadrij.example"):
         person = _sign_in(app_factory, email)
         for method, url, body in calls:
             assert person.request(method, url, json=body).status_code == 403
-    admin = _sign_in(app_factory, "muna@masar.example")
+    admin = _sign_in(app_factory, "muna@tadrij.example")
     admin.headers.pop("X-CSRF-Token")
     for method, url, body in calls[1:]:
         response = admin.request(method, url, json=body)

@@ -77,7 +77,7 @@ def test_every_route_refuses_signed_out_students_other_owners_and_a_missing_csrf
     bare = client_for(app_factory())
     bare.post(
         "/api/auth/sign-in",
-        json={"email": "layla@masar.example", "password": get_settings().demo_account_password},
+        json={"email": "layla@tadrij.example", "password": get_settings().demo_account_password},
         headers={"X-CSRF-Token": bare.get("/api/csrf").json()["token"]},
     )
     assert bare.post(f"{QUEUE}/{item}/decision", json={"decision": "accept"}).status_code == 403
@@ -136,7 +136,7 @@ def test_a_decision_writes_the_state_the_date_the_reviewer_and_the_note(
     assert not SECRET_KEYS & body.keys()
     row = _row(db_session, item)
     layla_id = db_session.scalars(
-        select(Account.id).where(Account.email == "layla@masar.example")
+        select(Account.id).where(Account.email == "layla@tadrij.example")
     ).one()
     assert (row.status, row.reviewer_note, row.reviewed_by_account_id) == (status, note, layla_id)
     assert row.decided_at == clock.now() and row.snoozed_until is None

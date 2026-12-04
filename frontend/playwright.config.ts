@@ -1,6 +1,6 @@
 /**
  * E2E on the installed Chrome (`make e2e SLOT=<n>`): the API on API_PORT (test env, frozen
- * clock, database masar_e2e_<n>) and the production build through `vite preview` on WEB_PORT,
+ * clock, database tadrij_e2e_<n>) and the production build through `vite preview` on WEB_PORT,
  * so journeys run under the real CSP. The Makefile sets every variable; run it through make.
  */
 import { defineConfig } from "@playwright/test";
@@ -20,7 +20,7 @@ const webOrigin = `http://127.0.0.1:${webPort}`;
 function storedLanguage(lang: "ar" | "en") {
   return {
     cookies: [],
-    origins: [{ origin: webOrigin, localStorage: [{ name: "masar.lang", value: lang }] }],
+    origins: [{ origin: webOrigin, localStorage: [{ name: "tadrij.lang", value: lang }] }],
   };
 }
 

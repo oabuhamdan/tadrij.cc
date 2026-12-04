@@ -8,7 +8,7 @@
 set -eu
 
 fail() {
-  echo "masar-web: $*" >&2
+  echo "tadrij-web: $*" >&2
   exit 1
 }
 

@@ -5,7 +5,7 @@ import { expect, expectNoSeriousA11yViolations, inLanguage, test } from "./fixtu
 
 const COPY = {
   ar: {
-    title: "التدريب المباشر · مسار",
+    title: "التدريب المباشر · تدريج",
     heading: "تعلّم مع المدرّب، مباشرة",
     github: "أول مستودع لك على GitHub",
     spoken: "باقٍ ساعة و30 دقيقة",
@@ -26,7 +26,7 @@ const COPY = {
     showAll: "اعرض كل المسارات",
   },
   en: {
-    title: "Live Training · Masar",
+    title: "Live Training · Tadrij",
     heading: "Learn with the trainer, live",
     github: "Your first GitHub repository",
     spoken: "1 hour and 30 minutes left",
@@ -202,7 +202,7 @@ test("tabs use a roving tabindex and arrow keys that follow the reading directio
 
 const SESSION = {
   ar: {
-    title: "جلسة Intro to JavaScript Q&A · مسار",
+    title: "جلسة Intro to JavaScript Q&A · تدريج",
     chip: "قادمة · بعد يومين",
     before: "قبل الجلسة",
     linked: "تطوير الويب",
@@ -221,7 +221,7 @@ const SESSION = {
     trainer: "ليلى حدّاد",
   },
   en: {
-    title: "Intro to JavaScript Q&A · Masar",
+    title: "Intro to JavaScript Q&A · Tadrij",
     chip: "Upcoming · in 2 days",
     before: "Before the session",
     linked: "Web Development",
@@ -428,7 +428,7 @@ test("a recording that cannot be embedded opens as a link, and an ended session 
 
 const CALENDAR = {
   ar: {
-    title: "تقويمنا · مسار",
+    title: "تقويمنا · تدريج",
     month: "أكتوبر 2026",
     nextMonth: "نوفمبر 2026",
     next: "الشهر التالي",
@@ -449,7 +449,7 @@ const CALENDAR = {
     errorTitle: "انقطع الطريق للحظة",
   },
   en: {
-    title: "Our Calendar · Masar",
+    title: "Our Calendar · Tadrij",
     month: "October 2026",
     nextMonth: "November 2026",
     next: "Next month",

@@ -10,7 +10,7 @@ import {
 
 const COPY = {
   ar: {
-    pageTitle: "جلساتي المباشرة · مسار",
+    pageTitle: "جلساتي المباشرة · تدريج",
     heading: "جلساتي المباشرة",
     form: "جدولة جلسة جديدة",
     titleLabel: "العنوان",
@@ -45,7 +45,7 @@ const COPY = {
     back: "نظرة عامة",
   },
   en: {
-    pageTitle: "My live sessions · Masar",
+    pageTitle: "My live sessions · Tadrij",
     heading: "My live sessions",
     form: "Schedule a new session",
     titleLabel: "Title",
@@ -82,7 +82,7 @@ const COPY = {
 } as const;
 
 const DEMO_PASSWORD =
-  process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password";
+  process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password";
 const PATH = "web-development";
 const SESSIONS = `/api/owner/paths/${PATH}/live/sessions`;
 /** Far after every seeded session, so no other spec's upcoming list or "next session" changes. */
@@ -140,7 +140,7 @@ async function removeSessionsTagged(page: Page, tag: string): Promise<void> {
 
 for (const [who, email] of [
   ["a visitor", null],
-  ["a student", "nour@masar.example"],
+  ["a student", "nour@tadrij.example"],
 ] as const) {
   test(`${who} gets the panel guard on /owner/live and no request for sessions`, async ({
     page,
@@ -171,7 +171,7 @@ test.describe("as the seeded owner Layla", () => {
   let tag = "";
   test.beforeEach(async ({ page }) => {
     tag = randomUUID().slice(0, 8);
-    await signInAs(page, "layla@masar.example");
+    await signInAs(page, "layla@tadrij.example");
   });
   test.afterEach(async ({ page }) => {
     await removeSessionsTagged(page, tag);
@@ -442,7 +442,7 @@ const ENDED = "html-css-intro";
 test.describe("recording of an ended session, as the seeded owner Layla", () => {
   let original = "";
   test.beforeEach(async ({ page }) => {
-    await signInAs(page, "layla@masar.example");
+    await signInAs(page, "layla@tadrij.example");
     const list = await page.request.get(`${SESSIONS}?limit=50`);
     const body = (await list.json()) as {
       items: { slug: string; recording_url: string | null }[];

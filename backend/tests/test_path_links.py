@@ -34,7 +34,7 @@ def sign_in(app_factory: AppFactory) -> Callable[[str | None], TestClient]:
             response = client.post(
                 "/api/auth/sign-in",
                 json={
-                    "email": f"{who}@masar.example",
+                    "email": f"{who}@tadrij.example",
                     "password": get_settings().demo_account_password,
                 },
             )
@@ -123,7 +123,7 @@ def test_unsafe_urls_are_refused_naming_the_row(
         ("discord", "https://discord.gg/abc", "https://example.com/abc"),
         ("telegram", "https://t.me/abc", "https://example.com/abc"),
         ("whatsapp", "https://chat.whatsapp.com/abc", "https://example.com/abc"),
-        ("github", "https://github.com/masar/x", "https://gitlab.com/masar/x"),
+        ("github", "https://github.com/tadrij/x", "https://gitlab.com/tadrij/x"),
         ("youtube", "https://youtu.be/abc", "https://vimeo.com/abc"),
     ],
 )

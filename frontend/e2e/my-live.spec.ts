@@ -38,7 +38,7 @@ const COPY = {
 } as const;
 
 const DEMO_PASSWORD =
-  process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password";
+  process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password";
 
 async function signInAsDemo(page: Page): Promise<void> {
   const token = (
@@ -46,7 +46,7 @@ async function signInAsDemo(page: Page): Promise<void> {
   ).token;
   const response = await page.request.post("/api/auth/sign-in", {
     headers: { "X-CSRF-Token": token },
-    data: { email: "nour@masar.example", password: DEMO_PASSWORD },
+    data: { email: "nour@tadrij.example", password: DEMO_PASSWORD },
   });
   expect(response.status()).toBe(200);
 }

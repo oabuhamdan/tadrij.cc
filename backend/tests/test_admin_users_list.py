@@ -37,7 +37,7 @@ def _clean_buckets(engine: Engine) -> Iterator[None]:
 def _sign_in(client: TestClient, who: str) -> TestClient:
     response = client.post(
         "/api/auth/sign-in",
-        json={"email": f"{who}@masar.example", "password": get_settings().demo_account_password},
+        json={"email": f"{who}@tadrij.example", "password": get_settings().demo_account_password},
         headers={"X-CSRF-Token": client.get("/api/csrf").json()["token"]},
     )
     assert response.status_code == 200, response.text
@@ -105,7 +105,7 @@ def test_counts_do_not_depend_on_search_or_role(admin: TestClient) -> None:
 
 def test_search_is_case_insensitive_over_name_and_email(admin: TestClient) -> None:
     assert _names(admin, "?q=NOUR") == ["nour"]
-    assert _names(admin, "?q=nour@masar") == ["nour"]
+    assert _names(admin, "?q=nour@tadrij") == ["nour"]
     assert _names(admin, "?q=ليلى") == ["layla"]
 
 
@@ -190,7 +190,7 @@ def test_only_the_callers_own_row_is_self_even_with_a_namesake(
 ) -> None:
     muna_name = admin.get(URL).json()["items"][-1]["display_name"]
     db_session.execute(
-        update(Account).where(Account.email == "nour@masar.example").values(display_name=muna_name)
+        update(Account).where(Account.email == "nour@tadrij.example").values(display_name=muna_name)
     )
     db_session.flush()
     items = admin.get(URL).json()["items"]

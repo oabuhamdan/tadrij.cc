@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Restore a backup.sh dump.
-#   restore.sh <dump> [--into <dbname>]   into a new scratch database (default masar_restore_<ts>)
+#   restore.sh <dump> [--into <dbname>]   into a new scratch database (default tadrij_restore_<ts>)
 #   restore.sh <dump> --over-live --yes   over the live database: safety backup, stops `api`, restores, restarts it
 set -euo pipefail
 # shellcheck source=deploy/_db.sh
@@ -49,7 +49,7 @@ if [ "$over_live" -eq 1 ]; then
   restore_into "$db" --clean --if-exists --single-transaction
   echo "restored over live database $db; api restarts now"
 else
-  db="${into:-masar_restore_$(date -u +%Y%m%dT%H%M%SZ | tr 'A-Z' 'a-z')}"
+  db="${into:-tadrij_restore_$(date -u +%Y%m%dT%H%M%SZ | tr 'A-Z' 'a-z')}"
   require_plain_name "$db"
   sql "CREATE DATABASE \"$db\"" > /dev/null
   restore_into "$db" || { sql "DROP DATABASE IF EXISTS \"$db\" WITH (FORCE)" > /dev/null; exit 1; }

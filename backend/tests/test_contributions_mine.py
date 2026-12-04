@@ -39,7 +39,7 @@ def _clear(engine: Engine) -> None:
 def nour(app_factory: AppFactory, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     """A browser signed in as Nour (four sample contributions), send limit lifted."""
     monkeypatch.setattr(router, "ACCOUNT_SENDS_PER_MINUTE", 1000)
-    return _signed_in(app_factory, "nour@masar.example")
+    return _signed_in(app_factory, "nour@tadrij.example")
 
 
 def _changes_id(client: TestClient) -> int:
@@ -96,7 +96,7 @@ def test_hidden_rows_are_still_listed_to_their_author(
 def test_another_account_sees_none_of_nours_rows_and_signed_out_is_refused(
     app_factory: AppFactory, client: TestClient
 ) -> None:
-    muna = _signed_in(app_factory, "muna@masar.example")
+    muna = _signed_in(app_factory, "muna@tadrij.example")
     assert muna.get(MINE).json()["counts"]["all"] == 1
     assert all(i["title"] != CHANGES_TITLE for i in muna.get(MINE).json()["items"])
     response = client.get(MINE)
@@ -154,7 +154,7 @@ def test_a_resend_stores_edited_fields_under_the_submit_rules(
         select(Contribution.url)
         .join(Account, Account.id == Contribution.account_id)
         .where(
-            Account.email == "omar@masar.example", Contribution.status == "accepted"
+            Account.email == "omar@tadrij.example", Contribution.status == "accepted"
         )  # accepted, react level 1 like Nour's
     ).one()
     refused = _resend(nour, contribution_id, {"url": clash})
@@ -198,7 +198,7 @@ def test_resend_of_another_accounts_or_unknown_row_is_404(
     nour: TestClient, app_factory: AppFactory
 ) -> None:
     contribution_id = _changes_id(nour)
-    muna = _signed_in(app_factory, "muna@masar.example")
+    muna = _signed_in(app_factory, "muna@tadrij.example")
     for target in (contribution_id, 999999):
         response = _resend(muna, target)
         assert (response.status_code, response.json()["code"]) == (404, "contribution_not_found")
@@ -215,6 +215,6 @@ def test_resend_needs_a_session_and_csrf(client: TestClient, nour: TestClient) -
 
 
 def test_resend_shares_the_send_rate_limit(app_factory: AppFactory) -> None:
-    nour = _signed_in(app_factory, "nour@masar.example")
+    nour = _signed_in(app_factory, "nour@tadrij.example")
     codes = [_resend(nour, 999999).status_code for _ in range(6)]
     assert codes == [404] * 5 + [429]

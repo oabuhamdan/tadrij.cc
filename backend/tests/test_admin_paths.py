@@ -54,7 +54,7 @@ def _signed_in(app_factory: AppFactory, email: str) -> TestClient:
 
 @pytest.fixture
 def admin(app_factory: AppFactory) -> TestClient:
-    return _signed_in(app_factory, "muna@masar.example")
+    return _signed_in(app_factory, "muna@tadrij.example")
 
 
 def _row(client: TestClient, slug: str) -> dict[str, Any]:
@@ -260,7 +260,7 @@ def test_changing_the_owner_moves_owner_panel_access(
     app_factory: AppFactory, admin: TestClient, db_session: Session
 ) -> None:
     slug, email = _free_trainer(db_session)
-    layla = _signed_in(app_factory, "layla@masar.example")
+    layla = _signed_in(app_factory, "layla@tadrij.example")
     new_owner = _signed_in(app_factory, email)
     assert layla.get("/api/owner/paths").status_code == 200
     assert new_owner.get("/api/owner/paths").status_code == 403
@@ -372,13 +372,13 @@ def test_updates_stamp_the_path(admin: TestClient, db_session: Session) -> None:
 def test_writes_are_logged_with_ids_and_field_names_only(
     admin: TestClient, caplog: pytest.LogCaptureFixture
 ) -> None:
-    with caplog.at_level(logging.INFO, logger="masar.admin"):
+    with caplog.at_level(logging.INFO, logger="tadrij.admin"):
         admin.post(PATHS, json=NEW)
         admin.patch(f"{PATHS}/{WEB}", json={"owner": "reem-zoubi", "audience": "advanced"})
     text = caplog.text
     assert "admin.path_created" in text and "admin.path_updated" in text
     assert "fields=audience,owner" in text
-    for secret in ("Brand new", "reem-zoubi", WEB, "@masar.example"):
+    for secret in ("Brand new", "reem-zoubi", WEB, "@tadrij.example"):
         assert secret not in text
 
 
@@ -411,8 +411,8 @@ def test_list_query_counts_do_not_grow_with_rows(admin: TestClient, db_session: 
 
 def test_every_route_needs_an_admin(app_factory: AppFactory) -> None:
     visitor = with_csrf(client_for(app_factory()))
-    student = _signed_in(app_factory, "ahmad@masar.example")
-    owner = _signed_in(app_factory, "layla@masar.example")
+    student = _signed_in(app_factory, "ahmad@tadrij.example")
+    owner = _signed_in(app_factory, "layla@tadrij.example")
     routes: list[tuple[str, str, dict[str, Any] | None]] = [
         ("get", PATHS, None),
         ("get", f"{PATHS}/owner-options", None),

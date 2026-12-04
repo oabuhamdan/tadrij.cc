@@ -63,7 +63,7 @@ def sign_up(
     mailer: MailerDep,
     background: BackgroundTasks,
 ) -> ViewerOut:
-    """Create an account and sign the browser in (cookie `masar_session`); 409 if the email
+    """Create an account and sign the browser in (cookie `tadrij_session`); 409 if the email
     already has an account. A confirmation mail goes out after the response."""
 
     def mail_confirmation(account: Account) -> None:
@@ -86,7 +86,7 @@ def sign_in(
     session: SessionDep,
     settings: Annotated[Settings, Depends(_settings)],
 ) -> ViewerOut:
-    """Sign the browser in with email and password (new `masar_session` cookie); 401
+    """Sign the browser in with email and password (new `tadrij_session` cookie); 401
     `invalid_credentials` whichever was wrong, 429 when throttled by address or by email."""
     return ViewerOut(viewer=service.sign_in(session, form, request, response, settings))
 

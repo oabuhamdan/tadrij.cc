@@ -3,7 +3,7 @@ import { expect, expectNoSeriousA11yViolations, inLanguage, test } from "./fixtu
 
 const COPY = {
   ar: {
-    title: "المدرّبون · مسار",
+    title: "المدرّبون · تدريج",
     heading: "المدرّبون",
     filter: "المجال",
     data: "البيانات",
@@ -21,7 +21,7 @@ const COPY = {
     showAll: "اعرض الكل",
   },
   en: {
-    title: "Trainers · Masar",
+    title: "Trainers · Tadrij",
     heading: "Trainers",
     filter: "Field",
     data: "Data",
@@ -177,7 +177,7 @@ test.describe("failing API", () => {
 
 const PROFILE = {
   ar: {
-    title: "ليلى حدّاد — ملف المدرّب · مسار",
+    title: "ليلى حدّاد — ملف المدرّب · تدريج",
     badge: "مالك مسار · تطوير الويب",
     role: "مهندسة واجهات أمامية · 9 سنوات خبرة",
     about: "نبذة",
@@ -190,7 +190,7 @@ const PROFILE = {
     retry: "أعد المحاولة",
   },
   en: {
-    title: "Layla Haddad — Trainer profile · Masar",
+    title: "Layla Haddad — Trainer profile · Tadrij",
     badge: "Path owner · Web Development",
     role: "9 years of experience",
     about: "About",

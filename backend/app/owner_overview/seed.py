@@ -38,14 +38,14 @@ class Progress:
 
 PROGRESS = (
     Progress(
-        "ahmad@masar.example",
+        "ahmad@tadrij.example",
         2,
         (("html", 1), ("html", 2), ("javascript", 1), ("javascript", 2), ("git", 1)),
         14,
     ),
-    Progress("omar@masar.example", 1, (("html", 1), ("javascript", 1), ("git", 1)), 12),
-    Progress("khaled@masar.example", 3, (("html", 1), ("javascript", 1)), 10),
-    Progress("sara@masar.example", 2, (("html", 1), ("javascript", 1), ("git", 1)), 2),
+    Progress("omar@tadrij.example", 1, (("html", 1), ("javascript", 1), ("git", 1)), 12),
+    Progress("khaled@tadrij.example", 3, (("html", 1), ("javascript", 1)), 10),
+    Progress("sara@tadrij.example", 2, (("html", 1), ("javascript", 1), ("git", 1)), 2),
 )
 
 

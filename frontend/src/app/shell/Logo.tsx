@@ -1,4 +1,4 @@
-/** The brand logo link to Home: the Tadrij symbol (assets/brand) and the brand name. */
+/** The brand logo link to Home: the brand symbol (assets/brand) and the brand name. */
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import symbolUrl from "../../assets/brand/tadrij-symbol.svg";

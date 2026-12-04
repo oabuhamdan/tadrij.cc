@@ -11,7 +11,7 @@ import {
 
 const COPY = {
   ar: {
-    title: "تطوير الويب · مسار",
+    title: "تطوير الويب · تدريج",
     web: "تطوير الويب",
     back: "المسارات",
     open: "افتح الخريطة",
@@ -37,7 +37,7 @@ const COPY = {
     next: "ArrowLeft",
   },
   en: {
-    title: "Web Development · Masar",
+    title: "Web Development · Tadrij",
     web: "Web Development",
     back: "Roadmaps",
     open: "Open the map",

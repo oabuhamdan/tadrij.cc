@@ -94,7 +94,7 @@ def _owner(app_factory: AppFactory, who: str | None) -> TestClient:
         response = client.post(
             "/api/auth/sign-in",
             json={
-                "email": f"{who}@masar.example",
+                "email": f"{who}@tadrij.example",
                 "password": get_settings().demo_account_password,
             },
         )

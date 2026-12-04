@@ -30,7 +30,7 @@ def create_app(settings: Settings, extra_routers: Sequence[APIRouter] = ()) -> F
     configure_logging(settings)
     docs = not settings.is_production
     app = FastAPI(
-        title="Masar API",
+        title="Tadrij API",
         version="0.1.0",
         docs_url="/docs" if docs else None,
         redoc_url="/redoc" if docs else None,

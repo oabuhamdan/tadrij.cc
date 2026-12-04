@@ -15,7 +15,7 @@ import {
 
 const COPY = {
   ar: {
-    title: "المساهمات والبلاغات · مسار",
+    title: "المساهمات والبلاغات · تدريج",
     heading: "المساهمات والبلاغات",
     reports: "بلاغات عن مساهمات منشورة",
     open: (n: number) => `${n} مفتوحة`,
@@ -43,7 +43,7 @@ const COPY = {
     email: "البريد الإلكتروني",
   },
   en: {
-    title: "Contributions and reports · Masar",
+    title: "Contributions and reports · Tadrij",
     heading: "Contributions and reports",
     reports: "Reports on published contributions",
     open: (n: number) => `${n} open`,
@@ -77,7 +77,7 @@ const KEPT_TITLE = "شرح مبسّط لـ async/await بالعربية";
 const HIDDEN_TITLE = "بناء قائمة مهام بـ React في 20 دقيقة";
 const OWN_TITLE = "قائمة أوامر Git التي أستخدمها يومياً";
 const DEMO_PASSWORD =
-  process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password";
+  process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password";
 const REPORTS = "**/api/admin/reports*";
 const PUBLIC_LIST = "/api/paths/web-development/contributions?limit=50";
 
@@ -146,7 +146,7 @@ test("an admin hides a report, undoes it, keeps another and undoes that", async 
   lang: Language;
 }) => {
   const copy = COPY[lang];
-  await signInAs(page, "muna@masar.example");
+  await signInAs(page, "muna@tadrij.example");
   if (lang === "ar") await interceptReports(page);
   await page.goto("/admin/contributions");
   await expect(page).toHaveTitle(copy.title);
@@ -214,7 +214,7 @@ test.describe("failures", () => {
     lang: Language;
   }) => {
     const copy = COPY[lang];
-    await signInAs(page, "muna@masar.example");
+    await signInAs(page, "muna@tadrij.example");
     await page.route("**/api/admin/reports/*/keep", (route: Route) =>
       route.fulfill({
         status: 404,
@@ -241,7 +241,7 @@ test.describe("failures", () => {
     lang: Language;
   }) => {
     const copy = COPY[lang];
-    await signInAs(page, "muna@masar.example");
+    await signInAs(page, "muna@tadrij.example");
     let failing = true;
     await page.route(REPORTS, (route: Route) => {
       if (failing)
@@ -268,7 +268,7 @@ test.describe("failures", () => {
 
 for (const [who, email] of [
   ["a visitor", null],
-  ["a student", "nour@masar.example"],
+  ["a student", "nour@tadrij.example"],
 ] as const) {
   test(`${who} gets the panel guard and no request to the reports`, async ({
     page,
@@ -315,7 +315,7 @@ test.describe("report link failures", () => {
       page.getByRole("button", { name: copy.report(KEPT_TITLE) }),
     ).toHaveCount(0);
 
-    await signInAs(page, "nour@masar.example");
+    await signInAs(page, "nour@tadrij.example");
     let status = 201;
     const bodies: unknown[] = [];
     await page.route(
@@ -366,7 +366,7 @@ test.describe("report link failures", () => {
     lang: Language;
   }) => {
     const copy = COPY[lang];
-    await signInAs(page, "nour@masar.example");
+    await signInAs(page, "nour@tadrij.example");
     await page.route(
       "**/api/community/contributions/*/report",
       (route: Route) =>

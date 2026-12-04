@@ -11,7 +11,7 @@ import {
 
 const COPY = {
   ar: {
-    title: "تطوير الويب · مسار",
+    title: "تطوير الويب · تدريج",
     crumb: "مساري: تطوير الويب",
     back: "لوحتي",
     signInTitle: "سجّل الدخول لتفتح لوحتك",
@@ -46,7 +46,7 @@ const COPY = {
     frontend: /React/,
   },
   en: {
-    title: "Web Development · Masar",
+    title: "Web Development · Tadrij",
     crumb: "My roadmap: Web Development",
     back: "Dashboard",
     signInTitle: "Sign in to open your panel",
@@ -83,7 +83,7 @@ const COPY = {
 } as const;
 
 const DEMO_PASSWORD =
-  process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password";
+  process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password";
 const AMBER = "rgb(224, 138, 30)";
 
 async function csrf(page: Page): Promise<string> {
@@ -96,7 +96,7 @@ async function csrf(page: Page): Promise<string> {
 async function signInAsDemo(page: Page): Promise<void> {
   const response = await page.request.post("/api/auth/sign-in", {
     headers: { "X-CSRF-Token": await csrf(page) },
-    data: { email: "nour@masar.example", password: DEMO_PASSWORD },
+    data: { email: "nour@tadrij.example", password: DEMO_PASSWORD },
   });
   expect(response.status()).toBe(200);
 }

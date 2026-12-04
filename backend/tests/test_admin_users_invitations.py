@@ -29,7 +29,7 @@ INVITE = "/api/admin/trainer-invitations"
 PROFILES = "/api/admin/trainer-profiles"
 ACCEPT = "/api/trainer-invitations/accept"
 BUCKETS = ("sign-in", "sign-in-email", "sign-up", "admin-invite", "invite-accept")
-NEW_EMAIL = "new.person@masar.example"
+NEW_EMAIL = "new.person@tadrij.example"
 
 
 def _clear_buckets(engine: Engine) -> None:
@@ -48,7 +48,7 @@ def _clean_buckets(engine: Engine) -> Iterator[None]:
 def _sign_in(client: TestClient, who: str) -> TestClient:
     response = client.post(
         "/api/auth/sign-in",
-        json={"email": f"{who}@masar.example", "password": get_settings().demo_account_password},
+        json={"email": f"{who}@tadrij.example", "password": get_settings().demo_account_password},
         headers={"X-CSRF-Token": client.get("/api/csrf").json()["token"]},
     )
     assert response.status_code == 200, response.text
@@ -111,7 +111,7 @@ def test_inviting_mails_the_link_and_stores_only_the_hash(
 ) -> None:
     with caplog.at_level(logging.DEBUG):
         response = admin.post(
-            INVITE, json={"email": "New.Person@Masar.example", "trainer_slug": None}
+            INVITE, json={"email": "New.Person@Tadrij.example", "trainer_slug": None}
         )
     assert response.status_code == 201
     expires = clock.now() + timedelta(days=14)
@@ -148,7 +148,7 @@ def test_inviting_again_replaces_the_pending_invitation(
 
 
 def test_invitation_rules_name_their_error(admin: TestClient) -> None:
-    status, body = _invite(admin, "layla@masar.example")
+    status, body = _invite(admin, "layla@tadrij.example")
     assert (status, body["code"]) == (409, "already_trainer")
     status, body = _invite(admin, slug="nobody")
     assert (status, body["code"]) == (404, "trainer_not_found")
@@ -180,8 +180,8 @@ def test_a_mail_failure_stores_nothing(
         ({"email": ""}, "email", "too_short"),
         ({"email": "a" * 250 + "@b.co"}, "email", "too_long"),
         ({"email": "no-at-sign"}, "email", "invalid_format"),
-        ({"email": "a b@masar.example"}, "email", "invalid_format"),
-        ({"email": "a@masar.example\r\nBcc: x@y.zz"}, "email", "invalid_format"),
+        ({"email": "a b@tadrij.example"}, "email", "invalid_format"),
+        ({"email": "a@tadrij.example\r\nBcc: x@y.zz"}, "email", "invalid_format"),
         ({"email": NEW_EMAIL, "trainer_slug": "Bad Slug"}, "trainer_slug", "invalid_format"),
     ],
 )
@@ -252,7 +252,7 @@ def test_the_invitee_accepts_once_and_becomes_a_trainer(
     _invite(admin, slug="yousef-ali")
     token = _token_from_mail(app)
     invitee = _sign_up(app, NEW_EMAIL)
-    with caplog.at_level(logging.INFO, logger="masar.admin"):
+    with caplog.at_level(logging.INFO, logger="tadrij.admin"):
         response = invitee.post(ACCEPT, json={"token": token})
     assert (response.status_code, response.json()) == (
         200,
@@ -282,7 +282,9 @@ def test_a_profile_taken_meanwhile_is_not_linked(
 ) -> None:
     _invite(admin, slug="reem-zoubi")
     token = _token_from_mail(app)
-    muna = db_session.scalars(select(Account.id).where(Account.email == "muna@masar.example")).one()
+    muna = db_session.scalars(
+        select(Account.id).where(Account.email == "muna@tadrij.example")
+    ).one()
     db_session.execute(update(Trainer).where(Trainer.slug == "reem-zoubi").values(user_id=muna))
     invitee = _sign_up(app, NEW_EMAIL)
     response = invitee.post(ACCEPT, json={"token": token})
@@ -306,7 +308,7 @@ def test_another_account_cannot_accept_and_nothing_changes(
     assert "trainer" not in {
         row
         for row in db_session.scalars(
-            select(AccountRole.role).join(Account).where(Account.email == "nour@masar.example")
+            select(AccountRole.role).join(Account).where(Account.email == "nour@tadrij.example")
         )
     }
 
@@ -343,14 +345,14 @@ def test_the_seeded_demo_invitation_is_accepted_by_its_invitee(
 ) -> None:
     token = get_settings().demo_invitation_token
     stored = db_session.scalars(
-        select(TrainerInvitation).where(TrainerInvitation.email == "invitee@masar.example")
+        select(TrainerInvitation).where(TrainerInvitation.email == "invitee@tadrij.example")
     ).one()
     assert (
         stored.token_hash == hashlib.sha256(token.encode()).hexdigest()
         and token not in stored.token_hash
     )
     assert stored.expires_at == datetime.fromisoformat(FROZEN_NOW) + timedelta(days=14)
-    invitee = _sign_up(app, "invitee@masar.example")
+    invitee = _sign_up(app, "invitee@tadrij.example")
     assert invitee.post(ACCEPT, json={"token": token}).status_code == 200
 
 
@@ -382,7 +384,7 @@ def test_both_write_routes_are_rate_limited(app: FastAPI) -> None:
     codes = [limited.post(ACCEPT, json=accept).status_code for _ in range(11)]
     assert codes[:10] == [404] * 10 and codes[10] == 429
     codes = [
-        limited.post(INVITE, json={"email": "layla@masar.example"}).status_code for _ in range(11)
+        limited.post(INVITE, json={"email": "layla@tadrij.example"}).status_code for _ in range(11)
     ]
     assert codes[:10] == [409] * 10 and codes[10] == 429
 
@@ -393,14 +395,14 @@ def test_two_racing_accepts_leave_one(engine: Engine) -> None:
     now = clock.now()
     with Session(engine) as db, db.begin():
         account = Account(
-            email="racer@masar.example", display_name="Racer", password_hash="x", created_at=now
+            email="racer@tadrij.example", display_name="Racer", password_hash="x", created_at=now
         )
         db.add(account)
         db.flush()
         account_id = account.id
         db.add(
             TrainerInvitation(
-                email="racer@masar.example",
+                email="racer@tadrij.example",
                 token_hash=invitations_service.hash_token("r" * 43),
                 created_at=now,
                 expires_at=now + timedelta(days=14),
@@ -443,6 +445,6 @@ def test_two_racing_accepts_leave_one(engine: Engine) -> None:
         second.close()
         with Session(engine) as cleanup, cleanup.begin():
             cleanup.execute(
-                delete(TrainerInvitation).where(TrainerInvitation.email == "racer@masar.example")
+                delete(TrainerInvitation).where(TrainerInvitation.email == "racer@tadrij.example")
             )
             cleanup.execute(delete(Account).where(Account.id == account_id))

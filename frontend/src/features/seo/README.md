@@ -9,7 +9,7 @@ in step with it.
   `languageOfPath`, `basenameFor` (the router basename, `/en` or `/`), `twinPath` (the same page in
   the other language, search and hash kept). `/english` and `/enroll` are not prefixes.
 - `public/boot.js` reads the prefix, sets `<html lang dir>` and sends a visitor whose stored
-  language (`masar.lang`) is `en` and who opened an unprefixed address to its `/en` twin before the
+  language (`tadrij.lang`) is `en` and who opened an unprefixed address to its `/en` twin before the
   app starts. The URL wins afterwards; the stored value is only that default.
 - `i18n/language.ts` `initialLanguage()` is the prefix; `app/router.tsx` uses it as `basename`, so
   no link or navigation in any feature changed. `LanguageButton` stores the choice and loads the twin

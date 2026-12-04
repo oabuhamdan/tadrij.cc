@@ -186,7 +186,7 @@ def people(app: FastAPI) -> Iterator[dict[str, TestClient]]:
     ):
         client = with_csrf(client_for(app))
         response = client.post(
-            "/api/auth/sign-in", json={"email": f"{name}@masar.example", "password": password}
+            "/api/auth/sign-in", json={"email": f"{name}@tadrij.example", "password": password}
         )
         assert response.status_code == 200, response.text
         clients[who] = with_csrf(client)

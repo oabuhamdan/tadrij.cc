@@ -13,13 +13,13 @@ PY := $(CURDIR)/$(VENV)/bin
 # The design's sample instant (ADR 0004); check-backend and e2e freeze the app clock here.
 FROZEN_NOW := 2026-10-20T17:00:00+03:00
 FROZEN_TZ := Asia/Amman
-TEST_DB := masar_test_$(SLOT)
-TEST_DB_PREFIX := masar_test_
-E2E_DB_PREFIX := masar_e2e_
+TEST_DB := tadrij_test_$(SLOT)
+TEST_DB_PREFIX := tadrij_test_
+E2E_DB_PREFIX := tadrij_e2e_
 FE_BIN := $(CURDIR)/frontend/node_modules/.bin
 API_SCHEMA := src/api/schema.ts
 # e2e runs on slot-local ports and database, independent of `make dev`.
-E2E_DB := masar_e2e_$(SLOT)
+E2E_DB := tadrij_e2e_$(SLOT)
 E2E_API_PORT := 820$(SLOT)
 E2E_WEB_PORT := 530$(SLOT)
 # Extra Playwright arguments, e.g. `make e2e SLOT=1 E2E_ARGS="e2e/home.spec.ts"`.
@@ -73,7 +73,7 @@ db-reset: env db-up
 	  --refuse-prefix $(TEST_DB_PREFIX) --refuse-prefix $(E2E_DB_PREFIX)
 	@$(MAKE) --no-print-directory migrate seed
 
-# Lint, format check, strict types, tests on the throw-away database masar_test_$(SLOT).
+# Lint, format check, strict types, tests on the throw-away database tadrij_test_$(SLOT).
 check-backend: env db-up
 	@$(load_env) export APP_ENV=test APP_NOW=$(FROZEN_NOW) APP_TZ=$(FROZEN_TZ) MAIL_BACKEND=memory \
 	  WEB_SHELL_URL=http://127.0.0.1:9/index.html \
@@ -105,7 +105,7 @@ check-frontend: env
 	cmp -s "$$tmp/schema.ts" $(API_SCHEMA) \
 	  || { echo "frontend/$(API_SCHEMA) is out of date with the backend API: run make gen-api"; exit 1; }
 
-# Playwright on the installed Chrome against a fresh masar_e2e_$(SLOT), a frozen clock, the API on
+# Playwright on the installed Chrome against a fresh tadrij_e2e_$(SLOT), a frozen clock, the API on
 # $(E2E_API_PORT) and the production build (vite preview, real CSP) on $(E2E_WEB_PORT), built with
 # the design preview (/design-system) on so journeys can drive the shared components.
 # Auth and write throttling are lifted: the frozen clock keeps every request in one minute, so
@@ -159,7 +159,7 @@ load-check: env db-up
 	  for _ in $$(seq 60); do curl -fs http://127.0.0.1:$(E2E_API_PORT)/api/health >/dev/null && break; sleep 0.5; done; \
 	  $(PY)/python -m tools.load_check http://127.0.0.1:$(E2E_API_PORT); }
 
-# Round trip on the dev Postgres container using databases masar_test_$(SLOT) and its _restore
+# Round trip on the dev Postgres container using databases tadrij_test_$(SLOT) and its _restore
 # scratch twin only: seed, dump, restore, compare row counts and the alembic head, clean up.
 backup-check: env db-up
 	@$(load_env) export DATABASE_URL="$${DATABASE_URL%/*}/$(TEST_DB)" APP_ENV=test MAIL_BACKEND=memory \

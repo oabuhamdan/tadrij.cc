@@ -56,7 +56,7 @@ async function signIn(
   await page.getByLabel(copy.email).fill(email);
   await page
     .getByLabel(copy.password)
-    .fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password");
+    .fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password");
   await page
     .getByRole("main")
     .getByRole("button", { name: copy.signIn, exact: true })
@@ -108,7 +108,7 @@ test("the owner adds, fixes, reorders and removes links, and a visitor sees them
 }) => {
   test.skip(lang !== "en", "one run writes; Arabic is covered read-only");
   const copy = COPY[lang];
-  await signIn(page, lang, "sara@masar.example");
+  await signIn(page, lang, "sara@tadrij.example");
   {
     const original = await savedLinks(page);
     originalLinks = original;
@@ -138,7 +138,7 @@ test("the owner adds, fixes, reorders and removes links, and a visitor sees them
       // A host of another kind is refused on the client and nothing is sent.
       await row
         .getByRole("textbox", { name: copy.url, exact: true })
-        .fill("https://t.me/masar");
+        .fill("https://t.me/tadrij");
       await expect(
         row.getByRole("textbox", { name: copy.url, exact: true }),
       ).toHaveAttribute("aria-invalid", "true");
@@ -195,7 +195,7 @@ test("the owner reads the links tab in Arabic, right to left", async ({
   lang,
 }) => {
   test.skip(lang !== "ar", "the English run writes and reads in English");
-  await signIn(page, lang, "sara@masar.example");
+  await signIn(page, lang, "sara@tadrij.example");
   await page.goto("/owner/editor?tab=links");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(
@@ -211,7 +211,7 @@ test("the links tab fits a phone without sideways page scroll", async ({
   page,
   lang,
 }) => {
-  await signIn(page, lang, "layla@masar.example");
+  await signIn(page, lang, "layla@tadrij.example");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/owner/editor?tab=links");
   await expect(

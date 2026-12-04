@@ -45,7 +45,7 @@ def _signed_in(app_factory: AppFactory, email: str) -> TestClient:
 
 @pytest.fixture
 def admin(app_factory: AppFactory) -> TestClient:
-    return _signed_in(app_factory, "muna@masar.example")
+    return _signed_in(app_factory, "muna@tadrij.example")
 
 
 def _slugs(client: TestClient, url: str = FIELDS) -> list[str]:
@@ -289,8 +289,8 @@ def test_a_field_used_only_by_a_draft_path_is_still_in_use(
 
 def test_the_admin_routes_need_an_admin(app_factory: AppFactory) -> None:
     visitor = with_csrf(client_for(app_factory()))
-    student = _signed_in(app_factory, "ahmad@masar.example")
-    owner = _signed_in(app_factory, "layla@masar.example")
+    student = _signed_in(app_factory, "ahmad@tadrij.example")
+    owner = _signed_in(app_factory, "layla@tadrij.example")
     routes: list[tuple[str, str, dict[str, Any] | None]] = [
         ("get", ADMIN_FIELDS, None),
         ("post", ADMIN_FIELDS, NEW),

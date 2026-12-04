@@ -1,11 +1,10 @@
 # Tadrij (تدريج)
 
+[العربية](README.ar.md) | English
+
 Live at https://tadrij.cc. A learning platform built around illustrated roadmaps, in Arabic and English with full right-to-left layout. Visitors browse paths, courses, live trainings and trainers; learners follow a path at a chosen depth and track progress; trainers curate the paths they own and review contributions; platform staff oversee everything.
 
 Stack: FastAPI, SQLAlchemy and Alembic on Postgres 16; React, Vite and TypeScript; Playwright and pytest for tests.
-
-## Design
-The designs are not in this repo. They are read from the published canvas: https://claude.ai/artifact/1AT7WjaeHpCpwztak2bgfY (open it, use the pages menu, press Play to click through). The domain glossary is `CONTEXT.md`.
 
 ## Prerequisites
 Docker (runs Postgres), Python 3.12 or newer, Node.js with npm, Google Chrome (end-to-end tests drive the installed Chrome).
@@ -48,7 +47,7 @@ Frontend rules: time only through `useNow`/`useToday`-style hooks in `src/clock/
 No image, video, font file or other binary is stored in this repo or in the database, and there is no upload pipeline. Media is referenced by URL and served by a third party (an S3 bucket behind a CDN, YouTube or Vimeo for video, or any CDN).
 - One setting, `MEDIA_BASE_URL` (and `MEDIA_ALLOWED_HOSTS`, a comma list for embeds such as `www.youtube-nocookie.com`). The database stores a media key or an absolute `https` URL; a single backend helper turns a key into a full URL; the frontend only receives full URLs.
 - URLs that users or owners type (resource links, community links, course covers) pass the same https and allowlist check as other user URLs; embeds use the provider's privacy-friendly domain, `loading="lazy"`, and a sandboxed iframe.
-- The CSP and the e2e "no foreign hosts" check are configured from those settings. The design's `Avatar` and `Thumb` illustrations stay generated markup (SVG in code), which is not media. The exceptions are app fonts (self-hosted woff2 files in the frontend bundle) and the brand assets: the logo and favicons in `frontend/public/` and `frontend/src/assets/brand/`.
+- The CSP and the e2e "no foreign hosts" check are configured from those settings. The `Avatar` and `Thumb` illustrations are generated markup (SVG in code), which is not media. The exceptions are app fonts (self-hosted woff2 files in the frontend bundle) and the brand assets: the logo and favicons in `frontend/public/` and `frontend/src/assets/brand/`.
 
 ### Readable code
 - Small modules with one job, named for the glossary term in `CONTEXT.md` (`level`, `target_depth`, `contribution`), not for the mechanism. Layers stay visible: router (HTTP only), service (rules), data access; page component, feature component, hook, API call.

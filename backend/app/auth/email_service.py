@@ -22,7 +22,7 @@ from app.core.errors import ApiError
 from app.core.rate_limit import enforce_limit
 from app.core.settings import Settings
 
-logger = logging.getLogger("masar.auth")
+logger = logging.getLogger("tadrij.auth")
 
 RESEND_PER_MINUTE = 1  # per account
 FORGOT_PER_EMAIL_PER_MINUTE = 3

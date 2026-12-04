@@ -16,7 +16,7 @@ from sqlalchemy.exc import DBAPIError, OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-logger = logging.getLogger("masar.errors")
+logger = logging.getLogger("tadrij.errors")
 
 INTERNAL_ERROR_MESSAGE = "Something went wrong."
 

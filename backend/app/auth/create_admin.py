@@ -28,7 +28,7 @@ from app.core.discovery import discover_models
 from app.core.logs import configure_logging
 from app.core.settings import get_settings
 
-logger = logging.getLogger("masar.auth")
+logger = logging.getLogger("tadrij.auth")
 
 USAGE_ERROR_STATUS = 1
 

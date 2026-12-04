@@ -22,7 +22,7 @@ from app.roadmap_map.models import PathProfile
 from app.roadmaps.models import Path
 from app.trainers.models import SLUG_PATTERN, Trainer
 
-logger = logging.getLogger("masar.admin")
+logger = logging.getLogger("tadrij.admin")
 
 MAX_SLUG_LENGTH = 64
 MAX_HOURS = 2000

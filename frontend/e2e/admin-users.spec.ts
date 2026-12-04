@@ -10,7 +10,7 @@ import {
 
 const COPY = {
   ar: {
-    title: "المستخدمون والأدوار · مسار",
+    title: "المستخدمون والأدوار · تدريج",
     heading: "المستخدمون والأدوار",
     subtitle:
       "الدور يحدّد اللوحات التي يراها الشخص. يمكن للشخص أن يحمل أكثر من دور.",
@@ -42,7 +42,7 @@ const COPY = {
     noAccessTitle: "ليست لديك هذه اللوحة",
   },
   en: {
-    title: "Users and roles · Masar",
+    title: "Users and roles · Tadrij",
     heading: "Users and roles",
     subtitle:
       "The role decides which panels a person sees. A person can hold more than one role.",
@@ -104,7 +104,7 @@ const ROLES = {
 
 const PHONE = { width: 390, height: 844 };
 const DEMO_PASSWORD =
-  process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password";
+  process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password";
 const API = "**/api/admin/users*";
 
 /** Signs in as a seeded demo account through the API (cookies land in the page's context). */
@@ -154,7 +154,7 @@ function pillLabel(
 /** The seven seeded accounts only: other specs sign people up in the same database. */
 function seededRowsOf(page: Page) {
   return rowsOf(page).filter({
-    hasText: /(ahmad|khaled|layla|muna|nour|omar|sara)@masar\.example/,
+    hasText: /(ahmad|khaled|layla|muna|nour|omar|sara)@tadrij\.example/,
   });
 }
 
@@ -190,7 +190,7 @@ function fakePage(url: URL, total: number) {
     (_, index) => ({
       id: offset + index + 1,
       display_name: `Person ${offset + index + 1}`,
-      email: `person${offset + index + 1}@masar.example`,
+      email: `person${offset + index + 1}@tadrij.example`,
       roles: ["student"],
       paths: [],
       created_at: "2026-10-01T07:00:00Z",
@@ -210,7 +210,7 @@ test.describe("as the seeded admin", () => {
   test.use({ expectedConsoleErrors: [/status of 500/] });
 
   test.beforeEach(async ({ page }) => {
-    await signInAs(page, "muna@masar.example");
+    await signInAs(page, "muna@tadrij.example");
   });
 
   test("the directory shows the seven accounts in the admin panel with counts, roles, paths and join month", async ({
@@ -247,7 +247,7 @@ test.describe("as the seeded admin", () => {
     await expect(layla).toContainText(copy.webPath);
     await expect(layla).toContainText(copy.joinedLayla);
     await expect(layla.locator("[dir='ltr']")).toHaveText(
-      "layla@masar.example",
+      "layla@tadrij.example",
     );
     await expect(
       seededRowsOf(page).filter({ hasText: copy.nour }),
@@ -370,7 +370,7 @@ test.describe("as the seeded admin", () => {
     await expect(
       dialog.getByRole("group", { name: copy.legend }),
     ).toBeVisible();
-    await expect(dialog).toContainText("nour@masar.example");
+    await expect(dialog).toContainText("nour@tadrij.example");
     await expect(dialog).toContainText(copy.noOwner);
     const save = dialog.getByRole("button", { name: copy.save, exact: true });
     await expect(save).toBeDisabled();
@@ -480,7 +480,7 @@ test.describe("as the seeded admin", () => {
 
 for (const [who, email] of [
   ["a visitor", null],
-  ["a student", "nour@masar.example"],
+  ["a student", "nour@tadrij.example"],
 ] as const) {
   test(`${who} gets the panel guard and no request to the directory`, async ({
     page,

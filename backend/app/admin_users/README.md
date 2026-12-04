@@ -64,4 +64,4 @@ statistics (A01) are in `overview_service.py`.
   so racing accepts leave one; inviting takes an advisory lock per email, so one pending row
   stays. The mail is sent before the commit: a delivery failure rolls the row back. Settings:
   `PUBLIC_BASE_URL` (production: https, not localhost or `.example`) and `DEMO_INVITATION_TOKEN`
-  (seeds the pending invitation for `invitee@masar.example`; production refuses any value).
+  (seeds the pending invitation for `invitee@tadrij.example`; production refuses any value).

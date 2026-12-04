@@ -16,4 +16,4 @@ None of its own: reads `live_registrations`, `live_sessions`, `trainers`, `paths
 - "Missed" means registered, ended, recording available (no attendance is recorded).
 - `next_registered_session(session, account_id)` gives the dashboard the soonest not-ended session.
 - Two statements per list however many sessions (count, page).
-- Seed (`seed.py`, not in production): `nour@masar.example` is registered for first-github-repo, js-qa and excel-pivot-tables.
+- Seed (`seed.py`, not in production): `nour@tadrij.example` is registered for first-github-repo, js-qa and excel-pivot-tables.

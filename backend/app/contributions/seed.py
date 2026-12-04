@@ -20,7 +20,7 @@ from app.roadmaps.models import Path, Topic
 
 DEPENDS_ON = ("auth", "roadmaps", "roadmap_map", "trainers", "admin_users")
 PATH_SLUG = "web-development"
-SAMPLE_URL = "https://example.org/masar/community/{key}"
+SAMPLE_URL = "https://example.org/tadrij/community/{key}"
 
 
 @dataclass(frozen=True)
@@ -51,7 +51,7 @@ def _days(count: int) -> timedelta:
 SAMPLES = (
     Sample(
         "async-await",
-        "ahmad@masar.example",
+        "ahmad@tadrij.example",
         "javascript",
         2,
         "article",
@@ -64,7 +64,7 @@ SAMPLES = (
     ),
     Sample(
         "merge-conflicts",
-        "sara@masar.example",
+        "sara@tadrij.example",
         "git",
         1,
         "exercise",
@@ -77,7 +77,7 @@ SAMPLES = (
     ),
     Sample(
         "react-todo",
-        "omar@masar.example",
+        "omar@tadrij.example",
         "react",
         1,
         "video",
@@ -90,7 +90,7 @@ SAMPLES = (
     ),
     Sample(
         "flexbox-guide",
-        "khaled@masar.example",
+        "khaled@tadrij.example",
         "html",
         1,
         "article",
@@ -103,7 +103,7 @@ SAMPLES = (
     ),
     Sample(
         "array-exercises",
-        "muna@masar.example",
+        "muna@tadrij.example",
         "javascript",
         2,
         "exercise",
@@ -116,7 +116,7 @@ SAMPLES = (
     ),
     Sample(
         "js-cheatsheet",
-        "khaled@masar.example",
+        "khaled@tadrij.example",
         "javascript",
         1,
         "cheatsheet",
@@ -129,7 +129,7 @@ SAMPLES = (
     ),
     Sample(
         "closures",
-        "nour@masar.example",
+        "nour@tadrij.example",
         "javascript",
         3,
         "article",
@@ -140,7 +140,7 @@ SAMPLES = (
     ),
     Sample(
         "git-cheatsheet",
-        "nour@masar.example",
+        "nour@tadrij.example",
         "git",
         1,
         "cheatsheet",
@@ -153,7 +153,7 @@ SAMPLES = (
     ),
     Sample(
         "react-hooks",
-        "nour@masar.example",
+        "nour@tadrij.example",
         "react",
         1,
         "video",
@@ -165,7 +165,7 @@ SAMPLES = (
     ),
     Sample(
         "paid-css",
-        "nour@masar.example",
+        "nour@tadrij.example",
         "html",
         2,
         "video",
@@ -178,7 +178,7 @@ SAMPLES = (
     # a second student with one open request, so the resend journey runs against the real API
     Sample(
         "git-branching",
-        "ahmad@masar.example",
+        "ahmad@tadrij.example",
         "git",
         1,
         "article",

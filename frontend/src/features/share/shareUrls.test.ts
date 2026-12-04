@@ -1,19 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { canonicalShareAddress, shareLink, taggedAddress } from "./shareUrls";
 
-const BASE = "https://masar.example";
+const BASE = "https://tadrij.example";
 
 describe("canonicalShareAddress", () => {
   it("uses the public origin and the language's address", () => {
-    expect(canonicalShareAddress(BASE, "/roadmaps/web", "ar")).toBe("https://masar.example/roadmaps/web");
-    expect(canonicalShareAddress(`${BASE}/`, "/roadmaps/web", "en")).toBe("https://masar.example/en/roadmaps/web");
+    expect(canonicalShareAddress(BASE, "/roadmaps/web", "ar")).toBe("https://tadrij.example/roadmaps/web");
+    expect(canonicalShareAddress(`${BASE}/`, "/roadmaps/web", "en")).toBe("https://tadrij.example/en/roadmaps/web");
   });
 });
 
 describe("taggedAddress", () => {
   it("adds the channel and medium", () => {
     expect(taggedAddress(`${BASE}/en/trainers/layla`, "copy")).toBe(
-      "https://masar.example/en/trainers/layla?utm_source=copy&utm_medium=share",
+      "https://tadrij.example/en/trainers/layla?utm_source=copy&utm_medium=share",
     );
   });
 });

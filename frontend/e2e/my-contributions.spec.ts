@@ -61,11 +61,11 @@ const COPY = {
   },
 } as const;
 
-async function signInAsNour(page: Page, lang: Language, email = "nour@masar.example"): Promise<void> {
+async function signInAsNour(page: Page, lang: Language, email = "nour@tadrij.example"): Promise<void> {
   const copy = COPY[lang];
   await page.goto("/sign-in");
   await page.getByLabel(copy.email).fill(email);
-  await page.getByLabel(copy.password).fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password");
+  await page.getByLabel(copy.password).fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password");
   await page.getByRole("main").getByRole("button", { name: copy.signIn, exact: true }).click();
   await expect(page).toHaveURL(inLanguage("/dashboard"));
 }
@@ -166,7 +166,7 @@ test("a student edits and resends a suggestion that needed changes", async ({ pa
 test("a student resends an edited suggestion for real and sees it in review", async ({ page, lang }) => {
   test.skip(lang !== "en", "one real resend per run: the seeded row for this account moves to review for good");
   const copy = COPY[lang];
-  await signInAsNour(page, lang, "ahmad@masar.example");
+  await signInAsNour(page, lang, "ahmad@tadrij.example");
   await page.goto("/my/contributions");
   const changes = page.getByRole("button", { name: new RegExp(copy.tabs.changes) });
   await expect(changes.locator("strong")).toHaveText("1");

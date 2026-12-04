@@ -24,9 +24,9 @@ from app.auth.schemas import DISPLAY_NAME_MAX, Email
 from app.core import clock
 from app.core.settings import Settings
 
-logger = logging.getLogger("masar.auth")
+logger = logging.getLogger("tadrij.auth")
 
-STATE_COOKIE = "masar_google_state"
+STATE_COOKIE = "tadrij_google_state"
 STATE_COOKIE_PATH = "/api/auth/google"
 PROVIDER = "google"
 NEXT_MAX_LENGTH = 512

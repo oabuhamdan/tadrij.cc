@@ -4,14 +4,14 @@ import { expect, expectNoSeriousA11yViolations, inLanguage, test, type Language 
 
 const COPY = {
   ar: {
-    title: "لوحة التحكّم · مسار",
+    title: "لوحة التحكّم · تدريج",
     greeting: "مساء الخير يا منى",
     period: "الفترة",
     periods: ["7 أيام", "30 يوماً", "90 يوماً"],
     kpiList: "الأرقام الرئيسية",
     chartTitle: "النشاط اليومي",
     chartLabel: /آخر 30 يوماً/,
-    people: "من على مسار",
+    people: "من على تدريج",
     paths: "صحّة المسارات",
     webPath: "تطوير الويب",
     noOwner: "بلا مالك بعد",
@@ -27,14 +27,14 @@ const COPY = {
     content: "الدورات والجلسات",
   },
   en: {
-    title: "Control panel · Masar",
+    title: "Control panel · Tadrij",
     greeting: "Good evening, منى",
     period: "Period",
     periods: ["7 days", "30 days", "90 days"],
     kpiList: "Key numbers",
     chartTitle: "Daily activity",
     chartLabel: /last 30 days/,
-    people: "Who is on Masar",
+    people: "Who is on Tadrij",
     paths: "Path health",
     webPath: "Web Development",
     noOwner: "No owner yet",
@@ -52,7 +52,7 @@ const COPY = {
 } as const;
 
 const PHONE = { width: 390, height: 844 };
-const DEMO_PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password";
+const DEMO_PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password";
 const API = "**/api/admin/overview*";
 
 /** Signs in as a seeded demo account through the API (cookies land in the page's context). */
@@ -95,7 +95,7 @@ async function serveEdited(page: Page, change: (body: OverviewBody) => void): Pr
 
 test.describe("as the seeded admin", () => {
   test.beforeEach(async ({ page }) => {
-    await signInAs(page, "muna@masar.example");
+    await signInAs(page, "muna@tadrij.example");
   });
 
   test("the overview greets the admin and shows the numbers, chart, people, paths and an empty decision card", async ({
@@ -216,7 +216,7 @@ test.describe("as the seeded admin", () => {
 
 for (const [who, email] of [
   ["a visitor", null],
-  ["a student", "nour@masar.example"],
+  ["a student", "nour@tadrij.example"],
 ] as const) {
   test(`${who} gets the panel guard and no request to the overview`, async ({
     page,

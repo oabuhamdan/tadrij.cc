@@ -5,7 +5,7 @@ import { expect, expectNoSeriousA11yViolations, inLanguage, test } from "./fixtu
 
 const COPY = {
   ar: {
-    title: "خرائط تعلّم بالعربية · مسار",
+    title: "خرائط تعلّم بالعربية · تدريج",
     start: "ابدأ مسارك مجاناً",
     panel: "افتح لوحتي",
     map: "شاهد خريطة تطوير الويب",
@@ -23,12 +23,12 @@ const COPY = {
     faq: "هل أحتاج حساباً لأتعلّم؟",
     faqAnswer: "لا. كل المسارات والدورات والتسجيلات مفتوحة.",
     contact: "تواصل معنا",
-    closing: "خطوتك الأولى مع مسار أقرب مما تظن",
+    closing: "خطوتك الأولى مع تدريج أقرب مما تظن",
     trainer: "كن مدرّباً",
     retry: "أعد المحاولة",
   },
   en: {
-    title: "Learning maps in Arabic · Masar",
+    title: "Learning maps in Arabic · Tadrij",
     start: "Start your path for free",
     panel: "Open my panel",
     map: "See the Web Development map",
@@ -42,7 +42,7 @@ const COPY = {
     faq: "Do I need an account to learn?",
     faqAnswer: "No. Every path, course and recording is open.",
     contact: "Contact us",
-    closing: "Your first step with Masar is closer than you think",
+    closing: "Your first step with Tadrij is closer than you think",
     trainer: "Become a trainer",
     retry: "Try again",
   },
@@ -110,7 +110,7 @@ test("a visitor sees the headline, actions, real numbers and open paths", async 
   await expect(hero).toContainText(copy.who);
 
   const strip = page.getByRole("region", {
-    name: lang === "ar" ? "مسار بالأرقام" : "Masar in numbers",
+    name: lang === "ar" ? "مسار بالأرقام" : "Tadrij in numbers",
   });
   for (const [index, label] of copy.stripLabels.entries()) {
     await expect(strip.getByRole("listitem").nth(index)).toContainText(label);

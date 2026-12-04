@@ -21,8 +21,8 @@ from app.seo.cache import TtlCache
 
 logger = logging.getLogger(__name__)
 
-HEAD_MARKER = "<!--masar:head-->"
-BODY_MARKER = "<!--masar:body-->"
+HEAD_MARKER = "<!--tadrij:head-->"
+BODY_MARKER = "<!--tadrij:body-->"
 FETCH_TIMEOUT_SECONDS = 3
 MAX_SHELL_BYTES = 2_000_000
 SHELL_TTL = timedelta(seconds=30)

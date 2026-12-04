@@ -71,7 +71,7 @@ async function signIn(page: Page, lang: Language, email: string): Promise<void> 
   await page.getByLabel(copy.email).fill(email);
   await page
     .getByLabel(copy.password)
-    .fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password");
+    .fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password");
   await page.getByRole("main").getByRole("button", { name: copy.signIn, exact: true }).click();
   await expect(page).not.toHaveURL(/sign-in/);
 }
@@ -136,7 +136,7 @@ async function resourcesOf(page: Page, topic: string) {
 
 test("the owner adds, saves, edits and deletes a resource and sees what a student sees", async ({ page, lang }) => {
   const copy = COPY[lang];
-  await signIn(page, lang, "sara@masar.example");
+  await signIn(page, lang, "sara@tadrij.example");
   const topic = await makeTopic(page, lang);
   await page.goto(`/owner/editor?topic=${topic}`);
 
@@ -205,7 +205,7 @@ test("the owner adds, saves, edits and deletes a resource and sees what a studen
 
 test("the owner reads the resource cards of a seeded level on a phone", async ({ page, lang }) => {
   const copy = COPY[lang];
-  await signIn(page, lang, "layla@masar.example");
+  await signIn(page, lang, "layla@tadrij.example");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/owner/editor");
   const cards = page.locator("ul[aria-label] > li").filter({ has: page.getByRole("img") });

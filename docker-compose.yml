@@ -4,7 +4,7 @@
 #   development: make db-up            (starts only `db-dev`, Postgres on 127.0.0.1:5434)
 #   production:  docker compose up -d --build --wait
 # In production only `web` publishes a port; TLS is terminated by the operator's proxy in front.
-name: masar
+name: tadrij
 
 # Containers run as their image's non-root user, without extra privileges, on a read-only
 # file system with a private /tmp.
@@ -45,7 +45,7 @@ services:
 
   migrate:
     <<: *hardened
-    image: ${API_IMAGE:-masar-api:latest}
+    image: ${API_IMAGE:-tadrij-api:latest}
     build: ./backend
     command: ["alembic", "upgrade", "head"]
     env_file: .env
@@ -58,7 +58,7 @@ services:
 
   api:
     <<: *hardened
-    image: ${API_IMAGE:-masar-api:latest}
+    image: ${API_IMAGE:-tadrij-api:latest}
     build: ./backend
     restart: unless-stopped
     env_file: .env
@@ -73,7 +73,7 @@ services:
 
   web:
     <<: *hardened
-    image: ${WEB_IMAGE:-masar-web:latest}
+    image: ${WEB_IMAGE:-tadrij-web:latest}
     build: ./frontend
     restart: unless-stopped
     env_file: .env

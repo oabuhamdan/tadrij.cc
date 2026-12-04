@@ -21,7 +21,7 @@ from tests.test_trainers import _new_trainer
 
 pytest_plugins = ["tests.seo_fixtures"]  # fixtures: seo_client, shell_file
 
-BASE = "https://masar.test"
+BASE = "https://tadrij.test"
 NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9", "x": "http://www.w3.org/1999/xhtml"}
 
 
@@ -131,9 +131,9 @@ def test_the_sitemap_is_valid_xml_even_with_a_hostile_origin(
     app_factory: AppFactory, shell_file: FilePath
 ) -> None:
     client = client_for(
-        app_factory(web_shell_url=str(shell_file), public_base_url="https://masar.test:8443")
+        app_factory(web_shell_url=str(shell_file), public_base_url="https://tadrij.test:8443")
     )
-    assert all(loc.startswith("https://masar.test:8443") for loc in _locs(client))
+    assert all(loc.startswith("https://tadrij.test:8443") for loc in _locs(client))
 
 
 def test_robots_txt_disallows_private_areas_and_names_the_sitemap(
@@ -179,7 +179,7 @@ def test_the_manifest_names_the_brand_and_lists_the_icons(seo_client: TestClient
     response = seo_client.get("/api/seo/manifest.webmanifest")
     assert response.headers["cache-control"] == "public, max-age=86400"
     manifest = json.loads(response.text)
-    assert manifest["name"] == manifest["short_name"] == "مسار"
+    assert manifest["name"] == manifest["short_name"] == "تدريج"
     assert (manifest["lang"], manifest["dir"]) == ("ar", "rtl")
     assert (manifest["start_url"], manifest["display"]) == ("/", "standalone")
     assert manifest["theme_color"] == "#0E6B6B"

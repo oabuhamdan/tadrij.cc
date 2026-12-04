@@ -49,7 +49,7 @@ def sign_in(app_factory: AppFactory) -> Callable[[str | None], TestClient]:
             response = client.post(
                 "/api/auth/sign-in",
                 json={
-                    "email": f"{who}@masar.example",
+                    "email": f"{who}@tadrij.example",
                     "password": get_settings().demo_account_password,
                 },
             )
@@ -83,20 +83,20 @@ class Person:
 
 
 SCENARIO = (
-    Person("hiba@masar.example", "هبة", "2026-08-01", 2,
+    Person("hiba@tadrij.example", "هبة", "2026-08-01", 2,
            (("html", 1), ("html", 2), ("javascript", 1)), 19),
-    Person("ahmad@masar.example", "أحمد", None, 2,
+    Person("ahmad@tadrij.example", "أحمد", None, 2,
            (("html", 1), ("html", 2), ("javascript", 1), ("javascript", 2), ("git", 1)), 14),
-    Person("sameer@masar.example", "سامر", "2026-07-01", 1,
+    Person("sameer@tadrij.example", "سامر", "2026-07-01", 1,
            (("html", 1), ("javascript", 1), ("git", 1)), 12),
-    Person("rana@masar.example", "رنا", "2026-09-01", 3, (("html", 1), ("javascript", 1)), 10),
-    Person("nour@masar.example", "نور", None, 2,
+    Person("rana@tadrij.example", "رنا", "2026-09-01", 3, (("html", 1), ("javascript", 1)), 10),
+    Person("nour@tadrij.example", "نور", None, 2,
            (("html", 1), ("html", 2), ("javascript", 1)), 2),
-    Person("yousef@masar.example", "يوسف", "2026-04-01", 1,
+    Person("yousef@tadrij.example", "يوسف", "2026-04-01", 1,
            (("html", 1), ("javascript", 1), ("git", 1), ("react", 1), ("projects", 1),
             ("deployment", 1)), 1),
-    Person("khalid@masar.example", "خالد", "2026-10-17", 1, (("html", 1),), 3),
-    Person("reem@masar.example", "ريم", "2026-08-01", 2,
+    Person("khalid@tadrij.example", "خالد", "2026-10-17", 1, (("html", 1),), 3),
+    Person("reem@tadrij.example", "ريم", "2026-08-01", 2,
            (("html", 1), ("javascript", 1), ("git", 1)), 2),
 )  # fmt: skip
 
@@ -297,7 +297,7 @@ def _bulk_students(db: Session, count: int, tag: str) -> list[int]:
         insert(Account),
         [
             {
-                "email": f"{tag}{i}@masar.example",
+                "email": f"{tag}{i}@tadrij.example",
                 "display_name": f"{tag} {i}",
                 "password_hash": "x",
                 "created_at": _at("2026-09-01"),
@@ -305,7 +305,7 @@ def _bulk_students(db: Session, count: int, tag: str) -> list[int]:
             for i in range(count)
         ],
     )
-    return list(db.scalars(select(Account.id).where(Account.email.like(f"{tag}%@masar.example"))))
+    return list(db.scalars(select(Account.id).where(Account.email.like(f"{tag}%@tadrij.example"))))
 
 
 def _excel(db: Session, started: int, practitioner: int) -> None:
@@ -629,7 +629,7 @@ def test_the_percent_equals_what_the_student_sees(
 def test_a_student_without_a_completion_sorts_last_and_has_no_last_finished(
     sign_in: Callable[[str | None], TestClient], db_session: Session
 ) -> None:
-    account = _account(db_session, "idle@masar.example", "كسول")
+    account = _account(db_session, "idle@tadrij.example", "كسول")
     db_session.execute(
         insert(PathTarget).values(
             account_id=account, path_id=_path_id(db_session, WEB), depth=2, updated_at=NOW
@@ -662,7 +662,7 @@ def test_search_is_a_literal_case_insensitive_substring_of_the_name(
     sign_in: Callable[[str | None], TestClient], db_session: Session
 ) -> None:
     layla = sign_in("layla")
-    account = _account(db_session, "mixed@masar.example", "Hiba Q")
+    account = _account(db_session, "mixed@tadrij.example", "Hiba Q")
     db_session.execute(
         insert(PathTarget).values(
             account_id=account, path_id=_path_id(db_session, WEB), depth=1, updated_at=NOW
@@ -731,9 +731,9 @@ def test_quiet_and_finished_hints(
     sign_in: Callable[[str | None], TestClient], db_session: Session
 ) -> None:
     _clear_students(db_session, WEB)
-    quiet = _add_person(db_session, Person("q@masar.example", "هادئ", None, 1, (("html", 1),), 8))
+    quiet = _add_person(db_session, Person("q@tadrij.example", "هادئ", None, 1, (("html", 1),), 8))
     topics = [(s, 1) for s in _topic_ids(db_session, WEB)]  # every level 1 of every slug
-    done = _account(db_session, "done@masar.example", "منجز")
+    done = _account(db_session, "done@tadrij.example", "منجز")
     _complete(db_session, done, WEB, [(s, d, _idle(1)) for s, d in topics])
     db_session.execute(
         insert(PathTarget).values(
@@ -752,8 +752,10 @@ def test_a_foreign_or_unknown_student_is_one_404_and_ids_are_bounded(
     sign_in: Callable[[str | None], TestClient], db_session: Session
 ) -> None:
     layla = sign_in("layla")
-    muna = db_session.scalars(select(Account.id).where(Account.email == "muna@masar.example")).one()
-    other = _account(db_session, "elsewhere@masar.example", "غريب")
+    muna = db_session.scalars(
+        select(Account.id).where(Account.email == "muna@tadrij.example")
+    ).one()
+    other = _account(db_session, "elsewhere@tadrij.example", "غريب")
     _excel(db_session, 3, 1)
     answers = {
         layla.get(f"/api/owner/paths/{WEB}/students/{i}").text for i in (muna, other, 999999999)

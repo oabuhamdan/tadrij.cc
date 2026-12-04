@@ -1,4 +1,4 @@
-"""Demo registrations for dev and test databases (not production): `nour@masar.example` is
+"""Demo registrations for dev and test databases (not production): `nour@tadrij.example` is
 registered for the 20 Oct 18:30 GitHub session, the 22 Oct JS Q&A and the ended 18 Oct
 pivot-tables session (spec Decisions, design S05)."""
 
@@ -14,7 +14,7 @@ from app.live.models import LiveRegistration, LiveSession
 
 DEPENDS_ON = ("auth", "live")
 
-EMAIL = "nour@masar.example"
+EMAIL = "nour@tadrij.example"
 # (session slug, registered at)
 REGISTERED = (
     ("first-github-repo", datetime.fromisoformat("2026-10-17T10:00:00+03:00")),

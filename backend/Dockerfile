@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# The Masar API image (spec feature 4 "API image"): runtime dependencies only, non-root,
+# The Tadrij API image (spec feature 4 "API image"): runtime dependencies only, non-root,
 # no secret baked in (every setting comes from the environment at start).
 
 FROM python:3.12-slim AS build
@@ -21,8 +21,8 @@ ENV PATH=/opt/venv/bin:$PATH \
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libfribidi0 fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
-RUN groupadd --system --gid 10001 masar \
-    && useradd --system --uid 10001 --gid masar --no-create-home --shell /usr/sbin/nologin masar
+RUN groupadd --system --gid 10001 tadrij \
+    && useradd --system --uid 10001 --gid tadrij --no-create-home --shell /usr/sbin/nologin tadrij
 WORKDIR /srv
 COPY --from=build /opt/venv /opt/venv
 # Migrations run from here (`alembic upgrade head`, the compose `migrate` service).

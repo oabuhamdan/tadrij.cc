@@ -1,4 +1,4 @@
-"""Demo courses for dev and test databases (not production): `nour@masar.example` tracks
+"""Demo courses for dev and test databases (not production): `nour@tadrij.example` tracks
 git-and-github (3 lessons finished), sql-for-data-analysis (2) and has finished
 javascript-from-scratch (spec Decisions, design S04)."""
 
@@ -14,7 +14,7 @@ from app.courses.models import Course, CourseEnrollment, Lesson, LessonCompletio
 
 DEPENDS_ON = ("auth", "courses")
 
-EMAIL = "nour@masar.example"
+EMAIL = "nour@tadrij.example"
 JAVASCRIPT_COMPLETED_AT = datetime.fromisoformat("2026-10-16T12:00:00+03:00")
 # (course slug, lessons finished, tracked at, completed at); finished lessons fall on 18-19 Oct.
 TRACKED = (

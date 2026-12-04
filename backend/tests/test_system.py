@@ -18,8 +18,8 @@ def test_health_is_ok_when_the_database_answers(client: TestClient) -> None:
 @pytest.mark.parametrize(
     "unreachable",
     [
-        "postgresql+psycopg://masar:x@127.0.0.1:1/masar_test_down",  # refused at once
-        "postgresql+psycopg://masar:x@10.255.255.1:5432/masar_test_down",  # never answers
+        "postgresql+psycopg://tadrij:x@127.0.0.1:1/tadrij_test_down",  # refused at once
+        "postgresql+psycopg://tadrij:x@10.255.255.1:5432/tadrij_test_down",  # never answers
     ],
 )
 def test_health_is_503_within_the_probe_timeout_when_the_database_is_down(

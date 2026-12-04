@@ -16,7 +16,7 @@ from app.site_sections.keys import DEFAULT_POSITIONS, LOCKED, MENU_KEYS, REQUIRE
 from app.site_sections.models import SiteSection
 from app.site_sections.schemas import AdminSection, PublicSection, PublicSections
 
-logger = logging.getLogger("masar.admin")
+logger = logging.getLogger("tadrij.admin")
 
 
 def _rows(session: Session) -> dict[SectionKey, SiteSection]:

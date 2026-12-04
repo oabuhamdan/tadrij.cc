@@ -47,12 +47,12 @@ def nour(app_factory: AppFactory, monkeypatch: pytest.MonkeyPatch) -> TestClient
     their own browser with `_strict_nour`.
     """
     monkeypatch.setattr(router, "ACCOUNT_SENDS_PER_MINUTE", 1000)
-    return _signed_in(app_factory, "nour@masar.example")
+    return _signed_in(app_factory, "nour@tadrij.example")
 
 
 def _strict_nour(app_factory: AppFactory) -> TestClient:
     """Nour with the real per-account limit (5 a minute)."""
-    return _signed_in(app_factory, "nour@masar.example")
+    return _signed_in(app_factory, "nour@tadrij.example")
 
 
 def _form(**overrides: Any) -> dict[str, Any]:
@@ -199,7 +199,7 @@ def test_the_same_open_link_is_a_duplicate_even_for_another_account(
     assert _send(nour).status_code == 201
     again = _send(nour, url="https://example.org/guide#other-fragment-is-another-link")
     assert again.status_code == 201
-    muna = _signed_in(app_factory, "muna@masar.example")
+    muna = _signed_in(app_factory, "muna@tadrij.example")
     clash = _send(muna, url="https://example.org/guide")
     assert (clash.status_code, clash.json()["code"]) == (409, "duplicate_contribution")
     assert clash.json()["fields"] == {"url": "duplicate"}
@@ -227,7 +227,7 @@ def test_the_twenty_first_open_contribution_is_refused(
         .select_from(Contribution)
         .join(Account, Account.id == Contribution.account_id)
         .where(
-            Account.email == "nour@masar.example",
+            Account.email == "nour@tadrij.example",
             Contribution.status.in_(("in_review", "changes_requested", "snoozed")),
         )
     )
@@ -246,7 +246,7 @@ def test_the_sixth_send_in_a_minute_is_rate_limited_until_the_next_minute(
     assert refused.json()["code"] == "rate_limited"
     assert 1 <= int(refused.headers["retry-after"]) <= 60
     later = with_csrf(client_for(app_factory(app_now="2026-10-20T17:05:00+03:00")))
-    sign_in = {"email": "nour@masar.example", "password": get_settings().demo_account_password}
+    sign_in = {"email": "nour@tadrij.example", "password": get_settings().demo_account_password}
     assert later.post("/api/auth/sign-in", json=sign_in).status_code == 200
     assert _send(later, url="https://example.org/rate-later").status_code == 201
 
@@ -277,7 +277,7 @@ def test_targets_list_live_paths_and_topics_with_levels(
 def test_two_parallel_sends_cannot_pass_the_open_cap_together(engine: Engine) -> None:
     with Session(engine) as setup:
         account = Account(
-            email="cap-race@masar.example",
+            email="cap-race@tadrij.example",
             display_name="Cap Race",
             password_hash="x",
             created_at=clock.now(),

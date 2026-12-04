@@ -13,11 +13,11 @@ const SRC = join(import.meta.dirname, "..", "..");
 /** Files that may spell the brand: the generated API types (a docstring quotes a default). */
 const ALLOWED = new Set(["api/schema.ts"]);
 
-const ENGLISH_BRAND = /Masar/;
+const ENGLISH_BRAND = /Tadrij/;
 /** Arabic phrases in which "مسار" is the brand, not the word "path". */
 const ARABIC_BRAND_PHRASES = [
   /"مسار"/, // a value that is the name alone
-  /[·:] مسار"/, // "<title> · مسار"
+  /[·:] مسار"/, // "<title> · تدريج"
   /© \{\{year\}\} مسار/,
   /"مسار[،:]/, // "مسار، الصفحة الرئيسية", "مسار: تعلّم ..."
   /"مسار بالأرقام"/,

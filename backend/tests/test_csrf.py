@@ -26,7 +26,7 @@ def test_the_token_endpoint_sets_a_readable_lax_cookie(probe: TestClient) -> Non
     response = probe.get("/api/csrf")
     token = response.json()["token"]
     cookie = response.headers["set-cookie"]
-    assert cookie.startswith(f"masar_csrf={token};")
+    assert cookie.startswith(f"tadrij_csrf={token};")
     assert "Path=/" in cookie
     assert "SameSite=lax" in cookie
     assert "Secure" in cookie
@@ -44,7 +44,7 @@ def test_a_valid_token_is_kept_and_a_garbled_one_replaced(probe: TestClient) -> 
     first = probe.get("/api/csrf").json()["token"]
     assert probe.get("/api/csrf").json()["token"] == first
     probe.cookies.clear()
-    probe.cookies.set("masar_csrf", "x" * 500)
+    probe.cookies.set("tadrij_csrf", "x" * 500)
     assert probe.get("/api/csrf").json()["token"] != first
 
 
@@ -80,7 +80,7 @@ def test_a_badly_signed_token_is_refused_even_when_cookie_and_header_match(
     probe: TestClient, method: str
 ) -> None:
     forged = "nonce-chosen-by-the-attacker." + "0" * 64
-    probe.cookies.set("masar_csrf", forged)
+    probe.cookies.set("tadrij_csrf", forged)
     response = probe.request(method, "/api/probe/write", headers={"X-CSRF-Token": forged})
     assert response.status_code == 403
     assert response.json()["code"] == "csrf_failed"
@@ -90,7 +90,7 @@ def test_a_token_signed_with_another_secret_is_refused(app_factory: AppFactory) 
     other_app = app_factory(secret_key="another-secret-key-that-is-long-enough-987654")
     foreign = client_for(other_app).get("/api/csrf").json()["token"]
     probe = client_for(app_factory(extra_routers=[probe_router]))
-    probe.cookies.set("masar_csrf", foreign)
+    probe.cookies.set("tadrij_csrf", foreign)
     response = probe.post("/api/probe/write", headers={"X-CSRF-Token": foreign})
     assert response.status_code == 403
 
@@ -119,7 +119,7 @@ def test_safe_methods_are_never_checked(probe: TestClient, method: str) -> None:
 def test_a_non_ascii_token_is_refused_not_an_error(probe: TestClient) -> None:
     token = ("nonce." + "\u00e9" * 32).encode("latin-1")  # the test client re-encodes as UTF-8
     response = probe.post(
-        "/api/probe/write", headers={b"X-CSRF-Token": token, b"Cookie": b"masar_csrf=" + token}
+        "/api/probe/write", headers={b"X-CSRF-Token": token, b"Cookie": b"tadrij_csrf=" + token}
     )
     assert response.status_code == 403
     assert response.json()["code"] == "csrf_failed"
@@ -129,7 +129,7 @@ def _with_session(probe: TestClient, session_cookie: str | None) -> TestClient:
     """`probe` holding `session_cookie` as its session, then a CSRF token fetched for it."""
     probe.cookies.clear()
     if session_cookie:
-        probe.cookies.set("masar_session", session_cookie)
+        probe.cookies.set("tadrij_session", session_cookie)
     return with_csrf(probe)
 
 
@@ -139,13 +139,13 @@ def test_a_token_is_bound_to_the_session_it_was_issued_for(probe: TestClient) ->
     first = _with_session(probe, "session-a-token").headers["X-CSRF-Token"]
     assert probe.post("/api/probe/write").status_code == 200
 
-    probe.cookies.set("masar_session", "session-b-token")
+    probe.cookies.set("tadrij_session", "session-b-token")
     refused = probe.post("/api/probe/write", headers={"X-CSRF-Token": first})
     assert (refused.status_code, refused.json()["code"]) == (403, "csrf_failed")
 
     probe.cookies.clear()
-    probe.cookies.set("masar_session", "session-b-token")
-    probe.cookies.set("masar_csrf", signed_out_token)
+    probe.cookies.set("tadrij_session", "session-b-token")
+    probe.cookies.set("tadrij_csrf", signed_out_token)
     refused = probe.post("/api/probe/write", headers={"X-CSRF-Token": signed_out_token})
     assert (refused.status_code, refused.json()["code"]) == (403, "csrf_failed")
 
@@ -155,13 +155,13 @@ def test_a_token_is_bound_to_the_session_it_was_issued_for(probe: TestClient) ->
 
 
 def test_signing_in_and_out_issue_a_token_for_the_new_state(app_factory: AppFactory) -> None:
-    """SEC-02: the sign-in and sign-out responses carry the new `masar_csrf` cookie."""
+    """SEC-02: the sign-in and sign-out responses carry the new `tadrij_csrf` cookie."""
     browser = with_csrf(client_for(app_factory()))
-    before = browser.cookies.get("masar_csrf")
-    body = {"email": "nour@masar.example", "password": get_settings().demo_account_password}
+    before = browser.cookies.get("tadrij_csrf")
+    body = {"email": "nour@tadrij.example", "password": get_settings().demo_account_password}
     assert browser.post("/api/auth/sign-in", json=body).status_code == 200
-    signed_in = browser.cookies.get("masar_csrf")
+    signed_in = browser.cookies.get("tadrij_csrf")
     assert signed_in != before
     assert browser.get("/api/csrf").json()["token"] == signed_in
     assert browser.post("/api/auth/sign-out").status_code == 204
-    assert browser.cookies.get("masar_csrf") not in (before, signed_in)
+    assert browser.cookies.get("tadrij_csrf") not in (before, signed_in)

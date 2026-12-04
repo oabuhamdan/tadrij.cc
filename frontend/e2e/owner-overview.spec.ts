@@ -4,7 +4,7 @@ import { expect, expectNoSeriousA11yViolations, addressPrefix, inLanguage, test,
 
 const COPY = {
   ar: {
-    title: "لوحة مالك المسار · مسار",
+    title: "لوحة مالك المسار · تدريج",
     greeting: "أهلاً ليلى",
     signInTitle: "سجّل الدخول لتفتح لوحتك",
     noAccessTitle: "ليست لديك هذه اللوحة",
@@ -27,7 +27,7 @@ const COPY = {
     retry: "أعد المحاولة",
   },
   en: {
-    title: "Path owner overview · Masar",
+    title: "Path owner overview · Tadrij",
     greeting: "Welcome ليلى",
     signInTitle: "Sign in to open your panel",
     noAccessTitle: "You do not have this panel",
@@ -52,7 +52,7 @@ const COPY = {
 } as const;
 
 const PHONE = { width: 390, height: 844 };
-const DEMO_PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password";
+const DEMO_PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password";
 const API = "**/api/owner/paths/*/overview*";
 const PATH = "web-development";
 
@@ -105,7 +105,7 @@ async function serveEdited(page: Page, change: (body: OverviewBody) => void): Pr
 
 for (const [who, email] of [
   ["a visitor", null],
-  ["a student", "nour@masar.example"],
+  ["a student", "nour@tadrij.example"],
 ] as const) {
   test(`${who} gets the panel guard on /owner and no request to the overview`, async ({ page, lang }: { page: Page; lang: Language }) => {
     const copy = COPY[lang];
@@ -124,7 +124,7 @@ for (const [who, email] of [
 
 test.describe("as the seeded owner Layla", () => {
   test.beforeEach(async ({ page }) => {
-    await signInAs(page, "layla@masar.example");
+    await signInAs(page, "layla@tadrij.example");
   });
 
   test("the overview shows the real numbers, the attention tiles, the health trail, the stalled students and the next session", async ({ page, lang }) => {

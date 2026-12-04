@@ -37,13 +37,13 @@ class SamplePerson:
 
 
 SAMPLE_PEOPLE = (
-    SamplePerson("muna@masar.example", "منى العمري", 2),
-    SamplePerson("layla@masar.example", "ليلى حدّاد", 3, (Role.trainer,), "layla-haddad"),
-    SamplePerson("sara@masar.example", "سارة منصور", 3, (Role.trainer,), "sara-mansour"),
-    SamplePerson("omar@masar.example", "عمر الخطيب", 4, (Role.trainer,), "omar-khatib"),
-    SamplePerson("nour@masar.example", "نور سليمان", 9),
-    SamplePerson("ahmad@masar.example", "أحمد يوسف", 10),
-    SamplePerson("khaled@masar.example", "خالد ناصر", 10, (Role.trainer,), "khaled-nasser"),
+    SamplePerson("muna@tadrij.example", "منى العمري", 2),
+    SamplePerson("layla@tadrij.example", "ليلى حدّاد", 3, (Role.trainer,), "layla-haddad"),
+    SamplePerson("sara@tadrij.example", "سارة منصور", 3, (Role.trainer,), "sara-mansour"),
+    SamplePerson("omar@tadrij.example", "عمر الخطيب", 4, (Role.trainer,), "omar-khatib"),
+    SamplePerson("nour@tadrij.example", "نور سليمان", 9),
+    SamplePerson("ahmad@tadrij.example", "أحمد يوسف", 10),
+    SamplePerson("khaled@tadrij.example", "خالد ناصر", 10, (Role.trainer,), "khaled-nasser"),
 )
 
 
@@ -85,7 +85,7 @@ def _link_profile(session: Session, slug: str, account_id: int) -> None:
     session.execute(update(Trainer).where(Trainer.slug == slug).values(user_id=account_id))
 
 
-DEMO_INVITEE_EMAIL = "invitee@masar.example"
+DEMO_INVITEE_EMAIL = "invitee@tadrij.example"
 
 
 def _seed_demo_invitation(session: Session, token: str) -> None:

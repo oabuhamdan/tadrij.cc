@@ -21,7 +21,7 @@ VERSIONS = BACKEND_DIR / "migrations" / "versions"
 
 @pytest.fixture
 def scratch_engine() -> Iterator[tuple[str, Engine]]:
-    """An empty `masar_test_<n>_migrations` database for the round trip."""
+    """An empty `tadrij_test_<n>_migrations` database for the round trip."""
     url = make_url(throwaway_database_url())
     scratch = url.set(database=f"{url.database}_migrations").render_as_string(hide_password=False)
     recreate_database(scratch, require_prefix=TEST_DB_PREFIX)

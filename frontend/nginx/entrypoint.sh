@@ -4,11 +4,11 @@
 set -eu
 
 fail() {
-  echo "masar-web: $*" >&2
+  echo "tadrij-web: $*" >&2
   exit 1
 }
 
-conf_dir=/etc/masar
+conf_dir=/etc/tadrij
 out=/tmp/nginx
 mkdir -p "$out"
 

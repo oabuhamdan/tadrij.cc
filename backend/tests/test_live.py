@@ -202,7 +202,7 @@ def test_the_calendar_file_headers_and_body(client: TestClient) -> None:
     assert body.endswith("END:VCALENDAR\r\n")
     assert body.count("BEGIN:VEVENT") == 1
     for line in (
-        "UID:first-github-repo@masar",
+        "UID:first-github-repo@tadrij",
         "DTSTAMP:20261020T140000Z",
         "DTSTART:20261020T153000Z",
         "DTEND:20261020T161500Z",

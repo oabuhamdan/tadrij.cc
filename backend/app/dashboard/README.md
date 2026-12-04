@@ -21,4 +21,4 @@ The student's home (roadmap item 12, feature `dashboard`, design S02). Also hold
 - `stops.py`: route = nodes of the chosen branch in route order (unchosen branches left out). The current node (the `next` node) sits at index 2 when possible, clamped at both ends; before it `done` (the strip is positional: raising the target can make an earlier stop `current` again), directly after `next`, the rest `later`. With nothing left to do the last five are all `done` and none is `current`.
 - `deeper.py`: topics tried from the most recently completed; the first whose level after its deepest completed one is written and deeper than the effective target is suggested.
 - A fixed number of statements (about 15) whatever the path, topic and completion counts.
-- Seed (`seed.py`, not in production): `nour@masar.example` also targets Essentials on `data-analysis`, saved before the web-development target so web stays "Continue".
+- Seed (`seed.py`, not in production): `nour@tadrij.example` also targets Essentials on `data-analysis`, saved before the web-development target so web stays "Continue".

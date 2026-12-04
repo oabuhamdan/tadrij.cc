@@ -7,7 +7,7 @@ type Call = unknown[];
 
 function installWindow() {
   const layer: unknown[] = [];
-  vi.stubGlobal("window", { dataLayer: layer, location: { origin: "https://masar.example" } });
+  vi.stubGlobal("window", { dataLayer: layer, location: { origin: "https://tadrij.example" } });
   return layer;
 }
 
@@ -53,7 +53,7 @@ describe("the tag", () => {
     sendPageView("/en/roadmaps");
     expect(commands(layer).slice(3)).toEqual([
       ["event", "share", { channel: "whatsapp" }],
-      ["event", "page_view", { page_path: "/en/roadmaps", page_location: "https://masar.example/en/roadmaps" }],
+      ["event", "page_view", { page_path: "/en/roadmaps", page_location: "https://tadrij.example/en/roadmaps" }],
     ]);
   });
 

@@ -14,8 +14,8 @@ SHELL = (
     '<link rel="icon" href="/favicon-16x16.png" sizes="16x16" type="image/png">'
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png">'
     '<link rel="manifest" href="/manifest.webmanifest">'
-    "<!--masar:head--></head>"
-    '<body><div id="root"><!--masar:body--></div><script src="/boot.js"></script></body></html>'
+    "<!--tadrij:head--></head>"
+    '<body><div id="root"><!--tadrij:body--></div><script src="/boot.js"></script></body></html>'
 )
 
 

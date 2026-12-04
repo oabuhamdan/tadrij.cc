@@ -1,13 +1,13 @@
 /**
  * The visitor's analytics choice (ADR 0013): `granted`, `denied` or none yet. It is a first-party
- * preference kept in `localStorage` under `masar.analytics-consent` (not an identifier); when
+ * preference kept in `localStorage` under `tadrij.analytics-consent` (not an identifier); when
  * storage is blocked the choice lives for the page's lifetime only. The banner shows while there
  * is no choice, or while the footer's "Cookie settings" has reopened it.
  */
 
 export type Consent = "granted" | "denied";
 
-export const CONSENT_KEY = "masar.analytics-consent";
+export const CONSENT_KEY = "tadrij.analytics-consent";
 
 export interface ConsentState {
   /** The stored choice, or null when the visitor has not chosen. */

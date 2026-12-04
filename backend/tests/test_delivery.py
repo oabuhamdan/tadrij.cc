@@ -33,7 +33,7 @@ def migrate_with(**overrides: str) -> subprocess.CompletedProcess[str]:
     url = make_url(throwaway_database_url()).set(
         username=values["POSTGRES_USER"],
         password=values["POSTGRES_PASSWORD"],
-        database="masar_test_9_never_created",
+        database="tadrij_test_9_never_created",
     )
     env = {
         "PATH": os.environ["PATH"],

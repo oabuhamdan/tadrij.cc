@@ -6,7 +6,7 @@
 import type { APIRequestContext, Page } from "@playwright/test";
 import { expect, expectNoSeriousA11yViolations, inLanguage, test, type Language } from "./fixtures";
 
-const DEMO_PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password";
+const DEMO_PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password";
 
 const COPY = {
   en: {
@@ -44,7 +44,7 @@ async function signInAdmin(request: APIRequestContext): Promise<void> {
   const csrf = (await (await request.get("/api/csrf")).json()) as { token: string };
   const response = await request.post("/api/auth/sign-in", {
     headers: { "X-CSRF-Token": csrf.token },
-    data: { email: "muna@masar.example", password: DEMO_PASSWORD },
+    data: { email: "muna@tadrij.example", password: DEMO_PASSWORD },
   });
   expect(response.status()).toBe(200);
 }
@@ -87,7 +87,7 @@ test("admin hides Courses and Live; visitors lose their links and pages", async 
   }
   await expect(page.getByText(copy.needsLive)).toBeVisible();
 
-  const visitor = await browser.newContext({ baseURL, locale: lang, storageState: { cookies: [], origins: [{ origin: baseURL ?? "", localStorage: [{ name: "masar.lang", value: lang }] }] } });
+  const visitor = await browser.newContext({ baseURL, locale: lang, storageState: { cookies: [], origins: [{ origin: baseURL ?? "", localStorage: [{ name: "tadrij.lang", value: lang }] }] } });
   const guest = await visitor.newPage();
   await guest.goto(inLanguage("/"));
   const nav = guest.getByRole("navigation", { name: /^(Main navigation|التنقّل الرئيسي)$/ });

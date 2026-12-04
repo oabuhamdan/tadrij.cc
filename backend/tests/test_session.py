@@ -60,7 +60,7 @@ def test_a_failing_request_rolls_its_writes_back(real: TestClient, engine: Engin
 def test_a_slow_statement_stops_at_the_timeout_and_logs_no_bound_value(
     real: TestClient, caplog: pytest.LogCaptureFixture
 ) -> None:
-    caplog.set_level(logging.ERROR, logger="masar.errors")
+    caplog.set_level(logging.ERROR, logger="tadrij.errors")
     started = time.monotonic()
     response = real.get("/api/probe/session/slow", params={"email": EMAIL})
     assert 4.5 <= time.monotonic() - started < 6.5  # the 5 s statement timeout
@@ -73,7 +73,7 @@ def test_a_slow_statement_stops_at_the_timeout_and_logs_no_bound_value(
 def test_a_database_error_echoing_a_value_logs_no_bound_value(
     real: TestClient, caplog: pytest.LogCaptureFixture
 ) -> None:
-    caplog.set_level(logging.ERROR, logger="masar.errors")
+    caplog.set_level(logging.ERROR, logger="tadrij.errors")
     response = real.get("/api/probe/session/bad-cast", params={"email": EMAIL})
     assert response.status_code == 500
     assert EMAIL not in response.text

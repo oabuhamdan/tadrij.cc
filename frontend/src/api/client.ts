@@ -3,7 +3,7 @@
  *
  * `api` is an `openapi-fetch` client typed by the generated `schema.ts` (same-origin `/api`).
  * Every request gets a 15 s timeout; POST, PUT, PATCH and DELETE carry the CSRF token from the
- * `masar_csrf` cookie (fetched from `GET /api/csrf` when missing, refreshed and retried once on
+ * `tadrij_csrf` cookie (fetched from `GET /api/csrf` when missing, refreshed and retried once on
  * `csrf_failed`). Any non-2xx answer, network failure or timeout is thrown as `ApiError`, so a
  * call either resolves with data or rejects; wrap it in `ok()` to get the data typed.
  */
@@ -12,7 +12,7 @@ import { ApiError, apiErrorFrom } from "./ApiError";
 import type { paths } from "./schema";
 
 export const TIMEOUT_MS = 15_000;
-const CSRF_COOKIE = "masar_csrf";
+const CSRF_COOKIE = "tadrij_csrf";
 const CSRF_HEADER = "X-CSRF-Token";
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
@@ -62,7 +62,7 @@ async function sendWithCsrf(request: Request): Promise<Response> {
 }
 
 /** The `fetch` given to openapi-fetch: CSRF, timeout, and `ApiError` for every failure. */
-async function masarFetch(request: Request): Promise<Response> {
+async function tadrijFetch(request: Request): Promise<Response> {
   const response = UNSAFE_METHODS.has(request.method)
     ? await sendWithCsrf(request)
     : await send(request);
@@ -71,7 +71,7 @@ async function masarFetch(request: Request): Promise<Response> {
 }
 
 /** The typed API client: `api.GET("/api/time")`, `api.POST("/api/…", { body })`. */
-export const api = createClient<paths>({ baseUrl: window.location.origin, fetch: masarFetch });
+export const api = createClient<paths>({ baseUrl: window.location.origin, fetch: tadrijFetch });
 
 /**
  * The data of a call that succeeded. Failures already threw `ApiError`, so the only case left

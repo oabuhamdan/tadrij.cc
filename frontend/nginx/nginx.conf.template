@@ -30,11 +30,11 @@ http {
   client_max_body_size ${NGINX_MAX_BODY};
 
   # One JSON line per request: no client address, no query string, no referrer or agent.
-  log_format masar escape=json
-    '{"ts":"$time_iso8601","logger":"masar.web","request_id":"$request_id",'
+  log_format tadrij escape=json
+    '{"ts":"$time_iso8601","logger":"tadrij.web","request_id":"$request_id",'
     '"method":"$request_method","path":"$uri","status":$status,'
     '"bytes":$body_bytes_sent,"duration_s":$request_time}';
-  access_log /dev/stdout masar;
+  access_log /dev/stdout tadrij;
 
   gzip on;
   gzip_min_length 1024;

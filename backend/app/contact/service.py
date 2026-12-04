@@ -12,9 +12,9 @@ from app.core import clock
 from app.core.errors import ApiError
 from app.core.settings import Settings
 
-logger = logging.getLogger("masar.contact")
+logger = logging.getLogger("tadrij.contact")
 
-FROM_DISPLAY_NAME = "Masar contact form"
+FROM_DISPLAY_NAME = "Tadrij contact form"
 # The team reads English, so subject lines use these labels whatever the sender's language.
 SUBJECT_LABELS = {
     ContactSubject.course_question: "Question about a path or course",
@@ -36,7 +36,7 @@ def compose(message: ContactMessageIn, settings: Settings, now: datetime) -> Ema
     email["To"] = settings.contact_email
     email["From"] = formataddr((FROM_DISPLAY_NAME, settings.mail_from))
     email["Reply-To"] = formataddr((message.name, message.email))
-    email["Subject"] = f"[Masar] {label} from {message.name}"
+    email["Subject"] = f"[Tadrij] {label} from {message.name}"
     email["Date"] = format_datetime(now)
     email["Message-ID"] = make_msgid(domain=settings.mail_from.rsplit("@", 1)[1])
     sent_at = now.astimezone(settings.zone).isoformat()

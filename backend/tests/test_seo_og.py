@@ -26,7 +26,7 @@ pytest_plugins = ["tests.seo_fixtures"]  # fixtures: seo_client, shell_file, adv
 
 OG = "/api/seo/og"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-BRAND = Brand("مسار", "Masar", "ت", "T", "م")
+BRAND = Brand("تدريج", "Tadrij", "ت", "T", "م")
 ARABIC_AND_LATIN = "تعلّم Python و SQL خطوة بخطوة مع React وDjango"
 
 
@@ -282,10 +282,10 @@ def test_pages_point_og_image_at_their_preview(seo_client: TestClient, db_sessio
     }
     for address, image in cases.items():
         metas = read_page(seo_client.get(f"{PAGE}/{address}").text).metas
-        assert metas["og:image"] == f"https://masar.test{image}", address
+        assert metas["og:image"] == f"https://tadrij.test{image}", address
         assert metas["twitter:image"] == metas["og:image"]
         assert (metas["og:image:width"], metas["og:image:height"]) == ("1200", "630")
         assert metas["og:image:alt"] and metas["twitter:image:alt"]
     topic_page = seo_client.get(f"{PAGE}/roadmaps/{WEB}", params={"topic": topic}).text
-    expected = f"https://masar.test/api/seo/og/topic/{WEB}/{topic}.png?lang=ar"
+    expected = f"https://tadrij.test/api/seo/og/topic/{WEB}/{topic}.png?lang=ar"
     assert read_page(topic_page).metas["og:image"] == expected

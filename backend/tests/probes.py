@@ -167,7 +167,7 @@ def embed(url: Annotated[str, Query(max_length=2048)]) -> dict[str, bool]:
 @probe_router.get("/log")
 def log_line() -> dict[str, str]:
     """Writes one application log record during the request."""
-    logging.getLogger("masar.probe").info("probe says hello")
+    logging.getLogger("tadrij.probe").info("probe says hello")
     return {"logged": "yes"}
 
 

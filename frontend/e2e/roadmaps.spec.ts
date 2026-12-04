@@ -9,7 +9,7 @@ import {
 
 const COPY = {
   ar: {
-    title: "المسارات · مسار",
+    title: "المسارات · تدريج",
     heading: "اختر طريقك",
     depthLabel: "اعرض الوقت لعمق",
     mastery: "الإتقان",
@@ -39,7 +39,7 @@ const COPY = {
     next: "ArrowLeft",
   },
   en: {
-    title: "Roadmaps · Masar",
+    title: "Roadmaps · Tadrij",
     heading: "Choose your path",
     depthLabel: "Show time for depth",
     mastery: "Mastery",

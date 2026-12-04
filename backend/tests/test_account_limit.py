@@ -30,7 +30,7 @@ def clean_buckets(engine: Engine) -> Iterator[None]:
 
 def _signed_in(app_factory: AppFactory, name: str) -> TestClient:
     browser = with_csrf(client_for(app_factory(rate_limit_account_writes_per_minute=LIMIT)))
-    body = {"email": f"{name}@masar.example", "password": get_settings().demo_account_password}
+    body = {"email": f"{name}@tadrij.example", "password": get_settings().demo_account_password}
     assert browser.post("/api/auth/sign-in", json=body).status_code == 200
     return browser
 

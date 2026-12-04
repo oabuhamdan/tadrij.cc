@@ -19,8 +19,8 @@ from app.core.settings import UnsafeConfigurationError
 from tests.conftest import AppFactory, client_for, make_settings, with_csrf
 from tests.test_settings import production
 
-TEAM = "team@masar.org"
-SENDER = "no-reply@masar.org"
+TEAM = "team@tadrij.org"
+SENDER = "no-reply@tadrij.org"
 VALID: dict[str, Any] = {
     "name": "Lina Haddad",
     "email": "lina@example.org",
@@ -77,10 +77,10 @@ def test_a_valid_message_is_emailed_to_the_team_with_the_sender_as_reply_address
     assert (response.status_code, response.json()) == (200, {"status": "sent"})
     (email,) = mailer.sent
     assert email["To"] == TEAM
-    assert email["From"] == f"Masar contact form <{SENDER}>"
+    assert email["From"] == f"Tadrij contact form <{SENDER}>"
     assert email["Reply-To"] == "Lina Haddad <lina@example.org>"
-    assert email["Subject"] == "[Masar] Technical problem from Lina Haddad"
-    assert email["Message-ID"].endswith("@masar.org>")
+    assert email["Subject"] == "[Tadrij] Technical problem from Lina Haddad"
+    assert email["Message-ID"].endswith("@tadrij.org>")
     assert email["Date"] == "Tue, 20 Oct 2026 14:00:00 +0000"
     body = email.get_content()
     assert "Language: English" in body
@@ -164,15 +164,15 @@ def _email_of_length(length: int) -> str:
         ({"name": "Ali\u2029Bcc: v@x.org"}, "name", "invalid_format"),
         ({"name": "=?utf-8?q?Bcc=3A_x?="}, "name", "invalid_format"),
         ({"email": _email_of_length(255)}, "email", "too_long"),
-        ({"email": "a" * 65 + "@masar.org"}, "email", "invalid_format"),
+        ({"email": "a" * 65 + "@tadrij.org"}, "email", "invalid_format"),
         ({"email": "lina@example.org\r\nBcc: victim@else.org"}, "email", "invalid_format"),
-        ({"email": "a@b@masar.org"}, "email", "invalid_format"),
-        ({"email": "lina@masar"}, "email", "invalid_format"),
-        ({"email": "li na@masar.org"}, "email", "invalid_format"),
+        ({"email": "a@b@tadrij.org"}, "email", "invalid_format"),
+        ({"email": "lina@tadrij"}, "email", "invalid_format"),
+        ({"email": "li na@tadrij.org"}, "email", "invalid_format"),
         ({"email": "a,b@x.org"}, "email", "invalid_format"),
         ({"email": "a<b>@x.org"}, "email", "invalid_format"),
         ({"email": "lina@exa>mple.org"}, "email", "invalid_format"),
-        ({"email": "lina\u2028@masar.org"}, "email", "invalid_format"),
+        ({"email": "lina\u2028@tadrij.org"}, "email", "invalid_format"),
         ({"email": "lina@" + "d" * 64 + ".org"}, "email", "invalid_format"),
         ({"email": "lina@x..org"}, "email", "invalid_format"),
         ({"email": "lina@x_y.org"}, "email", "invalid_format"),
@@ -211,8 +211,8 @@ def test_missing_fields_are_named(sent: tuple[TestClient, MemoryMailer]) -> None
     [
         {"name": "x" * 80},
         {"email": _email_of_length(254)},
-        {"email": "a" * 64 + "@masar.org"},
-        {"email": "lina.o'neil+contact@sub-domain.masar.org"},
+        {"email": "a" * 64 + "@tadrij.org"},
+        {"email": "lina.o'neil+contact@sub-domain.tadrij.org"},
         {"email": "lina@" + "d" * 63 + ".org"},
         {"message": "1234567890"},
         {"message": "x" * 4000},
@@ -277,7 +277,7 @@ def test_a_mail_failure_is_a_503_that_keeps_internals_and_text_out_of_the_log(
     (line,) = [
         json.loads(raw)
         for raw in output.splitlines()
-        if raw.strip() and json.loads(raw)["logger"] == "masar.contact"
+        if raw.strip() and json.loads(raw)["logger"] == "tadrij.contact"
     ]
     assert line["request_id"]
     assert "ConnectionRefusedError" in line["msg"]
@@ -308,7 +308,7 @@ def test_the_outbox_backend_writes_one_readable_eml(
         ("MAIL_BACKEND", {"mail_backend": "memory"}),
         ("MAIL_BACKEND", {"mail_backend": "outbox"}),
         ("SMTP_SECURITY", {"smtp_security": "none"}),
-        ("MAIL_FROM", {"mail_from": "no-reply@masar.example"}),
+        ("MAIL_FROM", {"mail_from": "no-reply@tadrij.example"}),
         ("MAIL_FROM", {"mail_from": "no-reply@example.com"}),
         ("SMTP_PASSWORD", {"smtp_username": "mailer"}),
     ],

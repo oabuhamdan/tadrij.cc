@@ -55,13 +55,13 @@ def test_hsts_is_sent_in_production_only(app_factory: AppFactory) -> None:
     production = app_factory(
         app_env="production",
         app_now=None,
-        database_url="postgresql+psycopg://masar:prod-password@127.0.0.1:1/masar_test_x",
-        cors_origins="https://masar.example",
-        contact_email="hello@masar.org",
+        database_url="postgresql+psycopg://tadrij:prod-password@127.0.0.1:1/tadrij_test_x",
+        cors_origins="https://tadrij.example",
+        contact_email="hello@tadrij.org",
         mail_backend="smtp",
-        smtp_host="smtp.masar.org",
-        mail_from="no-reply@masar.org",
-        public_base_url="https://masar.org",
+        smtp_host="smtp.tadrij.org",
+        mail_from="no-reply@tadrij.org",
+        public_base_url="https://tadrij.org",
         demo_invitation_token="",
     )
     response = client_for(production).get("/api/nowhere")

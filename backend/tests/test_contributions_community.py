@@ -53,13 +53,13 @@ def _signed_in(app_factory: AppFactory, email: str) -> TestClient:
 @pytest.fixture
 def nour(app_factory: AppFactory) -> TestClient:
     """A browser signed in as Nour, who wrote four of the sample contributions."""
-    return _signed_in(app_factory, "nour@masar.example")
+    return _signed_in(app_factory, "nour@tadrij.example")
 
 
 @pytest.fixture
 def muna(app_factory: AppFactory) -> TestClient:
     """A browser signed in as a second account (Muna wrote one accepted contribution)."""
-    return _signed_in(app_factory, "muna@masar.example")
+    return _signed_in(app_factory, "muna@tadrij.example")
 
 
 def _items(client: TestClient, query: str = "") -> list[dict[str, Any]]:
@@ -75,7 +75,7 @@ def _by_title(items: list[dict[str, Any]], title: str) -> dict[str, Any]:
 
 def _make(session: Session, **overrides: Any) -> Contribution:
     """A valid accepted contribution by Nour on javascript level 1, with `overrides`."""
-    account = session.scalars(select(Account).where(Account.email == "nour@masar.example")).one()
+    account = session.scalars(select(Account).where(Account.email == "nour@tadrij.example")).one()
     topic = session.scalars(
         select(Topic).join(Path).where(Path.slug == "web-development", Topic.slug == "javascript")
     ).one()
@@ -148,7 +148,7 @@ def test_seeding_twice_changes_nothing_and_creates_the_samples(db_session: Sessi
     assert counts() == before
     assert before[0] == 15  # eleven samples plus four waiting rows (review seed)
     emails = set(db_session.scalars(select(Account.email)))
-    assert {"ahmad@masar.example", "khaled@masar.example"} <= emails
+    assert {"ahmad@tadrij.example", "khaled@tadrij.example"} <= emails
 
 
 def test_the_list_has_only_accepted_rows_newest_decision_first(client: TestClient) -> None:
@@ -238,7 +238,7 @@ def test_the_response_never_has_private_fields(client: TestClient) -> None:
     schemas = client.get("/openapi.json").json()["components"]["schemas"]
     assert schemas["CommunityContribution"]["additionalProperties"] is False
     text = client.get(LIST).text
-    for private in ("masar.example", "reason", "hidden_at", "reviewed_by", "account_id"):
+    for private in ("tadrij.example", "reason", "hidden_at", "reviewed_by", "account_id"):
         assert private not in text
 
 
@@ -321,7 +321,7 @@ def test_the_count_stays_in_step_when_a_vote_row_already_exists(
 ) -> None:
     target = _by_title(_items(muna), "شرح مبسّط لـ async/await بالعربية")
     muna_id = db_session.scalars(
-        select(Account.id).where(Account.email == "muna@masar.example")
+        select(Account.id).where(Account.email == "muna@tadrij.example")
     ).one()
     db_session.add(
         ContributionVote(contribution_id=target["id"], account_id=muna_id, created_at=clock.now())

@@ -8,7 +8,7 @@ from email.utils import format_datetime, make_msgid
 from app.core import clock
 from app.core.settings import Settings
 
-SUBJECT = "[Masar] You are invited to teach on Masar | دعوة للتدريس في مسار"
+SUBJECT = "[Tadrij] You are invited to teach on Tadrij | دعوة للتدريس في مسار"
 
 
 def invitation_link(settings: Settings, token: str) -> str:
@@ -33,12 +33,12 @@ def compose(
     message["Date"] = format_datetime(clock.now())
     message["Message-ID"] = make_msgid(domain=settings.mail_from.rsplit("@", 1)[1])
     message.set_content(
-        "You have been invited to become a trainer on Masar.\n"
+        "You have been invited to become a trainer on Tadrij.\n"
         "Sign in or sign up with this email address, then open the link and press Accept:\n"
         f"{link}\n"
         f"The link works once and expires on {expiry}.\n"
         "\n"
-        "تمت دعوتك لتصبح مدرّبًا في مسار.\n"
+        "تمت دعوتك لتصبح مدرّبًا في تدريج.\n"
         "سجّل الدخول أو أنشئ حسابًا بهذا البريد، ثم افتح الرابط واضغط «قبول»:\n"
         f"{link}\n"
         f"يعمل الرابط مرة واحدة وينتهي في {expiry}.\n",

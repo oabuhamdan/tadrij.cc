@@ -54,7 +54,7 @@ async function signIn(page: Page, lang: Language, email: string): Promise<void> 
   await page.getByLabel(copy.email).fill(email);
   await page
     .getByLabel(copy.password)
-    .fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "masar-demo-password");
+    .fill(process.env.DEMO_ACCOUNT_PASSWORD ?? "tadrij-demo-password");
   await page.getByRole("main").getByRole("button", { name: copy.signIn, exact: true }).click();
   await expect(page).not.toHaveURL(/sign-in/);
 }
@@ -104,7 +104,7 @@ test("the owner switches levels on and off on a topic of her own and sees why a 
 }) => {
   test.skip(lang !== "en", "one run writes; Arabic is covered read-only");
   const copy = COPY.en;
-  await signIn(page, lang, "sara@masar.example");
+  await signIn(page, lang, "sara@tadrij.example");
   const first = (await overviewNodes(page))[0] as Node;
   wrote = true;
   const created = await page.request.post(`/api/owner/paths/${PATH}/topics`, {
@@ -181,7 +181,7 @@ test("the owner switches levels on and off on a topic of her own and sees why a 
 
 test("the owner reads the levels of a seeded topic on a phone, right to left in Arabic", async ({ page, lang }) => {
   const copy = COPY[lang];
-  await signIn(page, lang, "layla@masar.example");
+  await signIn(page, lang, "layla@tadrij.example");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/owner/editor");
   const tabs = page.getByRole("tablist", { name: copy.tabs });

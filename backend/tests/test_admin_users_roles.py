@@ -40,7 +40,7 @@ def _clean_buckets(engine: Engine) -> Iterator[None]:
 def _sign_in(client: TestClient, who: str) -> TestClient:
     response = client.post(
         "/api/auth/sign-in",
-        json={"email": f"{who}@masar.example", "password": get_settings().demo_account_password},
+        json={"email": f"{who}@tadrij.example", "password": get_settings().demo_account_password},
         headers={"X-CSRF-Token": client.get("/api/csrf").json()["token"]},
     )
     assert response.status_code == 200, response.text
@@ -53,7 +53,7 @@ def admin(client: TestClient) -> TestClient:
 
 
 def _id(db: Session, who: str) -> int:
-    return db.scalars(select(Account.id).where(Account.email == f"{who}@masar.example")).one()
+    return db.scalars(select(Account.id).where(Account.email == f"{who}@tadrij.example")).one()
 
 
 def _put(client: TestClient, account_id: object, body: object) -> "tuple[int, dict[str, object]]":
@@ -180,9 +180,9 @@ def test_a_change_is_logged_with_ids_only(
     admin: TestClient, db_session: Session, caplog: pytest.LogCaptureFixture
 ) -> None:
     nour = _id(db_session, "nour")
-    with caplog.at_level(logging.INFO, logger="masar.admin"):
+    with caplog.at_level(logging.INFO, logger="tadrij.admin"):
         _put(admin, nour, {"trainer": True, "admin": False})
-    lines = [r.getMessage() for r in caplog.records if r.name == "masar.admin"]
+    lines = [r.getMessage() for r in caplog.records if r.name == "tadrij.admin"]
     assert lines == [
         f"admin.roles_changed actor={_id(db_session, 'muna')} target={nour} "
         "granted=trainer revoked="
@@ -290,7 +290,7 @@ def test_two_admins_removing_each_other_leave_one(engine: Engine) -> None:
         _remove_committed_admins(engine, admins)
 
 
-MUNA_EMAIL = "muna@masar.example"
+MUNA_EMAIL = "muna@tadrij.example"
 
 
 def _make_committed_admins(engine: Engine) -> tuple[int, int]:
@@ -306,7 +306,7 @@ def _make_committed_admins(engine: Engine) -> tuple[int, int]:
         ids: list[int] = []
         for name in ("race-one", "race-two"):
             account = Account(
-                email=f"{name}@masar.example",
+                email=f"{name}@tadrij.example",
                 display_name=name,
                 password_hash="x",
                 created_at=clock.now(),

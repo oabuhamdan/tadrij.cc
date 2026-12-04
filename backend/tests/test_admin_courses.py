@@ -40,7 +40,7 @@ def _clean_buckets(engine: Engine) -> Iterator[None]:
 
 def _signed_in(app_factory: AppFactory, who: str) -> TestClient:
     browser = with_csrf(client_for(app_factory()))
-    body = {"email": f"{who}@masar.example", "password": get_settings().demo_account_password}
+    body = {"email": f"{who}@tadrij.example", "password": get_settings().demo_account_password}
     assert browser.post("/api/auth/sign-in", json=body).status_code == 200
     return browser
 
@@ -108,7 +108,7 @@ def test_approving_publishes_stamps_and_makes_it_public(
     reviewer = db_session.scalars(
         select(Account).where(Account.id == course.reviewed_by_account_id)
     ).one()
-    assert reviewer.email == "muna@masar.example"
+    assert reviewer.email == "muna@tadrij.example"
     assert POWER_BI in _public_slugs(client)
     assert client.get(f"/api/courses/{POWER_BI}").status_code == 200
     assert admin.get(COURSES).json()["counts"] == {"in_review": 1, "published": 7, "draft": 0}
@@ -174,12 +174,12 @@ def test_asking_for_changes_on_a_decided_course_is_409(admin: TestClient) -> Non
 def test_decisions_are_logged_with_ids_only(
     admin: TestClient, caplog: pytest.LogCaptureFixture
 ) -> None:
-    with caplog.at_level(logging.INFO, logger="masar.admin"):
+    with caplog.at_level(logging.INFO, logger="tadrij.admin"):
         admin.post(f"{COURSES}/{POWER_BI}/approve")
         admin.post(f"{COURSES}/{PUBLISHING}/request-changes", json={"note": "Secret note"})
     text = caplog.text
     assert "admin.course_approved" in text and "admin.course_changes_requested" in text
-    assert POWER_BI not in text and "Secret note" not in text and "@masar.example" not in text
+    assert POWER_BI not in text and "Secret note" not in text and "@tadrij.example" not in text
 
 
 def test_the_live_list_states_on_the_frozen_day(admin: TestClient) -> None:

@@ -29,7 +29,7 @@ PUBLIC_READS = (
     "/api/live/sessions",
 )
 STUDENT_READS = ("/api/me/dashboard", "/api/me/roadmap")
-STUDENT_EMAIL = "nour@masar.example"
+STUDENT_EMAIL = "nour@tadrij.example"
 REQUEST_TIMEOUT_SECONDS = 10.0
 
 

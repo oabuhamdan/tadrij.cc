@@ -16,20 +16,20 @@ SHELL_PATHS = ["/api/site", "/api/viewer"]
 
 
 def _email_of_length(length: int) -> str:
-    domain = "@masar.org"
+    domain = "@tadrij.org"
     return "a" * (length - len(domain)) + domain
 
 
 def test_site_returns_the_configured_contact_email_with_a_public_cache(
     app_factory: AppFactory,
 ) -> None:
-    client = client_for(app_factory(contact_email="hello@masar.org"))
+    client = client_for(app_factory(contact_email="hello@tadrij.org"))
     response = client.get("/api/site")
     assert response.status_code == 200
     body = response.json()
-    assert body["contact_email"] == "hello@masar.org"
+    assert body["contact_email"] == "hello@tadrij.org"
     assert response.headers["cache-control"] == "public, max-age=300"
-    assert body["brand"]["name"] == {"ar": "مسار", "en": "Masar"}
+    assert body["brand"]["name"] == {"ar": "تدريج", "en": "Tadrij"}
     assert body["brand"]["mark"] == "م"
     assert set(body["brand"]["tagline"]) == {"ar", "en"}
     assert body["public_base_url"] == "http://localhost:5273"
@@ -148,15 +148,15 @@ def test_an_unsafe_method_with_a_csrf_token_is_a_405_envelope(
 def test_the_access_line_carries_the_request_id_and_no_contact_email(
     app_factory: AppFactory, capsys: pytest.CaptureFixture[str], path: str
 ) -> None:
-    client = client_for(app_factory(contact_email="hello@masar.org"))
+    client = client_for(app_factory(contact_email="hello@tadrij.org"))
     capsys.readouterr()
     client.get(path, headers={"X-Request-ID": "trace-site-01"})
     output = capsys.readouterr().out
     records = [json.loads(line) for line in output.splitlines() if line.strip()]
-    (access,) = [record for record in records if record["logger"] == "masar.access"]
+    (access,) = [record for record in records if record["logger"] == "tadrij.access"]
     assert (access["route"], access["status"]) == (path, 200)
     assert access["request_id"] == "trace-site-01"
-    assert "hello@masar.org" not in output
+    assert "hello@tadrij.org" not in output
 
 
 def test_a_contact_email_of_254_characters_is_accepted() -> None:
@@ -169,13 +169,13 @@ def test_a_contact_email_of_254_characters_is_accepted() -> None:
     [
         _email_of_length(255),
         "a@",
-        "hello.masar.org",
-        "@masar.org",
-        "a@b@masar.org",
-        "hello@masar",
-        "hello@masar.",
+        "hello.tadrij.org",
+        "@tadrij.org",
+        "a@b@tadrij.org",
+        "hello@tadrij",
+        "hello@tadrij.",
         "hello@.org",
-        "hel lo@masar.org",
+        "hel lo@tadrij.org",
     ],
 )
 def test_a_malformed_contact_email_refuses_to_start(refused: str) -> None:
@@ -187,7 +187,7 @@ def test_a_malformed_contact_email_refuses_to_start(refused: str) -> None:
 
 @pytest.mark.parametrize(
     "placeholder",
-    [DEV_CONTACT_EMAIL, "hello@example.com", "hello@mail.example.com", "team@masar.example"],
+    [DEV_CONTACT_EMAIL, "hello@example.com", "hello@mail.example.com", "team@tadrij.example"],
 )
 def test_production_refuses_a_placeholder_contact_email(placeholder: str) -> None:
     overrides: dict[str, Any] = production(contact_email=placeholder)
