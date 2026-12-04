@@ -1,6 +1,6 @@
-# Masar (مسار)
+# Tadrij (تدريج)
 
-A learning platform built around illustrated roadmaps, in Arabic and English with full right-to-left layout. Visitors browse paths, courses, live trainings and trainers; learners follow a path at a chosen depth and track progress; trainers curate the paths they own and review contributions; platform staff oversee everything.
+Live at https://tadrij.cc. A learning platform built around illustrated roadmaps, in Arabic and English with full right-to-left layout. Visitors browse paths, courses, live trainings and trainers; learners follow a path at a chosen depth and track progress; trainers curate the paths they own and review contributions; platform staff oversee everything.
 
 Stack: FastAPI, SQLAlchemy and Alembic on Postgres 16; React, Vite and TypeScript; Playwright and pytest for tests.
 
