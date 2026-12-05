@@ -15,7 +15,7 @@ const COPY = {
     items: {
       student: ["نظرة عامة", "مساري وتقدّمي", "دوراتي", "جلساتي المباشرة", "مساهماتي"],
       owner: ["نظرة عامة", "طلاب المسار", "محرّر المسار", "جلساتي المباشرة", "مراجعة المساهمات"],
-      admin: ["الإحصائيات", "المستخدمون والأدوار", "المسارات والمالكون", "الدورات والجلسات", "أقسام الموقع", "المساهمات والبلاغات"],
+      admin: ["الإحصائيات", "المستخدمون والأدوار", "المسارات والمالكون", "الدورات والجلسات", "أقسام الموقع", "إنشاء المسارات بالذكاء الاصطناعي", "المساهمات والبلاغات"],
     },
     viewSite: "عرض الموقع",
     otherPanels: "لوحاتك الأخرى",
@@ -36,7 +36,7 @@ const COPY = {
     items: {
       student: ["Overview", "My path and progress", "My courses", "My live sessions", "My contributions"],
       owner: ["Overview", "Students in my path", "Path editor", "My live sessions", "Review contributions"],
-      admin: ["Statistics", "Users and roles", "Paths and owners", "Courses and sessions", "Site sections", "Contributions and reports"],
+      admin: ["Statistics", "Users and roles", "Paths and owners", "Courses and sessions", "Site sections", "AI path creation", "Contributions and reports"],
     },
     viewSite: "View site",
     otherPanels: "Your other panels",
@@ -53,7 +53,7 @@ const COPY = {
 const ITEM_PATHS: Record<Panel, string[]> = {
   student: ["/dashboard", "/my/roadmap", "/my/courses", "/my/live", "/my/contributions"],
   owner: ["/owner", "/owner/students", "/owner/editor", "/owner/live", "/owner/contributions"],
-  admin: ["/admin", "/admin/users", "/admin/paths", "/admin/content", "/admin/sections", "/admin/contributions"],
+  admin: ["/admin", "/admin/users", "/admin/paths", "/admin/content", "/admin/sections", "/admin/ai-paths", "/admin/contributions"],
 };
 const PANEL_HOME: Record<Panel, string> = { student: "/dashboard", owner: "/owner", admin: "/admin" };
 const PHONE = { width: 390, height: 844 };

@@ -91,6 +91,7 @@ http {
     ~^(/en)?/admin/paths/?$ 1;
     ~^(/en)?/admin/content/?$ 1;
     ~^(/en)?/admin/sections/?$ 1;
+    ~^(/en)?/admin/ai-paths/?$ 1;
     ~^(/en)?/admin/contributions/?$ 1;
   }
 

@@ -53,6 +53,7 @@
         "paths": "Paths and owners",
         "content": "Courses and sessions",
         "sections": "Site sections",
+        "aiPaths": "AI path creation",
         "contrib": "Contributions and reports"
       }
     },

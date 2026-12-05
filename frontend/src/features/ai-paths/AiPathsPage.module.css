@@ -1,0 +1,137 @@
+/* AI path creation: content column, cards, the switch row and the address rows (same frame as site sections). */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-inline-size: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 28px;
+}
+
+.lead {
+  margin: 4px 0 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-lead);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 18px;
+  border: 1px solid var(--color-neutral-100);
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+}
+
+.heading {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--font-size-lead);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.text {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 3px;
+  min-inline-size: 0;
+}
+
+.name {
+  font-size: var(--font-size-body);
+}
+
+.meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.addressLabel {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.addressInput {
+  inline-size: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--color-neutral-100);
+  border-radius: var(--radius-lg);
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-mono, monospace);
+  font-size: var(--font-size-caption);
+}
+
+.copy {
+  padding: 9px 16px;
+  border: 1px solid var(--color-brand-deep);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-brand-deep);
+  font: inherit;
+  cursor: pointer;
+}
+
+.switch {
+  position: relative;
+  inline-size: 48px;
+  block-size: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-500);
+  cursor: pointer;
+}
+
+.switch[aria-checked="true"] {
+  background: var(--color-brand-deep);
+}
+
+.switch[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.knob {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  inline-size: 22px;
+  block-size: 22px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  transition: inset-inline-start 0.15s;
+}
+
+.switch[aria-checked="true"] .knob {
+  inset-inline-start: 23px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .knob {
+    transition: none;
+  }
+}

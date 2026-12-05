@@ -1,0 +1,32 @@
+{
+  "page": {
+    "title": "AI path creation",
+    "back": "Control panel",
+    "help": "Let an AI model draft whole paths for you to review. It stays off until you allow it."
+  },
+  "switch": {
+    "name": "Allow AI path creation",
+    "help": "When on, a model with a token can create draft paths. Nothing it creates is public until you publish it.",
+    "on": "On",
+    "off": "Off",
+    "changedBy": "Last changed by {{name}}, {{date}}"
+  },
+  "announce": {
+    "on": "AI path creation is now on",
+    "off": "AI path creation is now off"
+  },
+  "connect": {
+    "title": "Connect a model",
+    "mcp": "MCP server address",
+    "rest": "REST address",
+    "copyButton": "Copy",
+    "copy": "Copy the {{name}}",
+    "copied": "Copied",
+    "note": "Tokens for the model are issued below the switch once this page offers them."
+  },
+  "error": {
+    "title": "The AI path settings could not load",
+    "body": "Check your connection and try again.",
+    "save": "Could not save the switch. Nothing was changed."
+  }
+}

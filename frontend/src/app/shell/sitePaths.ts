@@ -92,6 +92,7 @@ export const PANEL_PATHS = {
     paths: "/admin/paths",
     content: "/admin/content",
     sections: "/admin/sections",
+    aiPaths: "/admin/ai-paths",
     contrib: "/admin/contributions",
   },
 } as const satisfies Record<Panel, Record<string, string>>;

@@ -24,7 +24,7 @@ function storedLanguage(lang: "ar" | "en") {
   };
 }
 
-const SECTIONS_SPEC = /site-sections\.spec\.ts$/;
+const SECTIONS_SPEC = /(site-sections|ai-paths)\.spec\.ts$/;
 
 export default defineConfig<E2eOptions>({
   testDir: "./e2e",
@@ -41,7 +41,7 @@ export default defineConfig<E2eOptions>({
   projects: [
     { name: "ar", testIgnore: SECTIONS_SPEC, use: { lang: "ar", locale: "ar", storageState: storedLanguage("ar") } },
     { name: "en", testIgnore: SECTIONS_SPEC, use: { lang: "en", locale: "en", storageState: storedLanguage("en") } },
-    // Hides public sections for a while, so it runs after every other spec, English then Arabic.
+    // Changes shared site switches (public sections, AI path creation) for a while, so it runs after every other spec, English then Arabic.
     {
       name: "sections-en",
       testMatch: SECTIONS_SPEC,
