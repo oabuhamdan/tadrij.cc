@@ -31,6 +31,10 @@ SESSION_COOKIE_NAME = "tadrij_session"  # the auth feature's cookie; only its ha
 HEADER_NAME = "X-CSRF-Token"
 CHECKED_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 MAX_TOKEN_LENGTH = 128
+# Routes a model calls with a bearer token (ADR 0017); exempt from CSRF only when the request
+# carries no session cookie, so a browser session is still checked.
+MODEL_ROUTE_PREFIX = "/api/ai/"
+MODEL_ROUTE_EXACT = "/api/mcp"
 FAILED_MESSAGE = "The request could not be verified. Reload the page and try again."
 
 
@@ -80,6 +84,14 @@ def _passes(scope: Scope, settings: Settings) -> bool:
     return origin is None or origin in settings.cors_origins or origin == _own_origin(connection)
 
 
+def _is_cookieless_token_route(scope: Scope) -> bool:
+    """True for a model route called without a session cookie (no browser, nothing to forge)."""
+    path = scope["path"]
+    if path != MODEL_ROUTE_EXACT and not path.startswith(MODEL_ROUTE_PREFIX):
+        return False
+    return SESSION_COOKIE_NAME not in HTTPConnection(scope).cookies
+
+
 class CsrfMiddleware:
     """Refuse state-changing requests that fail the CSRF checks (GET, HEAD, OPTIONS pass)."""
 
@@ -89,6 +101,8 @@ class CsrfMiddleware:
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         checked = scope["type"] == "http" and scope["method"] in CHECKED_METHODS
+        if checked and _is_cookieless_token_route(scope):
+            checked = False
         if checked and not _passes(scope, self.settings):
             response = error_response(403, "csrf_failed", FAILED_MESSAGE)
             await response(scope, receive, send)

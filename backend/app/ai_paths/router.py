@@ -4,8 +4,9 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Path, Query, Request, Response, status
 
-from app.ai_paths import audit, fields_service, settings_service, tokens_service
+from app.ai_paths import audit, create_service, fields_service, settings_service, tokens_service
 from app.ai_paths.auth import AiCallerDep, ensure_enabled
+from app.ai_paths.create_schemas import AiPathCreateBody, AiPathCreated
 from app.ai_paths.schemas import (
     AiFieldRow,
     IssuedToken,
@@ -56,6 +57,14 @@ MAX_TOKEN_ID = 2**31 - 1
 TokenIdParam = Annotated[int, Path(ge=1, le=MAX_TOKEN_ID)]
 ISSUE_ERRORS: dict[int | str, dict[str, Any]] = {
     409: {"model": ApiErrorBody, "description": "ai_paths_disabled, too_many_tokens, no_field"},
+}
+CREATE_ERRORS: dict[int | str, dict[str, Any]] = {
+    409: {"model": ApiErrorBody, "description": "needs_trainer_profile"},
+    422: {
+        "model": ApiErrorBody,
+        "description": "validation_error, unknown_ref, no_levels, too_many_resources, "
+        "needs_parent, parent_must_be_topic, step_full, would_cycle, invalid_url, both_languages",
+    },
 }
 AI_ERRORS: dict[int | str, dict[str, Any]] = {
     401: {"model": ApiErrorBody, "description": "invalid_token"},
@@ -130,3 +139,16 @@ def list_fields(
     page = fields_service.list_fields(session, PageParams(limit, offset))
     audit.record_call(session, caller.token_id, "list_fields", "listed")
     return page
+
+
+@router.post(
+    "/ai/paths",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(ensure_enabled("create_path"))],
+    responses={**AI_ERRORS, **CREATE_ERRORS},
+)
+def create_path(
+    body: AiPathCreateBody, caller: AiCallerDep, session: SessionDep, settings: SettingsDep
+) -> AiPathCreated:
+    """Create a whole draft path in one transaction (token route, switch on); never live."""
+    return create_service.create_path(session, caller, body, settings.public_base_url)

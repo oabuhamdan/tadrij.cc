@@ -1,8 +1,8 @@
 # ai_paths
 
 Lets an admin allow an AI model to create draft paths (roadmap item 28, ADR 0017; glossary terms
-**AI path token**, **AI-created path**). This folder so far holds the switch, the tokens and the call audit; the creation
-routes, the MCP server and the call list are added by the item's later features.
+**AI path token**, **AI-created path**). This folder so far holds the switch, the tokens, the call audit and path creation by REST; the MCP
+server and the call list are added by the item's later features.
 
 ## Endpoints
 - `GET /api/admin/ai-paths/setting` (admin): `{enabled, updated_at, updated_by (display name),
@@ -19,6 +19,13 @@ routes, the MCP server and the call list are added by the item's later features.
 - `DELETE /api/admin/ai-paths/tokens/{id}` (admin, CSRF): 204, idempotent, 404 `token_not_found`;
   works while the switch is off.
 - `GET /api/ai/fields?limit&offset` (bearer token; limit 1..100, default 100): `Page[{slug, name}]`.
+- `POST /api/ai/paths` (bearer token, switch on, no CSRF token needed without a session cookie): body
+  `{title, summary, field, topics[1..30]}`; each topic `{ref, kind, title, comes_after, levels[0..3]}`,
+  each level `{summary, hours, checklist, resources[0..8]}` (level `i` is depth `i+1`, resources are the
+  editor's `ResourceBody`). 201 `{path {slug, title, status: "draft"}, topics [{ref, slug}], editor_url}`.
+  Errors: 422 `validation_error`, `unknown_ref`, `no_levels`, `too_many_resources` (150 per call) and the
+  topic and resource service codes (`needs_parent`, `invalid_url`, ...) with `fields` keys such as
+  `topics.2.levels.0.resources.1.url`; 409 `needs_trainer_profile`; 403 `ai_paths_disabled`.
 
 ## Tables
 - `ai_path_setting(id = 1, enabled, updated_at, updated_by_account_id)`: one row inserted by the
@@ -42,3 +49,9 @@ routes, the MCP server and the call list are added by the item's later features.
 - `audit.record_call` writes the `ai_path_call` row and commits at once (callers roll back
   failed work first) and logs `ai.call token= tool= path= outcome=`; no prompt, model or address.
 - `trainers.listed` (added by this item's migration, default true) hides that profile: the public trainer list, page, sitemap, SEO trainer page and share image answer as if it did not exist. Admin screens (owner picker) still list it.
+- `create_service.create_path` writes the path with `admin_paths.service.create_path` (always a draft), sets the
+  owner to the issuing admin's trainer profile, then the editor's `topics_service`, `levels_service` and
+  `resources_service` per item, so every editor rule applies. It runs inside a savepoint: any `ApiError` rolls
+  the whole path back, is audited as `rejected` and re-raised with its `fields` keys prefixed by the position in
+  the call. A call has no key for status, owner, audience, hours, cover, links, positions or contributions.
+  Body shape errors (a pydantic 422) are answered before the service runs and are not audited.

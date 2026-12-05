@@ -33,9 +33,12 @@ WRITE_METHODS = ("POST", "PUT", "PATCH", "DELETE")
 FORBIDDEN_KEYS = {"password", "password_hash", "hash", "token_hash"}
 HASH_MARKERS = ("$argon2", "token_hash", "password_hash")
 
-# Public routes that write. CSRF is checked on all of them; nothing is exempt, so the
-# allowlist of exemptions is empty. Adding an entry needs a reason.
-CSRF_EXEMPT: dict[str, str] = {}
+# Routes that write and skip CSRF. Only a bearer-token route called without a session cookie
+# qualifies (core/csrf.py, ADR 0017; test_csrf.py shows the cookie case is still checked).
+# Adding an entry needs a reason.
+CSRF_EXEMPT: dict[str, str] = {
+    "POST /api/ai/paths": "bearer-token route; CSRF applies only when a session cookie is sent",
+}
 
 # The role each access policy needs; `student` means any signed-in account (ADR 0006).
 POLICY_LEVELS: dict[Callable[..., object], str] = {

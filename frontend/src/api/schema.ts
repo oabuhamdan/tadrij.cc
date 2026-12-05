@@ -564,6 +564,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/paths": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Path
+         * @description Create a whole draft path in one transaction (token route, switch on); never live.
+         */
+        post: operations["create_path_api_ai_paths_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/forgot-password": {
         parameters: {
             query?: never;
@@ -2929,6 +2949,27 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
+         * AiCreatedPath
+         * @description The new path as the model needs it: slug, titles and its status (always `draft`).
+         */
+        AiCreatedPath: {
+            /** Slug */
+            slug: string;
+            /** Status */
+            status: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * AiCreatedTopic
+         * @description The slug the topic service gave the item the model called `ref`.
+         */
+        AiCreatedTopic: {
+            /** Ref */
+            ref: string;
+            /** Slug */
+            slug: string;
+        };
+        /**
          * AiFieldRow
          * @description A field a model may name when creating a path.
          */
@@ -2936,6 +2977,70 @@ export interface components {
             name: components["schemas"]["Localized"];
             /** Slug */
             slug: string;
+        };
+        /**
+         * AiLevelBody
+         * @description One level of a topic: its position in `levels` is its depth (first = depth 1).
+         */
+        AiLevelBody: {
+            /** Checklist */
+            checklist: components["schemas"]["EditorLine200"][];
+            /** Hours */
+            hours: number;
+            /** Resources */
+            resources?: components["schemas"]["ResourceBody"][];
+            summary: components["schemas"]["EditorBlock300"];
+        };
+        /**
+         * AiPathCreateBody
+         * @description A whole draft path: titles, summary, field and its topics in route order.
+         */
+        AiPathCreateBody: {
+            /**
+             * Field
+             * @description A slug from list_fields.
+             */
+            field: string;
+            summary: components["schemas"]["AdminPathSummary"];
+            title: components["schemas"]["AdminPathTitle"];
+            /** Topics */
+            topics: components["schemas"]["AiTopicBody"][];
+        };
+        /**
+         * AiPathCreated
+         * @description The answer of a successful creation; `editor_url` opens the draft for review.
+         */
+        AiPathCreated: {
+            /** Editor Url */
+            editor_url: string;
+            path: components["schemas"]["AiCreatedPath"];
+            /** Topics */
+            topics: components["schemas"]["AiCreatedTopic"][];
+        };
+        /**
+         * AiTopicBody
+         * @description A topic, fork or milestone; `levels` only for a topic (a fork or milestone has none).
+         */
+        AiTopicBody: {
+            /**
+             * Comes After
+             * @description The `ref` of an earlier item; null only for the first topic.
+             */
+            comes_after?: string | null;
+            /**
+             * Kind
+             * @default topic
+             * @enum {string}
+             */
+            kind: "topic" | "fork" | "milestone";
+            /** Levels */
+            levels?: components["schemas"]["AiLevelBody"][];
+            /**
+             * Ref
+             * @description A name you choose, unique in the call.
+             */
+            ref: string;
+            title: components["schemas"]["TopicTitle"];
         };
         /**
          * ApiErrorBody
@@ -7365,6 +7470,84 @@ export interface operations {
             };
             /** @description ai_paths_disabled */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description rate_limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    create_path_api_ai_paths_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiPathCreateBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiPathCreated"];
+                };
+            };
+            /** @description invalid_token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description ai_paths_disabled */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description needs_trainer_profile */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description validation_error, unknown_ref, no_levels, too_many_resources, needs_parent, parent_must_be_topic, step_full, would_cycle, invalid_url, both_languages */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

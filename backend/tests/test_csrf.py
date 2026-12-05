@@ -165,3 +165,16 @@ def test_signing_in_and_out_issue_a_token_for_the_new_state(app_factory: AppFact
     assert browser.get("/api/csrf").json()["token"] == signed_in
     assert browser.post("/api/auth/sign-out").status_code == 204
     assert browser.cookies.get("tadrij_csrf") not in (before, signed_in)
+
+
+@pytest.mark.parametrize("path", ["/api/ai/paths", "/api/mcp"])
+def test_a_model_route_skips_csrf_without_a_session_cookie_only(
+    app_factory: AppFactory, path: str
+) -> None:
+    """Model routes (ADR 0017) have no browser to forge; a session cookie brings CSRF back."""
+    bare = client_for(app_factory())
+    assert bare.post(path, json={}).status_code != 403
+    browser = client_for(app_factory())
+    browser.cookies.set("tadrij_session", "any-session-value")
+    response = browser.post(path, json={})
+    assert (response.status_code, response.json()["code"]) == (403, "csrf_failed")
