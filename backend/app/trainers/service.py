@@ -2,7 +2,7 @@
 
 import logging
 
-from sqlalchemy import func, select
+from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.i18n import Localized
@@ -26,7 +26,9 @@ def list_trainer_cards(
     each for the whole page. A trainer owns a path only while it is `live`; coming-soon and draft
     paths show no owner (roadmaps rule).
     """
-    wanted = [Field.slug == field_slug] if field_slug else []
+    wanted: list[ColumnElement[bool]] = [Trainer.listed.is_(True)]
+    if field_slug:
+        wanted.append(Field.slug == field_slug)
     total = (
         session.scalar(select(func.count()).select_from(Trainer).join(Trainer.field).where(*wanted))
         or 0

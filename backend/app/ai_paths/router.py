@@ -1,13 +1,23 @@
-"""AI path creation routes: the admin switch (tokens, calls and the model-facing routes follow)."""
+"""AI path creation routes: admin switch and tokens, and the routes a model calls with a token."""
 
-from typing import Annotated
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Path, Query, Request, Response, status
 
-from app.ai_paths import settings_service
-from app.ai_paths.schemas import SettingForm, SettingOut
+from app.ai_paths import audit, fields_service, settings_service, tokens_service
+from app.ai_paths.auth import AiCallerDep, ensure_enabled
+from app.ai_paths.schemas import (
+    AiFieldRow,
+    IssuedToken,
+    SettingForm,
+    SettingOut,
+    TokenIssueForm,
+    TokenRow,
+)
 from app.auth.policies import CurrentAccount, require_admin
 from app.core.db import SessionDep
+from app.core.errors import ApiErrorBody
+from app.core.pagination import MAX_OFFSET, Page, PageParams
 from app.core.rate_limit import rate_limit
 from app.core.settings import Settings
 
@@ -40,3 +50,83 @@ def put_setting(
 ) -> SettingOut:
     """Turn AI path creation on or off; logged by admin id when it changes."""
     return settings_service.set_enabled(session, form.enabled, actor.id, settings.public_base_url)
+
+
+MAX_TOKEN_ID = 2**31 - 1
+TokenIdParam = Annotated[int, Path(ge=1, le=MAX_TOKEN_ID)]
+ISSUE_ERRORS: dict[int | str, dict[str, Any]] = {
+    409: {"model": ApiErrorBody, "description": "ai_paths_disabled, too_many_tokens, no_field"},
+}
+AI_ERRORS: dict[int | str, dict[str, Any]] = {
+    401: {"model": ApiErrorBody, "description": "invalid_token"},
+    403: {"model": ApiErrorBody, "description": "ai_paths_disabled"},
+    429: {"model": ApiErrorBody, "description": "rate_limited"},
+}
+
+
+class TokenListParams(PageParams):
+    """`?limit=1..50` (default 20) and `?offset=0..10000` for the token list."""
+
+    def __init__(
+        self,
+        limit: Annotated[int, Query(ge=1, le=50)] = 20,
+        offset: Annotated[int, Query(ge=0, le=MAX_OFFSET)] = 0,
+    ) -> None:
+        super().__init__(limit=limit, offset=offset)
+
+
+@router.get("/admin/ai-paths/tokens", dependencies=[Depends(require_admin)])
+def list_tokens(
+    params: Annotated[TokenListParams, Depends()], session: SessionDep
+) -> Page[TokenRow]:
+    """Every admin's tokens, newest first: prefix and status, never the secret."""
+    return tokens_service.list_tokens(session, params)
+
+
+@router.post(
+    "/admin/ai-paths/tokens",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limit("admin-write"))],
+    responses=ISSUE_ERRORS,
+)
+def issue_token(
+    form: TokenIssueForm,
+    session: SessionDep,
+    response: Response,
+    actor: Annotated[CurrentAccount, Depends(require_admin)],
+) -> IssuedToken:
+    """Issue a token for the signed-in admin; the secret is in this response only."""
+    response.headers["Cache-Control"] = "no-store"
+    return tokens_service.issue(session, actor.id, form.label, form.expires_in_days)
+
+
+@router.delete(
+    "/admin/ai-paths/tokens/{token_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(rate_limit("admin-write"))],
+    responses={404: {"model": ApiErrorBody, "description": "token_not_found"}},
+)
+def revoke_token(
+    token_id: TokenIdParam,
+    session: SessionDep,
+    actor: Annotated[CurrentAccount, Depends(require_admin)],
+) -> None:
+    """Revoke a token at once; revoking twice is fine. Works while the switch is off."""
+    tokens_service.revoke(session, token_id, actor.id)
+
+
+@router.get(
+    "/ai/fields",
+    dependencies=[Depends(ensure_enabled("list_fields"))],
+    responses=AI_ERRORS,
+)
+def list_fields(
+    caller: AiCallerDep,
+    session: SessionDep,
+    limit: Annotated[int, Query(ge=1, le=100)] = 100,
+    offset: Annotated[int, Query(ge=0, le=MAX_OFFSET)] = 0,
+) -> Page[AiFieldRow]:
+    """The fields a model may name, in catalogue order (token route, switch on)."""
+    page = fields_service.list_fields(session, PageParams(limit, offset))
+    audit.record_call(session, caller.token_id, "list_fields", "listed")
+    return page

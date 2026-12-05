@@ -199,7 +199,10 @@ def _path_items(session: Session, lang: Lang) -> tuple[Item, ...]:
 
 def _trainer_items(session: Session, lang: Lang) -> tuple[Item, ...]:
     trainers = session.scalars(
-        select(Trainer).order_by(Trainer.display_order, Trainer.slug).limit(LIST_CAP)
+        select(Trainer)
+        .where(Trainer.listed)
+        .order_by(Trainer.display_order, Trainer.slug)
+        .limit(LIST_CAP)
     ).all()
     return tuple(
         Item(f"/trainers/{t.slug}", _text(t, "name", lang), _text(t, "role", lang))
@@ -393,7 +396,7 @@ def _community_sections(session: Session, topic: Topic, lang: Lang) -> tuple[Sec
 
 
 def _owner_item(owner: Trainer | None, lang: Lang) -> Item | None:
-    if owner is None:
+    if owner is None or not owner.listed:  # an unlisted profile has no public page to link
         return None
     return Item(f"/trainers/{owner.slug}", _text(owner, "name", lang), _text(owner, "role", lang))
 
@@ -404,7 +407,7 @@ def _trainer(session: Session, route: Route) -> Outcome:
     row = session.execute(
         select(Trainer, Field)
         .join(Field, Field.id == Trainer.field_id)
-        .where(Trainer.slug == route.slug)
+        .where(Trainer.slug == route.slug, Trainer.listed)
     ).one_or_none()
     if row is None:
         return 404

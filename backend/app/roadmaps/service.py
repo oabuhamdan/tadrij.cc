@@ -96,7 +96,7 @@ def _card(path: Path, topics: list[Topic]) -> PathCard:
         audience=path.audience if is_live else None,
         cover_url=cover_url_or_none(path.cover_url, f"path {path.slug}"),
         hours=_hours(path) if is_live else None,
-        owner=_owner(path.owner) if is_live and path.owner else None,
+        owner=_owner(path.owner) if is_live and path.owner and path.owner.listed else None,
         stop_count=len(topics) if is_live else 0,
         steps=_steps(topics) if is_live else [],
     )

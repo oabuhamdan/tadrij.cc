@@ -47,7 +47,9 @@ def _find(session: Session, slug: str) -> Trainer:
     trainer = None
     if len(slug) <= MAX_SLUG_LENGTH and re.fullmatch(SLUG_PATTERN, slug):
         trainer = session.scalar(
-            select(Trainer).options(joinedload(Trainer.field)).where(Trainer.slug == slug)
+            select(Trainer)
+            .options(joinedload(Trainer.field))
+            .where(Trainer.slug == slug, Trainer.listed)
         )
     if trainer is None:
         raise ApiError(404, "trainer_not_found", "This trainer was not found.")

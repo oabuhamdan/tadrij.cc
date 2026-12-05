@@ -53,7 +53,10 @@ def _addresses(session: Session) -> list[Address]:
     found += [(f"/roadmaps/{slug}", updated) for slug, updated in paths]
     if SectionKey.trainers not in hidden:
         trainers = session.scalars(
-            select(Trainer.slug).order_by(Trainer.display_order, Trainer.slug).limit(_PER_QUERY)
+            select(Trainer.slug)
+            .where(Trainer.listed)
+            .order_by(Trainer.display_order, Trainer.slug)
+            .limit(_PER_QUERY)
         ).all()
         found += [(f"/trainers/{slug}", None) for slug in trainers]
     if SectionKey.courses not in hidden:

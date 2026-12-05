@@ -28,6 +28,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/ai-paths/tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Tokens
+         * @description Every admin's tokens, newest first: prefix and status, never the secret.
+         */
+        get: operations["list_tokens_api_admin_ai_paths_tokens_get"];
+        put?: never;
+        /**
+         * Issue Token
+         * @description Issue a token for the signed-in admin; the secret is in this response only.
+         */
+        post: operations["issue_token_api_admin_ai_paths_tokens_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/ai-paths/tokens/{token_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Revoke Token
+         * @description Revoke a token at once; revoking twice is fine. Works while the switch is off.
+         */
+        delete: operations["revoke_token_api_admin_ai_paths_tokens__token_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/contributions": {
         parameters: {
             query?: never;
@@ -493,6 +537,26 @@ export interface paths {
          * @description Set the account's trainer and admin roles to the body; 409 when a guard refuses.
          */
         put: operations["set_roles_api_admin_users__account_id__roles_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Fields
+         * @description The fields a model may name, in catalogue order (token route, switch on).
+         */
+        get: operations["list_fields_api_ai_fields_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -2865,6 +2929,15 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
+         * AiFieldRow
+         * @description A field a model may name when creating a path.
+         */
+        AiFieldRow: {
+            name: components["schemas"]["Localized"];
+            /** Slug */
+            slug: string;
+        };
+        /**
          * ApiErrorBody
          * @description The JSON body of every error response.
          */
@@ -3740,6 +3813,15 @@ export interface components {
             email: string;
             /** Trainer Slug */
             trainer_slug?: string | null;
+        };
+        /**
+         * IssuedToken
+         * @description The one response that ever carries the secret.
+         */
+        IssuedToken: {
+            /** Secret */
+            secret: string;
+            token: components["schemas"]["TokenRow"];
         };
         /**
          * Kpi
@@ -4755,6 +4837,17 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[AiFieldRow] */
+        Page_AiFieldRow_: {
+            /** Items */
+            items: components["schemas"]["AiFieldRow"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
         /** Page[CourseCard] */
         Page_CourseCard_: {
             /** Items */
@@ -4825,6 +4918,17 @@ export interface components {
         Page_ProfileOption_: {
             /** Items */
             items: components["schemas"]["ProfileOption"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[TokenRow] */
+        Page_TokenRow_: {
+            /** Items */
+            items: components["schemas"]["TokenRow"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -5729,6 +5833,54 @@ export interface components {
             timezone: string;
         };
         /**
+         * TokenIssueForm
+         * @description Body of `POST /api/admin/ai-paths/tokens`: a one-line label and a lifetime in days.
+         */
+        TokenIssueForm: {
+            /** Expires In Days */
+            expires_in_days: number;
+            /** Label */
+            label: string;
+        };
+        /**
+         * TokenRow
+         * @description A token as the admin list shows it: the prefix only, never the secret or its hash.
+         */
+        TokenRow: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Id */
+            id: number;
+            /** Issued By */
+            issued_by: string;
+            /** Label */
+            label: string;
+            /** Last Used At */
+            last_used_at: string | null;
+            /** Prefix */
+            prefix: string;
+            /** Revoked At */
+            revoked_at: string | null;
+            /**
+             * Scope
+             * @constant
+             */
+            scope: "paths:create";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "expired" | "revoked";
+        };
+        /**
          * TopContributor
          * @description An author with accepted contributions in the last 30 days and the topics they helped.
          */
@@ -6029,6 +6181,118 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SettingOut"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_tokens_api_admin_ai_paths_tokens_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_TokenRow_"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    issue_token_api_admin_ai_paths_tokens_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TokenIssueForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuedToken"];
+                };
+            };
+            /** @description ai_paths_disabled, too_many_tokens, no_field */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    revoke_token_api_admin_ai_paths_tokens__token_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description token_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
             /** @description Error envelope */
@@ -7056,6 +7320,65 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminUser"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_fields_api_ai_fields_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AiFieldRow_"];
+                };
+            };
+            /** @description invalid_token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description ai_paths_disabled */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description rate_limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
             /** @description Error envelope */

@@ -16,6 +16,7 @@ from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, delete
 
+from app.ai_paths.auth import require_ai_token
 from app.auth.policies import require_admin, require_student
 from app.core import csrf
 from app.core.access import _calls, public
@@ -43,9 +44,10 @@ POLICY_LEVELS: dict[Callable[..., object], str] = {
     require_owner: "trainer",
     require_path_editor: "path_editor",
     require_admin: "admin",
+    require_ai_token: "ai_token",
 }
 # Strongest first: a route with several policies is as strict as its strictest one.
-LEVEL_ORDER = ("admin", "path_editor", "trainer", "student", "public")
+LEVEL_ORDER = ("admin", "ai_token", "path_editor", "trainer", "student", "public")
 
 
 # Every route that is open to visitors. Adding or downgrading a route to `public` must show up
@@ -121,7 +123,15 @@ class Endpoint:
         return f"{self.method} {self.path}"
 
 
-NUMERIC = {"account_id", "contribution_id", "report_id", "resource_id", "student_id", "depth"}
+NUMERIC = {
+    "account_id",
+    "token_id",
+    "contribution_id",
+    "report_id",
+    "resource_id",
+    "student_id",
+    "depth",
+}
 
 
 def _parameters(path: str) -> list[str]:
@@ -258,7 +268,8 @@ def test_signed_out_is_refused(endpoint: Endpoint, people: dict[str, TestClient]
     status, body = _call(people["visitor"], endpoint)
     assert status == 401, endpoint.label()
     assert isinstance(body, dict)
-    assert body["code"] == "not_signed_in"
+    # A token route answers a visitor, and a session cookie, with the generic token error.
+    assert body["code"] == ("invalid_token" if endpoint.level == "ai_token" else "not_signed_in")
 
 
 def _refused_for(level: str) -> list[str]:
@@ -283,6 +294,19 @@ def test_a_wrong_role_gets_forbidden(
     assert status == 403, f"{endpoint.label()} as {who}: {status}"
     assert isinstance(body, dict)
     assert body["code"] == "forbidden"
+
+
+TOKEN_ROUTES = [e for e in ENDPOINTS if e.level == "ai_token"]
+
+
+@pytest.mark.parametrize("endpoint", TOKEN_ROUTES, ids=lambda e: e.label())
+def test_a_session_never_opens_a_token_route(
+    endpoint: Endpoint, people: dict[str, TestClient]
+) -> None:
+    """Token routes ignore the session cookie, whoever is signed in (ADR 0017)."""
+    for who in ("student", "admin"):
+        status, body = _call(people[who], endpoint)
+        assert (status, body["code"]) == (401, "invalid_token"), f"{endpoint.label()} as {who}"  # type: ignore[index]
 
 
 NOT_OWNER = [e for e in ENDPOINTS if e.level == "path_editor"]

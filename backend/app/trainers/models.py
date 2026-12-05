@@ -4,6 +4,7 @@ from datetime import datetime
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -75,6 +76,10 @@ class Trainer(Base):
     user_id: Mapped[int | None] = mapped_column(
         BigInteger, ForeignKey("account.id", ondelete="SET NULL"), unique=True
     )
+
+    # False for the profile an admin gets when issuing an AI token (ADR 0017): it owns drafts but
+    # is not a public trainer, so no public list, page, sitemap or card lists it.
+    listed: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="true")
 
     field: Mapped[Field] = relationship(lazy="raise")
 

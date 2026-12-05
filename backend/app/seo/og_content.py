@@ -60,7 +60,7 @@ def path_preview(session: Session, slug: str, lang: Lang) -> Preview | None:
         return None
     path, field, owner = row
     parts = [_text(field, "name", lang)]
-    if owner is not None:
+    if owner is not None and owner.listed:
         parts.append(_text(owner, "name", lang))
     card = Card(_text(path, "title", lang), SEPARATOR.join(parts))
     return Preview(card, ("path", slug, lang, _stamp(path.updated_at), card.title, card.subline))
@@ -107,7 +107,9 @@ def trainer_preview(session: Session, slug: str, lang: Lang) -> Preview | None:
     if not is_slug(slug):
         return None
     row = session.execute(
-        select(Trainer, Field).join(Field, Field.id == Trainer.field_id).where(Trainer.slug == slug)
+        select(Trainer, Field)
+        .join(Field, Field.id == Trainer.field_id)
+        .where(Trainer.slug == slug, Trainer.listed)
     ).one_or_none()
     if row is None:
         return None
