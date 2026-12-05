@@ -1,8 +1,8 @@
 # ai_paths
 
 Lets an admin allow an AI model to create draft paths (roadmap item 28, ADR 0017; glossary terms
-**AI path token**, **AI-created path**). This folder so far holds the switch, the tokens, the call audit and path creation by REST; the MCP
-server and the call list are added by the item's later features.
+**AI path token**, **AI-created path**). This folder holds the switch, the tokens, the call audit, path creation by REST and the MCP server;
+the call list is added by the item's last feature.
 
 ## Endpoints
 - `GET /api/admin/ai-paths/setting` (admin): `{enabled, updated_at, updated_by (display name),
@@ -26,6 +26,24 @@ server and the call list are added by the item's later features.
   Errors: 422 `validation_error`, `unknown_ref`, `no_levels`, `too_many_resources` (150 per call) and the
   topic and resource service codes (`needs_parent`, `invalid_url`, ...) with `fields` keys such as
   `topics.2.levels.0.resources.1.url`; 409 `needs_trainer_profile`; 403 `ai_paths_disabled`.
+- `POST /api/mcp` (bearer token): the MCP server, see "Connect an MCP client". `GET` is 405 with
+  `Allow: POST`. A request with an `Origin` that is neither a configured CORS origin nor the server's own
+  is 403 `forbidden_origin`; no `Origin` is fine.
+
+## Connect an MCP client
+- URL `https://<host>/api/mcp` (shown on the admin page), header `Authorization: Bearer tdj_...` (a token the admin issued
+  with the switch on). Transport: Streamable HTTP, JSON only, stateless (no `Mcp-Session-Id`, no SSE, no batches).
+- Versions `2025-06-18` and `2025-03-26`; any other asked version is answered with `2025-06-18`. Methods `initialize`,
+  `ping`, `tools/list`, `tools/call`; notifications get 202 with no body.
+- Tools: `list_fields` (no arguments) and `create_path` (input schema = the JSON schema of `AiPathCreateBody`, the
+  REST body). Both call the REST services (`fields_service`, `create_service`), so results are identical.
+- Switch off: `initialize`, `ping` work, `tools/list` is empty, `tools/call` is 403 `ai_paths_disabled` (audited).
+- Errors: bad token 401 `invalid_token`, over the per-token limit 429 (shared with REST), bad JSON 400 `-32700`,
+  invalid message 400 `-32600`, unknown method `-32601`, unknown tool or bad params `-32602`. A tool that refuses
+  (invalid arguments, business rule) is a normal result with `isError: true` and text `{code, message, fields}`
+  (`fields` keys are positions such as `topics.2.levels.0.resources.1.url`), audited `rejected`.
+- Modules: `mcp.py` is the protocol (no HTTP types), `mcp_tools.py` the two tool definitions and their descriptions,
+  `router.py` the HTTP glue (origin check, body read, status).
 
 ## Tables
 - `ai_path_setting(id = 1, enabled, updated_at, updated_by_account_id)`: one row inserted by the

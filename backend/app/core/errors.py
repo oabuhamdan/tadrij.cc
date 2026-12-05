@@ -7,6 +7,7 @@ Messages are short generic English sentences; the frontend localizes by `code` a
 import logging
 import traceback
 from collections.abc import Mapping, Sequence
+from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -113,13 +114,19 @@ async def _on_api_error(_: Request, exc: Exception) -> JSONResponse:
     return error_response(exc.status, exc.code, exc.message, exc.fields, exc.headers)
 
 
-async def _on_validation_error(_: Request, exc: Exception) -> JSONResponse:
-    assert isinstance(exc, RequestValidationError)
+def validation_fields(errors: Sequence[Mapping[str, Any]]) -> dict[str, str]:
+    """`{dotted field: reason}` from pydantic's `errors()`: the `fields` of a 422 envelope."""
     fields: dict[str, str] = {}
-    for error in exc.errors():
+    for error in errors:
         # Malformed JSON is located at ("body", <character offset>): name the body, not the offset.
         location = error["loc"][:1] if error["type"] == "json_invalid" else error["loc"]
         fields.setdefault(_field_name(location), _reason(str(error["type"])))
+    return fields
+
+
+async def _on_validation_error(_: Request, exc: Exception) -> JSONResponse:
+    assert isinstance(exc, RequestValidationError)
+    fields = validation_fields(exc.errors())
     return error_response(422, "validation_error", "Some fields are invalid.", fields)
 
 

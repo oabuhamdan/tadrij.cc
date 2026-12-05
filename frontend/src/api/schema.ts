@@ -1190,6 +1190,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/mcp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mcp Endpoint
+         * @description The MCP server: one JSON-RPC message per POST, bearer token, stateless (ADR 0017).
+         *     `GET` is answered 405 by routing, since the server offers no event stream.
+         */
+        post: operations["mcp_endpoint_api_mcp_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/badges": {
         parameters: {
             query?: never;
@@ -2983,27 +3004,39 @@ export interface components {
          * @description One level of a topic: its position in `levels` is its depth (first = depth 1).
          */
         AiLevelBody: {
-            /** Checklist */
-            checklist: components["schemas"]["EditorLine200"][];
+            /**
+             * Checklist
+             * @description What the learner can do after this level, 0..10 items; may be left out.
+             */
+            checklist?: components["schemas"]["EditorLine200"][];
             /** Hours */
             hours: number;
-            /** Resources */
+            /**
+             * Resources
+             * @description Learning resources of this level, 0..8 (at most 150 in the whole call). Kinds video, article, book need an https `url`; a project has no `url`. meta, about, done_when and tip must be given in both languages or in neither.
+             */
             resources?: components["schemas"]["ResourceBody"][];
             summary: components["schemas"]["EditorBlock300"];
         };
         /**
          * AiPathCreateBody
-         * @description A whole draft path: titles, summary, field and its topics in route order.
+         * @description A whole draft path: titles, summary, field and its topics in route order. Every text is
+         *     given in Arabic (`ar`) and English (`en`); both are required.
          */
         AiPathCreateBody: {
             /**
              * Field
-             * @description A slug from list_fields.
+             * @description The `slug` of one field returned by list_fields; any other value is refused.
              */
             field: string;
+            /** @description What the path teaches, 1..400 per language. */
             summary: components["schemas"]["AdminPathSummary"];
+            /** @description Path title, 1..120 per language. */
             title: components["schemas"]["AdminPathTitle"];
-            /** Topics */
+            /**
+             * Topics
+             * @description 1..30 items in route order. Each item after the first names the earlier item it follows in `comes_after`.
+             */
             topics: components["schemas"]["AiTopicBody"][];
         };
         /**
@@ -3019,7 +3052,8 @@ export interface components {
         };
         /**
          * AiTopicBody
-         * @description A topic, fork or milestone; `levels` only for a topic (a fork or milestone has none).
+         * @description One step of the route (topic, fork or milestone). `ref` is your own name for it, unique in
+         *     the call; `comes_after` is the `ref` of an EARLIER item (null only for the first item).
          */
         AiTopicBody: {
             /**
@@ -3029,17 +3063,22 @@ export interface components {
             comes_after?: string | null;
             /**
              * Kind
+             * @description topic (has levels), fork (a choice between branches) or milestone (a checkpoint); a fork or milestone has no levels.
              * @default topic
              * @enum {string}
              */
             kind: "topic" | "fork" | "milestone";
-            /** Levels */
+            /**
+             * Levels
+             * @description 0..3 levels of a topic: the first is depth 1 (the basics), the second depth 2, the third depth 3 (the deepest). Offer depth 1 first; leave out deeper levels you cannot fill well.
+             */
             levels?: components["schemas"]["AiLevelBody"][];
             /**
              * Ref
              * @description A name you choose, unique in the call.
              */
             ref: string;
+            /** @description Title in Arabic and English, 1..120 each. */
             title: components["schemas"]["TopicTitle"];
         };
         /**
@@ -8678,6 +8717,78 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    mcp_endpoint_api_mcp_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description A JSON-RPC error object: -32700 parse error, -32600 invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description invalid_token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description ai_paths_disabled */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description method_not_allowed (GET: no event stream) */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description rate_limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
             };
             /** @description Error envelope */
             default: {

@@ -38,6 +38,7 @@ HASH_MARKERS = ("$argon2", "token_hash", "password_hash")
 # Adding an entry needs a reason.
 CSRF_EXEMPT: dict[str, str] = {
     "POST /api/ai/paths": "bearer-token route; CSRF applies only when a session cookie is sent",
+    "POST /api/mcp": "bearer-token route; CSRF applies only when a session cookie is sent",
 }
 
 # The role each access policy needs; `student` means any signed-in account (ADR 0006).

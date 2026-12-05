@@ -3,10 +3,19 @@
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Path, Query, Request, Response, status
+from fastapi.responses import JSONResponse
 
-from app.ai_paths import audit, create_service, fields_service, settings_service, tokens_service
+from app.ai_paths import (
+    audit,
+    create_service,
+    fields_service,
+    mcp,
+    settings_service,
+    tokens_service,
+)
 from app.ai_paths.auth import AiCallerDep, ensure_enabled
 from app.ai_paths.create_schemas import AiPathCreateBody, AiPathCreated
+from app.ai_paths.mcp_tools import ToolContext
 from app.ai_paths.schemas import (
     AiFieldRow,
     IssuedToken,
@@ -17,7 +26,7 @@ from app.ai_paths.schemas import (
 )
 from app.auth.policies import CurrentAccount, require_admin
 from app.core.db import SessionDep
-from app.core.errors import ApiErrorBody
+from app.core.errors import ApiError, ApiErrorBody
 from app.core.pagination import MAX_OFFSET, Page, PageParams
 from app.core.rate_limit import rate_limit
 from app.core.settings import Settings
@@ -152,3 +161,48 @@ def create_path(
 ) -> AiPathCreated:
     """Create a whole draft path in one transaction (token route, switch on); never live."""
     return create_service.create_path(session, caller, body, settings.public_base_url)
+
+
+def _own_or_configured_origin(request: Request, settings: SettingsDep) -> None:
+    """403 `forbidden_origin` when an `Origin` header names a site that is neither a configured
+    CORS origin nor the public base URL (DNS-rebinding guard of the MCP transport spec); no
+    `Origin` (a non-browser client) passes. The request's own Host is not trusted: a rebinding
+    attacker controls it."""
+    origin = request.headers.get("origin")
+    allowed = {*settings.cors_origins, settings.public_base_url.rstrip("/")}
+    if origin is not None and origin not in allowed:
+        raise ApiError(403, "forbidden_origin", "This origin may not call the MCP server.")
+
+
+async def _raw_body(request: Request) -> bytes:
+    """The request body as received; the MCP layer parses it so bad JSON is a JSON-RPC error."""
+    return await request.body()
+
+
+MCP_ERRORS: dict[int | str, dict[str, Any]] = {
+    **AI_ERRORS,
+    400: {"description": "A JSON-RPC error object: -32700 parse error, -32600 invalid request"},
+    405: {"model": ApiErrorBody, "description": "method_not_allowed (GET: no event stream)"},
+}
+
+
+@router.post(
+    "/mcp",
+    dependencies=[Depends(_own_or_configured_origin)],
+    responses=MCP_ERRORS,
+    response_class=JSONResponse,
+)
+def mcp_endpoint(
+    raw_body: Annotated[bytes, Depends(_raw_body)],
+    request: Request,
+    caller: AiCallerDep,
+    session: SessionDep,
+    settings: SettingsDep,
+) -> Response:
+    """The MCP server: one JSON-RPC message per POST, bearer token, stateless (ADR 0017).
+    `GET` is answered 405 by routing, since the server offers no event stream."""
+    context = ToolContext(session, caller, settings.public_base_url)
+    reply = mcp.handle(raw_body, context, request.headers.get("mcp-protocol-version"))
+    if reply.body is None:
+        return Response(status_code=status.HTTP_202_ACCEPTED)
+    return JSONResponse(reply.body, status_code=reply.status)
