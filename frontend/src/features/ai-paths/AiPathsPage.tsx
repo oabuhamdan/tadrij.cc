@@ -5,6 +5,7 @@ import { ErrorState, LoadingState } from "../../design-system";
 import { AiSwitch } from "./AiSwitch";
 import styles from "./AiPathsPage.module.css";
 import { ConnectBlock } from "./ConnectBlock";
+import { TokensBlock } from "./TokensBlock";
 import { useAiSetting } from "./useAiSetting";
 
 /** The page: admin shell around the blocks. */
@@ -39,6 +40,7 @@ function Content() {
             <AiSwitch setting={query.data} />
           </div>
           <ConnectBlock setting={query.data} />
+          <TokensBlock enabled={query.data.enabled} />
         </>
       )}
     </div>

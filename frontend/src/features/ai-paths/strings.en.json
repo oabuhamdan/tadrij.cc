@@ -22,11 +22,70 @@
     "copyButton": "Copy",
     "copy": "Copy the {{name}}",
     "copied": "Copied",
-    "note": "Tokens for the model are issued below the switch once this page offers them."
+    "note": "Tokens for the model are issued in the block below."
   },
   "error": {
     "title": "The AI path settings could not load",
     "body": "Check your connection and try again.",
     "save": "Could not save the switch. Nothing was changed."
+  },
+  "tokens": {
+    "title": "Tokens",
+    "offHint": "Turn on AI path creation above to issue tokens.",
+    "cancel": "Cancel",
+    "new": {
+      "open": "New token",
+      "title": "New token",
+      "label": "Label",
+      "labelHint": "A name to recognise it by, up to {{max}} characters.",
+      "expiry": "Expires after",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "submit": "Create token"
+    },
+    "secret": {
+      "title": "Copy your token now",
+      "warning": "This is the only time the token is shown. Copy it and keep it safe; if it is lost, revoke it and issue a new one.",
+      "label": "Token",
+      "copied": "Token copied",
+      "done": "I have copied it"
+    },
+    "row": {
+      "issuedBy": "Issued by {{name}}",
+      "expires": "Expires {{date}}",
+      "lastUsed": "Last used {{date}}",
+      "neverUsed": "Never used",
+      "revoke": "Revoke",
+      "revokeNamed": "Revoke the token {{label}}"
+    },
+    "status": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "revoke": {
+      "title": "Revoke this token?",
+      "body": "The token {{label}} ({{prefix}}) stops working at once and cannot be restored.",
+      "confirm": "Revoke token",
+      "done": "Token {{label}} revoked"
+    },
+    "empty": {
+      "title": "No tokens yet",
+      "body": "Issue a token to let a model's client create draft paths."
+    },
+    "error": {
+      "title": "The tokens could not load",
+      "body": "Check your connection and try again."
+    },
+    "errors": {
+      "labelRequired": "Give the token a label.",
+      "labelLong": "Use at most {{max}} characters.",
+      "labelInvalid": "Use one line of plain text.",
+      "too_many_tokens": "There are already too many active tokens. Revoke one first.",
+      "ai_paths_disabled": "AI path creation is off. Turn it on to issue tokens.",
+      "no_field": "Create a field first; tokens need at least one field.",
+      "generic": "Could not create the token. Try again.",
+      "revoke": "Could not revoke the token. Try again."
+    }
   }
 }
