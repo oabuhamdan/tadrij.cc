@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 
 from app.ai_paths import (
     audit,
+    calls_service,
     create_service,
     fields_service,
     mcp,
@@ -18,6 +19,7 @@ from app.ai_paths.create_schemas import AiPathCreateBody, AiPathCreated
 from app.ai_paths.mcp_tools import ToolContext
 from app.ai_paths.schemas import (
     AiFieldRow,
+    CallRow,
     IssuedToken,
     SettingForm,
     SettingOut,
@@ -83,7 +85,7 @@ AI_ERRORS: dict[int | str, dict[str, Any]] = {
 
 
 class TokenListParams(PageParams):
-    """`?limit=1..50` (default 20) and `?offset=0..10000` for the token list."""
+    """`?limit=1..50` (default 20) and `?offset=0..10000` for the token and call lists."""
 
     def __init__(
         self,
@@ -99,6 +101,12 @@ def list_tokens(
 ) -> Page[TokenRow]:
     """Every admin's tokens, newest first: prefix and status, never the secret."""
     return tokens_service.list_tokens(session, params)
+
+
+@router.get("/admin/ai-paths/calls", dependencies=[Depends(require_admin)])
+def list_calls(params: Annotated[TokenListParams, Depends()], session: SessionDep) -> Page[CallRow]:
+    """Recent model calls, newest first: tool, outcome, token label and path; no secrets."""
+    return calls_service.list_calls(session, params)
 
 
 @router.post(

@@ -71,3 +71,28 @@ class AiFieldRow(BaseModel):
 
     slug: str
     name: Localized
+
+
+class CallToken(BaseModel):
+    """The token a call used, by label (the label survives a revoke; the secret never shows)."""
+
+    id: int
+    label: str
+
+
+class CallPath(BaseModel):
+    """The path a call created, when it still exists."""
+
+    slug: str
+    title: Localized
+
+
+class CallRow(BaseModel):
+    """One audited model call: what, when and with which token. Ids and words only."""
+
+    id: int
+    created_at: datetime
+    tool: Literal["list_fields", "create_path"]
+    outcome: Literal["created", "listed", "rejected", "disabled"]
+    token: CallToken | None
+    path: CallPath | None

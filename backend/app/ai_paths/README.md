@@ -1,8 +1,8 @@
 # ai_paths
 
 Lets an admin allow an AI model to create draft paths (roadmap item 28, ADR 0017; glossary terms
-**AI path token**, **AI-created path**). This folder holds the switch, the tokens, the call audit, path creation by REST and the MCP server;
-the call list is added by the item's last feature.
+**AI path token**, **AI-created path**). This folder holds the switch, the tokens, the call audit, path creation by REST, the MCP server
+and the admin list of recent calls.
 
 ## Endpoints
 - `GET /api/admin/ai-paths/setting` (admin): `{enabled, updated_at, updated_by (display name),
@@ -18,6 +18,9 @@ the call list is added by the item's last feature.
   `ai_paths_disabled` while the switch is off, 409 `too_many_tokens` at 20 active tokens.
 - `DELETE /api/admin/ai-paths/tokens/{id}` (admin, CSRF): 204, idempotent, 404 `token_not_found`;
   works while the switch is off.
+- `GET /api/admin/ai-paths/calls?limit&offset` (admin; limit 1..50 default 20, offset 0..10000): `Page[{id, created_at,
+  tool, outcome, token {id, label}|null, path {slug, title {ar, en}}|null}]`, newest first, two statements
+  (`calls_service`); a revoked token keeps its label, a deleted token or path is `null`; no secret, hash, prefix or address.
 - `GET /api/ai/fields?limit&offset` (bearer token; limit 1..100, default 100): `Page[{slug, name}]`.
 - `POST /api/ai/paths` (bearer token, switch on, no CSRF token needed without a session cookie): body
   `{title, summary, field, topics[1..30]}`; each topic `{ref, kind, title, comes_after, levels[0..3]}`,

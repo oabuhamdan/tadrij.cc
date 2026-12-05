@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/admin/ai-paths/calls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Calls
+         * @description Recent model calls, newest first: tool, outcome, token label and path; no secrets.
+         */
+        get: operations["list_calls_api_admin_ai_paths_calls_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/ai-paths/setting": {
         parameters: {
             query?: never;
@@ -3159,6 +3179,50 @@ export interface components {
             items: components["schemas"]["LiveSessionCard"][];
         };
         /**
+         * CallPath
+         * @description The path a call created, when it still exists.
+         */
+        CallPath: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * CallRow
+         * @description One audited model call: what, when and with which token. Ids and words only.
+         */
+        CallRow: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: number;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "created" | "listed" | "rejected" | "disabled";
+            path: components["schemas"]["CallPath"] | null;
+            token: components["schemas"]["CallToken"] | null;
+            /**
+             * Tool
+             * @enum {string}
+             */
+            tool: "list_fields" | "create_path";
+        };
+        /**
+         * CallToken
+         * @description The token a call used, by label (the label survives a revoke; the secret never shows).
+         */
+        CallToken: {
+            /** Id */
+            id: number;
+            /** Label */
+            label: string;
+        };
+        /**
          * CardPath
          * @description The path a card is about.
          */
@@ -4992,6 +5056,17 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[CallRow] */
+        Page_CallRow_: {
+            /** Items */
+            items: components["schemas"]["CallRow"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
         /** Page[CourseCard] */
         Page_CourseCard_: {
             /** Items */
@@ -6276,6 +6351,38 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_calls_api_admin_ai_paths_calls_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_CallRow_"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     get_setting_api_admin_ai_paths_setting_get: {
         parameters: {
             query?: never;
