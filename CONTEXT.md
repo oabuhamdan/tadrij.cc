@@ -238,3 +238,11 @@ The `utm_source`, `utm_medium` and `utm_campaign` parameters of an incoming link
 **Public section**:
 One of the parts of the public site an admin can switch on or off: Roadmaps, Courses, Live sessions, Calendar, Trainers, Contact and Community (the contribute entry points). Roadmaps and the home page can never be hidden. A hidden section is gone for visitors everywhere (menus, home blocks, links, pages, API, sitemap) but its panels keep working and admins can still open its pages (ADR 0015).
 _Avoid_: module, feature, tab
+
+**AI path token**:
+A secret an admin issues so an AI model can create paths for them through the REST endpoint or the MCP server. Shown once, stored only as a hash, scoped, expiring, revocable, attributed to the issuing admin and valid only while that account is an admin. The "AI path creation" switch in the admin settings must be on for it to work (ADR 0017).
+_Avoid_: API key, password
+
+**AI-created path**:
+A path made through an AI path token. Always a draft owned by the issuing admin's trainer profile; a human reviews it and publishes it from the admin path screen. Never live on creation.
+_Avoid_: generated path, bot path

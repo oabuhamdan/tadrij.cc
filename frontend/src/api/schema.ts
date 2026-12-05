@@ -4,6 +4,30 @@
  */
 
 export interface paths {
+    "/api/admin/ai-paths/setting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Setting
+         * @description The switch, its last change and the MCP and REST addresses.
+         */
+        get: operations["get_setting_api_admin_ai_paths_setting_get"];
+        /**
+         * Put Setting
+         * @description Turn AI path creation on or off; logged by admin id when it changes.
+         */
+        put: operations["put_setting_api_admin_ai_paths_setting_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/contributions": {
         parameters: {
             query?: never;
@@ -5482,6 +5506,38 @@ export interface components {
             slug: string;
         };
         /**
+         * SettingForm
+         * @description Body of `PUT /api/admin/ai-paths/setting`.
+         */
+        SettingForm: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /**
+         * SettingOut
+         * @description The switch, who last changed it, and the addresses a model's client needs.
+         */
+        SettingOut: {
+            /** Api Url */
+            api_url: string;
+            /** Enabled */
+            enabled: boolean;
+            /** Mcp Url */
+            mcp_url: string;
+            /**
+             * Scope
+             * @constant
+             */
+            scope: "paths:create";
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Updated By */
+            updated_by: string | null;
+        };
+        /**
          * ShareState
          * @description What the learner's share control shows: whether the card is on, its link, and the live
          *     level reached and percent.
@@ -5924,6 +5980,68 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_setting_api_admin_ai_paths_setting_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingOut"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    put_setting_api_admin_ai_paths_setting_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingOut"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     list_contributions_api_admin_contributions_get: {
         parameters: {
             query?: {
