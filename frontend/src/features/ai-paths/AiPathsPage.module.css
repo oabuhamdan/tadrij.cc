@@ -170,3 +170,9 @@
 .prefix {
   font-family: var(--font-mono, monospace);
 }
+
+.callLink {
+  color: var(--color-brand-deep);
+  font-size: var(--font-size-caption);
+  overflow-wrap: anywhere;
+}

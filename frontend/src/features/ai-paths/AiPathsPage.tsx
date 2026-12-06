@@ -4,6 +4,7 @@ import { PanelLayout, useViewer, usePageTitle } from "../../app/shell";
 import { ErrorState, LoadingState } from "../../design-system";
 import { AiSwitch } from "./AiSwitch";
 import styles from "./AiPathsPage.module.css";
+import { CallsBlock } from "./CallsBlock";
 import { ConnectBlock } from "./ConnectBlock";
 import { TokensBlock } from "./TokensBlock";
 import { useAiSetting } from "./useAiSetting";
@@ -41,6 +42,7 @@ function Content() {
           </div>
           <ConnectBlock setting={query.data} />
           <TokensBlock enabled={query.data.enabled} />
+          <CallsBlock />
         </>
       )}
     </div>

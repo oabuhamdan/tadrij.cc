@@ -87,5 +87,32 @@
       "generic": "Could not create the token. Try again.",
       "revoke": "Could not revoke the token. Try again."
     }
+  },
+  "calls": {
+    "title": "Recent calls",
+    "more": "Show more",
+    "moreError": "Could not load more calls. Try again.",
+    "tool": {
+      "list_fields": "Listed the fields",
+      "create_path": "Created a path"
+    },
+    "outcome": {
+      "created": "Created",
+      "listed": "Listed",
+      "rejected": "Rejected",
+      "disabled": "Switch off"
+    },
+    "row": {
+      "token": "Token: {{label}}",
+      "noToken": "Token not recorded"
+    },
+    "empty": {
+      "title": "No calls yet",
+      "body": "Calls from a model's client appear here."
+    },
+    "error": {
+      "title": "The calls could not load",
+      "body": "Check your connection and try again."
+    }
   }
 }

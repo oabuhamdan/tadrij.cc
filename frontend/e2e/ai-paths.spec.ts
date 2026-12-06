@@ -3,7 +3,7 @@
  * is off, turns on, survives a reload and turns off again. Runs in the `sections-*` projects
  * (one language after the other) because the switch is shared by the whole site.
  */
-import type { APIRequestContext } from "@playwright/test";
+import type { APIRequestContext, Page, PlaywrightWorkerArgs } from "@playwright/test";
 import { expect, expectNoSeriousA11yViolations, inLanguage, test, type Language } from "./fixtures";
 
 // The switch is shared by the whole site, so the journeys must not interleave.
@@ -191,4 +191,137 @@ test("the token block fits a phone with no sideways scroll", async ({ page }) =>
   await page.goto(inLanguage("/admin/ai-paths"));
   await expect(page.getByRole("button", { name: TOKEN_COPY.en.newToken }).or(page.getByRole("button", { name: TOKEN_COPY.ar.newToken }))).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
+const CALLS_COPY = {
+  en: {
+    toggle: "Allow AI path creation",
+    heading: "Recent calls",
+    created: "Created",
+    switchOff: "Switch off",
+    tokenLabel: "calls en",
+    pathTitle: "Calls journey path",
+    pathTitleAr: "مسار رحلة الطلبات",
+    token: (label: string) => `Token: ${label}`,
+  },
+  ar: {
+    toggle: "السماح بإنشاء المسارات بالذكاء الاصطناعي",
+    heading: "آخر الطلبات",
+    created: "تم الإنشاء",
+    switchOff: "المفتاح متوقف",
+    tokenLabel: "calls ar",
+    pathTitle: "Calls journey path ar",
+    pathTitleAr: "مسار رحلة الطلبات ع",
+    token: (label: string) => `الرمز: ${label}`,
+  },
+} satisfies Record<Language, Record<string, unknown>>;
+
+test("a model's calls show in Recent calls with a link to the draft", async ({ page, lang, playwright, baseURL }) => {
+  const copy = CALLS_COPY[lang];
+  await signInAdmin(page.request);
+  await page.goto(inLanguage("/admin/ai-paths"));
+  const toggle = page.getByRole("switch", { name: copy.toggle });
+  await expect(toggle).toBeVisible();
+  if ((await toggle.getAttribute("aria-checked")) !== "true") await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
+
+  const csrf = (await (await page.request.get("/api/csrf")).json()) as { token: string };
+  const issued = await page.request.post("/api/admin/ai-paths/tokens", {
+    headers: { "X-CSRF-Token": csrf.token },
+    data: { label: copy.tokenLabel, expires_in_days: 7 },
+  });
+  expect(issued.status()).toBe(201);
+  const { secret } = (await issued.json()) as { secret: string };
+  const model = await playwright.request.newContext({ baseURL, extraHTTPHeaders: { Authorization: `Bearer ${secret}` } });
+  const fields = (await (await model.get("/api/ai/fields")).json()) as { items: { slug: string }[] };
+  const title = (text: string) => ({ ar: copy.pathTitleAr, en: text });
+  const created = await model.post("/api/ai/paths", {
+    data: {
+      title: title(copy.pathTitle),
+      summary: { ar: "ملخص", en: "Summary" },
+      field: fields.items[0]?.slug,
+      topics: [{ ref: "a", title: { ar: "موضوع", en: "Topic" }, comes_after: null, levels: [{ summary: { ar: "ملخص", en: "Summary" }, hours: 3 }] }],
+    },
+  });
+  expect(created.status()).toBe(201);
+
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+  expect((await model.get("/api/ai/fields")).status()).toBe(403);
+  await model.dispose();
+
+  await page.reload();
+  const block = page.getByRole("region", { name: copy.heading });
+  await expect(block).toBeVisible();
+  const createdRow = block.getByRole("listitem").filter({ hasText: copy.created, has: page.getByRole("link", { name: lang === "ar" ? copy.pathTitleAr : copy.pathTitle }) });
+  await expect(createdRow).toHaveCount(1);
+  await expect(createdRow).toContainText(copy.token(copy.tokenLabel));
+  const offRow = block.getByRole("listitem").filter({ hasText: copy.switchOff }).filter({ hasText: copy.token(copy.tokenLabel) });
+  await expect(offRow).toHaveCount(1);
+  await expectNoSeriousA11yViolations(page);
+
+  await createdRow.getByRole("link").click();
+  await expect(page).toHaveURL(/\/owner\/editor\?path=/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
+test("the calls block fits a phone with no sideways scroll", async ({ page }) => {
+  await signInAdmin(page.request);
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(inLanguage("/admin/ai-paths"));
+  await expect(page.getByRole("region", { name: CALLS_COPY.en.heading }).or(page.getByRole("region", { name: CALLS_COPY.ar.heading }))).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
+const HOSTILE_LABEL = "<img src=x onerror=alert(1)>";
+
+/** Signs in as the admin, makes sure the switch is on and issues a token; returns a request client that speaks as the model. */
+async function modelWithToken(page: Page, playwright: PlaywrightWorkerArgs["playwright"], baseURL: string | undefined, label: string) {
+  await signInAdmin(page.request);
+  const csrf = (await (await page.request.get("/api/csrf")).json()) as { token: string };
+  const headers = { "X-CSRF-Token": csrf.token };
+  const put = await page.request.put("/api/admin/ai-paths/setting", { headers, data: { enabled: true } });
+  expect(put.status()).toBe(200);
+  const issued = await page.request.post("/api/admin/ai-paths/tokens", { headers, data: { label, expires_in_days: 7 } });
+  expect(issued.status()).toBe(201);
+  const { secret } = (await issued.json()) as { secret: string };
+  return playwright.request.newContext({ baseURL, extraHTTPHeaders: { Authorization: `Bearer ${secret}` } });
+}
+
+test("a token label with markup shows as plain text in Recent calls", async ({ page, lang, playwright, baseURL }) => {
+  const model = await modelWithToken(page, playwright, baseURL, HOSTILE_LABEL);
+  expect((await model.get("/api/ai/fields")).status()).toBe(200);
+  await model.dispose();
+  page.on("dialog", () => {
+    throw new Error("a dialog opened");
+  });
+  await page.goto(inLanguage("/admin/ai-paths"));
+  const block = page.getByRole("region", { name: lang === "ar" ? CALLS_COPY.ar.heading : CALLS_COPY.en.heading });
+  await expect(block.getByText(HOSTILE_LABEL).first()).toBeVisible();
+  await expect(block.locator("img")).toHaveCount(0);
+  await expect(page.locator("img[src='x']")).toHaveCount(0);
+});
+
+test("Show more adds the rest of the calls and goes away at the end", async ({ page, lang, playwright, baseURL }) => {
+  // One token may call 20 times a minute, so 22 calls come from two tokens.
+  for (const part of [1, 2]) {
+    const model = await modelWithToken(page, playwright, baseURL, `paging ${lang} ${part}`);
+    for (let call = 0; call < 11; call += 1) expect((await model.get("/api/ai/fields?limit=1")).status()).toBe(200);
+    await model.dispose();
+  }
+  const total = ((await (await page.request.get("/api/admin/ai-paths/calls?limit=1")).json()) as { total: number }).total;
+  expect(total).toBeGreaterThan(20);
+
+  await page.goto(inLanguage("/admin/ai-paths"));
+  const block = page.getByRole("region", { name: lang === "ar" ? CALLS_COPY.ar.heading : CALLS_COPY.en.heading });
+  const rows = block.getByRole("listitem");
+  await expect(rows).toHaveCount(20);
+  const more = block.getByRole("button", { name: lang === "ar" ? "عرض المزيد" : "Show more" });
+  while (await more.isVisible()) {
+    const before = await rows.count();
+    await more.click();
+    await expect(rows).not.toHaveCount(before);
+  }
+  await expect(rows).toHaveCount(total);
+  await expect(more).toHaveCount(0);
 });
