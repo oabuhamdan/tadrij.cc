@@ -36,6 +36,7 @@ TOKENS = "/api/admin/ai-paths/tokens"
 CREATE = "/api/ai/paths"
 FIELDS = "/api/ai/fields"
 MCP = "/api/mcp"
+READ_TOOLS = ["list_fields", "list_owners", "list_paths", "get_path"]
 ALL_SCOPES: list[Scope] = ["paths:create", "paths:edit", "paths:publish", "paths:all"]
 
 
@@ -170,7 +171,7 @@ def test_a_create_only_token_creates_and_lists_only_what_it_may(
     created = api.post(CREATE, json=_payload())
     assert created.status_code == 201, created.text
     names = [t["name"] for t in _rpc(api, "tools/list").json()["result"]["tools"]]
-    assert names == ["list_fields", "create_path"]
+    assert names == [*READ_TOOLS, "create_path"]
     assert _calls(db_session) == [("list_fields", "listed"), ("create_path", "created")]
 
 
@@ -218,7 +219,7 @@ def test_reads_need_any_valid_token_and_tools_list_shows_the_allowed_tools(
     assert api.get(FIELDS).status_code == 200
     assert _call(api, "list_fields").json()["result"]["isError"] is False
     names = [t["name"] for t in _rpc(api, "tools/list").json()["result"]["tools"]]
-    expected = ["list_fields"] + (["create_path"] if "paths:create" in held else [])
+    expected = [*READ_TOOLS, *(["create_path"] if "paths:create" in held else [])]
     assert names == expected
 
 

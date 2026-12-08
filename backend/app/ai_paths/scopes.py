@@ -10,7 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from fastapi import Request
-from sqlalchemy import select
+from sqlalchemy import Select, select
 from sqlalchemy.orm import Session
 
 from app.ai_paths import audit
@@ -23,7 +23,7 @@ from app.core.settings import Settings
 from app.roadmaps.models import Path
 from app.trainers.models import SLUG_PATTERN
 
-__all__ = ["TOOL_SCOPE", "Scope", "audited_write", "reach", "require_scope"]
+__all__ = ["TOOL_SCOPE", "Scope", "audited_write", "reach", "require_scope", "restrict_to_reach"]
 
 WRITE_BUCKET = "ai-token-write"
 MAX_SLUG_LENGTH = 64
@@ -122,6 +122,15 @@ def reach(session: Session, caller: AiCaller, slug: str) -> int:
         if path_id is not None:
             return path_id
     raise ApiError(404, "path_not_found", "No such path.")
+
+
+def restrict_to_reach(statement: Select[tuple[Path]], caller: AiCaller) -> Select[tuple[Path]]:
+    """`statement` (a select over `Path`) limited to the paths the token reaches: all of them
+    with `paths:all`, otherwise only those a model created. The list reads use it so a list and
+    `reach` never disagree."""
+    if "paths:all" in caller.scopes:
+        return statement
+    return statement.where(Path.id.in_(select(AiCreatedPathRecord.path_id)))
 
 
 def _status_of(session: Session, path_id: int | None) -> audit.PathStatus | None:

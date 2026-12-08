@@ -23,6 +23,16 @@ and the admin list of recent calls.
   tool, outcome, token {id, label}|null, path {slug, title {ar, en}}|null}]`, newest first, two statements
   (`calls_service`); a revoked token keeps its label, a deleted token or path is `null`; no secret, hash, prefix or address.
 - `GET /api/ai/fields?limit&offset` (bearer token; limit 1..100, default 100): `Page[{slug, name}]`.
+- `GET /api/ai/owners?limit&offset` (any token; limit 1..100 default 100, offset 0..10000): `Page[{slug, name}]`, the
+  trainer profiles in the admin owner-options order; no email, account id or `has_account`. Audit `listed`.
+- `GET /api/ai/paths?status&limit&offset` (any token; status draft|coming_soon|live, limit 1..50 default 20): `Page[{slug,
+  title, status, field, created_by_ai, topics, go_live {ready, missing}}]` in `display_order, slug`, within the token's
+  reach (AI-created paths, all with `paths:all`; `total` counts only those). Three statements whatever the rows.
+- `GET /api/ai/paths/{slug}` (any token): the whole path `{slug, title, summary, status, field, audience, hours,
+  cover_url, owner, backup_owner ({slug, name}), last_reviewed_on, created_by_ai, go_live {ready, missing, advice},
+  links, topics [{slug, kind, title, comes_after [slugs], from_depth, levels [LevelEdit]}], editor_url}`. Levels and
+  resources are the editor's `LevelEdit` and `ResourceEdit` (resource `id` included), read in a fixed number of
+  statements however many topics. 404 `path_not_found` for an unknown, malformed or out-of-reach slug (one body).
 - `POST /api/ai/paths` (bearer token, switch on, no CSRF token needed without a session cookie): body
   `{title, summary, field, topics[1..30]}`; each topic `{ref, kind, title, comes_after, levels[0..3]}`,
   each level `{summary, hours, checklist, resources[0..8]}` (level `i` is depth `i+1`, resources are the
@@ -39,14 +49,16 @@ and the admin list of recent calls.
   with the switch on). Transport: Streamable HTTP, JSON only, stateless (no `Mcp-Session-Id`, no SSE, no batches).
 - Versions `2025-06-18` and `2025-03-26`; any other asked version is answered with `2025-06-18`. Methods `initialize`,
   `ping`, `tools/list`, `tools/call`; notifications get 202 with no body.
-- Tools: `list_fields` (no arguments) and `create_path` (input schema = the JSON schema of `AiPathCreateBody`, the
-  REST body). Both call the REST services (`fields_service`, `create_service`), so results are identical.
+- Tools: `list_fields`, `list_owners`, `list_paths`, `get_path` (reads, any token; arguments as the REST queries and
+  slug) and `create_path` (input schema = the JSON schema of `AiPathCreateBody`, the REST body). Each calls the
+  service of its REST route (`fields_service`, `read_service`, `create_service`), so results are identical
+  (`structuredContent` equals the REST body). A `get_path` outside reach is `isError` with `path_not_found`.
 - Switch off: `initialize`, `ping` work, `tools/list` is empty, `tools/call` is 403 `ai_paths_disabled` (audited).
 - Errors: bad token 401 `invalid_token`, over the per-token limit 429 (shared with REST), bad JSON 400 `-32700`,
   invalid message 400 `-32600`, unknown method `-32601`, unknown tool or bad params `-32602`. A tool that refuses
   (invalid arguments, business rule) is a normal result with `isError: true` and text `{code, message, fields}`
   (`fields` keys are positions such as `topics.2.levels.0.resources.1.url`), audited `rejected`.
-- Modules: `mcp.py` is the protocol (no HTTP types), `mcp_tools.py` the two tool definitions and their descriptions,
+- Modules: `mcp.py` is the protocol (no HTTP types), `mcp_tools.py` the tool definitions and their descriptions,
   `router.py` the HTTP glue (origin check, body read, status).
 
 ## Tables
@@ -101,3 +113,11 @@ and the admin list of recent calls.
   tools) are deleted, and tokens without `paths:create` are revoked; `ai_created_path` is dropped.
 - Known gap: `audited_write` audits only `ApiError`; an unexpected exception (such as `IntegrityError`) is a 500
   with no audit row.
+
+## Read tools (item 29, ADR 0018)
+- `read_service.py` holds the three reads, `read_schemas.py` their shapes. They reuse `admin_paths.service`
+  (owner options, the admin row, `go_live`) and the editor's `levels_service.read_levels_of` (a batched version of
+  the editor's own level read, so a model sees exactly what the editor GET returns), `links_service.read_links`.
+- List reads filter with `scopes.restrict_to_reach`; `get_path` calls `scopes.reach` first, so out of reach is the
+  same 404 as unknown. No admin or user email, account id or password data is selected; owners show slug and name.
+- Each read is audited `listed` (`get_path` with the path id); a 404 is not audited.

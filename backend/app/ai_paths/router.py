@@ -12,6 +12,7 @@ from app.ai_paths import (
     create_service,
     fields_service,
     mcp,
+    read_service,
     scopes,
     settings_service,
     tokens_service,
@@ -19,6 +20,15 @@ from app.ai_paths import (
 from app.ai_paths.auth import AiCallerDep
 from app.ai_paths.create_schemas import AiPathCreateBody, AiPathCreated
 from app.ai_paths.mcp_tools import ToolContext
+from app.ai_paths.read_schemas import (
+    DEFAULT_PATHS_LIMIT,
+    MAX_OWNERS_LIMIT,
+    MAX_PATHS_LIMIT,
+    AiOwnerRow,
+    AiPathDetail,
+    AiPathRow,
+    ReadStatus,
+)
 from app.ai_paths.schemas import (
     AiFieldRow,
     CallRow,
@@ -160,6 +170,55 @@ def list_fields(
     page = fields_service.list_fields(session, PageParams(limit, offset))
     audit.record_call(session, caller.token_id, "list_fields", "listed")
     return page
+
+
+READ_ERRORS: dict[int | str, dict[str, Any]] = {
+    **AI_ERRORS,
+    404: {"model": ApiErrorBody, "description": "path_not_found (unknown or out of reach)"},
+}
+
+
+@router.get(
+    "/ai/owners",
+    dependencies=[Depends(scopes.require_scope("list_owners"))],
+    responses=AI_ERRORS,
+)
+def list_owners(
+    caller: AiCallerDep,
+    session: SessionDep,
+    limit: Annotated[int, Query(ge=1, le=MAX_OWNERS_LIMIT)] = MAX_OWNERS_LIMIT,
+    offset: Annotated[int, Query(ge=0, le=MAX_OFFSET)] = 0,
+) -> Page[AiOwnerRow]:
+    """The trainer profiles a path can name as owner: `{slug, name}` in the admin's order."""
+    return read_service.list_owners(session, caller, PageParams(limit, offset))
+
+
+@router.get(
+    "/ai/paths",
+    dependencies=[Depends(scopes.require_scope("list_paths"))],
+    responses=AI_ERRORS,
+)
+def list_paths(
+    caller: AiCallerDep,
+    session: SessionDep,
+    status: ReadStatus | None = None,
+    limit: Annotated[int, Query(ge=1, le=MAX_PATHS_LIMIT)] = DEFAULT_PATHS_LIMIT,
+    offset: Annotated[int, Query(ge=0, le=MAX_OFFSET)] = 0,
+) -> Page[AiPathRow]:
+    """The paths the token reaches (AI-created, or all with `paths:all`), with go-live state."""
+    return read_service.list_paths(session, caller, PageParams(limit, offset), status)
+
+
+@router.get(
+    "/ai/paths/{slug}",
+    dependencies=[Depends(scopes.require_scope("get_path"))],
+    responses=READ_ERRORS,
+)
+def get_path(
+    slug: str, caller: AiCallerDep, session: SessionDep, settings: SettingsDep
+) -> AiPathDetail:
+    """One whole path with topics, levels, resources, links and go-live data; 404 outside reach."""
+    return read_service.get_path(session, caller, slug, settings.public_base_url)
 
 
 @router.post(

@@ -1,4 +1,4 @@
-"""The two MCP tools, `list_fields` and `create_path`, and how each runs (ADR 0017).
+"""The MCP tools (list_fields, create_path, the read tools) and how each runs (ADR 0017, 0018).
 
 Each tool calls the same service as its REST route (`fields_service`, `create_service`), so a
 tool and its route never differ. The `create_path` input schema is the JSON schema of the REST
@@ -10,12 +10,20 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy.orm import Session
 
-from app.ai_paths import audit, create_service, fields_service
+from app.ai_paths import audit, create_service, fields_service, read_service
 from app.ai_paths.auth import AiCaller
 from app.ai_paths.create_schemas import AiPathCreateBody
+from app.ai_paths.read_schemas import (
+    DEFAULT_PATHS_LIMIT,
+    MAX_OWNERS_LIMIT,
+    Offset,
+    OwnersLimit,
+    PathsLimit,
+    ReadStatus,
+)
 from app.core.errors import ApiError, validation_fields
 from app.core.pagination import PageParams
 
@@ -65,6 +73,43 @@ CREATE_PATH_DESCRIPTION = (
     "isError true and {code, message, fields}, where `fields` maps a position in your call "
     "(for example topics.2.levels.0.resources.1.url) to a reason such as invalid_url, "
     "too_long or missing; fix those values and call again."
+)
+
+
+LIST_OWNERS_DESCRIPTION = (
+    "List the trainer profiles that can own a learning path (owners and backup owners), as "
+    "{items: [{slug, name: {ar, en}}], total, limit, offset} in the admin's order. The `slug` "
+    "is what an owner or backup owner is named by. Optional arguments: limit 1..100 (default "
+    "100) and offset 0..10000. Read-only; needs no scope beyond a valid token."
+)
+
+LIST_PATHS_DESCRIPTION = (
+    "List the learning paths this token can reach, as {items: [{slug, title: {ar, en}, status, "
+    "field: {slug, name}, created_by_ai, topics, go_live: {ready, missing}}], total, limit, "
+    "offset}, ordered by the site's catalogue order (display order, then slug). A token without "
+    "the paths:all scope reaches only the paths a model created (created_by_ai true); with "
+    "paths:all it reaches every path, including live paths made by people. `status` is draft, "
+    "coming_soon or live (optional filter); `topics` counts topics, not forks or milestones; "
+    "`go_live.missing` lists what a path still needs before it can be live (owner, audience, "
+    "hours). Arguments: status, limit 1..50 (default 20), offset 0..10000. Read-only. Call "
+    "get_path with an item's `slug` to see the whole path."
+)
+
+GET_PATH_DESCRIPTION = (
+    "Read ONE whole learning path by its `slug` (from list_paths or create_path): {slug, title, "
+    "summary, status, field, audience, hours {essentials, practitioner, mastery}, cover_url, "
+    "owner and backup_owner {slug, name}, last_reviewed_on, created_by_ai, go_live {ready, "
+    "missing, advice}, links, topics, editor_url}. Every text is {ar, en}. `go_live.missing` "
+    "(owner, audience, hours) is what stops the path from being live; `advice` is only "
+    "optional hints. `links` are the path's community links {kind, label, url}. `topics` are "
+    "in route order; each has `slug`, `kind` (topic, fork or milestone), `title`, "
+    "`comes_after` (the SLUGS of the topics it follows), `from_depth` and `levels`: for a topic "
+    "always three entries, depth 1 to 3, each {depth, offered, state, summary, hours, "
+    "checklist, resources}; a depth that is not offered has offered false and nothing in it. "
+    "A resource carries its `id`, kind, title, url, meta, about, steps, links, done_when and "
+    "tip. Topic `slug` values are what the editing tools take as `topic` and `comes_after`. "
+    "A path outside this token's reach, or an unknown slug, is the same error `path_not_found`. "
+    "Read-only; use it before changing a path."
 )
 
 
@@ -156,6 +201,49 @@ def _list_fields(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
     return page
 
 
+class ListOwnersArguments(BaseModel):
+    """Arguments of `list_owners`: one page, like the REST query."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    limit: OwnersLimit = MAX_OWNERS_LIMIT
+    offset: Offset = 0
+
+
+class ListPathsArguments(BaseModel):
+    """Arguments of `list_paths`: an optional status and one page, like the REST query."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    status: ReadStatus | None = None
+    limit: PathsLimit = DEFAULT_PATHS_LIMIT
+    offset: Offset = 0
+
+
+class GetPathArguments(BaseModel):
+    """Arguments of `get_path`: the path's slug."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    slug: str = Field(min_length=1, description="The path's slug.")
+
+
+def _list_owners(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
+    args = _validated(ListOwnersArguments, ctx, "list_owners", arguments)
+    return read_service.list_owners(ctx.session, ctx.caller, PageParams(args.limit, args.offset))
+
+
+def _list_paths(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
+    args = _validated(ListPathsArguments, ctx, "list_paths", arguments)
+    page = PageParams(args.limit, args.offset)
+    return read_service.list_paths(ctx.session, ctx.caller, page, args.status)
+
+
+def _get_path(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
+    args = _validated(GetPathArguments, ctx, "get_path", arguments)
+    return read_service.get_path(ctx.session, ctx.caller, args.slug, ctx.public_base_url)
+
+
 def _create_path(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
     body = _validated(AiPathCreateBody, ctx, "create_path", arguments)
     return create_service.create_path(ctx.session, ctx.caller, body, ctx.public_base_url)
@@ -178,9 +266,36 @@ _CREATE_PATH = Tool(
     handler=_create_path,
 )
 
-TOOLS: dict[str, Tool] = {tool.name: tool for tool in (_LIST_FIELDS, _CREATE_PATH)}
+_LIST_OWNERS = Tool(
+    name="list_owners",
+    title="List owners",
+    description=LIST_OWNERS_DESCRIPTION,
+    input_schema=ListOwnersArguments.model_json_schema(),
+    read_only=True,
+    handler=_list_owners,
+)
+_LIST_PATHS = Tool(
+    name="list_paths",
+    title="List learning paths",
+    description=LIST_PATHS_DESCRIPTION,
+    input_schema=ListPathsArguments.model_json_schema(),
+    read_only=True,
+    handler=_list_paths,
+)
+_GET_PATH = Tool(
+    name="get_path",
+    title="Read a whole learning path",
+    description=GET_PATH_DESCRIPTION,
+    input_schema=GetPathArguments.model_json_schema(),
+    read_only=True,
+    handler=_get_path,
+)
+
+TOOLS: dict[str, Tool] = {
+    tool.name: tool for tool in (_LIST_FIELDS, _LIST_OWNERS, _LIST_PATHS, _GET_PATH, _CREATE_PATH)
+}
 
 
 def tool_descriptors(allowed: Callable[[audit.Tool], bool]) -> list[JsonObject]:
-    """The `tools/list` entries of the tools `allowed` accepts, `list_fields` first."""
+    """The `tools/list` entries of the tools `allowed` accepts, reads first."""
     return [tool.descriptor() for tool in TOOLS.values() if allowed(tool.name)]

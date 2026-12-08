@@ -47,7 +47,7 @@ def _localized(ar: str | None, en: str | None) -> Localized | None:
     return Localized(ar=ar, en=en)
 
 
-def _resource_edits(session: Session, level_ids: list[int]) -> dict[int, list[ResourceEdit]]:
+def resource_edits(session: Session, level_ids: list[int]) -> dict[int, list[ResourceEdit]]:
     """Resources per level id, in position order, with steps, links and readiness (3 queries)."""
     rows = session.execute(
         select(Resource, resource_detail_count().label("detail_count"))
@@ -101,11 +101,16 @@ def _state(offered: bool, resources: list[ResourceEdit]) -> LevelState:
 
 def read_levels(session: Session, topic_id: int) -> list[LevelEdit]:
     """The topic's three depths in order; a depth never offered is an empty `unavailable` one."""
-    levels = {
-        level.depth: level
-        for level in session.scalars(select(TopicLevel).where(TopicLevel.topic_id == topic_id))
-    }
-    level_ids = [level.id for level in levels.values()]
+    return read_levels_of(session, [topic_id])[topic_id]
+
+
+def read_levels_of(session: Session, topic_ids: list[int]) -> dict[int, list[LevelEdit]]:
+    """The three depths of every topic in `topic_ids`, a fixed number of statements however many
+    topics there are (the AI read tools list a whole path with this)."""
+    by_topic: dict[int, dict[int, TopicLevel]] = {topic_id: {} for topic_id in topic_ids}
+    for level in session.scalars(select(TopicLevel).where(TopicLevel.topic_id.in_(topic_ids))):
+        by_topic[level.topic_id][level.depth] = level
+    level_ids = [level.id for levels in by_topic.values() for level in levels.values()]
     checklists: dict[int, list[Localized]] = defaultdict(list)
     for item in session.scalars(
         select(LevelChecklistItem)
@@ -113,35 +118,42 @@ def read_levels(session: Session, topic_id: int) -> list[LevelEdit]:
         .order_by(LevelChecklistItem.level_id, LevelChecklistItem.position)
     ):
         checklists[item.level_id].append(Localized(ar=item.text_ar, en=item.text_en))
-    resources = _resource_edits(session, level_ids)
-    edits: list[LevelEdit] = []
-    for depth in DEPTHS:
-        level = levels.get(depth)
-        if level is None:
-            edits.append(
-                LevelEdit(
-                    depth=depth,
-                    offered=False,
-                    state="unavailable",
-                    summary=None,
-                    hours=None,
-                    checklist=[],
-                    resources=[],
-                )
-            )
-            continue
-        edits.append(
-            LevelEdit(
-                depth=depth,
-                offered=True,
-                state=_state(True, resources[level.id]),
-                summary=Localized(ar=level.summary_ar, en=level.summary_en),
-                hours=level.hours,
-                checklist=checklists[level.id],
-                resources=resources[level.id],
-            )
+    resources = resource_edits(session, level_ids)
+    return {
+        topic_id: [
+            _level_edit(by_topic[topic_id].get(depth), depth, checklists, resources)
+            for depth in DEPTHS
+        ]
+        for topic_id in topic_ids
+    }
+
+
+def _level_edit(
+    level: TopicLevel | None,
+    depth: int,
+    checklists: dict[int, list[Localized]],
+    resources: dict[int, list[ResourceEdit]],
+) -> LevelEdit:
+    """One depth as the editor shows it; `level` is None when the depth is not offered."""
+    if level is None:
+        return LevelEdit(
+            depth=depth,
+            offered=False,
+            state="unavailable",
+            summary=None,
+            hours=None,
+            checklist=[],
+            resources=[],
         )
-    return edits
+    return LevelEdit(
+        depth=depth,
+        offered=True,
+        state=_state(True, resources[level.id]),
+        summary=Localized(ar=level.summary_ar, en=level.summary_en),
+        hours=level.hours,
+        checklist=checklists[level.id],
+        resources=resources[level.id],
+    )
 
 
 def read_level(session: Session, topic_id: int, depth: int) -> LevelEdit:

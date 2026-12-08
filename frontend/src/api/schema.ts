@@ -585,6 +585,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/owners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Owners
+         * @description The trainer profiles a path can name as owner: `{slug, name}` in the admin's order.
+         */
+        get: operations["list_owners_api_ai_owners_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/paths": {
         parameters: {
             query?: never;
@@ -592,13 +612,37 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List Paths
+         * @description The paths the token reaches (AI-created, or all with `paths:all`), with go-live state.
+         */
+        get: operations["list_paths_api_ai_paths_get"];
         put?: never;
         /**
          * Create Path
          * @description Create a whole draft path in one transaction (token route, switch on); never live.
          */
         post: operations["create_path_api_ai_paths_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/paths/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Path
+         * @description One whole path with topics, levels, resources, links and go-live data; 404 outside reach.
+         */
+        get: operations["get_path_api_ai_paths__slug__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3024,6 +3068,16 @@ export interface components {
             slug: string;
         };
         /**
+         * AiGoLive
+         * @description The short go-live state of a list row: ready, or what is missing.
+         */
+        AiGoLive: {
+            /** Missing */
+            missing: ("owner" | "audience" | "hours")[];
+            /** Ready */
+            ready: boolean;
+        };
+        /**
          * AiLevelBody
          * @description One level of a topic: its position in `levels` is its depth (first = depth 1).
          */
@@ -3041,6 +3095,15 @@ export interface components {
              */
             resources?: components["schemas"]["ResourceBody"][];
             summary: components["schemas"]["EditorBlock300"];
+        };
+        /**
+         * AiOwnerRow
+         * @description A trainer profile a path can name as owner or backup owner: slug and name only.
+         */
+        AiOwnerRow: {
+            name: components["schemas"]["Localized"];
+            /** Slug */
+            slug: string;
         };
         /**
          * AiPathCreateBody
@@ -3075,6 +3138,60 @@ export interface components {
             topics: components["schemas"]["AiCreatedTopic"][];
         };
         /**
+         * AiPathDetail
+         * @description A whole path as `get_path` returns it, with what it lacks to go live.
+         */
+        AiPathDetail: {
+            /** Audience */
+            audience: ("beginner" | "intermediate" | "advanced") | null;
+            backup_owner: components["schemas"]["AiOwnerRow"] | null;
+            /** Cover Url */
+            cover_url: string | null;
+            /** Created By Ai */
+            created_by_ai: boolean;
+            /** Editor Url */
+            editor_url: string;
+            field: components["schemas"]["FieldRef"];
+            go_live: components["schemas"]["GoLive"];
+            hours: components["schemas"]["AdminPathHours"] | null;
+            /** Last Reviewed On */
+            last_reviewed_on: string | null;
+            /** Links */
+            links: components["schemas"]["PathLinkEdit"][];
+            owner: components["schemas"]["AiOwnerRow"] | null;
+            /** Slug */
+            slug: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "coming_soon" | "live";
+            summary: components["schemas"]["Localized"];
+            title: components["schemas"]["Localized"];
+            /** Topics */
+            topics: components["schemas"]["AiTopicRead"][];
+        };
+        /**
+         * AiPathRow
+         * @description One path in `list_paths`.
+         */
+        AiPathRow: {
+            /** Created By Ai */
+            created_by_ai: boolean;
+            field: components["schemas"]["FieldRef"];
+            go_live: components["schemas"]["AiGoLive"];
+            /** Slug */
+            slug: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "coming_soon" | "live";
+            title: components["schemas"]["Localized"];
+            /** Topics */
+            topics: number;
+        };
+        /**
          * AiTopicBody
          * @description One step of the route (topic, fork or milestone). `ref` is your own name for it, unique in
          *     the call; `comes_after` is the `ref` of an EARLIER item (null only for the first item).
@@ -3104,6 +3221,27 @@ export interface components {
             ref: string;
             /** @description Title in Arabic and English, 1..120 each. */
             title: components["schemas"]["TopicTitle"];
+        };
+        /**
+         * AiTopicRead
+         * @description A topic, fork or milestone of a path: `comes_after` holds topic slugs, and `levels` has
+         *     the three depths (empty for a fork or milestone).
+         */
+        AiTopicRead: {
+            /** Comes After */
+            comes_after: string[];
+            /** From Depth */
+            from_depth: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "topic" | "fork" | "milestone";
+            /** Levels */
+            levels: components["schemas"]["LevelEdit"][];
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
         };
         /**
          * ApiErrorBody
@@ -5065,6 +5203,28 @@ export interface components {
         Page_AiFieldRow_: {
             /** Items */
             items: components["schemas"]["AiFieldRow"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[AiOwnerRow] */
+        Page_AiOwnerRow_: {
+            /** Items */
+            items: components["schemas"]["AiOwnerRow"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[AiPathRow] */
+        Page_AiPathRow_: {
+            /** Items */
+            items: components["schemas"]["AiPathRow"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -7663,6 +7823,125 @@ export interface operations {
             };
         };
     };
+    list_owners_api_ai_owners_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AiOwnerRow_"];
+                };
+            };
+            /** @description invalid_token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description ai_paths_disabled, insufficient_scope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description rate_limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_paths_api_ai_paths_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                status?: ("draft" | "coming_soon" | "live") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AiPathRow_"];
+                };
+            };
+            /** @description invalid_token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description ai_paths_disabled, insufficient_scope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description rate_limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     create_path_api_ai_paths_post: {
         parameters: {
             query?: never;
@@ -7714,6 +7993,73 @@ export interface operations {
             };
             /** @description validation_error, unknown_ref, no_levels, too_many_resources, needs_parent, parent_must_be_topic, step_full, would_cycle, invalid_url, both_languages */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description rate_limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_path_api_ai_paths__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiPathDetail"];
+                };
+            };
+            /** @description invalid_token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description ai_paths_disabled, insufficient_scope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_not_found (unknown or out of reach) */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
