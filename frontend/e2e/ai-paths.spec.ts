@@ -185,6 +185,108 @@ test("admin issues a token, uses it once, revokes it", async ({ page, lang, cont
   await expect(page.getByRole("switch", { name: copy.toggle })).toHaveAttribute("aria-checked", "false");
 });
 
+const SCOPE_COPY = {
+  en: {
+    newToken: "New token",
+    label: "Label",
+    submit: "Create token",
+    legend: "What may this model do?",
+    create: "Create draft paths",
+    edit: "Edit and delete",
+    publish: "Publish (set the status)",
+    reach: "Reach every path, not only the ones AI created",
+    warning: "Edits by a model are live at once.",
+    required: "Choose at least one thing the model may do.",
+    secretTitle: "Copy your token now",
+    done: "I have copied it",
+    sentence: "This token may: create draft paths, edit and delete paths, publish paths.",
+    tags: { create: "Create", edit: "Edit", publish: "Publish", all: "All paths" },
+  },
+  ar: {
+    newToken: "رمز جديد",
+    label: "التسمية",
+    submit: "إنشاء الرمز",
+    legend: "ماذا يجوز لهذا النموذج أن يفعل؟",
+    create: "إنشاء مسارات مسودّة",
+    edit: "التعديل والحذف",
+    publish: "النشر (ضبط الحالة)",
+    reach: "الوصول إلى كل مسار، لا إلى ما أنشأه الذكاء الاصطناعي فقط",
+    warning: "تعديلات النموذج تظهر فوراً.",
+    required: "اختر شيئاً واحداً على الأقل يجوز للنموذج فعله.",
+    secretTitle: "انسخ رمزك الآن",
+    done: "نسخته",
+    sentence: "يجوز لهذا الرمز: إنشاء مسارات مسودّة، تعديل المسارات وحذفها، نشر المسارات.",
+    tags: { create: "إنشاء", edit: "تعديل", publish: "نشر", all: "كل المسارات" },
+  },
+} satisfies Record<Language, Record<string, unknown>>;
+
+test("admin chooses what a token may do and the list shows it", async ({ page, lang }) => {
+  const copy = SCOPE_COPY[lang];
+  await signInAdmin(page.request);
+  const csrf = (await (await page.request.get("/api/csrf")).json()) as { token: string };
+  expect((await page.request.put("/api/admin/ai-paths/setting", { headers: { "X-CSRF-Token": csrf.token }, data: { enabled: true } })).status()).toBe(200);
+  await page.goto(inLanguage("/admin/ai-paths"));
+
+  await page.getByRole("button", { name: copy.newToken }).click();
+  const form = page.getByRole("dialog");
+  const group = form.getByRole("group", { name: copy.legend });
+  const create = group.getByRole("checkbox", { name: copy.create });
+  const edit = group.getByRole("checkbox", { name: copy.edit });
+  const publish = group.getByRole("checkbox", { name: copy.publish });
+  const reach = group.getByRole("checkbox", { name: copy.reach });
+  await expect(create).toBeChecked();
+  await expect(reach).toBeDisabled();
+  await expect(form.getByText(copy.warning)).toHaveCount(0);
+
+  await create.uncheck();
+  await form.getByRole("textbox", { name: copy.label }).fill(`scoped none ${lang}`);
+  await form.getByRole("button", { name: copy.submit }).click();
+  await expect(form.getByText(copy.required)).toBeVisible();
+
+  await edit.check();
+  await publish.check();
+  await expect(reach).toBeEnabled();
+  await reach.check();
+  await expect(form.getByText(copy.warning)).toBeVisible();
+  await publish.uncheck();
+  await edit.uncheck();
+  await expect(reach).toBeDisabled();
+  await expect(reach).not.toBeChecked();
+  await expect(form.getByText(copy.warning)).toHaveCount(0);
+
+  await create.check();
+  await edit.check();
+  await publish.check();
+  await expectNoSeriousA11yViolations(page);
+  await form.getByRole("textbox", { name: copy.label }).fill(`scoped ${lang}`);
+  await form.getByRole("button", { name: copy.submit }).click();
+  const secret = page.getByRole("dialog", { name: copy.secretTitle });
+  await expect(secret.getByText(copy.sentence)).toBeVisible();
+  await secret.getByRole("button", { name: copy.done }).click();
+  const row = page.getByRole("listitem").filter({ hasText: `scoped ${lang}` });
+  await expect(row.getByText(copy.tags.create, { exact: true })).toBeVisible();
+  await expect(row.getByText(copy.tags.edit, { exact: true })).toBeVisible();
+  await expect(row.getByText(copy.tags.publish, { exact: true })).toBeVisible();
+  await expect(row.getByText(copy.tags.all, { exact: true })).toHaveCount(0);
+
+  await page.getByRole("button", { name: copy.newToken }).click();
+  await page.getByRole("dialog").getByRole("textbox", { name: copy.label }).fill(`default ${lang}`);
+  await page.getByRole("dialog").getByRole("button", { name: copy.submit }).click();
+  await page.getByRole("dialog", { name: copy.secretTitle }).getByRole("button", { name: copy.done }).click();
+  const plain = page.getByRole("listitem").filter({ hasText: `default ${lang}` });
+  await expect(plain.getByText(copy.tags.create, { exact: true })).toBeVisible();
+  await expect(plain.getByText(copy.tags.edit, { exact: true })).toHaveCount(0);
+
+  await page.getByRole("button", { name: copy.newToken }).click();
+  await page.getByRole("dialog").getByRole("textbox", { name: copy.label }).fill(`reach ${lang}`);
+  await page.getByRole("dialog").getByRole("checkbox", { name: copy.edit }).check();
+  await page.getByRole("dialog").getByRole("checkbox", { name: copy.reach }).check();
+  await page.getByRole("dialog").getByRole("button", { name: copy.submit }).click();
+  await page.getByRole("dialog", { name: copy.secretTitle }).getByRole("button", { name: copy.done }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: `reach ${lang}` }).getByText(copy.tags.all, { exact: true })).toBeVisible();
+  await expectNoSeriousA11yViolations(page);
+});
+
 test("the token block fits a phone with no sideways scroll", async ({ page }) => {
   await signInAdmin(page.request);
   await page.setViewportSize({ width: 375, height: 812 });

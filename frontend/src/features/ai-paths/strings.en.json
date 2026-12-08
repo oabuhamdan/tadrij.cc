@@ -22,12 +22,49 @@
     "copyButton": "Copy",
     "copy": "Copy the {{name}}",
     "copied": "Copied",
-    "note": "Tokens for the model are issued in the block below."
+    "note": "Tokens for the model are issued in the block below. Each token's scopes decide what the model may do."
   },
   "error": {
     "title": "The AI path settings could not load",
     "body": "Check your connection and try again.",
     "save": "Could not save the switch. Nothing was changed."
+  },
+  "scopes": {
+    "legend": "What may this model do?",
+    "joiner": ", ",
+    "create": {
+      "label": "Create draft paths",
+      "help": "Adds new paths as drafts that nobody sees until a person publishes them.",
+      "tag": "Create",
+      "sentence": "create draft paths"
+    },
+    "edit": {
+      "label": "Edit and delete",
+      "help": "Changes or removes paths. Edits are live at once, even on a published path.",
+      "tag": "Edit",
+      "sentence": "edit and delete paths"
+    },
+    "publish": {
+      "label": "Publish (set the status)",
+      "help": "Makes a path visible to everyone, or hides it again.",
+      "tag": "Publish",
+      "sentence": "publish paths"
+    },
+    "all": {
+      "label": "Reach every path, not only the ones AI created",
+      "help": "Applies edit and publish to paths people made too. Needs edit or publish.",
+      "tag": "All paths",
+      "sentence": "reach every path, not only the ones AI created"
+    },
+    "warning": {
+      "title": "Edits by a model are live at once.",
+      "live": "Nothing is reviewed first: a changed or published path shows to learners immediately.",
+      "reach": "Nothing is reviewed first, and people's own paths can be changed or deleted too."
+    },
+    "errors": {
+      "required": "Choose at least one thing the model may do.",
+      "invalid": "These choices are not valid. Check them and try again."
+    }
   },
   "tokens": {
     "title": "Tokens",
@@ -47,6 +84,7 @@
       "title": "Copy your token now",
       "warning": "This is the only time the token is shown. Copy it and keep it safe; if it is lost, revoke it and issue a new one.",
       "label": "Token",
+      "scopes": "This token may: {{allowed}}.",
       "copied": "Token copied",
       "done": "I have copied it"
     },
@@ -94,13 +132,29 @@
     "moreError": "Could not load more calls. Try again.",
     "tool": {
       "list_fields": "Listed the fields",
-      "create_path": "Created a path"
+      "create_path": "Created a path",
+      "list_owners": "Listed the owners",
+      "list_paths": "Listed the paths",
+      "get_path": "Read a path",
+      "update_path": "Updated a path",
+      "set_path_links": "Set a path's links",
+      "create_topic": "Created a topic",
+      "update_topic": "Updated a topic",
+      "delete_topic": "Deleted a topic",
+      "put_level": "Wrote a level",
+      "delete_level": "Deleted a level",
+      "create_resource": "Added a resource",
+      "replace_resource": "Replaced a resource",
+      "delete_resource": "Deleted a resource",
+      "set_path_status": "Set a path's status"
     },
     "outcome": {
       "created": "Created",
       "listed": "Listed",
       "rejected": "Rejected",
-      "disabled": "Switch off"
+      "disabled": "Switch off",
+      "changed": "Changed",
+      "denied": "Not allowed"
     },
     "row": {
       "token": "Token: {{label}}",

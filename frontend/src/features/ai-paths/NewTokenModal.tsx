@@ -1,9 +1,11 @@
-/** The "New token" form: a label and a lifetime; hands the issued secret to the page and keeps nothing itself. */
+/** The "New token" form: a label, what the model may do and a lifetime; hands the issued secret to the page and keeps nothing itself. */
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "../../api/ApiError";
 import { Alert, Button, Field, Modal } from "../../design-system";
 import styles from "./AiPathsPage.module.css";
+import { ScopeChooser } from "./ScopeChooser";
+import type { Scope } from "./scopes";
 import { useIssueToken } from "./useAiTokens";
 
 const LIFETIMES = [7, 30, 60, 90] as const;
@@ -14,7 +16,7 @@ interface Props {
   open: boolean;
   onClose: () => void;
   /** Called once with the secret; the page shows it and drops it on close. */
-  onIssued: (secret: string) => void;
+  onIssued: (secret: string, scopes: Scope[]) => void;
 }
 
 /** The dialog; its form is mounted only while open, so it always starts empty. */
@@ -38,6 +40,8 @@ function NewTokenForm({ onClose, onIssued }: Omit<Props, "open">) {
   const issue = useIssueToken();
   const [label, setLabel] = useState("");
   const [days, setDays] = useState(DEFAULT_LIFETIME);
+  const [scopes, setScopes] = useState<Scope[]>(["paths:create"]);
+  const [scopesError, setScopesError] = useState<string | undefined>();
   const [labelError, setLabelError] = useState<string | undefined>();
   const [failure, setFailure] = useState<string | undefined>();
 
@@ -48,15 +52,18 @@ function NewTokenForm({ onClose, onIssued }: Omit<Props, "open">) {
     if (!trimmed) return setLabelError(t("tokens.errors.labelRequired"));
     if (trimmed.length > MAX_LABEL) return setLabelError(t("tokens.errors.labelLong", { max: MAX_LABEL }));
     setLabelError(undefined);
+    if (scopes.length === 0) return setScopesError(t("scopes.errors.required"));
+    setScopesError(undefined);
     issue.mutate(
-      { label: trimmed, expires_in_days: days },
+      { label: trimmed, expires_in_days: days, scopes },
       {
         onSuccess: (issued) => {
-          onIssued(issued.secret);
+          onIssued(issued.secret, issued.token.scopes);
           issue.reset();
         },
         onError: (error) => {
-          if (error instanceof ApiError && error.fields.label) setLabelError(t("tokens.errors.labelInvalid"));
+          if (error instanceof ApiError && error.fields.scopes) setScopesError(t("scopes.errors.invalid"));
+          else if (error instanceof ApiError && error.fields.label) setLabelError(t("tokens.errors.labelInvalid"));
           else setFailure(t(issueErrorKey(error)));
         },
       },
@@ -73,6 +80,7 @@ function NewTokenForm({ onClose, onIssued }: Omit<Props, "open">) {
           </option>
         ))}
       </Field>
+      <ScopeChooser value={scopes} error={scopesError} onChange={(value) => { setScopes(value); setScopesError(undefined); }} />
       {failure ? <Alert tone="error" title={failure} /> : null}
       <div className={styles.actions}>
         <Button variant="secondary" type="button" onClick={onClose}>

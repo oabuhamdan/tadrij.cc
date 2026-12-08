@@ -3,25 +3,26 @@ import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, Button, Modal, useToast } from "../../design-system";
 import { useCopy } from "../share/useCopy";
+import { type Scope, scopeName } from "./scopes";
 import styles from "./AiPathsPage.module.css";
 
 interface Props {
-  /** The secret, or null while the dialog is closed; it lives only in the page's state. */
-  secret: string | null;
+  /** The secret and the scopes it was issued with, or null while the dialog is closed; it lives only in the page's state. */
+  issued: { secret: string; scopes: Scope[] } | null;
   onClose: () => void;
 }
 
 /** The dialog; with no secret nothing is rendered inside it. */
-export function SecretModal({ secret, onClose }: Props) {
+export function SecretModal({ issued, onClose }: Props) {
   const { t } = useTranslation("ai-paths");
   return (
-    <Modal open={secret !== null} onClose={onClose} title={t("tokens.secret.title")}>
-      {secret !== null ? <SecretBody secret={secret} onClose={onClose} /> : null}
+    <Modal open={issued !== null} onClose={onClose} title={t("tokens.secret.title")}>
+      {issued !== null ? <SecretBody secret={issued.secret} scopes={issued.scopes} onClose={onClose} /> : null}
     </Modal>
   );
 }
 
-function SecretBody({ secret, onClose }: { secret: string; onClose: () => void }) {
+function SecretBody({ secret, scopes, onClose }: { secret: string; scopes: Scope[]; onClose: () => void }) {
   const { t } = useTranslation("ai-paths");
   const toast = useToast();
   const { copy } = useCopy();
@@ -30,9 +31,11 @@ function SecretBody({ secret, onClose }: { secret: string; onClose: () => void }
     if (await copy(secret)) toast.show({ message: t("tokens.secret.copied") });
     else input.current?.select();
   };
+  const allowed = scopes.map((scope) => t(`scopes.${scopeName(scope)}.sentence`)).join(t("scopes.joiner"));
   return (
     <div className={styles.form}>
       <Alert tone="warning" title={t("tokens.secret.warning")} />
+      <p className={styles.meta}>{t("tokens.secret.scopes", { allowed })}</p>
       <div className={styles.address}>
         <label className={styles.addressLabel}>
           <span className={styles.name}>{t("tokens.secret.label")}</span>

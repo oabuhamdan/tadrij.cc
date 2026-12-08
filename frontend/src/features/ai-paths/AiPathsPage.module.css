@@ -176,3 +176,47 @@
   font-size: var(--font-size-caption);
   overflow-wrap: anywhere;
 }
+
+.scopes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.scopesLegend {
+  padding: 0;
+  margin-block-end: 4px;
+  font-weight: 600;
+}
+
+.scope {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.scope > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.scopeReach {
+  padding-inline-start: 28px;
+}
+
+.scopesError {
+  margin: 0;
+  color: var(--color-error-text);
+  font-size: var(--font-size-small);
+}
+
+.scopeTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

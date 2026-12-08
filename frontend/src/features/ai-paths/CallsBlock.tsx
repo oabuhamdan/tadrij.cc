@@ -10,7 +10,7 @@ import { useLanguage } from "../../i18n/useLanguage";
 import styles from "./AiPathsPage.module.css";
 import { type AiCall, type AiCallOutcome, useAiCalls } from "./useAiCalls";
 
-const OUTCOME_TONE: Record<AiCallOutcome, "accepted" | "level" | "soon"> = { created: "accepted", listed: "level", rejected: "soon", disabled: "soon" };
+const OUTCOME_TONE: Record<AiCallOutcome, "accepted" | "level" | "soon"> = { created: "accepted", listed: "level", rejected: "soon", disabled: "soon", changed: "accepted", denied: "soon" };
 
 /** One call; the token label and path title are user text and render as text. */
 function CallRow({ call }: { call: AiCall }) {

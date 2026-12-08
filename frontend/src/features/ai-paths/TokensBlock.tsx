@@ -10,9 +10,24 @@ import { NewTokenModal } from "./NewTokenModal";
 import { RevokeModal } from "./RevokeModal";
 import { SecretModal } from "./SecretModal";
 import styles from "./AiPathsPage.module.css";
+import { type Scope, scopeName } from "./scopes";
 import { type AiToken, useAiTokens } from "./useAiTokens";
 
 const STATUS_TONE = { active: "level", expired: "soon", revoked: "soon" } as const;
+
+/** A token's scopes in words; a token issued before scopes existed has Create. */
+export function ScopeTags({ scopes }: { scopes: readonly Scope[] }) {
+  const { t } = useTranslation("ai-paths");
+  return (
+    <span className={styles.scopeTags}>
+      {scopes.map((scope) => (
+        <Tag key={scope} tone="owner">
+          {t(`scopes.${scopeName(scope)}.tag`)}
+        </Tag>
+      ))}
+    </span>
+  );
+}
 
 /** One token row; only an active token can be revoked. */
 function TokenRow({ token, onRevoke }: { token: AiToken; onRevoke: (token: AiToken) => void }) {
@@ -33,6 +48,7 @@ function TokenRow({ token, onRevoke }: { token: AiToken; onRevoke: (token: AiTok
         <span className={styles.meta}>{t("tokens.row.expires", { date: day(token.expires_at) })}</span>
         <span className={styles.meta}>{token.last_used_at ? t("tokens.row.lastUsed", { date: day(token.last_used_at) }) : t("tokens.row.neverUsed")}</span>
       </div>
+      <ScopeTags scopes={token.scopes} />
       <Tag tone={STATUS_TONE[token.status]}>{t(`tokens.status.${token.status}`)}</Tag>
       {token.status === "active" ? (
         <Button variant="secondary" size="sm" onClick={() => onRevoke(token)} aria-label={t("tokens.row.revokeNamed", { label: token.label })}>
@@ -48,7 +64,7 @@ export function TokensBlock({ enabled }: { enabled: boolean }) {
   const { t } = useTranslation("ai-paths");
   const query = useAiTokens(true);
   const [creating, setCreating] = useState(false);
-  const [secret, setSecret] = useState<string | null>(null);
+  const [issued, setIssued] = useState<{ secret: string; scopes: Scope[] } | null>(null);
   const [revoking, setRevoking] = useState<AiToken | null>(null);
   const tokens = query.data?.items ?? [];
 
@@ -83,12 +99,12 @@ export function TokensBlock({ enabled }: { enabled: boolean }) {
       <NewTokenModal
         open={creating}
         onClose={() => setCreating(false)}
-        onIssued={(value) => {
+        onIssued={(secret, scopes) => {
           setCreating(false);
-          setSecret(value);
+          setIssued({ secret, scopes });
         }}
       />
-      <SecretModal secret={secret} onClose={() => setSecret(null)} />
+      <SecretModal issued={issued} onClose={() => setIssued(null)} />
       <RevokeModal token={revoking} onClose={() => setRevoking(null)} />
     </section>
   );
