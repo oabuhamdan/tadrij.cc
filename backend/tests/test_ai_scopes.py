@@ -37,6 +37,16 @@ CREATE = "/api/ai/paths"
 FIELDS = "/api/ai/fields"
 MCP = "/api/mcp"
 READ_TOOLS = ["list_fields", "list_owners", "list_paths", "get_path"]
+CONTENT_TOOLS = [
+    "create_topic",
+    "update_topic",
+    "delete_topic",
+    "put_level",
+    "delete_level",
+    "create_resource",
+    "replace_resource",
+    "delete_resource",
+]
 ALL_SCOPES: list[Scope] = ["paths:create", "paths:edit", "paths:publish", "paths:all"]
 
 
@@ -223,6 +233,7 @@ def test_reads_need_any_valid_token_and_tools_list_shows_the_allowed_tools(
         *READ_TOOLS,
         *(["create_path"] if "paths:create" in held else []),
         *(["update_path", "set_path_links"] if "paths:edit" in held else []),
+        *(CONTENT_TOOLS if "paths:edit" in held else []),
     ]
     assert names == expected
 
@@ -230,9 +241,9 @@ def test_reads_need_any_valid_token_and_tools_list_shows_the_allowed_tools(
 def test_an_unknown_tool_and_a_tool_outside_the_registry_stay_protocol_errors(
     admin: TestClient, app_factory: AppFactory
 ) -> None:
-    """`create_topic` is in the table but not yet a registered tool: unknown, not allowed."""
+    """`set_path_status` is in the table but not yet a registered tool: unknown, not allowed."""
     api = _client(admin, app_factory, ALL_SCOPES)
-    reply = _call(api, "create_topic", {"slug": "x"}).json()
+    reply = _call(api, "set_path_status", {"slug": "x"}).json()
     assert reply["error"]["code"] == -32602
 
 

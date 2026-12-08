@@ -15,7 +15,14 @@ from sqlalchemy.orm import Session
 
 from app.admin_paths.schemas import MAX_SUMMARY, MAX_TITLE
 from app.admin_paths.update_service import MAX_HOURS as MAX_PATH_HOURS
-from app.ai_paths import audit, create_service, edit_path_service, fields_service, read_service
+from app.ai_paths import (
+    audit,
+    create_service,
+    edit_content_service,
+    edit_path_service,
+    fields_service,
+    read_service,
+)
 from app.ai_paths.auth import AiCaller
 from app.ai_paths.create_schemas import (
     MAX_LEVELS,
@@ -24,6 +31,12 @@ from app.ai_paths.create_schemas import (
     MAX_RESOURCES_PER_LEVEL,
     MAX_TOPICS,
     AiPathCreateBody,
+)
+from app.ai_paths.edit_content_schemas import (
+    LevelArgs,
+    PathArgs,
+    ResourceArgs,
+    TopicArgs,
 )
 from app.ai_paths.edit_schemas import AiPathUpdateBody
 from app.ai_paths.read_schemas import (
@@ -37,6 +50,7 @@ from app.ai_paths.read_schemas import (
 from app.core.errors import ApiError, validation_fields
 from app.core.media import MAX_URL_LENGTH
 from app.core.pagination import PageParams
+from app.path_editor.layout import MAX_NODES
 from app.path_editor.levels_schemas import (
     MAX_ABOUT,
     MAX_CHECKLIST,
@@ -50,12 +64,15 @@ from app.path_editor.levels_schemas import (
     MAX_STEP,
     MAX_STEPS,
     MAX_TIP,
+    LevelBody,
+    ResourceBody,
 )
 from app.path_editor.levels_schemas import (
     MAX_HOURS as MAX_LEVEL_HOURS,
 )
 from app.path_editor.links_schemas import MAX_LABEL_LENGTH, MAX_LINKS, PathLinksBody
-from app.path_editor.topics_schemas import MAX_TITLE_LENGTH
+from app.path_editor.resources_service import MAX_RESOURCES
+from app.path_editor.topics_schemas import MAX_TITLE_LENGTH, CreateTopicBody, UpdateTopicBody
 
 JsonObject = dict[str, Any]
 
@@ -194,6 +211,96 @@ SET_PATH_LINKS_DESCRIPTION = (
 )
 
 
+_IDS = (
+    "Name the path by its `slug` (from list_paths or create_path) and the topic by its `slug` "
+    "(from get_path or create_path), never by a position; levels are named by `depth` (1 "
+    "beginner, 2 practitioner, 3 deep) and a resource by its `id` (from get_path). A topic or "
+    "resource of another path is `topic_not_found` or `resource_not_found`. Needs the "
+    "paths:edit scope; a path outside your reach is `path_not_found`. On refusal nothing is "
+    "changed: the result has isError true and {code, message, fields}. "
+)
+_DESTRUCTIVE = "DESTRUCTIVE and permanent: there is no undo. "
+_GUARDS = (
+    "It is refused with 409 when learners have progress or students have open contributions "
+    "on it (`topic_has_progress`, `topic_has_contributions`, `level_has_progress`, "
+    "`level_has_contributions`). "
+)
+
+CREATE_TOPIC_DESCRIPTION = (
+    "Add ONE topic, fork or milestone to an existing learning path. Send `slug` (the path), "
+    "`kind` (topic, fork or milestone), `title` {ar, en} each 1.."
+    f"{MAX_TITLE_LENGTH} (one line) and `comes_after`: the `slug` of the topic it follows, or "
+    "null only for the FIRST item of an empty path. Existing items never move. A fork or "
+    "milestone has no levels and must come after a plain topic, never after another fork or "
+    "milestone (`parent_must_be_topic`); a missing parent is `needs_parent`, a full step is "
+    f"`step_full`, and a path has at most {MAX_NODES} items (`too_many_topics`). Returns the new "
+    "node {slug, kind, title, comes_after, ...}; its `slug` is what you use next, for example "
+    "in put_level. " + _IDS
+)
+UPDATE_TOPIC_DESCRIPTION = (
+    "Rename, move (reorder) or change the depth of ONE topic. Send `slug`, `topic` and at "
+    "least one of: `title` {ar, en} each 1.."
+    f"{MAX_TITLE_LENGTH}; `comes_after` (the `slug` of the topic it should follow, or null to "
+    "make it the first item; it REPLACES what it followed, and the steps of the path are "
+    "renumbered; a move that makes a loop is `would_cycle`); `from_depth` (1..3: the first "
+    "depth the topic appears at; only a plain topic can have more than 1). Omitted keys stay. "
+    "The topic's slug never changes. Returns every node of the path in route order. " + _IDS
+)
+DELETE_TOPIC_DESCRIPTION = (
+    _DESTRUCTIVE
+    + "Delete ONE topic, fork or milestone with all its levels, checklist and resources. Send "
+    "`slug` and `topic`. Nothing may come after it: re-parent or delete the topics that "
+    "follow first (`topic_has_followers`). " + _GUARDS + "Returns {deleted}. " + _IDS
+)
+PUT_LEVEL_DESCRIPTION = (
+    "Offer ONE level of a topic, or replace it if it exists. Send `slug`, `topic`, `depth` "
+    f"(1..3) and `summary` {{ar, en}} 1..{MAX_LEVEL_SUMMARY} each, `hours` 1..{MAX_LEVEL_HOURS} "
+    f"(whole hours) and `checklist` (0..{MAX_CHECKLIST} items {{ar, en}} 1..{MAX_CHECKLIST_ITEM} "
+    "each, one line): the checklist you send REPLACES the whole list, so read get_path first "
+    "and send the items to keep. Resources of the level are not touched. Levels are a "
+    "prefix: offer depth 1 before 2 and 2 before 3 (`level_order`). A fork or milestone has no "
+    "levels (`no_levels`). Returns the level as get_path shows it. " + _IDS
+)
+DELETE_LEVEL_DESCRIPTION = (
+    _DESTRUCTIVE
+    + "Turn ONE level of a topic off, with its checklist and resources. Send `slug`, `topic` "
+    "and `depth`. A deeper level must be turned off first (`level_order`). "
+    + _GUARDS
+    + "Returns {deleted}. "
+    + _IDS
+)
+_RESOURCE_SHAPE = (
+    "A resource is {kind: video|article|book|project, title {ar, en} "
+    f"1..{MAX_RESOURCE_TITLE}, url, and optional meta, about, steps (0..{MAX_STEPS}), links "
+    f"(0..{MAX_RESOURCE_LINKS} of {{label, url}}), done_when, tip}}. `meta` is the duration or "
+    "format shown beside the title, for example `2 h` or `Self-paced`; it is not a "
+    f"description (use `about`, 1..{MAX_ABOUT}). `url` and link urls must be https, public host "
+    f"names (no IP addresses, no user:password, at most {MAX_URL_LENGTH} characters; "
+    "`invalid_url`); a project has no `url` (`url_not_allowed`). The same `url` may be used by "
+    "several resources, levels or topics. meta, about, done_when and tip need both ar and en, "
+    "or be omitted (`both_languages`). Use only real addresses you are sure of. "
+)
+CREATE_RESOURCE_DESCRIPTION = (
+    "Append ONE resource to an offered level of a topic. Send `slug`, `topic`, `depth` and the "
+    "resource. " + _RESOURCE_SHAPE + f"A level has at most {MAX_RESOURCES} resources "
+    "(`too_many_resources`); the level must be offered first (`level_not_offered`; use "
+    "put_level). There is no reorder: to change the order, delete and recreate. Returns the "
+    "resource with its `id`. " + _IDS
+)
+REPLACE_RESOURCE_DESCRIPTION = (
+    "Replace ONE resource of a level completely: every field, step and link you omit is "
+    "cleared. Send `slug`, `topic`, `depth`, `id` and the whole resource. "
+    + _RESOURCE_SHAPE
+    + "Its `id` and place in the level stay. Returns the resource. "
+    + _IDS
+)
+DELETE_RESOURCE_DESCRIPTION = (
+    _DESTRUCTIVE
+    + "Remove ONE resource from a level; the later ones move up. Send `slug`, `topic`, "
+    "`depth` and `id`. Returns {deleted}. " + _IDS
+)
+
+
 @dataclass(frozen=True)
 class ToolContext:
     """What a tool may use: the request's database session, the token's caller, the base URL
@@ -226,6 +333,7 @@ class Tool:
     input_schema: JsonObject
     read_only: bool
     handler: Handler
+    destructive: bool = False
 
     def descriptor(self) -> JsonObject:
         """The entry of `tools/list`."""
@@ -236,7 +344,7 @@ class Tool:
             "inputSchema": self.input_schema,
             "annotations": {
                 "readOnlyHint": self.read_only,
-                "destructiveHint": False,
+                "destructiveHint": self.destructive,
                 "idempotentHint": self.read_only,
                 "openWorldHint": False,
             },
@@ -355,6 +463,72 @@ def _set_path_links(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
     return edit_path_service.set_path_links(ctx.session, ctx.caller, slug, body)
 
 
+def _split_arguments[A: BaseModel](
+    ctx: ToolContext, tool: audit.Tool, arguments: JsonObject, names: type[A]
+) -> tuple[A, JsonObject]:
+    """The arguments naming the target (`slug`, `topic`, `depth`, `id`) as `names`, and the rest
+    (the editor's body). A bad or missing name is a 422 (audited `rejected`) like the REST path
+    parameters."""
+    keys = names.model_fields.keys()
+    named = _validated(names, ctx, tool, {k: v for k, v in arguments.items() if k in keys})
+    return named, {k: v for k, v in arguments.items() if k not in keys}
+
+
+def _create_topic(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
+    path, rest = _split_arguments(ctx, "create_topic", arguments, PathArgs)
+    body = _validated(CreateTopicBody, ctx, "create_topic", rest)
+    return edit_content_service.create_topic(ctx.session, ctx.caller, path.slug, body)
+
+
+def _update_topic(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
+    named, rest = _split_arguments(ctx, "update_topic", arguments, TopicArgs)
+    body = _validated(UpdateTopicBody, ctx, "update_topic", rest)
+    return edit_content_service.update_topic(ctx.session, ctx.caller, named.slug, named.topic, body)
+
+
+def _delete_topic(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
+    named = _validated(TopicArgs, ctx, "delete_topic", arguments)
+    return edit_content_service.delete_topic(ctx.session, ctx.caller, named.slug, named.topic)
+
+
+def _put_level(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
+    named, rest = _split_arguments(ctx, "put_level", arguments, LevelArgs)
+    body = _validated(LevelBody, ctx, "put_level", rest)
+    return edit_content_service.put_level(
+        ctx.session, ctx.caller, named.slug, named.topic, named.depth, body
+    )
+
+
+def _delete_level(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
+    named = _validated(LevelArgs, ctx, "delete_level", arguments)
+    return edit_content_service.delete_level(
+        ctx.session, ctx.caller, named.slug, named.topic, named.depth
+    )
+
+
+def _create_resource(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
+    named, rest = _split_arguments(ctx, "create_resource", arguments, LevelArgs)
+    body = _validated(ResourceBody, ctx, "create_resource", rest)
+    return edit_content_service.create_resource(
+        ctx.session, ctx.caller, named.slug, named.topic, named.depth, body
+    )
+
+
+def _replace_resource(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
+    named, rest = _split_arguments(ctx, "replace_resource", arguments, ResourceArgs)
+    body = _validated(ResourceBody, ctx, "replace_resource", rest)
+    return edit_content_service.replace_resource(
+        ctx.session, ctx.caller, named.slug, named.topic, named.depth, named.id, body
+    )
+
+
+def _delete_resource(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
+    named = _validated(ResourceArgs, ctx, "delete_resource", arguments)
+    return edit_content_service.delete_resource(
+        ctx.session, ctx.caller, named.slug, named.topic, named.depth, named.id
+    )
+
+
 def _with_slug(body_schema: JsonObject) -> JsonObject:
     """The REST body's JSON schema with the path `slug` as the one required property, so the
     tool's input is the route's body plus the path it applies to."""
@@ -363,6 +537,20 @@ def _with_slug(body_schema: JsonObject) -> JsonObject:
         **body_schema,
         "properties": {"slug": slug, **body_schema["properties"]},
         "required": ["slug"],
+    }
+
+
+def _with_names(names: type[BaseModel], body: type[BaseModel] | None = None) -> JsonObject:
+    """The input schema of a content tool: the `names` (slug, topic, depth, id) plus the REST
+    body's schema, so a tool is its route's body plus what the URL carries."""
+    schema = names.model_json_schema()
+    if body is None:
+        return schema
+    body_schema = body.model_json_schema()
+    return {
+        **body_schema,
+        "properties": {**schema["properties"], **body_schema["properties"]},
+        "required": [*schema["required"], *body_schema.get("required", [])],
     }
 
 
@@ -425,6 +613,98 @@ _SET_PATH_LINKS = Tool(
     handler=_set_path_links,
 )
 
+
+def _edit_tool(
+    name: audit.Tool,
+    title: str,
+    description: str,
+    names: type[BaseModel],
+    body: type[BaseModel] | None,
+    handler: Handler,
+    *,
+    destructive: bool = False,
+) -> Tool:
+    return Tool(
+        name=name,
+        title=title,
+        description=description,
+        input_schema=_with_names(names, body),
+        read_only=False,
+        handler=handler,
+        destructive=destructive,
+    )
+
+
+_CONTENT_TOOLS = (
+    _edit_tool(
+        "create_topic",
+        "Add a topic",
+        CREATE_TOPIC_DESCRIPTION,
+        PathArgs,
+        CreateTopicBody,
+        _create_topic,
+    ),
+    _edit_tool(
+        "update_topic",
+        "Rename or move a topic",
+        UPDATE_TOPIC_DESCRIPTION,
+        TopicArgs,
+        UpdateTopicBody,
+        _update_topic,
+    ),
+    _edit_tool(
+        "delete_topic",
+        "Delete a topic",
+        DELETE_TOPIC_DESCRIPTION,
+        TopicArgs,
+        None,
+        _delete_topic,
+        destructive=True,
+    ),
+    _edit_tool(
+        "put_level",
+        "Offer or replace a level",
+        PUT_LEVEL_DESCRIPTION,
+        LevelArgs,
+        LevelBody,
+        _put_level,
+    ),
+    _edit_tool(
+        "delete_level",
+        "Turn a level off",
+        DELETE_LEVEL_DESCRIPTION,
+        LevelArgs,
+        None,
+        _delete_level,
+        destructive=True,
+    ),
+    _edit_tool(
+        "create_resource",
+        "Add a resource",
+        CREATE_RESOURCE_DESCRIPTION,
+        LevelArgs,
+        ResourceBody,
+        _create_resource,
+    ),
+    _edit_tool(
+        "replace_resource",
+        "Replace a resource",
+        REPLACE_RESOURCE_DESCRIPTION,
+        ResourceArgs,
+        ResourceBody,
+        _replace_resource,
+    ),
+    _edit_tool(
+        "delete_resource",
+        "Delete a resource",
+        DELETE_RESOURCE_DESCRIPTION,
+        ResourceArgs,
+        None,
+        _delete_resource,
+        destructive=True,
+    ),
+)
+
 TOOLS: dict[str, Tool] = {
     tool.name: tool
     for tool in (
@@ -435,6 +715,7 @@ TOOLS: dict[str, Tool] = {
         _CREATE_PATH,
         _UPDATE_PATH,
         _SET_PATH_LINKS,
+        *_CONTENT_TOOLS,
     )
 }
 

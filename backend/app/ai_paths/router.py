@@ -20,6 +20,7 @@ from app.ai_paths import (
 )
 from app.ai_paths.auth import AiCallerDep
 from app.ai_paths.create_schemas import AiPathCreateBody, AiPathCreated
+from app.ai_paths.edit_content_router import add_content_routes
 from app.ai_paths.edit_schemas import AiPathUpdateBody
 from app.ai_paths.mcp_tools import ToolContext
 from app.ai_paths.read_schemas import (
@@ -272,6 +273,9 @@ def set_path_links(
 ) -> PathLinksOut:
     """Replace all of a path's community links (0..10) within the token's reach."""
     return edit_path_service.set_path_links(session, caller, slug, body)
+
+
+add_content_routes(router)
 
 
 def _own_or_configured_origin(request: Request, settings: SettingsDep) -> None:

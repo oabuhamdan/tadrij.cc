@@ -54,6 +54,13 @@ and the admin list of recent calls.
 - `PUT /api/ai/paths/{slug}/links` (`paths:edit`, within reach) `{links}` (0..10, the editor's `PathLinkEdit`): replaces all
   through `links_service.replace_links` (422 `invalid_url`, `link_host_mismatch` at `links.N.url`); returns `{links}`. Audit
   target `links`. An out-of-reach or unknown slug is 404 `path_not_found` (audited `rejected` without a path id).
+- Content edits (`paths:edit`, within reach; the editor's bodies and answers, `topic` and `comes_after` are topic slugs as
+  `get_path` returns them; `depth` 1..3; a deleted answer is 204 on REST and `{deleted: target}` over MCP):
+  `POST /api/ai/paths/{slug}/topics` (201 `EditorNode`), `PATCH .../topics/{topic}` (title, `comes_after`, `from_depth`;
+  returns every node), `DELETE .../topics/{topic}`, `PUT .../topics/{topic}/levels/{depth}` (`LevelEdit`; the checklist is
+  replaced whole), `DELETE` the same, `POST .../levels/{depth}/resources` (201 `ResourceEdit`), `PUT` and `DELETE`
+  `.../resources/{resource_id}`. Tools: `create_topic`, `update_topic`, `delete_topic`, `put_level`, `delete_level`,
+  `create_resource`, `replace_resource`, `delete_resource` (input = the body plus `slug`, `topic`, `depth`, `id`).
 - `POST /api/mcp` (bearer token): the MCP server, see "Connect an MCP client". `GET` is 405 with
   `Allow: POST`. A request with an `Origin` that is neither a configured CORS origin nor the server's own
   is 403 `forbidden_origin`; no `Origin` is fine.
@@ -155,3 +162,18 @@ and the admin list of recent calls.
 - `edit_path_service.py` runs `update_path` and `set_path_links` for the router and the MCP tools: `scopes.reach`, then
   `scopes.audited_write` around the admin update or the editor's `replace_links`; `edit_schemas.py` holds `AiPathUpdateBody`.
 - Refusals (404, 409, 422) roll back to the savepoint, so a refused call changes nothing; MCP returns them as `isError`.
+
+## Content edit tools (item 29, ADR 0018)
+- `edit_content_service.py` runs the path editor's `topics_service`, `levels_service` and `resources_service` unchanged:
+  `scopes.reach_for_write` (404 `path_not_found` before anything else), then `audited_write` around the editor call, so every
+  editor rule and code (`would_cycle`, `step_full`, `too_many_topics` 60, `level_order`, `too_many_resources` 20,
+  `invalid_url`, `url_not_allowed`, `both_languages`, the delete guards `*_has_followers|progress|contributions`) comes
+  through with its status and a refused call changes nothing. Topic, level and resource are looked up inside the reached
+  path, so an id of another path is 404 `topic_not_found` or `resource_not_found`.
+- Audit: tool = the action, outcome `changed` (a delete is `changed` too, its tool is `delete_*`), target `topic:<slug>`,
+  `topic:<slug>/level:<depth>`, `topic:<slug>/level:<depth>/resource:<id>` (a created topic or resource names the new one;
+  a text that is not a slug is stored as `topic:invalid`).
+- `edit_content_schemas.py` holds the path parameters (`PathSlug`, `TopicSlug`, `Depth`, `ResourceId`) shared by the routes
+  (`edit_content_router.add_content_routes`, declared on the feature router) and the tools; a tool's input schema is the
+  editor's body schema plus those names. The delete tools have `destructiveHint` and say so in their description.
+- Not offered: reordering resources (delete and recreate) and per-depth map positions (`positions`), both out of scope.

@@ -23,7 +23,15 @@ from app.core.settings import Settings
 from app.roadmaps.models import Path
 from app.trainers.models import SLUG_PATTERN
 
-__all__ = ["TOOL_SCOPE", "Scope", "audited_write", "reach", "require_scope", "restrict_to_reach"]
+__all__ = [
+    "TOOL_SCOPE",
+    "Scope",
+    "audited_write",
+    "reach",
+    "reach_for_write",
+    "require_scope",
+    "restrict_to_reach",
+]
 
 WRITE_BUCKET = "ai-token-write"
 MAX_SLUG_LENGTH = 64
@@ -124,6 +132,16 @@ def reach(session: Session, caller: AiCaller, slug: str) -> int:
     raise ApiError(404, "path_not_found", "No such path.")
 
 
+def reach_for_write(session: Session, caller: AiCaller, tool: audit.Tool, slug: str) -> int:
+    """`reach` for a write tool: an out-of-reach slug is audited `rejected` (without a path id)
+    before the 404 is raised."""
+    try:
+        return reach(session, caller, slug)
+    except ApiError:
+        audit.record_call(session, caller.token_id, tool, "rejected")
+        raise
+
+
 def restrict_to_reach(statement: Select[tuple[Path]], caller: AiCaller) -> Select[tuple[Path]]:
     """`statement` (a select over `Path`) limited to the paths the token reaches: all of them
     with `paths:all`, otherwise only those a model created. The list reads use it so a list and
@@ -150,13 +168,15 @@ def audited_write[R](
     *,
     outcome: audit.Outcome = "changed",
     path_id_of: Callable[[R], int | None] | None = None,
+    target_of: Callable[[R], str | None] | None = None,
 ) -> R:
     """Run `work` in a savepoint and audit it, in one place for every write.
 
     Success audits `outcome` (`changed`, or `created` for a new path) with the path id, the
     target and, for a tool that can change it, the path status before and after. An `ApiError`
     rolls the savepoint back, audits `rejected` and is raised again; the audit commits either
-    way. `path_id_of` names the path of a result when the path did not exist before.
+    way. `path_id_of` names the path of a result when the path did not exist before; `target_of`
+    names the target of a result when it is only known afterwards (a created topic's slug).
     """
     tracks_status = tool in STATUS_TOOLS
     before = _status_of(session, path_id) if tracks_status else None
@@ -168,5 +188,6 @@ def audited_write[R](
         raise
     written_id = path_id_of(result) if path_id_of is not None else path_id
     after = _status_of(session, written_id) if tracks_status else None
+    target = target_of(result) if target_of is not None else target
     audit.record_call(session, caller.token_id, tool, outcome, written_id, before, after, target)
     return result

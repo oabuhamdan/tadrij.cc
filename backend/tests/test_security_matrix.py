@@ -40,6 +40,30 @@ CSRF_EXEMPT: dict[str, str] = {
     "POST /api/ai/paths": "bearer-token route; CSRF applies only when a session cookie is sent",
     "PATCH /api/ai/paths/{slug}": "bearer-token route; CSRF applies only with a session cookie",
     "PUT /api/ai/paths/{slug}/links": "bearer-token route; CSRF applies only with a session cookie",
+    "POST /api/ai/paths/{slug}/topics": (
+        "bearer-token route; CSRF applies only with a session cookie"
+    ),
+    "PATCH /api/ai/paths/{slug}/topics/{topic}": (
+        "bearer-token route; CSRF applies only with a session cookie"
+    ),
+    "DELETE /api/ai/paths/{slug}/topics/{topic}": (
+        "bearer-token route; CSRF applies only with a session cookie"
+    ),
+    "PUT /api/ai/paths/{slug}/topics/{topic}/levels/{depth}": (
+        "bearer-token route; CSRF applies only with a session cookie"
+    ),
+    "DELETE /api/ai/paths/{slug}/topics/{topic}/levels/{depth}": (
+        "bearer-token route; CSRF applies only with a session cookie"
+    ),
+    "POST /api/ai/paths/{slug}/topics/{topic}/levels/{depth}/resources": (
+        "bearer-token route; CSRF applies only with a session cookie"
+    ),
+    "PUT /api/ai/paths/{slug}/topics/{topic}/levels/{depth}/resources/{resource_id}": (
+        "bearer-token route; CSRF applies only with a session cookie"
+    ),
+    "DELETE /api/ai/paths/{slug}/topics/{topic}/levels/{depth}/resources/{resource_id}": (
+        "bearer-token route; CSRF applies only with a session cookie"
+    ),
     "POST /api/mcp": "bearer-token route; CSRF applies only when a session cookie is sent",
 }
 
