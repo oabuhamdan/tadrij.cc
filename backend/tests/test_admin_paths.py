@@ -517,3 +517,63 @@ def test_a_path_titled_contributions_keeps_that_slug(admin: TestClient) -> None:
     """Only topic slugs reserve "contributions"; a path may still use it (ADR 0014)."""
     body = {**NEW, "title": {"ar": "مساهمات", "en": "Contributions"}}
     assert admin.post(PATHS, json=body).json()["slug"] == "contributions"
+
+
+def test_a_draft_with_nothing_set_lists_what_blocks_going_live(
+    admin: TestClient, db_session: Session
+) -> None:
+    _make_path(db_session, "bare", "draft", 300)
+    go_live = _row(admin, "bare")["go_live"]
+    assert go_live["ready"] is False and go_live["missing"] == ["owner", "audience", "hours"]
+    assert go_live["advice"] == ["no_topics", "not_reviewed"]
+
+
+def test_a_complete_draft_is_ready_and_a_live_path_too(
+    admin: TestClient, db_session: Session
+) -> None:
+    _make_path(db_session, "whole", "draft", 301)
+    patched = admin.patch(f"{PATHS}/whole", json={**FULL, "hours": HOURS})
+    assert patched.json()["go_live"]["ready"] is True and patched.json()["go_live"]["missing"] == []
+    assert _row(admin, WEB)["go_live"] == {"ready": True, "missing": [], "advice": []}
+
+
+def test_advice_never_blocks_going_live(admin: TestClient, db_session: Session) -> None:
+    _make_path(db_session, "advised", "draft", 302)
+    owner = admin.patch(f"{PATHS}/advised", json={**FULL, "hours": HOURS}).json()["owner"]["slug"]
+    db_session.execute(update(Trainer).where(Trainer.slug == owner).values(listed=False))
+    db_session.commit()
+    row = _row(admin, "advised")
+    assert row["go_live"]["advice"] == ["no_topics", "owner_hidden", "not_reviewed"]
+    live = admin.patch(f"{PATHS}/advised", json={"status": "live"})
+    assert live.status_code == 200 and live.json()["go_live"]["ready"] is True
+
+
+def test_go_live_adds_no_statement_per_row(admin: TestClient, db_session: Session) -> None:
+    engine = db_session.get_bind()
+    _statements(engine, admin, PATHS)
+    _make_path(db_session, "count-1", "draft", 310)
+    one = _statements(engine, admin, PATHS)
+    for number in range(2, 26):
+        _make_path(db_session, f"count-{number}", "draft", 310 + number)
+    assert _statements(engine, admin, f"{PATHS}?limit=100") == one
+
+
+def test_patch_changes_title_and_summary(admin: TestClient) -> None:
+    body = {"title": {"ar": "عنوان", "en": "New title"}, "summary": {"ar": "ملخص", "en": "Sum"}}
+    done = admin.patch(f"{PATHS}/{WEB}", json=body)
+    assert done.status_code == 200 and done.json()["title"] == body["title"]
+    assert done.json()["slug"] == WEB
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"title": None},
+        {"summary": None},
+        {"title": {"ar": "", "en": "x"}},
+        {"title": {"ar": "x", "en": "y" * 121}},
+        {"summary": {"ar": "x", "en": "y" * 401}},
+    ],
+)
+def test_bad_title_or_summary_is_422(admin: TestClient, body: dict[str, Any]) -> None:
+    assert admin.patch(f"{PATHS}/{WEB}", json=body).status_code == 422

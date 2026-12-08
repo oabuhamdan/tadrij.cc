@@ -5,6 +5,7 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.admin_paths.go_live import GoLive
 from app.contributions.text import clean_text
 from app.core.i18n import Localized
 from app.core.media import CoverUrl
@@ -59,6 +60,7 @@ class AdminPathRow(BaseModel):
     review_overdue_days: int | None
     students: int
     topics: int
+    go_live: GoLive
 
 
 class AdminPathText(BaseModel):
@@ -112,12 +114,14 @@ class AdminPathUpdateForm(BaseModel):
     reviewed_on: date | None = None
     field: str | None = Field(default=None, max_length=MAX_FIELD_SLUG)
     cover_url: CoverUrl | None = None
+    title: AdminPathTitle | None = None
+    summary: AdminPathSummary | None = None
 
     @model_validator(mode="after")
     def _something_to_change(self) -> Self:
         if not self.model_fields_set:
             raise ValueError("send at least one field")
-        required = ("status", "audience", "hours", "reviewed_on", "field")
+        required = ("status", "audience", "hours", "reviewed_on", "field", "title", "summary")
         for name in required:
             if name in self.model_fields_set and getattr(self, name) is None:
                 raise ValueError(f"{name} cannot be empty")

@@ -7,7 +7,7 @@ from typing import Any
 from sqlalchemy import Select, func, select, text
 from sqlalchemy.orm import Session, aliased
 
-from app.admin_paths import counts, review_rules
+from app.admin_paths import counts, go_live, review_rules
 from app.admin_paths.schemas import (
     AdminPathCreateForm,
     AdminPathHours,
@@ -152,6 +152,9 @@ def _row(
         review_overdue_days=review_rules.overdue_days(path.status, reviewed, today),
         students=students,
         topics=topics.get(path.id, 0),
+        go_live=go_live.go_live(
+            path, topics.get(path.id, 0), None if owner is None else owner.listed, reviewed
+        ),
     )
 
 

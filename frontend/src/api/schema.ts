@@ -2851,6 +2851,7 @@ export interface components {
             /** Cover Url */
             cover_url: string | null;
             field: components["schemas"]["FieldRef"];
+            go_live: components["schemas"]["GoLive"];
             hours: components["schemas"]["AdminPathHours"] | null;
             /** Last Reviewed On */
             last_reviewed_on: string | null;
@@ -2923,6 +2924,8 @@ export interface components {
             reviewed_on?: string | null;
             /** Status */
             status?: ("draft" | "coming_soon" | "live") | null;
+            summary?: components["schemas"]["AdminPathSummary"] | null;
+            title?: components["schemas"]["AdminPathTitle"] | null;
         };
         /**
          * AdminSection
@@ -3959,6 +3962,18 @@ export interface components {
              */
             status: "live" | "coming_soon";
             title: components["schemas"]["Localized"];
+        };
+        /**
+         * GoLive
+         * @description Whether a path may be live, what blocks it, and what is only worth doing.
+         */
+        GoLive: {
+            /** Advice */
+            advice: ("no_topics" | "owner_hidden" | "not_reviewed")[];
+            /** Missing */
+            missing: ("owner" | "audience" | "hours")[];
+            /** Ready */
+            ready: boolean;
         };
         /**
          * HealthOut

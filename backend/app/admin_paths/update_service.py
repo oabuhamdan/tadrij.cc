@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.admin_paths import service
+from app.admin_paths import go_live, service
 from app.admin_paths.schemas import (
     FIRST_REVIEW_DATE,
     AdminPathHours,
@@ -39,6 +39,10 @@ def update_path(
         path.owner_id = _trainer_id(session, form.owner)
     if "backup_owner" in form.model_fields_set:
         path.backup_owner_id = _trainer_id(session, form.backup_owner)
+    if form.title is not None:
+        path.title_ar, path.title_en = form.title.ar, form.title.en
+    if form.summary is not None:
+        path.summary_ar, path.summary_en = form.summary.ar, form.summary.en
     if form.field is not None:
         path.field_id = service.field_id_for(session, form.field)
     if "cover_url" in form.model_fields_set:
@@ -135,18 +139,14 @@ def _check_owners(path: Path) -> None:
         )
 
 
+_NEEDS = {"owner": "an owner", "audience": "an audience", "hours": "hours"}
+
+
 def _check_complete(path: Path) -> None:
     """A live path needs an owner, an audience and hours; 409 `path_incomplete` names the gaps."""
     if path.status != "live":
         return
-    missing = {
-        name: f"A live path needs {label}."
-        for name, label, present in (
-            ("owner", "an owner", path.owner_id is not None),
-            ("audience", "an audience", path.audience is not None),
-            ("hours", "hours", path.hours_essentials is not None),
-        )
-        if not present
-    }
-    if missing:
-        raise ApiError(409, "path_incomplete", "This path is not ready to be live.", missing)
+    gaps = go_live.missing(path)
+    if gaps:
+        fields: dict[str, str] = {name: f"A live path needs {_NEEDS[name]}." for name in gaps}
+        raise ApiError(409, "path_incomplete", "This path is not ready to be live.", fields)

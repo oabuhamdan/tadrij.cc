@@ -246,3 +246,10 @@ _Avoid_: API key, password
 **AI-created path**:
 A path made through an AI path token. Always a draft owned by the issuing admin's trainer profile; a human reviews it and publishes it from the admin path screen. Never live on creation.
 _Avoid_: generated path, bot path
+
+**AI token scope**:
+What an AI path token may do, chosen by the admin at issue: `paths:create` (drafts), `paths:edit` (edit and delete content and path fields), `paths:publish` (set the status) and `paths:all` (reach every path, not only AI-created ones). Reads need any scope. A scope never grants another (ADR 0018).
+_Avoid_: permission, role
+
+**Path reach**:
+Which paths an AI token may read or change: AI-created paths only, or every path with `paths:all`. A path outside it answers as if it did not exist (ADR 0018).
