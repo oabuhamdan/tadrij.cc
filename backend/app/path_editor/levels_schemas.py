@@ -12,6 +12,8 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstra
 
 from app.contributions.text import clean_text
 from app.core.i18n import Localized
+from app.core.media import MAX_URL_LENGTH
+from app.core.schema_limits import shown_limits
 from app.path_editor.schemas import ParentRef
 from app.roadmap_map.schemas import NodeKind, ResourceKind
 
@@ -19,6 +21,15 @@ MAX_HOURS = 500
 MAX_CHECKLIST = 10
 MAX_STEPS = 10
 MAX_RESOURCE_LINKS = 5
+MAX_LINK_LABEL = 80
+MAX_RESOURCE_TITLE = 160
+MAX_META = 160
+MAX_CHECKLIST_ITEM = 200
+MAX_STEP = 200
+MAX_LEVEL_SUMMARY = 300
+MAX_ABOUT = 500
+MAX_DONE_WHEN = 300
+MAX_TIP = 300
 MAX_RAW_TEXT = 2000  # a guard against huge bodies; the real limit runs after trimming
 MAX_RAW_URL = 4096  # the 2048 rule itself is `invalid_url` from `validate_user_url`
 
@@ -37,13 +48,51 @@ def _clean_optional(maximum: int, one_line: bool, value: str | None) -> str | No
     return clean_text(value, 1, maximum, one_line=one_line)
 
 
-Line80 = Annotated[str, RawText, AfterValidator(partial(_clean_required, 80, True))]
-Line160 = Annotated[str, RawText, AfterValidator(partial(_clean_required, 160, True))]
-Line200 = Annotated[str, RawText, AfterValidator(partial(_clean_required, 200, True))]
-Block300 = Annotated[str, RawText, AfterValidator(partial(_clean_required, 300, False))]
-MaybeLine160 = Annotated[str | None, RawText, AfterValidator(partial(_clean_optional, 160, True))]
-MaybeBlock300 = Annotated[str | None, RawText, AfterValidator(partial(_clean_optional, 300, False))]
-MaybeBlock500 = Annotated[str | None, RawText, AfterValidator(partial(_clean_optional, 500, False))]
+Line80 = Annotated[
+    str,
+    RawText,
+    AfterValidator(partial(_clean_required, MAX_LINK_LABEL, True)),
+    shown_limits(1, MAX_LINK_LABEL),
+]
+Line160 = Annotated[
+    str,
+    RawText,
+    AfterValidator(partial(_clean_required, MAX_RESOURCE_TITLE, True)),
+    shown_limits(1, MAX_RESOURCE_TITLE),
+]
+Line200 = Annotated[
+    str,
+    RawText,
+    AfterValidator(partial(_clean_required, MAX_CHECKLIST_ITEM, True)),
+    shown_limits(1, MAX_CHECKLIST_ITEM),
+]
+Block300 = Annotated[
+    str,
+    RawText,
+    AfterValidator(partial(_clean_required, MAX_LEVEL_SUMMARY, False)),
+    shown_limits(1, MAX_LEVEL_SUMMARY),
+]
+MaybeLine160 = Annotated[
+    str | None,
+    RawText,
+    AfterValidator(partial(_clean_optional, MAX_META, True)),
+    shown_limits(1, MAX_META),
+]
+MaybeBlock300 = Annotated[
+    str | None,
+    RawText,
+    AfterValidator(partial(_clean_optional, MAX_DONE_WHEN, False)),
+    shown_limits(1, MAX_DONE_WHEN),
+]
+MaybeBlock500 = Annotated[
+    str | None,
+    RawText,
+    AfterValidator(partial(_clean_optional, MAX_ABOUT, False)),
+    shown_limits(1, MAX_ABOUT),
+]
+UserUrl = Annotated[
+    str, StringConstraints(max_length=MAX_RAW_URL), shown_limits(None, MAX_URL_LENGTH)
+]
 
 
 class _Pair(BaseModel):
@@ -115,7 +164,7 @@ class ResourceLinkBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     label: EditorLine80
-    url: Annotated[str, StringConstraints(max_length=MAX_RAW_URL)]
+    url: UserUrl
 
 
 class ResourceBody(BaseModel):
@@ -126,7 +175,7 @@ class ResourceBody(BaseModel):
     kind: ResourceKind
     title: EditorLine160
     meta: EditorMaybeLine160 | None = None
-    url: Annotated[str, StringConstraints(max_length=MAX_RAW_URL)] | None = None
+    url: UserUrl | None = None
     about: EditorMaybeBlock500 | None = None
     steps: Annotated[list[EditorLine200], Field(max_length=MAX_STEPS)] = []
     links: Annotated[list[ResourceLinkBody], Field(max_length=MAX_RESOURCE_LINKS)] = []

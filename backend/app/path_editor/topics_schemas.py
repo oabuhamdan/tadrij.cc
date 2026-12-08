@@ -12,6 +12,7 @@ from pydantic import (
 )
 
 from app.contributions.text import clean_text
+from app.core.schema_limits import shown_limits
 from app.path_editor.schemas import EditorNode
 from app.roadmap_map.models import MAX_COORDINATE
 from app.roadmap_map.schemas import NodeKind
@@ -26,7 +27,10 @@ def _title(value: str) -> str:
 
 
 TopicText = Annotated[
-    str, StringConstraints(max_length=MAX_RAW_TITLE_LENGTH), AfterValidator(_title)
+    str,
+    StringConstraints(max_length=MAX_RAW_TITLE_LENGTH),
+    AfterValidator(_title),
+    shown_limits(1, MAX_TITLE_LENGTH),
 ]
 ParentSlug = Annotated[str, StringConstraints(max_length=MAX_SLUG_LENGTH)]
 FromDepth = Annotated[int, Field(ge=1, le=3)]

@@ -1,22 +1,32 @@
 """Shapes of `POST /api/ai/paths` (and the MCP tool `create_path`): one whole draft path.
 
 Every text uses the path editor's own types, so a text the editor refuses is refused here with
-the same limit. Unknown keys are 422 everywhere: a model cannot set a status, owner, audience,
-path hours, cover, links, positions or contributions (spec feature 3, ADR 0017).
+the same limit, and the JSON schema shows that limit (`app.core.schema_limits`). Unknown keys
+are 422 everywhere: a model cannot set a status, owner, review date, positions or contributions
+(ADR 0017); the path-level audience, hours, cover and links are accepted (spec feature 5).
 """
 
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.admin_paths.schemas import AdminPathSummary, AdminPathTitle
+from app.admin_paths.schemas import (
+    AdminPathSummary,
+    AdminPathTitle,
+    PathAudience,
+)
+from app.admin_paths.update_service import MAX_HOURS as MAX_PATH_HOURS
 from app.core.i18n import Localized
+from app.core.media import CoverUrl
 from app.path_editor.levels_schemas import (
     MAX_CHECKLIST,
     EditorLine200,
+    EditorMaybeLine160,
     LevelBody,
     ResourceBody,
+    UserUrl,
 )
+from app.path_editor.links_schemas import MAX_LINKS, PathLinkEdit
 from app.path_editor.topics_schemas import TopicTitle
 from app.roadmap_map.schemas import NodeKind
 
@@ -25,11 +35,49 @@ MAX_LEVELS = 3
 MAX_RESOURCES_PER_LEVEL = 8
 MAX_RESOURCES_PER_CALL = 150
 MAX_FIELD_SLUG = 64
-REF_PATTERN = r"^[a-z0-9_-]{1,32}$"
+# The range is checked by the service (422 `invalid_hours`); the schema shows the real range.
+PathHours = Annotated[
+    int,
+    Field(ge=-100_000, le=100_000, json_schema_extra={"minimum": 1, "maximum": MAX_PATH_HOURS}),
+]
+MAX_REF = 32
+REF_PATTERN = rf"^[a-z0-9_-]{{1,{MAX_REF}}}$"
 
 Ref = Annotated[
     str, Field(pattern=REF_PATTERN, description="A name you choose, unique in the call.")
 ]
+
+
+class AiPathHours(BaseModel):
+    """Hours per depth of the whole path, 1..2000 each, never smaller at a deeper depth. The
+    editor's service refuses a wrong order or range with 422 `invalid_hours`."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    essentials: PathHours
+    practitioner: PathHours
+    mastery: PathHours
+
+
+class AiResourceBody(ResourceBody):
+    """A resource as the editor takes it, with what a model must know about `meta` and `url`."""
+
+    meta: Annotated[
+        EditorMaybeLine160 | None,
+        Field(
+            description="The duration or format shown beside the resource title, for example "
+            "`2 h` or `Self-paced`; not a description (use `about` for that). Both languages "
+            "or neither."
+        ),
+    ] = None
+    url: Annotated[
+        UserUrl | None,
+        Field(
+            description="https address of the resource (none for a project). The same address "
+            "may be used by several resources, levels or topics: the site has no uniqueness "
+            "rule. `links` are extra labelled links, not a place to repeat `url`."
+        ),
+    ] = None
 
 
 class AiLevelBody(LevelBody):
@@ -44,7 +92,7 @@ class AiLevelBody(LevelBody):
         ),
     ]
     resources: Annotated[
-        list[ResourceBody],
+        list[AiResourceBody],
         Field(
             max_length=MAX_RESOURCES_PER_LEVEL,
             default_factory=list,
@@ -102,7 +150,35 @@ class AiPathCreateBody(BaseModel):
         Field(
             max_length=MAX_FIELD_SLUG,
             description="The `slug` of one field returned by list_fields; any other value is "
-            "refused.",
+            "refused. If no field fits exactly, choose the closest one; never invent a slug and "
+            "do not leave it out (an admin can change it later).",
+        ),
+    ]
+    audience: Annotated[
+        PathAudience | None,
+        Field(description="Who the path is for: beginner, intermediate or advanced. Optional."),
+    ] = None
+    hours: Annotated[
+        AiPathHours | None,
+        Field(
+            description="Estimated hours for the whole path at each depth {essentials, "
+            "practitioner, mastery}, each 1..2000 and not smaller at a deeper depth. Optional."
+        ),
+    ] = None
+    cover_url: Annotated[
+        CoverUrl | None,
+        Field(
+            description="Cover image: an https address on the site's media host. Optional; "
+            "leave it out when unsure."
+        ),
+    ] = None
+    links: Annotated[
+        list[PathLinkEdit],
+        Field(
+            max_length=MAX_LINKS,
+            default_factory=list,
+            description="Community links of the path, 0..10 {kind, label {ar, en}, url}; https, "
+            "and the host must fit the kind (for example github needs github.com).",
         ),
     ]
     topics: Annotated[

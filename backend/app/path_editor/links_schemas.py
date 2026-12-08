@@ -4,6 +4,8 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from app.core.media import MAX_URL_LENGTH
+from app.core.schema_limits import shown_limits
 from app.roadmap_map.schemas import LinkKind
 
 MAX_LINKS = 10
@@ -32,7 +34,11 @@ class PathLinkEdit(BaseModel):
 
     kind: LinkKind
     label: LinkLabelEdit
-    url: Annotated[str, StringConstraints(max_length=MAX_RAW_URL_LENGTH)]
+    url: Annotated[
+        str,
+        StringConstraints(max_length=MAX_RAW_URL_LENGTH),
+        shown_limits(None, MAX_URL_LENGTH),
+    ]
 
 
 class PathLinksBody(BaseModel):

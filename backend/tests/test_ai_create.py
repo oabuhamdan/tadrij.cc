@@ -260,13 +260,14 @@ def test_the_limits_equal_the_editors(
 
 
 @pytest.mark.parametrize(
-    "extra", [{"status": "live"}, {"owner": "layla-haddad"}, {"cover_url": "https://x.io/c.png"}]
+    "extra",
+    [{"status": "live"}, {"owner": "layla-haddad"}, {"reviewed_on": "2026-01-01"}],
 )
 def test_unknown_keys_are_refused(api: TestClient, extra: dict[str, Any]) -> None:
     for body in (
         {**_body(), **extra},
-        {**_body(), "hours": {"essentials": 1, "practitioner": 2, "mastery": 3}},
         _body(topics=[{**_topic("a"), "position": 1}]),
+        _body(topics=[{**_topic("a"), "status": "live"}]),
     ):
         response = api.post(CREATE, json=body)
         assert response.status_code == 422

@@ -34,7 +34,11 @@ and the admin list of recent calls.
   resources are the editor's `LevelEdit` and `ResourceEdit` (resource `id` included), read in a fixed number of
   statements however many topics. 404 `path_not_found` for an unknown, malformed or out-of-reach slug (one body).
 - `POST /api/ai/paths` (bearer token, switch on, no CSRF token needed without a session cookie): body
-  `{title, summary, field, topics[1..30]}`; each topic `{ref, kind, title, comes_after, levels[0..3]}`,
+  `{title, summary, field, topics[1..30]}` plus optional `audience`, `hours {essentials, practitioner, mastery}` (1..2000,
+  not decreasing; 422 `invalid_hours`), `cover_url` (media key or https url on a media host) and `links` (0..10, the
+  editor's `PathLinkEdit`; 422 `invalid_url` / `link_host_mismatch` at `links.N.url`), written by the admin and editor
+  services in the same transaction so an AI-created draft can go live; status, owner and review date stay 422. Every
+  limit in the JSON schema is the real one (`app/core/schema_limits.py`); each topic `{ref, kind, title, comes_after, levels[0..3]}`,
   each level `{summary, hours, checklist, resources[0..8]}` (level `i` is depth `i+1`, resources are the
   editor's `ResourceBody`). 201 `{path {slug, title, status: "draft"}, topics [{ref, slug}], editor_url}`.
   Errors: 422 `validation_error`, `unknown_ref`, `no_levels`, `too_many_resources` (150 per call) and the
@@ -49,6 +53,10 @@ and the admin list of recent calls.
   with the switch on). Transport: Streamable HTTP, JSON only, stateless (no `Mcp-Session-Id`, no SSE, no batches).
 - Versions `2025-06-18` and `2025-03-26`; any other asked version is answered with `2025-06-18`. Methods `initialize`,
   `ping`, `tools/list`, `tools/call`; notifications get 202 with no body.
+- Tools by scope: reads `list_fields`, `list_owners`, `list_paths`, `get_path` (any token), `create_path`
+  (`paths:create`). The descriptions say that `meta` is the duration or format beside a resource title, that the closest
+  `field` is fine when none fits exactly (never an invented slug), and that a resource `url` may repeat across
+  resources, levels and topics (the server has no uniqueness rule).
 - Tools: `list_fields`, `list_owners`, `list_paths`, `get_path` (reads, any token; arguments as the REST queries and
   slug) and `create_path` (input schema = the JSON schema of `AiPathCreateBody`, the REST body). Each calls the
   service of its REST route (`fields_service`, `read_service`, `create_service`), so results are identical

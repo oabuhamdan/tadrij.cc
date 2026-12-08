@@ -3093,7 +3093,7 @@ export interface components {
              * Resources
              * @description Learning resources of this level, 0..8 (at most 150 in the whole call). Kinds video, article, book need an https `url`; a project has no `url`. meta, about, done_when and tip must be given in both languages or in neither.
              */
-            resources?: components["schemas"]["ResourceBody"][];
+            resources?: components["schemas"]["AiResourceBody"][];
             summary: components["schemas"]["EditorBlock300"];
         };
         /**
@@ -3112,10 +3112,27 @@ export interface components {
          */
         AiPathCreateBody: {
             /**
+             * Audience
+             * @description Who the path is for: beginner, intermediate or advanced. Optional.
+             */
+            audience?: ("beginner" | "intermediate" | "advanced") | null;
+            /**
+             * Cover Url
+             * @description Cover image: an https address on the site's media host. Optional; leave it out when unsure.
+             */
+            cover_url?: string | null;
+            /**
              * Field
-             * @description The `slug` of one field returned by list_fields; any other value is refused.
+             * @description The `slug` of one field returned by list_fields; any other value is refused. If no field fits exactly, choose the closest one; never invent a slug and do not leave it out (an admin can change it later).
              */
             field: string;
+            /** @description Estimated hours for the whole path at each depth {essentials, practitioner, mastery}, each 1..2000 and not smaller at a deeper depth. Optional. */
+            hours?: components["schemas"]["AiPathHours"] | null;
+            /**
+             * Links
+             * @description Community links of the path, 0..10 {kind, label {ar, en}, url}; https, and the host must fit the kind (for example github needs github.com).
+             */
+            links?: components["schemas"]["PathLinkEdit"][];
             /** @description What the path teaches, 1..400 per language. */
             summary: components["schemas"]["AdminPathSummary"];
             /** @description Path title, 1..120 per language. */
@@ -3172,6 +3189,19 @@ export interface components {
             topics: components["schemas"]["AiTopicRead"][];
         };
         /**
+         * AiPathHours
+         * @description Hours per depth of the whole path, 1..2000 each, never smaller at a deeper depth. The
+         *     editor's service refuses a wrong order or range with 422 `invalid_hours`.
+         */
+        AiPathHours: {
+            /** Essentials */
+            essentials: number;
+            /** Mastery */
+            mastery: number;
+            /** Practitioner */
+            practitioner: number;
+        };
+        /**
          * AiPathRow
          * @description One path in `list_paths`.
          */
@@ -3190,6 +3220,38 @@ export interface components {
             title: components["schemas"]["Localized"];
             /** Topics */
             topics: number;
+        };
+        /**
+         * AiResourceBody
+         * @description A resource as the editor takes it, with what a model must know about `meta` and `url`.
+         */
+        AiResourceBody: {
+            about?: components["schemas"]["EditorMaybeBlock500"] | null;
+            done_when?: components["schemas"]["EditorMaybeBlock300"] | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "video" | "article" | "book" | "project";
+            /**
+             * Links
+             * @default []
+             */
+            links: components["schemas"]["ResourceLinkBody"][];
+            /** @description The duration or format shown beside the resource title, for example `2 h` or `Self-paced`; not a description (use `about` for that). Both languages or neither. */
+            meta?: components["schemas"]["EditorMaybeLine160"] | null;
+            /**
+             * Steps
+             * @default []
+             */
+            steps: components["schemas"]["EditorLine200"][];
+            tip?: components["schemas"]["EditorMaybeBlock300"] | null;
+            title: components["schemas"]["EditorLine160"];
+            /**
+             * Url
+             * @description https address of the resource (none for a project). The same address may be used by several resources, levels or topics: the site has no uniqueness rule. `links` are extra labelled links, not a place to repeat `url`.
+             */
+            url?: string | null;
         };
         /**
          * AiTopicBody

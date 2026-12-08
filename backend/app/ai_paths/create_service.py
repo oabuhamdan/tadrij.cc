@@ -14,7 +14,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.admin_paths import service as admin_paths
-from app.admin_paths.schemas import AdminPathCreateForm
+from app.admin_paths import update_service
+from app.admin_paths.schemas import AdminPathCreateForm, AdminPathUpdateForm
 from app.ai_paths import scopes
 from app.ai_paths.auth import AiCaller
 from app.ai_paths.create_schemas import (
@@ -29,7 +30,7 @@ from app.ai_paths.models import AiCreatedPathRecord
 from app.core import clock
 from app.core.errors import ApiError
 from app.core.i18n import Localized
-from app.path_editor import levels_service, resources_service, topics_service
+from app.path_editor import levels_service, links_service, resources_service, topics_service
 from app.path_editor.topics_schemas import CreateTopicBody
 from app.roadmaps.models import Path
 from app.trainers.models import Trainer
@@ -74,7 +75,9 @@ def _write(
     owner_id = _owner_profile_id(session, caller.admin_account_id)
     row = admin_paths.create_path(
         session,
-        AdminPathCreateForm(title=body.title, summary=body.summary, field=body.field),
+        AdminPathCreateForm(
+            title=body.title, summary=body.summary, field=body.field, cover_url=body.cover_url
+        ),
         caller.admin_account_id,
     )
     path = session.scalars(select(Path).where(Path.slug == row.slug)).one()
@@ -83,11 +86,23 @@ def _write(
         AiCreatedPathRecord(path_id=path.id, token_id=caller.token_id, created_at=clock.now())
     )
     session.flush()
+    _write_path_fields(session, path, body, caller.admin_account_id)
     slugs: dict[str, str] = {}
     for index, topic in enumerate(body.topics):
         with _located(f"topics.{index}"):
             slugs[topic.ref] = _write_topic(session, path.id, topic, slugs)
     return path, [AiCreatedTopic(ref=ref, slug=slug) for ref, slug in slugs.items()]
+
+
+def _write_path_fields(session: Session, path: Path, body: AiPathCreateBody, admin_id: int) -> None:
+    """Audience, hours and links through the admin and editor services, so their rules and
+    error codes apply (`invalid_hours`, `invalid_url`, `link_host_mismatch`)."""
+    sent = body.model_dump(include={"audience", "hours"}, exclude_none=True)
+    if sent:
+        form = AdminPathUpdateForm.model_validate(sent)
+        update_service.update_path(session, path.slug, form, admin_id)
+    if body.links:
+        links_service.replace_links(session, path.id, body.links)
 
 
 def _owner_profile_id(session: Session, admin_id: int) -> int:

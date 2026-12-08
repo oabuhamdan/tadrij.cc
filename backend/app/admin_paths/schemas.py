@@ -9,6 +9,7 @@ from app.admin_paths.go_live import GoLive
 from app.contributions.text import clean_text
 from app.core.i18n import Localized
 from app.core.media import CoverUrl
+from app.core.schema_limits import model_shown_limits
 from app.fields.schemas import FieldRef
 
 MAX_TITLE = 120
@@ -75,6 +76,8 @@ class AdminPathText(BaseModel):
 class AdminPathTitle(AdminPathText):
     """The path title: 1 to 120 characters per language."""
 
+    model_config = ConfigDict(extra="forbid", json_schema_extra=model_shown_limits(1, MAX_TITLE))
+
     @field_validator("ar", "en")
     @classmethod
     def _clean(cls, value: str) -> str:
@@ -83,6 +86,8 @@ class AdminPathTitle(AdminPathText):
 
 class AdminPathSummary(AdminPathText):
     """The path summary: 1 to 400 characters per language."""
+
+    model_config = ConfigDict(extra="forbid", json_schema_extra=model_shown_limits(1, MAX_SUMMARY))
 
     @field_validator("ar", "en")
     @classmethod

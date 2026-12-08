@@ -13,9 +13,18 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy.orm import Session
 
+from app.admin_paths.schemas import MAX_SUMMARY, MAX_TITLE
+from app.admin_paths.update_service import MAX_HOURS as MAX_PATH_HOURS
 from app.ai_paths import audit, create_service, fields_service, read_service
 from app.ai_paths.auth import AiCaller
-from app.ai_paths.create_schemas import AiPathCreateBody
+from app.ai_paths.create_schemas import (
+    MAX_LEVELS,
+    MAX_REF,
+    MAX_RESOURCES_PER_CALL,
+    MAX_RESOURCES_PER_LEVEL,
+    MAX_TOPICS,
+    AiPathCreateBody,
+)
 from app.ai_paths.read_schemas import (
     DEFAULT_PATHS_LIMIT,
     MAX_OWNERS_LIMIT,
@@ -25,7 +34,27 @@ from app.ai_paths.read_schemas import (
     ReadStatus,
 )
 from app.core.errors import ApiError, validation_fields
+from app.core.media import MAX_URL_LENGTH
 from app.core.pagination import PageParams
+from app.path_editor.levels_schemas import (
+    MAX_ABOUT,
+    MAX_CHECKLIST,
+    MAX_CHECKLIST_ITEM,
+    MAX_DONE_WHEN,
+    MAX_LEVEL_SUMMARY,
+    MAX_LINK_LABEL,
+    MAX_META,
+    MAX_RESOURCE_LINKS,
+    MAX_RESOURCE_TITLE,
+    MAX_STEP,
+    MAX_STEPS,
+    MAX_TIP,
+)
+from app.path_editor.levels_schemas import (
+    MAX_HOURS as MAX_LEVEL_HOURS,
+)
+from app.path_editor.links_schemas import MAX_LINKS
+from app.path_editor.topics_schemas import MAX_TITLE_LENGTH
 
 JsonObject = dict[str, Any]
 
@@ -43,31 +72,48 @@ CREATE_PATH_DESCRIPTION = (
     "Create ONE whole learning path as a DRAFT on the Tadrij learning-roadmaps site, with its "
     "topics, levels, summaries, hours, checklists and resource links, in a single call. "
     "The path is saved as a draft owned by the admin who issued your token. It is NOT public: "
-    "an admin reviews it in the path editor and publishes it; you cannot publish, edit, delete "
-    "or set status, owner, audience, cover or path hours, and keys you invent are refused. "
-    "Call list_fields first for a valid `field` slug.\n"
-    "Shape: {title, summary, field, topics[1..30]}. EVERY text is an object {ar, en}: Arabic "
-    "and English are both required (write real Arabic, not a copy of the English). Limits per "
-    "language: path title 1..120, path summary 1..400, topic title 1..120, level summary "
-    "1..300, checklist item 1..200, resource title 1..160, resource meta 1..160, about 1..500, "
-    "step 1..200, done_when and tip 1..300, link label 1..80. Texts are trimmed; titles, "
+    "an admin reviews it in the path editor and publishes it; you cannot set status, owner or "
+    "review date here, and keys you invent are refused. "
+    "Call list_fields first for a valid `field` slug; if none fits exactly, choose the closest "
+    "one, never invent a slug.\n"
+    "Shape: {title, summary, field, topics[1.."
+    f"{MAX_TOPICS}"
+    "], and optionally audience, hours, cover_url, links}. EVERY text is an object {ar, en}: "
+    "Arabic and English are both required (write real Arabic, not a copy of the English). "
+    f"Limits per language: path title 1..{MAX_TITLE}, path summary 1..{MAX_SUMMARY}, topic "
+    f"title 1..{MAX_TITLE_LENGTH}, level summary 1..{MAX_LEVEL_SUMMARY}, checklist item "
+    f"1..{MAX_CHECKLIST_ITEM}, resource title 1..{MAX_RESOURCE_TITLE}, resource meta "
+    f"1..{MAX_META}, about 1..{MAX_ABOUT}, step 1..{MAX_STEP}, done_when 1..{MAX_DONE_WHEN}, "
+    f"tip 1..{MAX_TIP}, link label 1..{MAX_LINK_LABEL}. Texts are trimmed; titles, "
     "checklist items and steps are one line.\n"
+    "Optional path fields: `audience` (beginner, intermediate or advanced); `hours` "
+    f"{{essentials, practitioner, mastery}}, whole hours 1..{MAX_PATH_HOURS}, never smaller at a "
+    "deeper depth; `cover_url` (https address on the site's media host); `links` "
+    f"(0..{MAX_LINKS} community links {{kind, label {{ar, en}}, url}}, https, and the host must "
+    "fit the kind). A path needs an audience and hours before an admin can make it live, so "
+    "give them when you can.\n"
     "Topics are the route, in order. Each has a `ref` (your own short name, lowercase letters, "
-    "digits, - and _, 1..32 characters, unique in the call), a `kind` (topic, fork or "
+    f"digits, - and _, 1..{MAX_REF} characters, unique in the call), a `kind` (topic, fork or "
     "milestone; default topic) and `comes_after`: the `ref` of an EARLIER item in the same "
     "list, or null for the FIRST item only (every other item must name one; a forward "
     "reference is refused). A fork (a choice between branches) or milestone (a checkpoint) "
     "has no levels and must come after a plain topic, never after another fork or milestone; "
     "at most one fork or milestone can sit on the same step of the route. Several items may "
     "come after the same item to make parallel branches.\n"
-    "A topic has 0..3 `levels`: the first entry is depth 1 (beginner), the second depth 2, the "
-    "third depth 3 (deep). Each level is {summary, hours 1..500 (whole hours), checklist "
-    "(0..10 items), resources (0..8)}; at most 150 resources in the whole call.\n"
+    f"A topic has 0..{MAX_LEVELS} `levels`: the first entry is depth 1 (beginner), the second "
+    "depth 2, the third depth 3 (deep). Each level is {summary, "
+    f"hours 1..{MAX_LEVEL_HOURS} (whole hours), checklist (0..{MAX_CHECKLIST} items), resources "
+    f"(0..{MAX_RESOURCES_PER_LEVEL})}}; at most {MAX_RESOURCES_PER_CALL} resources in the "
+    "whole call.\n"
     "A resource is {kind: video|article|book|project, title, url, and optional meta, about, "
-    "steps (0..10), links (0..5 of {label, url}), done_when, tip}. `url` and link urls must be "
-    "https, public host names (no IP addresses, no user:password, at most 2048 characters); a "
-    "project has no `url`. meta, about, done_when and tip must have both ar and en, or be "
-    "omitted. Use only real addresses you are sure of; do not invent links.\n"
+    f"steps (0..{MAX_STEPS}), links (0..{MAX_RESOURCE_LINKS} of {{label, url}}), done_when, "
+    "tip}. `meta` is the duration or format shown beside the resource title, for example "
+    "`2 h` or `Self-paced`; it is not a description (use `about`). `url` and link urls must be "
+    f"https, public host names (no IP addresses, no user:password, at most {MAX_URL_LENGTH} "
+    "characters); a project has no `url`. The same `url` may be used by several resources, "
+    "levels or topics: there is no uniqueness rule. meta, about, done_when and tip must have "
+    "both ar and en, or be omitted. Use only real addresses you are sure of; do not invent "
+    "links.\n"
     'On success returns {path: {slug, title, status: "draft"}, topics: [{ref, slug}], '
     "editor_url}; give editor_url to the admin. On refusal nothing is saved: the result has "
     "isError true and {code, message, fields}, where `fields` maps a position in your call "
