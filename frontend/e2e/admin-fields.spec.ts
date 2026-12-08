@@ -365,7 +365,7 @@ test.describe("server field errors", () => {
 
     const card = page.getByRole("article").first();
     await expect(card).toContainText(copy.fieldLabel);
-    await card.getByRole("button").last().click();
+    await card.getByRole("button", { name: lang === "ar" ? /^الإعدادات: / : /^Settings: / }).click();
     const settings = page.getByRole("dialog").last();
     await settings
       .getByLabel(copy.fieldLabel, { exact: true })

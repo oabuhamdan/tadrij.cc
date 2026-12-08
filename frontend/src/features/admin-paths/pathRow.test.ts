@@ -1,17 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { actionFor, reviewLabel } from "./pathRow";
+import { checklistKind, needsReviewDate, ownerActionFor, reviewLabel } from "./pathRow";
 
-describe("actionFor", () => {
-  it("assigns an owner when there is none, even if overdue", () => {
-    expect(actionFor({ owner: null, review_overdue: true })).toBe("assign");
+const owner = { slug: "a", name: { ar: "a", en: "a" }, has_account: true };
+const goLive = { ready: true, missing: [] as ("owner" | "audience" | "hours")[], advice: [] as ("no_topics" | "owner_hidden" | "not_reviewed")[] };
+
+describe("ownerActionFor", () => {
+  it("assigns when there is no owner and changes otherwise", () => {
+    expect(ownerActionFor({ owner: null })).toBe("assign");
+    expect(ownerActionFor({ owner })).toBe("change");
   });
-  it("asks for a review date when the review is late", () => {
-    const owner = { slug: "a", name: { ar: "a", en: "a" }, has_account: true };
-    expect(actionFor({ owner, review_overdue: true })).toBe("review");
+});
+
+describe("needsReviewDate", () => {
+  it("is true when overdue or never reviewed, false when on time", () => {
+    expect(needsReviewDate({ last_reviewed_on: "2026-07-03", review_overdue: true })).toBe(true);
+    expect(needsReviewDate({ last_reviewed_on: null, review_overdue: false })).toBe(true);
+    expect(needsReviewDate({ last_reviewed_on: "2026-09-28", review_overdue: false })).toBe(false);
   });
-  it("changes the owner otherwise", () => {
-    const owner = { slug: "a", name: { ar: "a", en: "a" }, has_account: true };
-    expect(actionFor({ owner, review_overdue: false })).toBe("change");
+});
+
+describe("checklistKind", () => {
+  it("hides for live, asks for a draft that lacks things, and is ready otherwise", () => {
+    expect(checklistKind({ status: "live", go_live: goLive })).toBe("hidden");
+    expect(checklistKind({ status: "draft", go_live: { ...goLive, ready: false, missing: ["owner"] } })).toBe("needs");
+    expect(checklistKind({ status: "coming_soon", go_live: goLive })).toBe("ready");
   });
 });
 

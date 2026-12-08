@@ -1,4 +1,4 @@
-/** One path as an A03 card: status, owner and backup, last review (red when late), students and topics, and the two actions. */
+/** One path as an A03 card: status, owner and backup, last review (red when late), students and topics, the actions and the go-live checklist. */
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatDayMonthYear, intlLocale } from "../../clock/format";
@@ -6,8 +6,10 @@ import { toDate } from "../../clock/clockSource";
 import { Button, ButtonLink, Thumb } from "../../design-system";
 import { useLanguage } from "../../i18n/useLanguage";
 import styles from "./PathCard.module.css";
+import { GoLiveChecklist } from "./GoLiveChecklist";
+import { PathOwnerDialog } from "./PathOwnerDialog";
 import { PathSettingsDialog } from "./PathSettingsDialog";
-import { actionFor, reviewLabel } from "./pathRow";
+import { needsReviewDate, ownerActionFor, reviewLabel, type SettingsFocus } from "./pathRow";
 import type { AdminPath, PathOwner } from "./useAdminPaths";
 
 interface Props {
@@ -41,13 +43,14 @@ function Review({ path }: { path: AdminPath }) {
   return <span className={styles.late}>{t("card.reviewLate", { date, count: label.lateDays })}</span>;
 }
 
-/** A path card; the second action opens the settings dialog on the field its label names. */
+/** A path card: Owner opens the owner dialog; Settings, Set review date and the checklist fixes open the settings dialog on the field they name. */
 export function PathCard({ path, focused }: Props) {
   const { t } = useTranslation("admin-paths");
   const { lang } = useLanguage();
-  const [open, setOpen] = useState(false);
+  const [ownerOpen, setOwnerOpen] = useState(false);
+  const [settings, setSettings] = useState<SettingsFocus | null>(null);
   const card = useRef<HTMLElement>(null);
-  const action = actionFor(path);
+  const ownerAction = ownerActionFor(path);
   const title = path.title[lang];
   const number = new Intl.NumberFormat(intlLocale(lang));
 
@@ -97,25 +100,21 @@ export function PathCard({ path, focused }: Props) {
         <ButtonLink size="md" to={`/owner/editor?path=${encodeURIComponent(path.slug)}`} aria-label={t("card.openEditorNamed", { title })}>
           {t("card.openEditor")}
         </ButtonLink>
-        <Button
-          size="md"
-          variant="secondary"
-          aria-label={t(`action.${action}Named`, { title })}
-          onClick={() => {
-            setOpen(true);
-          }}
-        >
-          {t(`action.${action}`)}
+        <Button size="md" variant="secondary" aria-label={t(`action.${ownerAction}Named`, { title })} onClick={() => { setOwnerOpen(true); }}>
+          {t(`action.${ownerAction}`)}
         </Button>
+        <Button size="md" variant="secondary" aria-label={t("action.settingsNamed", { title })} onClick={() => { setSettings("status"); }}>
+          {t("action.settings")}
+        </Button>
+        {needsReviewDate(path) ? (
+          <Button size="md" variant="secondary" aria-label={t("action.reviewNamed", { title })} onClick={() => { setSettings("review"); }}>
+            {t("action.review")}
+          </Button>
+        ) : null}
       </div>
-      <PathSettingsDialog
-        path={path}
-        action={action}
-        open={open}
-        onClose={() => {
-          setOpen(false);
-        }}
-      />
+      <GoLiveChecklist path={path} onFixOwner={() => { setOwnerOpen(true); }} onFixSettings={setSettings} />
+      <PathOwnerDialog path={path} open={ownerOpen} onClose={() => { setOwnerOpen(false); }} />
+      <PathSettingsDialog path={path} focus={settings ?? "status"} open={settings !== null} onClose={() => { setSettings(null); }} />
     </article>
   );
 }

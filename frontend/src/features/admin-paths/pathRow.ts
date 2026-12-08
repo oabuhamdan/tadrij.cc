@@ -1,14 +1,26 @@
 /** What a path card says and offers, decided from the row alone (design A03: three action labels, red late review). */
 import type { AdminPath } from "./useAdminPaths";
 
-/** Which settings field the card's action opens on. */
-export type PathAction = "assign" | "review" | "change";
+/** Which settings field the Settings dialog opens on; "review" also starts the date at today. */
+export type SettingsFocus = "status" | "review" | "audience" | "hours";
 
-/** design note A03: no owner -> "Assign owner"; a late review -> "Set review date"; otherwise "Change owner". */
-export function actionFor(row: Pick<AdminPath, "owner" | "review_overdue">): PathAction {
-  if (row.owner === null) return "assign";
-  if (row.review_overdue) return "review";
-  return "change";
+/** design note A03: no owner -> "Assign owner", otherwise "Change owner"; either opens the owner dialog. */
+export function ownerActionFor(row: Pick<AdminPath, "owner">): "assign" | "change" {
+  return row.owner === null ? "assign" : "change";
+}
+
+/** design note A03: "Set review date" shows only while the review is overdue or has never been done. */
+export function needsReviewDate(row: Pick<AdminPath, "last_reviewed_on" | "review_overdue">): boolean {
+  return row.review_overdue || row.last_reviewed_on === null;
+}
+
+/** What the go-live checklist shows: nothing for a live path, the missing items for a draft or coming-soon one. */
+export type ChecklistKind = "hidden" | "needs" | "ready";
+
+/** design note ADR 0018: the checklist reads `go_live` from the row; the browser recomputes nothing. */
+export function checklistKind(row: Pick<AdminPath, "status" | "go_live">): ChecklistKind {
+  if (row.status === "live") return "hidden";
+  return row.go_live.ready ? "ready" : "needs";
 }
 
 export type ReviewLabel =

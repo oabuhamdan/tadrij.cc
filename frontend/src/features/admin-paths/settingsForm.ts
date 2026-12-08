@@ -1,6 +1,6 @@
 /** The settings dialog's form as plain logic: starting values, the fields that changed, and the checks the server also makes. */
 import { coverProblem } from "./createForm";
-import type { PathAction } from "./pathRow";
+import type { SettingsFocus } from "./pathRow";
 import type { PathChanges } from "./useUpdatePath";
 import type { AdminPath, PathStatus } from "./useAdminPaths";
 
@@ -8,8 +8,6 @@ export const HOURS_MAX = 2000;
 const FIRST_REVIEW_DATE = "2020-01-01";
 
 export interface SettingsValues {
-  owner: string;
-  backup: string;
   /** The slug of the chosen field. */
   field: string;
   /** The cover image link; empty means the neutral placeholder. */
@@ -22,7 +20,7 @@ export interface SettingsValues {
   reviewedOn: string;
 }
 
-export type SettingsField = "owner" | "backup" | "field" | "cover" | "audience" | "hours" | "reviewedOn";
+export type SettingsField = "field" | "cover" | "audience" | "hours" | "reviewedOn";
 
 /** A field's problem, as a key under `settings.problem.*`. */
 export type SettingsProblems = Partial<Record<SettingsField, string>>;
@@ -30,10 +28,8 @@ export type SettingsProblems = Partial<Record<SettingsField, string>>;
 const text = (value: number | undefined): string => (value === undefined ? "" : String(value));
 
 /** design note A03: "Set review date" starts the date at today, so saving records the review; other actions start from the stored date. */
-export function valuesOf(row: AdminPath, action: PathAction, today: string): SettingsValues {
+export function valuesOf(row: AdminPath, focus: SettingsFocus, today: string): SettingsValues {
   return {
-    owner: row.owner?.slug ?? "",
-    backup: row.backup_owner?.slug ?? "",
     field: row.field.slug,
     cover: row.cover_url ?? "",
     status: row.status,
@@ -41,7 +37,7 @@ export function valuesOf(row: AdminPath, action: PathAction, today: string): Set
     essentials: text(row.hours?.essentials),
     practitioner: text(row.hours?.practitioner),
     mastery: text(row.hours?.mastery),
-    reviewedOn: action === "review" ? today : (row.last_reviewed_on ?? ""),
+    reviewedOn: focus === "review" ? today : (row.last_reviewed_on ?? ""),
   };
 }
 
@@ -64,8 +60,6 @@ export function problemsOf(row: AdminPath, values: SettingsValues, today: string
   if (values.field === "") problems.field = "missing";
   const cover = coverProblem(values.cover);
   if (cover) problems.cover = cover;
-  if (values.backup !== "" && values.owner === "") problems.backup = "backupWithoutOwner";
-  else if (values.backup !== "" && values.backup === values.owner) problems.backup = "backupSameAsOwner";
   const hours = hoursOf(values);
   const keepsNoHours = row.hours === null && hoursBlank(values);
   if (!keepsNoHours) {
@@ -81,15 +75,13 @@ export function problemsOf(row: AdminPath, values: SettingsValues, today: string
 /** Only the fields that differ from the row, as the PATCH body (empty when nothing changed). */
 export function changesOf(row: AdminPath, values: SettingsValues): PathChanges {
   const changes: PathChanges = {};
-  if (values.owner !== (row.owner?.slug ?? "")) changes.owner = values.owner === "" ? null : values.owner;
-  if (values.backup !== (row.backup_owner?.slug ?? "")) changes.backup_owner = values.backup === "" ? null : values.backup;
   if (values.field !== row.field.slug) changes.field = values.field;
   if (values.cover.trim() !== (row.cover_url ?? "")) changes.cover_url = values.cover.trim() === "" ? null : values.cover.trim();
   if (values.status !== row.status) changes.status = values.status;
   if (values.audience !== "" && values.audience !== (row.audience ?? "")) {
     changes.audience = values.audience as NonNullable<AdminPath["audience"]>;
   }
-  const before = valuesOf(row, "change", "");
+  const before = valuesOf(row, "status", "");
   const hoursChanged = (["essentials", "practitioner", "mastery"] as const).some((key) => values[key].trim() !== before[key]);
   const hours = hoursOf(values);
   if (hoursChanged && hours !== null) changes.hours = hours;
@@ -100,4 +92,13 @@ export function changesOf(row: AdminPath, values: SettingsValues): PathChanges {
 /** True when a live path is being moved off live: the dialog asks the admin to confirm first. */
 export function takesDown(row: AdminPath, values: SettingsValues): boolean {
   return row.status === "live" && values.status !== "live";
+}
+
+/** What a live path would still lack: the row's `go_live.missing`, minus audience or hours the form now fills in (the server decides on save). */
+export function missingForLive(row: AdminPath, values: SettingsValues): ("owner" | "audience" | "hours")[] {
+  return row.go_live.missing.filter((item) => {
+    if (item === "audience") return values.audience === "";
+    if (item === "hours") return hoursOf(values) === null;
+    return true;
+  });
 }

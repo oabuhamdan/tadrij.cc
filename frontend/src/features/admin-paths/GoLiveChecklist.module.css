@@ -1,0 +1,89 @@
+/* Go-live checklist inside an A03 card: amber while something is missing, mist when ready. */
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-amber-soft);
+  color: var(--color-amber-text);
+  font-size: var(--font-size-small);
+}
+
+.ready {
+  background: var(--color-mist);
+  color: var(--color-brand-deep);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+}
+
+.markDone {
+  background: var(--color-brand-deep);
+  color: var(--color-surface);
+}
+
+.markMissing {
+  border: 1px solid currentcolor;
+}
+
+.text {
+  display: flex;
+  flex: 1 1 140px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-inline-size: 0;
+}
+
+.state {
+  font-weight: var(--font-weight-semibold);
+}
+
+.advice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.adviceTitle {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.adviceList {
+  margin: 0;
+  padding-inline-start: 18px;
+}

@@ -25,14 +25,24 @@
     "openEditor": "افتح المحرّر",
     "openEditorNamed": "افتح المحرّر: {{title}}"
   },
-  "owner": { "noSignIn": "لم يسجّل الدخول بعد" },
+  "owner": {
+    "noSignIn": "لم يسجّل الدخول بعد",
+    "title": "المالك: {{title}}",
+    "problem": {
+      "backupWithoutOwner": "اختر مالكاً قبل المالك الاحتياطي.",
+      "backupSameAsOwner": "يجب أن يكون المالك الاحتياطي مدرّباً آخر.",
+      "trainerNotFound": "هذا المدرّب لم يعد موجوداً. اختر غيره."
+    }
+  },
   "action": {
     "assign": "عيّن مالكاً",
     "assignNamed": "عيّن مالكاً: {{title}}",
     "review": "حدّد موعد المراجعة",
     "reviewNamed": "حدّد موعد المراجعة: {{title}}",
     "change": "تغيير المالك",
-    "changeNamed": "تغيير المالك: {{title}}"
+    "changeNamed": "تغيير المالك: {{title}}",
+    "settings": "الإعدادات",
+    "settingsNamed": "الإعدادات: {{title}}"
   },
   "settings": {
     "title": "إعدادات: {{title}}",
@@ -99,5 +109,32 @@
     "empty": { "title": "لا مسارات بعد", "body": "أنشئ أول مسار بزر مسار جديد." },
     "more": "اعرض المزيد"
   },
-  "retry": "أعد المحاولة"
+  "retry": "أعد المحاولة",
+  "goLive": {
+    "title": "ما يلزم للنشر",
+    "readyTitle": "جاهز للنشر",
+    "done": "تم",
+    "missing": "ناقص",
+    "item": {
+      "owner": "المالك",
+      "audience": "الفئة المستهدفة",
+      "hours": "الساعات لكل عمق"
+    },
+    "fix": {
+      "owner": "عيّن مالكاً",
+      "ownerNamed": "عيّن مالكاً للنشر: {{title}}",
+      "audience": "حدّد الفئة",
+      "audienceNamed": "حدّد الفئة: {{title}}",
+      "hours": "حدّد الساعات",
+      "hoursNamed": "حدّد الساعات: {{title}}"
+    },
+    "settings": "افتح الإعدادات",
+    "settingsNamed": "افتح الإعدادات للنشر: {{title}}",
+    "suggested": "مقترح",
+    "advice": {
+      "no_topics": "لا مواضيع في المسار بعد.",
+      "owner_hidden": "ملف المالك غير ظاهر للعامة، فلا تعرض الخريطة مالكاً.",
+      "not_reviewed": "لم يُراجَع المسار قط."
+    }
+  }
 }

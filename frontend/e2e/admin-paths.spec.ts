@@ -18,6 +18,20 @@ const COPY = {
     review: (title: string) => `حدّد موعد المراجعة: ${title}`,
     assign: (title: string) => `عيّن مالكاً: ${title}`,
     late: "تأخّرت 19 يوماً",
+    settings: (title: string) => `الإعدادات: ${title}`,
+    ownerDialog: (title: string) => `المالك: ${title}`,
+    goLiveTitle: "ما يلزم للنشر",
+    ready: "جاهز للنشر",
+    suggested: "مقترح",
+    noTopics: "لا مواضيع في المسار بعد.",
+    fixOwner: (title: string) => `عيّن مالكاً للنشر: ${title}`,
+    fixAudience: (title: string) => `حدّد الفئة: ${title}`,
+    fixHours: (title: string) => `حدّد الساعات: ${title}`,
+    audience: "الفئة المستهدفة",
+    essentials: "الأساسيات (ساعات)",
+    practitioner: "الممارس (ساعات)",
+    mastery: "الإتقان (ساعات)",
+    openSettings: (title: string) => `افتح الإعدادات للنشر: ${title}`,
     dialog: (title: string) => `إعدادات: ${title}`,
     owner: "المالك",
     backup: "المالك الاحتياطي",
@@ -57,6 +71,20 @@ const COPY = {
     review: (title: string) => `Set review date: ${title}`,
     assign: (title: string) => `Assign owner: ${title}`,
     late: "19 days late",
+    settings: (title: string) => `Settings: ${title}`,
+    ownerDialog: (title: string) => `Owner: ${title}`,
+    goLiveTitle: "Needs to go live",
+    ready: "Ready to go live",
+    suggested: "Suggested",
+    noTopics: "The path has no topics yet.",
+    fixOwner: (title: string) => `Assign owner to go live: ${title}`,
+    fixAudience: (title: string) => `Set audience: ${title}`,
+    fixHours: (title: string) => `Set hours: ${title}`,
+    audience: "Audience",
+    essentials: "Essentials (hours)",
+    practitioner: "Practitioner (hours)",
+    mastery: "Mastery (hours)",
+    openSettings: (title: string) => `Open settings to go live: ${title}`,
     dialog: (title: string) => `Settings: ${title}`,
     owner: "Owner",
     backup: "Backup owner",
@@ -112,6 +140,7 @@ interface PathRow {
   review_overdue_days: number | null;
   students: number;
   topics: number;
+  go_live: { ready: boolean; missing: ("owner" | "audience" | "hours")[]; advice: string[] };
 }
 interface PathPage {
   items: PathRow[];
@@ -173,7 +202,7 @@ function withLateDataAnalysis(rows: PathRow[]): PathRow[] {
   );
 }
 
-test("the list matches the seed, the owner change sends only the owner, Escape returns focus", async ({ page, lang }: { page: Page; lang: Language }) => {
+test("the list matches the seed, the three actions are named, the owner change sends only the owner, Escape returns focus", async ({ page, lang }: { page: Page; lang: Language }) => {
   const copy = COPY[lang];
   await signInAs(page, "muna@tadrij.example");
   const rows = await seededPaths(page);
@@ -197,13 +226,25 @@ test("the list matches the seed, the owner change sends only the owner, Escape r
   await expect(dataCard.getByRole("button", { name: copy.review(data.title[lang]) })).toBeVisible();
   await expectNoSeriousA11yViolations(page);
 
+  await expect(webCard.getByRole("button", { name: copy.settings(web.title[lang]) })).toBeVisible();
+  await expect(webCard.getByRole("button", { name: copy.review(web.title[lang]) })).toHaveCount(0);
+  await expect(webCard.getByText(copy.goLiveTitle)).toHaveCount(0);
   const opener = webCard.getByRole("button", { name: copy.change(web.title[lang]) });
   await opener.click();
-  const dialog = page.getByRole("dialog", { name: copy.dialog(web.title[lang]) });
+  const dialog = page.getByRole("dialog", { name: copy.ownerDialog(web.title[lang]) });
   await expect(dialog.getByLabel(copy.owner, { exact: true })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(opener).toBeFocused();
+  await opener.click();
+  await expectNoSeriousA11yViolations(page);
+  await page.keyboard.press("Escape");
+  await webCard.getByRole("button", { name: copy.settings(web.title[lang]) }).click();
+  const settings = page.getByRole("dialog", { name: copy.dialog(web.title[lang]) });
+  await expect(settings.getByLabel(copy.owner, { exact: true })).toHaveCount(0);
+  await expectNoSeriousA11yViolations(page);
+  await page.keyboard.press("Escape");
+  await expect(settings).toBeHidden();
 
   await opener.click();
   await dialog.getByLabel(copy.backup).selectOption(web.owner?.slug ?? "");
@@ -267,7 +308,7 @@ test("taking a live path down asks for confirmation first", async ({ page, lang 
   const web = row(rows, "web-development");
   const mocked = await mockPaths(page, rows, (current, body) => ({ ...current, status: body.status as PathRow["status"] }));
   await page.goto("/admin/paths");
-  await page.getByRole("button", { name: copy.change(web.title[lang]) }).click();
+  await page.getByRole("button", { name: copy.settings(web.title[lang]) }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel(copy.status).selectOption("draft");
   await dialog.getByRole("button", { name: copy.save }).click();
@@ -279,6 +320,70 @@ test("taking a live path down asks for confirmation first", async ({ page, lang 
   await expect(dialog).toBeHidden();
   expect(mocked.bodies).toEqual([{ status: "draft" }]);
   await expect(page.getByRole("article", { name: new RegExp(web.title[lang]) })).toContainText(copy.draft);
+});
+
+test("the checklist fixes owner, audience and hours until ready, then Settings sets Live", async ({ page, lang }: { page: Page; lang: Language }) => {
+  const copy = COPY[lang];
+  await signInAs(page, "muna@tadrij.example");
+  const rows = await seededPaths(page);
+  const draft: PathRow = {
+    ...row(rows, "data-analysis"),
+    status: "draft",
+    owner: null,
+    backup_owner: null,
+    audience: null,
+    hours: null,
+    last_reviewed_on: null,
+    review_overdue: false,
+    review_overdue_days: null,
+    go_live: { ready: false, missing: ["owner", "audience", "hours"], advice: ["no_topics", "not_reviewed"] },
+  };
+  const trainer = row(rows, "web-development").owner as Trainer;
+  const title = draft.title[lang];
+  const mocked = await mockPaths(page, [draft], (current, body) => {
+    const next = { ...current, ...(body.owner ? { owner: trainer } : {}), ...(body.audience ? { audience: body.audience as string } : {}), ...(body.hours ? { hours: body.hours as PathRow["hours"] } : {}), ...(body.status ? { status: body.status as PathRow["status"] } : {}) };
+    const missing = (["owner", "audience", "hours"] as const).filter((item) => next[item] === null);
+    return { ...next, go_live: { ready: missing.length === 0, missing, advice: current.go_live.advice } };
+  });
+  await page.goto("/admin/paths");
+  const card = page.getByRole("article", { name: new RegExp(title) });
+  await expect(card.getByText(copy.goLiveTitle)).toBeVisible();
+  await expect(card.getByText(copy.suggested)).toBeVisible();
+  await expect(card.getByText(copy.noTopics)).toBeVisible();
+  await expect(card.getByRole("button", { name: copy.review(title) })).toBeVisible();
+  await expectNoSeriousA11yViolations(page);
+
+  await card.getByRole("button", { name: copy.fixOwner(title) }).click();
+  const ownerDialog = page.getByRole("dialog", { name: copy.ownerDialog(title) });
+  await ownerDialog.getByLabel(copy.owner, { exact: true }).selectOption(trainer.slug);
+  await ownerDialog.getByRole("button", { name: copy.save }).click();
+  await expect(ownerDialog).toBeHidden();
+  await expect(card.getByRole("button", { name: copy.fixOwner(title) })).toHaveCount(0);
+
+  await card.getByRole("button", { name: copy.fixAudience(title) }).click();
+  const settings = page.getByRole("dialog", { name: copy.dialog(title) });
+  await expect(settings.getByLabel(copy.audience)).toBeFocused();
+  await settings.getByLabel(copy.audience).selectOption("beginner");
+  await settings.getByRole("button", { name: copy.save }).click();
+  await expect(settings).toBeHidden();
+
+  await card.getByRole("button", { name: copy.fixHours(title) }).click();
+  await expect(settings.getByLabel(copy.essentials)).toBeFocused();
+  await settings.getByLabel(copy.essentials).fill("5");
+  await settings.getByLabel(copy.practitioner).fill("10");
+  await settings.getByLabel(copy.mastery).fill("20");
+  await settings.getByRole("button", { name: copy.save }).click();
+  await expect(settings).toBeHidden();
+
+  await expect(card.getByText(copy.ready)).toBeVisible();
+  expect(mocked.bodies).toEqual([{ owner: trainer.slug }, { audience: "beginner" }, { hours: { essentials: 5, practitioner: 10, mastery: 20 } }]);
+  await card.getByRole("button", { name: copy.openSettings(title) }).click();
+  await settings.getByLabel(copy.status).selectOption("live");
+  await expectNoSeriousA11yViolations(page);
+  await settings.getByRole("button", { name: copy.save }).click();
+  await expect(settings).toBeHidden();
+  expect(mocked.bodies.at(-1)).toEqual({ status: "live" });
+  await expect(card.getByText(copy.ready)).toHaveCount(0);
 });
 
 test("create checks both languages, then shows the new draft focused", async ({ page, lang }: { page: Page; lang: Language }) => {
@@ -300,6 +405,7 @@ test("create checks both languages, then shows the new draft focused", async ({ 
     review_overdue_days: null,
     students: 0,
     topics: 0,
+    go_live: { ready: false, missing: ["owner", "audience", "hours"], advice: ["no_topics", "not_reviewed"] },
   };
   let sent: Record<string, unknown> | null = null;
   await page.route("**/api/admin/paths", (route: Route) => {
@@ -351,10 +457,9 @@ test.describe("failures", () => {
         : route.fallback(),
     );
     await page.goto("/admin/paths");
-    await page.getByRole("button", { name: copy.change(web.title[lang]) }).click();
+    await page.getByRole("button", { name: copy.settings(web.title[lang]) }).click();
     const dialog = page.getByRole("dialog");
-    await dialog.getByLabel(copy.owner, { exact: true }).selectOption("");
-    await dialog.getByLabel(copy.backup).selectOption("");
+    await dialog.getByLabel(copy.mastery).fill("1999");
     await dialog.getByRole("button", { name: copy.save }).click();
     await expect(dialog.getByText(copy.notReady)).toBeVisible();
   });

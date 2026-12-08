@@ -21,14 +21,24 @@
     "openEditor": "Open editor",
     "openEditorNamed": "Open editor: {{title}}"
   },
-  "owner": { "noSignIn": "no sign-in yet" },
+  "owner": {
+    "noSignIn": "no sign-in yet",
+    "title": "Owner: {{title}}",
+    "problem": {
+      "backupWithoutOwner": "Choose an owner before a backup.",
+      "backupSameAsOwner": "The backup must be a different trainer.",
+      "trainerNotFound": "That trainer no longer exists. Pick another."
+    }
+  },
   "action": {
     "assign": "Assign owner",
     "assignNamed": "Assign owner: {{title}}",
     "review": "Set review date",
     "reviewNamed": "Set review date: {{title}}",
     "change": "Change owner",
-    "changeNamed": "Change owner: {{title}}"
+    "changeNamed": "Change owner: {{title}}",
+    "settings": "Settings",
+    "settingsNamed": "Settings: {{title}}"
   },
   "settings": {
     "title": "Settings: {{title}}",
@@ -95,5 +105,32 @@
     "empty": { "title": "No paths yet", "body": "Create the first path with New path." },
     "more": "Show more"
   },
-  "retry": "Try again"
+  "retry": "Try again",
+  "goLive": {
+    "title": "Needs to go live",
+    "readyTitle": "Ready to go live",
+    "done": "Done",
+    "missing": "Missing",
+    "item": {
+      "owner": "Owner",
+      "audience": "Audience",
+      "hours": "Hours per depth"
+    },
+    "fix": {
+      "owner": "Assign owner",
+      "ownerNamed": "Assign owner to go live: {{title}}",
+      "audience": "Set audience",
+      "audienceNamed": "Set audience: {{title}}",
+      "hours": "Set hours",
+      "hoursNamed": "Set hours: {{title}}"
+    },
+    "settings": "Open settings",
+    "settingsNamed": "Open settings to go live: {{title}}",
+    "suggested": "Suggested",
+    "advice": {
+      "no_topics": "The path has no topics yet.",
+      "owner_hidden": "The owner's profile is not public, so the map shows no owner.",
+      "not_reviewed": "The path has never been reviewed."
+    }
+  }
 }
