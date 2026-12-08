@@ -178,3 +178,18 @@ def test_a_model_route_skips_csrf_without_a_session_cookie_only(
     browser.cookies.set("tadrij_session", "any-session-value")
     response = browser.post(path, json={})
     assert (response.status_code, response.json()["code"]) == (403, "csrf_failed")
+
+
+@pytest.mark.parametrize("method", ["PATCH", "PUT", "DELETE"])
+def test_a_model_route_skips_csrf_for_every_write_method_without_a_session_cookie(
+    app_factory: AppFactory, method: str
+) -> None:
+    """The exemption is by the `/api/ai/` prefix (ADR 0018), so it covers the edit and delete
+    routes too; a session cookie brings CSRF back."""
+    path = "/api/ai/paths/some-path"
+    bare = client_for(app_factory())
+    assert bare.request(method, path).status_code != 403
+    browser = client_for(app_factory())
+    browser.cookies.set("tadrij_session", "any-session-value")
+    response = browser.request(method, path)
+    assert (response.status_code, response.json()["code"]) == (403, "csrf_failed")

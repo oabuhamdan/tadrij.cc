@@ -46,7 +46,8 @@ def test_it_is_off_by_default_with_the_addresses(admin: TestClient) -> None:
     response = admin.get(SETTING)
     assert response.status_code == 200
     body = response.json()
-    assert (body["enabled"], body["updated_by"], body["scope"]) == (False, None, "paths:create")
+    assert (body["enabled"], body["updated_by"]) == (False, None)
+    assert "scope" not in body
     base = get_settings().public_base_url.rstrip("/")
     assert body["mcp_url"] == f"{base}/api/mcp"
     assert body["api_url"] == f"{base}/api/ai"

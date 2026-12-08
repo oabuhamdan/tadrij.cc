@@ -5,6 +5,9 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
+from app.ai_paths.audit import Outcome, Tool
+from app.ai_paths.models import Scope
+from app.ai_paths.scope_rules import ALL_NEEDS_EDIT_OR_PUBLISH, DEFAULT_SCOPES, issue_problem
 from app.core.i18n import Localized
 
 
@@ -16,7 +19,6 @@ class SettingOut(BaseModel):
     updated_by: str | None
     mcp_url: str
     api_url: str
-    scope: Literal["paths:create"]
 
 
 class SettingForm(BaseModel):
@@ -28,12 +30,26 @@ class SettingForm(BaseModel):
 
 
 class TokenIssueForm(BaseModel):
-    """Body of `POST /api/admin/ai-paths/tokens`: a one-line label and a lifetime in days."""
+    """Body of `POST /api/admin/ai-paths/tokens`: a one-line label, a lifetime in days and the
+    scopes (1 to 4 distinct; omitted means create only, so item 28's clients keep working)."""
 
     model_config = ConfigDict(extra="forbid")
 
     label: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
     expires_in_days: Annotated[int, Field(ge=1, le=90)]
+    scopes: list[Scope] = Field(default_factory=lambda: list(DEFAULT_SCOPES))
+
+    @field_validator("scopes", mode="before")
+    @classmethod
+    def _shape(cls, value: object) -> object:
+        """Empty, unknown or repeated scopes are one `fields.scopes` error (not one per item).
+        The `paths:all` rule is the service's, which names its own reason."""
+        if isinstance(value, list) and issue_problem(value) not in (
+            None,
+            ALL_NEEDS_EDIT_OR_PUBLISH,
+        ):
+            raise ValueError("scopes")
+        return value
 
     @field_validator("label")
     @classmethod
@@ -50,7 +66,7 @@ class TokenRow(BaseModel):
     id: int
     label: str
     prefix: str
-    scope: Literal["paths:create"]
+    scopes: list[Scope]
     status: Literal["active", "expired", "revoked"]
     created_at: datetime
     expires_at: datetime
@@ -92,7 +108,7 @@ class CallRow(BaseModel):
 
     id: int
     created_at: datetime
-    tool: Literal["list_fields", "create_path"]
-    outcome: Literal["created", "listed", "rejected", "disabled"]
+    tool: Tool
+    outcome: Outcome
     token: CallToken | None
     path: CallPath | None

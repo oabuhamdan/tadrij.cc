@@ -6,15 +6,16 @@ and the admin list of recent calls.
 
 ## Endpoints
 - `GET /api/admin/ai-paths/setting` (admin): `{enabled, updated_at, updated_by (display name),
-  mcp_url, api_url, scope}`. `mcp_url` and `api_url` are built from `PUBLIC_BASE_URL`.
+  mcp_url, api_url}`. `mcp_url` and `api_url` are built from `PUBLIC_BASE_URL`.
 - `PUT /api/admin/ai-paths/setting` (admin, CSRF, `admin-write` limit) `{enabled}`: same shape.
   No write and no log when the value is unchanged.
 
 - `GET /api/admin/ai-paths/tokens?limit&offset` (admin; limit 1..50): tokens of all admins, newest
-  first, `{id, label, prefix, scope, status, created_at, expires_at, last_used_at, revoked_at,
+  first, `{id, label, prefix, scopes, status, created_at, expires_at, last_used_at, revoked_at,
   issued_by}`.
 - `POST /api/admin/ai-paths/tokens` (admin, CSRF, `admin-write` limit) `{label 1..60 one line,
-  expires_in_days 1..90}`: 201 `{token, secret}`, `Cache-Control: no-store`. 409
+  expires_in_days 1..90, scopes 1..4 distinct of paths:create|edit|publish|all, default
+  create only}`: 201 `{token, secret}`, `Cache-Control: no-store`. 409
   `ai_paths_disabled` while the switch is off, 409 `too_many_tokens` at 20 active tokens.
 - `DELETE /api/admin/ai-paths/tokens/{id}` (admin, CSRF): 204, idempotent, 404 `token_not_found`;
   works while the switch is off.
@@ -52,9 +53,12 @@ and the admin list of recent calls.
 - `ai_path_setting(id = 1, enabled, updated_at, updated_by_account_id)`: one row inserted by the
   migration `202612051000_ai-paths` with `enabled = false`.
 
-- `ai_token(admin_account_id, label, token_hash, token_prefix, scope, created_at, expires_at,
+- `ai_token(admin_account_id, label, token_hash, token_prefix, scopes varchar[], created_at, expires_at,
   last_used_at, revoked_at, revoked_by_account_id)`: only the SHA-256 of the secret is stored.
-- `ai_path_call(token_id, path_id, tool, outcome, created_at)`: the audit, ids only.
+- `ai_path_call(token_id, path_id, tool, outcome, status_before, status_after, target, created_at)`: the audit,
+  ids and words only.
+- `ai_created_path(path_id PK, token_id, created_at)`: the paths a model created, the reach of a token without
+  `paths:all` (migration `ai-paths-full`; backfilled from item 28's audit rows).
 
 ## Rules
 - Off by default; read from the table on every call (`settings_service.is_enabled`), no cache.
@@ -65,8 +69,8 @@ and the admin list of recent calls.
 - `auth.require_ai_token` (access policy of every model route): a valid, unexpired, unrevoked
   token whose issuer is still an admin, else one generic 401 `invalid_token` with
   `WWW-Authenticate: Bearer`; then 429 above `AI_PATHS_PER_MINUTE` per token; the session cookie
-  is never read. `auth.ensure_enabled(tool)` answers 403 `ai_paths_disabled` and audits it.
-  Order: 401, 429, 403. `last_used_at` is stamped at most once a minute.
+  is never read. `auth.check_enabled` answers 403 `ai_paths_disabled` and audits it.
+  Order: 401, 429, 403 switch, 403 scope, write limit (429). `last_used_at` is stamped at most once a minute.
 - `audit.record_call` writes the `ai_path_call` row and commits at once (callers roll back
   failed work first) and logs `ai.call token= tool= path= outcome=`; no prompt, model or address.
 - `trainers.listed` (added by this item's migration, default true) hides that profile: the public trainer list, page, sitemap, SEO trainer page and share image answer as if it did not exist. Admin screens (owner picker) still list it.
@@ -76,3 +80,24 @@ and the admin list of recent calls.
   the whole path back, is audited as `rejected` and re-raised with its `fields` keys prefixed by the position in
   the call. A call has no key for status, owner, audience, hours, cover, links, positions or contributions.
   Body shape errors (a pydantic 422) are answered before the service runs and are not audited.
+
+## Scopes and reach (item 29, ADR 0018)
+- A token holds 1 to 4 distinct scopes chosen at issue and never changed: `paths:create`, `paths:edit`,
+  `paths:publish`, `paths:all` (`all` only widens reach and needs edit or publish, else 422 `fields.scopes`,
+  rules in `scope_rules.py`). Tokens of item 28 were migrated to `{paths:create}`.
+- `scopes.TOOL_SCOPE` is the one table of tool to scope (`None` = any valid token, i.e. a read). REST routes
+  declare `scopes.require_scope(tool)` (switch, then scope, then the write limit); MCP `tools/list` shows only the
+  allowed tools and `tools/call` of another is HTTP 403 `insufficient_scope`, audited `denied`. A tool or route
+  missing from the table is refused; a test iterates the registry and the routes.
+- Write limit: `AI_PATHS_WRITES_PER_MINUTE` (1..600, default 30) per token, shared by REST and MCP, in bucket
+  `ai-token-write`; reads and denied calls are not counted; over it is 429 `rate_limited`.
+- `scopes.reach(session, caller, slug)`: with `paths:all` any path; otherwise only a path in `ai_created_path`.
+  A malformed, unknown or out-of-reach slug is one 404 `path_not_found`.
+- `scopes.audited_write(...)`: runs a write in a savepoint; success audits `changed` (or `created`) with the path
+  id, target and, for `create_path` and `set_path_status`, the status before and after; an `ApiError` rolls the
+  savepoint back and audits `rejected`. `create_path` also writes its `ai_created_path` row in that savepoint.
+- Audit `target` is a slug, depth, id or field names (at most 120 characters), never user text.
+- Migration `ai-paths-full` downgrade loses data: `ai_path_call` rows the old checks cannot hold (new outcomes or
+  tools) are deleted, and tokens without `paths:create` are revoked; `ai_created_path` is dropped.
+- Known gap: `audited_write` audits only `ApiError`; an unexpected exception (such as `IntegrityError`) is a 500
+  with no audit row.

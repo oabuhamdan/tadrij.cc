@@ -106,6 +106,9 @@ class Settings(BaseSettings):
     # Signed-in writes per account per minute, all routes together (SEC-05).
     rate_limit_account_writes_per_minute: int = Field(default=60, ge=1, le=1000)
     ai_paths_per_minute: int = Field(default=20, ge=1, le=600)  # calls per AI token per minute
+    ai_paths_writes_per_minute: int = Field(
+        default=30, ge=1, le=600
+    )  # AI writes per token per minute
     auth_attempts_per_minute: int = Field(default=10, ge=1, le=1000)  # sign-in, sign-up per address
     sign_in_per_email_per_minute: int = Field(default=5, ge=1, le=1000)
     demo_account_password: str = Field(

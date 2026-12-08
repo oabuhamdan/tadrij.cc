@@ -7,6 +7,7 @@ The secret is `tdj_` plus 32 random url-safe bytes. Only its SHA-256 is stored: 
 import hashlib
 import logging
 import secrets
+from collections.abc import Sequence
 from datetime import timedelta
 from typing import Literal
 
@@ -14,8 +15,9 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.ai_paths import settings_service
-from app.ai_paths.models import AiToken
+from app.ai_paths.models import AiToken, Scope
 from app.ai_paths.schemas import IssuedToken, TokenRow
+from app.ai_paths.scope_rules import issue_problem, scopes_of
 from app.auth.models import Account
 from app.core import clock
 from app.core.errors import ApiError
@@ -28,8 +30,8 @@ logger = logging.getLogger("tadrij.admin")
 SECRET_PREFIX = "tdj_"  # noqa: S105 - a public marker, not a secret
 PREFIX_LENGTH = 8
 MAX_ACTIVE_TOKENS = 20
-SCOPE = "paths:create"
 ISSUE_LOCK = "ai-token-issue"
+SCOPE_ORDER: tuple[Scope, ...] = ("paths:create", "paths:edit", "paths:publish", "paths:all")
 
 
 def hash_secret(secret: str) -> str:
@@ -49,7 +51,7 @@ def _row(token: AiToken, issued_by: str) -> TokenRow:
         id=token.id,
         label=token.label,
         prefix=token.token_prefix,
-        scope="paths:create",
+        scopes=sorted(scopes_of(token.scopes), key=SCOPE_ORDER.index),
         status=_status(token),
         created_at=token.created_at,
         expires_at=token.expires_at,
@@ -103,11 +105,18 @@ def _active_count(session: Session, admin_id: int) -> int:
     )
 
 
-def issue(session: Session, admin_id: int, label: str, days: int) -> IssuedToken:
+def issue(
+    session: Session, admin_id: int, label: str, days: int, scopes: Sequence[Scope]
+) -> IssuedToken:
     """Create a token for `admin_id`; the secret is returned here and never again.
 
-    409 `ai_paths_disabled` while the switch is off, 409 `too_many_tokens` at 20 active ones.
+    409 `ai_paths_disabled` while the switch is off, 409 `too_many_tokens` at 20 active ones,
+    422 `validation_error` (`fields.scopes`) for scopes that are empty, unknown, repeated or
+    `paths:all` without edit or publish. A token never gains scopes afterwards.
     """
+    problem = issue_problem(scopes)
+    if problem is not None:
+        raise ApiError(422, "validation_error", "Some fields are invalid.", {"scopes": problem})
     if not settings_service.is_enabled(session):
         raise ApiError(409, "ai_paths_disabled", "Turn on AI path creation first.")
     session.execute(select(func.pg_advisory_xact_lock(func.hashtext(f"{ISSUE_LOCK}:{admin_id}"))))
@@ -124,7 +133,7 @@ def issue(session: Session, admin_id: int, label: str, days: int) -> IssuedToken
         label=label,
         token_hash=hash_secret(secret),
         token_prefix=secret[:PREFIX_LENGTH],
-        scope=SCOPE,
+        scopes=list(scopes),
         created_at=now,
         expires_at=now + timedelta(days=days),
     )

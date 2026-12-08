@@ -40,7 +40,6 @@ def _view(session: Session, row: AiPathSetting, public_base_url: str) -> Setting
         updated_by=name,
         mcp_url=f"{base}/api/mcp",
         api_url=f"{base}/api/ai",
-        scope="paths:create",
     )
 
 

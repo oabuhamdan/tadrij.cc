@@ -14,7 +14,7 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
-from app.ai_paths import audit, settings_service
+from app.ai_paths import audit, scopes, settings_service
 from app.ai_paths.mcp_tools import TOOLS, ToolContext, ToolOutput, tool_descriptors
 from app.core.errors import ApiError
 
@@ -29,9 +29,10 @@ INSTRUCTIONS = (
     "(topics, levels, summaries, hours, checklists and resource links) in one call. "
     "Call list_fields first: `field` must be the slug of one of them. Every text is needed in "
     "Arabic (`ar`) and English (`en`). The path is saved as a DRAFT owned by the admin who "
-    "issued your token; it is never public until that admin reviews and publishes it, and you "
-    "cannot publish, edit or delete. A refused call creates nothing: read the error `fields` "
-    "(keys such as topics.2.levels.0.resources.1.url), fix those values and call again."
+    "issued your token; it is never public until it is published. Your token's scopes decide "
+    "which tools you see: a create-only token cannot publish, edit or delete. A refused call "
+    "creates nothing: read the error `fields` (keys such as "
+    "topics.2.levels.0.resources.1.url), fix those values and call again."
 )
 
 PARSE_ERROR = -32700
@@ -127,15 +128,17 @@ def _initialize(params: JsonObject) -> JsonObject:
 
 
 def _tools_list(ctx: ToolContext) -> JsonObject:
-    """Both tools while the switch is on; none while it is off ("off means off")."""
+    """The tools the token's scopes allow (reads always) while the switch is on; none while
+    it is off ("off means off")."""
     if not settings_service.is_enabled(ctx.session):
         return {"tools": []}
-    return {"tools": tool_descriptors()}
+    return {"tools": tool_descriptors(lambda tool: scopes.allows(ctx.caller, tool))}
 
 
 def _tools_call(params: JsonObject, request_id: object, ctx: ToolContext) -> McpReply:
-    """Run one tool. Switch off: 403 (audited `disabled`). Unknown tool or non-object
-    arguments: -32602. A refusal by the tool: a result with `isError: true`."""
+    """Run one tool. Order: switch off 403 (audited `disabled`), unknown tool or non-object
+    arguments -32602, scope not held 403 `insufficient_scope` (audited `denied`), write limit
+    429, then the tool; a refusal by the tool is a result with `isError: true`."""
     name = params.get("name")
     arguments = params.get("arguments", {})
     if not isinstance(name, str) or not isinstance(arguments, dict):
@@ -147,6 +150,9 @@ def _tools_call(params: JsonObject, request_id: object, ctx: ToolContext) -> Mcp
         raise ApiError(403, "ai_paths_disabled", "AI path creation is turned off.")
     if tool is None:
         return _error(INVALID_PARAMS, f"Unknown tool: {name[:64]}", request_id)
+    scopes.check_scope(ctx.session, ctx.caller, tool.name)
+    if scopes.is_write(tool.name):
+        ctx.limit_write()
     return _result(request_id, _tool_result(tool.run(ctx, arguments)))
 
 

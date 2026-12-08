@@ -2,22 +2,24 @@
 
 `require_ai_token` is the access policy of every `/api/ai/*` and `/api/mcp` route. It never
 looks at the session cookie. In order: a valid token (401 `invalid_token`, one generic answer
-for every failure), the per-token rate limit (429), then the route's own checks, among them
-`ensure_enabled` (403 `ai_paths_disabled`).
+for every failure), the per-token rate limit (429), then the route's own checks: the switch
+(403 `ai_paths_disabled`), the scope (403 `insufficient_scope`) and the write limit (429), see
+`scopes.require_scope`.
 """
 
 import re
-from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import Annotated
 
 from fastapi import Depends, Request
 from sqlalchemy import exists, select
+from sqlalchemy.orm import Session
 
 from app.ai_paths import audit, settings_service
-from app.ai_paths.models import AiToken
-from app.ai_paths.tokens_service import SCOPE, hash_secret
+from app.ai_paths.models import AiToken, Scope
+from app.ai_paths.scope_rules import scopes_of
+from app.ai_paths.tokens_service import hash_secret
 from app.auth.models import AccountRole
 from app.auth.schemas import Role
 from app.core import clock
@@ -39,6 +41,7 @@ class AiCaller:
 
     token_id: int
     admin_account_id: int
+    scopes: frozenset[Scope]
 
 
 def _invalid() -> ApiError:
@@ -61,8 +64,8 @@ def _secret_from(request: Request) -> str:
 
 @access_policy
 def require_ai_token(request: Request, session: SessionDep) -> AiCaller:
-    """The caller behind a valid bearer token: not revoked, not expired, scope `paths:create`
-    and an issuer who still has the admin role. 401 `invalid_token` otherwise; 429 above the
+    """The caller behind a valid bearer token: not revoked, not expired and an issuer who
+    still has the admin role (checked on every call). 401 `invalid_token` otherwise; 429 above the
     per-token limit. Stamps `last_used_at` at most once a minute."""
     now = clock.now()
     still_admin = exists().where(
@@ -71,7 +74,6 @@ def require_ai_token(request: Request, session: SessionDep) -> AiCaller:
     token = session.scalar(
         select(AiToken).where(
             AiToken.token_hash == hash_secret(_secret_from(request)),
-            AiToken.scope == SCOPE,
             AiToken.revoked_at.is_(None),
             AiToken.expires_at > now,
             still_admin,
@@ -84,20 +86,20 @@ def require_ai_token(request: Request, session: SessionDep) -> AiCaller:
     if token.last_used_at is None or now - token.last_used_at >= TOUCH_EVERY:
         token.last_used_at = now
         session.flush()
-    return AiCaller(token_id=token.id, admin_account_id=token.admin_account_id)
+    return AiCaller(
+        token_id=token.id,
+        admin_account_id=token.admin_account_id,
+        scopes=scopes_of(token.scopes),
+    )
 
 
 AiCallerDep = Annotated[AiCaller, Depends(require_ai_token)]
 
 
-def ensure_enabled(tool: audit.Tool) -> Callable[[AiCallerDep, SessionDep], None]:
-    """A dependency answering 403 `ai_paths_disabled` while the switch is off, after writing
-    the `disabled` audit row for `tool` (the switch is read on every call, ADR 0017)."""
-
-    def check(caller: AiCallerDep, session: SessionDep) -> None:
-        if settings_service.is_enabled(session):
-            return
-        audit.record_call(session, caller.token_id, tool, "disabled")
-        raise ApiError(403, "ai_paths_disabled", "AI path creation is turned off.")
-
-    return check
+def check_enabled(session: Session, caller: AiCaller, tool: audit.Tool) -> None:
+    """403 `ai_paths_disabled` while the switch is off, after writing the `disabled` audit row
+    for `tool` (the switch is read on every call, ADR 0017)."""
+    if settings_service.is_enabled(session):
+        return
+    audit.record_call(session, caller.token_id, tool, "disabled")
+    raise ApiError(403, "ai_paths_disabled", "AI path creation is turned off.")

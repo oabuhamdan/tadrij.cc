@@ -3,6 +3,7 @@
 The path, topics, levels and resources are written by the path editor's own services, so every
 editor rule (limits, https and allowlisted urls, both-or-neither texts, step layout) applies.
 A failure at any point rolls back to a savepoint, so no partial path stays, and is audited.
+The new path is recorded in `ai_created_path` in the same transaction: its reach (ADR 0018).
 """
 
 from collections.abc import Iterator
@@ -14,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.admin_paths import service as admin_paths
 from app.admin_paths.schemas import AdminPathCreateForm
-from app.ai_paths import audit
+from app.ai_paths import scopes
 from app.ai_paths.auth import AiCaller
 from app.ai_paths.create_schemas import (
     MAX_RESOURCES_PER_CALL,
@@ -24,6 +25,8 @@ from app.ai_paths.create_schemas import (
     AiPathCreated,
     AiTopicBody,
 )
+from app.ai_paths.models import AiCreatedPathRecord
+from app.core import clock
 from app.core.errors import ApiError
 from app.core.i18n import Localized
 from app.path_editor import levels_service, resources_service, topics_service
@@ -40,15 +43,18 @@ def create_path(
     """Create the draft, owned by the issuing admin's trainer profile, and audit the call.
 
     A refusal (any `ApiError` from the checks or the editor services) leaves nothing behind
-    and is audited as `rejected` before it is raised again.
+    (no `ai_created_path` row either) and is audited as `rejected` before it is raised again.
     """
-    try:
-        with session.begin_nested():
-            path, created = _write(session, caller, body)
-    except ApiError:
-        audit.record_call(session, caller.token_id, "create_path", "rejected")
-        raise
-    audit.record_call(session, caller.token_id, "create_path", "created", path.id)
+    path, created = scopes.audited_write(
+        session,
+        caller,
+        "create_path",
+        None,
+        None,
+        lambda: _write(session, caller, body),
+        outcome="created",
+        path_id_of=lambda written: written[0].id,
+    )
     return AiPathCreated(
         path=AiCreatedPath(
             slug=path.slug,
@@ -73,6 +79,9 @@ def _write(
     )
     path = session.scalars(select(Path).where(Path.slug == row.slug)).one()
     path.owner_id = owner_id  # always a draft: the model never sets a status (ADR 0017)
+    session.add(
+        AiCreatedPathRecord(path_id=path.id, token_id=caller.token_id, created_at=clock.now())
+    )
     session.flush()
     slugs: dict[str, str] = {}
     for index, topic in enumerate(body.topics):

@@ -1,5 +1,6 @@
 """AI path creation routes: admin switch and tokens, and the routes a model calls with a token."""
 
+from functools import partial
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Path, Query, Request, Response, status
@@ -11,10 +12,11 @@ from app.ai_paths import (
     create_service,
     fields_service,
     mcp,
+    scopes,
     settings_service,
     tokens_service,
 )
-from app.ai_paths.auth import AiCallerDep, ensure_enabled
+from app.ai_paths.auth import AiCallerDep
 from app.ai_paths.create_schemas import AiPathCreateBody, AiPathCreated
 from app.ai_paths.mcp_tools import ToolContext
 from app.ai_paths.schemas import (
@@ -68,6 +70,7 @@ MAX_TOKEN_ID = 2**31 - 1
 TokenIdParam = Annotated[int, Path(ge=1, le=MAX_TOKEN_ID)]
 ISSUE_ERRORS: dict[int | str, dict[str, Any]] = {
     409: {"model": ApiErrorBody, "description": "ai_paths_disabled, too_many_tokens, no_field"},
+    422: {"model": ApiErrorBody, "description": "validation_error (fields.scopes)"},
 }
 CREATE_ERRORS: dict[int | str, dict[str, Any]] = {
     409: {"model": ApiErrorBody, "description": "needs_trainer_profile"},
@@ -79,7 +82,7 @@ CREATE_ERRORS: dict[int | str, dict[str, Any]] = {
 }
 AI_ERRORS: dict[int | str, dict[str, Any]] = {
     401: {"model": ApiErrorBody, "description": "invalid_token"},
-    403: {"model": ApiErrorBody, "description": "ai_paths_disabled"},
+    403: {"model": ApiErrorBody, "description": "ai_paths_disabled, insufficient_scope"},
     429: {"model": ApiErrorBody, "description": "rate_limited"},
 }
 
@@ -121,9 +124,10 @@ def issue_token(
     response: Response,
     actor: Annotated[CurrentAccount, Depends(require_admin)],
 ) -> IssuedToken:
-    """Issue a token for the signed-in admin; the secret is in this response only."""
+    """Issue a token with the chosen scopes for the signed-in admin; the secret is in this
+    response only."""
     response.headers["Cache-Control"] = "no-store"
-    return tokens_service.issue(session, actor.id, form.label, form.expires_in_days)
+    return tokens_service.issue(session, actor.id, form.label, form.expires_in_days, form.scopes)
 
 
 @router.delete(
@@ -143,7 +147,7 @@ def revoke_token(
 
 @router.get(
     "/ai/fields",
-    dependencies=[Depends(ensure_enabled("list_fields"))],
+    dependencies=[Depends(scopes.require_scope("list_fields"))],
     responses=AI_ERRORS,
 )
 def list_fields(
@@ -161,7 +165,7 @@ def list_fields(
 @router.post(
     "/ai/paths",
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(ensure_enabled("create_path"))],
+    dependencies=[Depends(scopes.require_scope("create_path"))],
     responses={**AI_ERRORS, **CREATE_ERRORS},
 )
 def create_path(
@@ -209,7 +213,9 @@ def mcp_endpoint(
 ) -> Response:
     """The MCP server: one JSON-RPC message per POST, bearer token, stateless (ADR 0017).
     `GET` is answered 405 by routing, since the server offers no event stream."""
-    context = ToolContext(session, caller, settings.public_base_url)
+    context = ToolContext(
+        session, caller, settings.public_base_url, partial(scopes.limit_write, request, caller)
+    )
     reply = mcp.handle(raw_body, context, request.headers.get("mcp-protocol-version"))
     if reply.body is None:
         return Response(status_code=status.HTTP_202_ACCEPTED)

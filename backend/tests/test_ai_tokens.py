@@ -380,22 +380,87 @@ def test_the_issue_route_is_rate_limited(on: TestClient) -> None:
     assert 429 in codes
 
 
-def test_the_database_refuses_a_bad_scope_and_an_expiry_before_creation(
-    db_session: Session,
+@pytest.mark.parametrize(
+    ("scopes", "hours"),
+    [
+        (["paths:delete"], 1),
+        ([], 1),
+        (["paths:all"], 1),
+        (["paths:create", "paths:edit", "paths:publish", "paths:all", "paths:create"], 1),
+        (["paths:create"], -1),
+    ],
+)
+def test_the_database_refuses_bad_scopes_and_an_expiry_before_creation(
+    db_session: Session, scopes: list[str], hours: int
 ) -> None:
     from sqlalchemy.exc import IntegrityError
 
     account_id = db_session.scalars(select(Account.id)).first()
-    for scope, hours in (("paths:delete", 1), ("paths:create", -1)):
-        with pytest.raises(IntegrityError), db_session.begin_nested():
-            db_session.execute(
-                text(
-                    "INSERT INTO ai_token (admin_account_id, label, token_hash, token_prefix,"
-                    " scope, created_at, expires_at) VALUES (:a, 'x', repeat('a', 64), 'tdj_abcd',"
-                    " :s, now(), now() + make_interval(hours => :h))"
-                ),
-                {"a": account_id, "s": scope, "h": hours},
-            )
+    with pytest.raises(IntegrityError), db_session.begin_nested():
+        db_session.execute(
+            text(
+                "INSERT INTO ai_token (admin_account_id, label, token_hash, token_prefix,"
+                " scopes, created_at, expires_at) VALUES (:a, 'x', repeat('a', 64), 'tdj_abcd',"
+                " CAST(:s AS varchar[]), now(), now() + make_interval(hours => :h))"
+            ),
+            {"a": account_id, "s": scopes, "h": hours},
+        )
+
+
+@pytest.mark.parametrize(
+    ("scopes", "expected"),
+    [
+        (None, ["paths:create"]),
+        (["paths:edit"], ["paths:edit"]),
+        (["paths:publish", "paths:create"], ["paths:create", "paths:publish"]),
+        (["paths:edit", "paths:all"], ["paths:edit", "paths:all"]),
+        (["paths:publish", "paths:all"], ["paths:publish", "paths:all"]),
+        (["paths:create", "paths:edit", "paths:publish", "paths:all"], None),
+    ],
+)
+def test_a_token_is_issued_with_the_scopes_asked_for(
+    on: TestClient, scopes: list[str] | None, expected: list[str] | None
+) -> None:
+    body: dict[str, Any] = {"label": "Claude", "expires_in_days": 30}
+    if scopes is not None:
+        body["scopes"] = scopes
+    response = on.post(TOKENS, json=body)
+    assert response.status_code == 201, response.text
+    shown = response.json()["token"]["scopes"]
+    assert shown == (expected or ["paths:create", "paths:edit", "paths:publish", "paths:all"])
+    listed = on.get(TOKENS).json()["items"][0]
+    assert listed["scopes"] == shown and "scope" not in listed
+
+
+@pytest.mark.parametrize(
+    ("scopes", "reason"),
+    [
+        ([], "invalid"),
+        (["paths:delete"], "invalid"),
+        (["paths:edit", "paths:edit"], "invalid"),
+        (["paths:create", "paths:create", "paths:edit", "paths:publish", "paths:all"], "invalid"),
+        (["paths:all"], "all_needs_edit_or_publish"),
+        (["paths:create", "paths:all"], "all_needs_edit_or_publish"),
+        (None, "invalid_format"),
+        ("paths:edit", "invalid_format"),
+    ],
+)
+def test_bad_scopes_are_a_422_on_the_scopes_field(
+    on: TestClient, scopes: object, reason: str
+) -> None:
+    response = on.post(TOKENS, json={"label": "Claude", "expires_in_days": 30, "scopes": scopes})
+    assert response.status_code == 422, response.text
+    assert response.json()["code"] == "validation_error"
+    assert response.json()["fields"] == {"scopes": reason}
+
+
+def test_scopes_are_asked_for_at_issue_only(on: TestClient) -> None:
+    token = _issue(on)["token"]
+    assert on.patch(f"{TOKENS}/{token['id']}", json={"scopes": ["paths:all"]}).status_code in (
+        404,
+        405,
+    )
+    assert on.get(TOKENS).json()["items"][0]["scopes"] == ["paths:create"]
 
 
 def test_the_default_rate_limit_is_twenty_a_minute() -> None:

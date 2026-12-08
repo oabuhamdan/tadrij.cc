@@ -70,11 +70,13 @@ CREATE_PATH_DESCRIPTION = (
 
 @dataclass(frozen=True)
 class ToolContext:
-    """What a tool may use: the request's database session, the token's caller, the base URL."""
+    """What a tool may use: the request's database session, the token's caller, the base URL
+    and the write limit check (429 `rate_limited`, bound to the request by the router)."""
 
     session: Session
     caller: AiCaller
     public_base_url: str
+    limit_write: Callable[[], None]
 
 
 @dataclass(frozen=True)
@@ -115,12 +117,12 @@ class Tool:
         }
 
     def run(self, ctx: ToolContext, arguments: JsonObject) -> ToolOutput:
-        """Run the handler. A validation or business refusal (422, 409) becomes an error
-        output; anything else (a bug, a database failure) propagates as a 5xx."""
+        """Run the handler. A refusal (404 path or item not found, 409 rule, 422 validation)
+        becomes an error output; anything else (a bug, a database failure) propagates."""
         try:
             return ToolOutput(self.handler(ctx, arguments).model_dump(mode="json"))
         except ApiError as error:
-            if error.status not in (409, 422):
+            if error.status not in (404, 409, 422):
                 raise
             hint = RETRY_HINT if self.name == "create_path" else ""
             data = {"code": error.code, "message": error.message + hint, "fields": error.fields}
@@ -179,6 +181,6 @@ _CREATE_PATH = Tool(
 TOOLS: dict[str, Tool] = {tool.name: tool for tool in (_LIST_FIELDS, _CREATE_PATH)}
 
 
-def tool_descriptors() -> list[JsonObject]:
-    """The `tools/list` entries, `list_fields` first."""
-    return [tool.descriptor() for tool in TOOLS.values()]
+def tool_descriptors(allowed: Callable[[audit.Tool], bool]) -> list[JsonObject]:
+    """The `tools/list` entries of the tools `allowed` accepts, `list_fields` first."""
+    return [tool.descriptor() for tool in TOOLS.values() if allowed(tool.name)]

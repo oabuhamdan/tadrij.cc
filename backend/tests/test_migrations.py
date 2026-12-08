@@ -334,3 +334,73 @@ def test_the_goal_migration_turns_goals_into_paths_and_restores_every_goal_on_do
     assert _answer_values(engine, "goal") == {accounts[goal]: goal for goal in goals}
 
     command.upgrade(config, "head")
+
+
+AI_PATHS_REVISION = "202612051000_ai_paths"
+
+
+def _insert_item_28_data(engine: Engine) -> None:
+    """An admin, a draft path, an old create-only token and its `created` audit row."""
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO account (email, display_name, password_hash, created_at)"
+                " VALUES ('a@example.test', 'A', 'x', now())"
+            )
+        )
+        connection.execute(_PATH_INSERT_AFTER_AI_PATHS)
+        connection.execute(
+            text(
+                "INSERT INTO ai_token (admin_account_id, label, token_hash, token_prefix, scope,"
+                " created_at, expires_at) SELECT id, 'old', repeat('b', 64), 'tdj_oldx',"
+                " 'paths:create', now(), now() + interval '1 day' FROM account"
+            )
+        )
+        connection.execute(
+            text(
+                "INSERT INTO ai_path_call (token_id, path_id, tool, outcome, created_at)"
+                " SELECT t.id, p.id, 'create_path', 'created', now() FROM ai_token t, paths p"
+            )
+        )
+
+
+_PATH_INSERT_AFTER_AI_PATHS = text(
+    "INSERT INTO paths (slug, title_ar, title_en, summary_ar, summary_en, status, field_id,"
+    " created_at, updated_at) SELECT 'ai-made', 'م', 'P', 'م', 'S', 'draft', min(id), now(), now()"
+    " FROM fields"
+)
+
+
+def test_the_ai_paths_full_migration_keeps_old_tokens_and_backfills_reach_and_reverses(
+    scratch_engine: tuple[str, Engine],
+) -> None:
+    url, engine = scratch_engine
+    config = alembic_config(url)
+    command.upgrade(config, AI_PATHS_REVISION)
+    _insert_item_28_data(engine)
+
+    command.upgrade(config, "head")
+    with engine.connect() as connection:
+        assert connection.scalar(text("SELECT scopes FROM ai_token")) == ["paths:create"]
+        columns = {c["name"] for c in inspect(engine).get_columns("ai_token")}
+        assert "scope" not in columns
+        reach = connection.execute(
+            text(
+                "SELECT p.slug, c.token_id = t.id FROM ai_created_path c"
+                " JOIN paths p ON p.id = c.path_id JOIN ai_token t ON true"
+            )
+        ).all()
+        assert [tuple(row) for row in reach] == [("ai-made", True)]
+        call = connection.execute(
+            text("SELECT status_before, status_after, target FROM ai_path_call")
+        ).one()
+        assert tuple(call) == (None, None, None)
+
+    with engine.begin() as connection:
+        connection.execute(text("UPDATE ai_token SET scopes = ARRAY['paths:edit']::varchar[]"))
+    command.downgrade(config, AI_PATHS_REVISION)
+    with engine.connect() as connection:
+        assert connection.scalar(text("SELECT scope FROM ai_token")) == "paths:create"
+        assert connection.scalar(text("SELECT revoked_at IS NOT NULL FROM ai_token")) is True
+        assert not inspect(engine).has_table("ai_created_path")
+    command.upgrade(config, "head")

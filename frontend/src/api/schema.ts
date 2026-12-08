@@ -63,7 +63,8 @@ export interface paths {
         put?: never;
         /**
          * Issue Token
-         * @description Issue a token for the signed-in admin; the secret is in this response only.
+         * @description Issue a token with the chosen scopes for the signed-in admin; the secret is in this
+         *     response only.
          */
         post: operations["issue_token_api_admin_ai_paths_tokens_post"];
         delete?: never;
@@ -3206,14 +3207,14 @@ export interface components {
              * Outcome
              * @enum {string}
              */
-            outcome: "created" | "listed" | "rejected" | "disabled";
+            outcome: "created" | "listed" | "changed" | "rejected" | "denied" | "disabled";
             path: components["schemas"]["CallPath"] | null;
             token: components["schemas"]["CallToken"] | null;
             /**
              * Tool
              * @enum {string}
              */
-            tool: "list_fields" | "create_path";
+            tool: "list_fields" | "list_owners" | "list_paths" | "get_path" | "create_path" | "update_path" | "set_path_links" | "create_topic" | "update_topic" | "delete_topic" | "put_level" | "delete_level" | "create_resource" | "replace_resource" | "delete_resource" | "set_path_status";
         };
         /**
          * CallToken
@@ -5863,11 +5864,6 @@ export interface components {
             /** Mcp Url */
             mcp_url: string;
             /**
-             * Scope
-             * @constant
-             */
-            scope: "paths:create";
-            /**
              * Updated At
              * Format: date-time
              */
@@ -6068,13 +6064,16 @@ export interface components {
         };
         /**
          * TokenIssueForm
-         * @description Body of `POST /api/admin/ai-paths/tokens`: a one-line label and a lifetime in days.
+         * @description Body of `POST /api/admin/ai-paths/tokens`: a one-line label, a lifetime in days and the
+         *     scopes (1 to 4 distinct; omitted means create only, so item 28's clients keep working).
          */
         TokenIssueForm: {
             /** Expires In Days */
             expires_in_days: number;
             /** Label */
             label: string;
+            /** Scopes */
+            scopes?: ("paths:create" | "paths:edit" | "paths:publish" | "paths:all")[];
         };
         /**
          * TokenRow
@@ -6103,11 +6102,8 @@ export interface components {
             prefix: string;
             /** Revoked At */
             revoked_at: string | null;
-            /**
-             * Scope
-             * @constant
-             */
-            scope: "paths:create";
+            /** Scopes */
+            scopes: ("paths:create" | "paths:edit" | "paths:publish" | "paths:all")[];
             /**
              * Status
              * @enum {string}
@@ -6516,6 +6512,15 @@ export interface operations {
             };
             /** @description ai_paths_disabled, too_many_tokens, no_field */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description validation_error (fields.scopes) */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7629,7 +7634,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description ai_paths_disabled */
+            /** @description ai_paths_disabled, insufficient_scope */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -7689,7 +7694,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description ai_paths_disabled */
+            /** @description ai_paths_disabled, insufficient_scope */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -8885,7 +8890,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description ai_paths_disabled */
+            /** @description ai_paths_disabled, insufficient_scope */
             403: {
                 headers: {
                     [name: string]: unknown;
