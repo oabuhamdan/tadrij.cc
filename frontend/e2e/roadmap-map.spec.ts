@@ -722,3 +722,32 @@ test("on a phone the map runs top to bottom, the start button and the hint do no
   await page.keyboard.press("Escape");
   await expect(page.getByRole("radiogroup")).toHaveCount(0);
 });
+
+test("a path without a listed owner shows no owner row, in the header, the panel and the topic page", async ({
+  page,
+  lang,
+}) => {
+  const copy = COPY[lang];
+  let ownerName = "";
+  const withoutOwner = async (route: import("@playwright/test").Route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    ownerName = body.owner?.name?.[lang] ?? ownerName;
+    await route.fulfill({ response, json: { ...body, owner: null } });
+  };
+  await page.route("**/api/paths/web-development/map", withoutOwner);
+  await page.route("**/api/paths/web-development/topics/html", withoutOwner);
+
+  await page.goto("/roadmaps/web-development?topic=html");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(copy.web);
+  await expect(page.getByRole("complementary")).toBeVisible();
+  await expect(page.getByText(copy.curated)).toHaveCount(0);
+  expect(ownerName).not.toBe("");
+  await expect(page.getByText(ownerName)).toHaveCount(0);
+  await expectNoSeriousA11yViolations(page);
+
+  await page.goto("/roadmaps/web-development/html?level=essentials");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByText(ownerName)).toHaveCount(0);
+  await expectNoSeriousA11yViolations(page);
+});

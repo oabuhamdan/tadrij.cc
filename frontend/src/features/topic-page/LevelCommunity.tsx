@@ -28,7 +28,7 @@ export function LevelCommunity({ path, node, depth }: LevelCommunityProps) {
             topicSlug={node.slug}
             topicTitle={node.title[lang]}
             depth={depth}
-            ownerName={path.owner.name[lang]}
+            ownerName={path.owner?.name[lang] ?? null}
           />
         ) : null
       }

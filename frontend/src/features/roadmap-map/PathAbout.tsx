@@ -20,7 +20,7 @@ export function PathAbout({
   const { t } = useTranslation();
   const { lang } = useLanguage();
   const summary = useLocalized(path.summary);
-  const ownerName = useLocalized(path.owner.name);
+  const ownerName = useLocalized(path.owner?.name ?? { ar: "", en: "" });
   const reviewed = path.last_reviewed_on
     ? formatReviewDate(path.last_reviewed_on, lang)
     : null;
@@ -34,26 +34,28 @@ export function PathAbout({
         </p>
       ) : null}
       <PathLinks links={path.links} />
-      <div className={headerStyles.owner}>
-        <Avatar
-          name={ownerName}
-          size={44}
-          decorative
-          portrait={path.owner.portrait ?? undefined}
-          photoUrl={path.owner.photo_url}
-        />
-        <span className={headerStyles.ownerText}>
-          <span className={headerStyles.ownerLabel}>
-            {t("roadmap-map:curatedBy")}
-          </span>
-          <strong className={headerStyles.ownerName}>{ownerName}</strong>
-          {reviewed ? (
+      {path.owner ? (
+        <div className={headerStyles.owner}>
+          <Avatar
+            name={ownerName}
+            size={44}
+            decorative
+            portrait={path.owner.portrait ?? undefined}
+            photoUrl={path.owner.photo_url}
+          />
+          <span className={headerStyles.ownerText}>
             <span className={headerStyles.ownerLabel}>
-              {t("roadmap-map:lastReview", { date: reviewed })}
+              {t("roadmap-map:curatedBy")}
             </span>
-          ) : null}
-        </span>
-      </div>
+            <strong className={headerStyles.ownerName}>{ownerName}</strong>
+            {reviewed ? (
+              <span className={headerStyles.ownerLabel}>
+                {t("roadmap-map:lastReview", { date: reviewed })}
+              </span>
+            ) : null}
+          </span>
+        </div>
+      ) : null}
       {signedIn ? null : <SignUpBanner />}
     </section>
   );

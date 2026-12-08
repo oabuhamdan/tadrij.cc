@@ -20,7 +20,7 @@ export function PathHeader({
   const { lang } = useLanguage();
   const title = useLocalized(path.title);
   const summary = useLocalized(path.summary);
-  const ownerName = useLocalized(path.owner.name);
+  const ownerName = useLocalized(path.owner?.name ?? { ar: "", en: "" });
   const reviewed = path.last_reviewed_on
     ? formatReviewDate(path.last_reviewed_on, lang)
     : null;
@@ -31,9 +31,11 @@ export function PathHeader({
       <section className={styles.compact}>
         <div className={styles.compactText}>
           <h1 className={styles.compactTitle}>{title}</h1>
-          <span className={styles.ownerLabel}>
-            {t("roadmap-map:curatedBy")} {ownerName}
-          </span>
+          {path.owner ? (
+            <span className={styles.ownerLabel}>
+              {t("roadmap-map:curatedBy")} {ownerName}
+            </span>
+          ) : null}
         </div>
         <PageShareMenu text={t("share:text.path", { title })} subject={title} />
       </section>
@@ -55,26 +57,28 @@ export function PathHeader({
           <PageShareMenu text={t("share:text.path", { title })} subject={title} />
         </div>
       </div>
-      <div className={styles.owner}>
-        <Avatar
-          name={ownerName}
-          size={44}
-          decorative
-          portrait={path.owner.portrait ?? undefined}
-          photoUrl={path.owner.photo_url}
-        />
-        <span className={styles.ownerText}>
-          <span className={styles.ownerLabel}>
-            {t("roadmap-map:curatedBy")}
-          </span>
-          <strong className={styles.ownerName}>{ownerName}</strong>
-          {reviewed ? (
+      {path.owner ? (
+        <div className={styles.owner}>
+          <Avatar
+            name={ownerName}
+            size={44}
+            decorative
+            portrait={path.owner.portrait ?? undefined}
+            photoUrl={path.owner.photo_url}
+          />
+          <span className={styles.ownerText}>
             <span className={styles.ownerLabel}>
-              {t("roadmap-map:lastReview", { date: reviewed })}
+              {t("roadmap-map:curatedBy")}
             </span>
-          ) : null}
-        </span>
-      </div>
+            <strong className={styles.ownerName}>{ownerName}</strong>
+            {reviewed ? (
+              <span className={styles.ownerLabel}>
+                {t("roadmap-map:lastReview", { date: reviewed })}
+              </span>
+            ) : null}
+          </span>
+        </div>
+      ) : null}
     </section>
   );
 }

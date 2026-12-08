@@ -5,9 +5,10 @@ import { useLanguage } from "../../i18n/useLanguage";
 import type { PathMapData } from "../roadmap-map/mapTypes";
 import styles from "./TopicPage.module.css";
 
-export function OwnerRow({ owner }: { owner: PathMapData["owner"] }) {
+export function OwnerRow({ owner }: { owner: PathMapData["owner"] | null }) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
+  if (!owner) return null;
   return (
     <div className={styles.owner}>
       <Avatar
