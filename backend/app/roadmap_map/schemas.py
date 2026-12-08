@@ -67,7 +67,7 @@ class PathMap(BaseModel):
     summary: Localized
     audience: Audience
     hours: Hours
-    owner: Owner
+    owner: Owner | None  # null when the owner's trainer profile is unlisted (ADR 0018)
     last_reviewed_on: date | None
     links: list[PathLinkOut]
     topic_count: int

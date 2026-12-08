@@ -5327,7 +5327,7 @@ export interface components {
             links: components["schemas"]["PathLinkOut"][];
             /** Nodes */
             nodes: components["schemas"]["MapNode"][];
-            owner: components["schemas"]["Owner"];
+            owner: components["schemas"]["Owner"] | null;
             /** Slug */
             slug: string;
             summary: components["schemas"]["Localized"];

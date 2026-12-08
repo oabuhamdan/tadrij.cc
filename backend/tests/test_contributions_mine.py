@@ -14,7 +14,12 @@ from app.contributions.models import Contribution
 from app.core import clock
 from app.core.models import RateLimitCounter
 from tests.conftest import AppFactory, with_csrf
-from tests.test_contributions_community import NOT_SIGNED_IN, _make, _signed_in
+from tests.test_contributions_community import (
+    NOT_SIGNED_IN,
+    _make,
+    _signed_in,
+    unlist_web_development_owner,
+)
 from tests.test_contributions_submit import BUCKETS
 from tests.test_roadmaps import _count_statements
 
@@ -218,3 +223,13 @@ def test_resend_shares_the_send_rate_limit(app_factory: AppFactory) -> None:
     nour = _signed_in(app_factory, "nour@tadrij.example")
     codes = [_resend(nour, 999999).status_code for _ in range(6)]
     assert codes == [404] * 5 + [429]
+
+
+def test_an_unlisted_owner_is_not_named_on_my_contributions(
+    nour: TestClient, db_session: Session
+) -> None:
+    unlist_web_development_owner(db_session)
+    items = nour.get(MINE).json()["items"]
+    web = [i for i in items if i["path"]["slug"] == "web-development"]
+    assert web
+    assert all(i["path"]["owner_name"] is None for i in web)

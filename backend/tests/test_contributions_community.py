@@ -344,3 +344,24 @@ def test_a_vote_on_a_contribution_of_a_path_that_is_not_live_is_a_404(
     db_session.flush()
     response = muna.put(f"/api/contributions/{target_id}/useful")
     assert (response.status_code, response.json()["code"]) == (404, "contribution_not_found")
+
+
+def unlist_web_development_owner(db_session: Session) -> None:
+    """Hide the web-development owner's trainer page (ADR 0018) for the rest of the test."""
+    from app.trainers.models import Trainer
+
+    owner_id = db_session.scalars(select(Path.owner_id).where(Path.slug == "web-development")).one()
+    trainer = db_session.get(Trainer, owner_id)
+    assert trainer is not None
+    trainer.listed = False
+    db_session.flush()
+    db_session.expire_all()
+
+
+def test_an_unlisted_owner_is_not_named_on_the_community_list(
+    client: TestClient, db_session: Session
+) -> None:
+    unlist_web_development_owner(db_session)
+    response = client.get("/api/paths/web-development/contributions")
+    assert response.status_code == 200
+    assert response.json()["owner_name"] is None

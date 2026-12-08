@@ -9,6 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.auth.models import Account
+from app.contributions.community import trainer_name
 from app.contributions.models import Contribution
 from app.contributions.schemas import (
     ContributionCounts,
@@ -204,7 +205,7 @@ def my_contribution(
         path=ContributionPathRef(
             slug=path.slug,
             title=Localized(ar=path.title_ar, en=path.title_en),
-            owner_name=Localized(ar=owner.name_ar, en=owner.name_en) if owner else None,
+            owner_name=trainer_name(owner),
         ),
         depth=contribution.depth,
         note=contribution.reviewer_note if shown else None,

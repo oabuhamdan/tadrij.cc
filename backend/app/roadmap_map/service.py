@@ -73,7 +73,7 @@ def get_path_map(session: Session, slug: str, depth: int | None = None) -> PathM
             practitioner=path.hours_practitioner or 0,
             mastery=path.hours_mastery or 0,
         ),
-        owner=_owner(path.owner),
+        owner=_owner(path.owner) if path.owner.listed else None,
         last_reviewed_on=last_reviewed_on,
         links=_links(session, path),
         topic_count=sum(1 for node in nodes if node.kind == "topic"),

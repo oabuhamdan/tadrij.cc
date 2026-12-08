@@ -12,7 +12,7 @@ from app.auth.models import Account
 from app.contributions.models import Contribution
 from app.core import clock
 from app.roadmaps.models import Path
-from tests.test_contributions_community import _make
+from tests.test_contributions_community import _make, unlist_web_development_owner
 from tests.test_roadmaps import _count_statements
 
 OVERVIEW = "/api/paths/web-development/contributions/overview"
@@ -159,3 +159,14 @@ def test_recent_leaves_out_hidden_rows_and_draft_paths(
     db_session.execute(update(Path).where(Path.slug == "web-development").values(status="draft"))
     body = client.get(RECENT).json()
     assert (body["items"], body["total_accepted"]) == ([], 0)
+
+
+def test_an_unlisted_owner_is_not_named_on_the_overview_or_recent_list(
+    client: TestClient, db_session: Session
+) -> None:
+    unlist_web_development_owner(db_session)
+    assert _overview(client)["owner_name"] is None
+    items = client.get(RECENT).json()["items"]
+    web = [i for i in items if i["path_slug"] == "web-development"]
+    assert web
+    assert all(i["owner_name"] is None for i in web)

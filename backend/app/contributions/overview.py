@@ -14,7 +14,7 @@ from sqlalchemy import ColumnElement, Float, cast, extract, func, select
 from sqlalchemy.orm import Session
 
 from app.auth.models import Account
-from app.contributions.community import live_path, owner_name
+from app.contributions.community import live_path, owner_name, trainer_name
 from app.contributions.models import Contribution
 from app.contributions.schemas import (
     ContributionTopicRef,
@@ -167,7 +167,7 @@ def recent_accepted(session: Session, limit: int) -> RecentContributions:
             path_title=Localized(ar=path.title_ar, en=path.title_en),
             depth=contribution.depth,
             decided_at=contribution.decided_at,
-            owner_name=None if owner is None else Localized(ar=owner.name_ar, en=owner.name_en),
+            owner_name=trainer_name(owner),
         )
         for contribution, topic, path, author, owner in rows
     ]

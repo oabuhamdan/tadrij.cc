@@ -13,6 +13,7 @@ from app.core.i18n import Localized
 from app.core.media import InvalidUserUrlError, cover_url_or_none, validate_user_url
 from app.core.pagination import PageParams
 from app.roadmaps.models import Path, Topic
+from app.trainers.models import Trainer
 
 logger = logging.getLogger(__name__)
 
@@ -78,10 +79,15 @@ def live_path(session: Session, slug: str) -> Path | None:
 
 
 def owner_name(path: Path) -> Localized | None:
-    """The path owner's name in both languages, or None without an owner."""
-    if path.owner is None:
+    """The path owner's public name, or None without an owner or when unlisted."""
+    return trainer_name(path.owner)
+
+
+def trainer_name(trainer: Trainer | None) -> Localized | None:
+    """A trainer's name in both languages; None for no trainer or an unlisted one (ADR 0018)."""
+    if trainer is None or not trainer.listed:
         return None
-    return Localized(ar=path.owner.name_ar, en=path.owner.name_en)
+    return Localized(ar=trainer.name_ar, en=trainer.name_en)
 
 
 def _voted_ids(session: Session, viewer_id: int | None, ids: Sequence[int]) -> set[int]:

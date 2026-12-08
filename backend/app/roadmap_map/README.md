@@ -24,6 +24,7 @@ The visitor's map of one live path (P03, M02): header facts, the owner's links a
 ## Rules
 - Fork and milestone are `topics` rows (`kind` fork or milestone) at `step_position` 20 on the step they close, so the catalogue still counts only `kind = topic`.
 - Map position is measured from the reading start edge (`map_x = 900 - x` of the Arabic prototype), so one layout mirrors; a node with no profile has null coordinates and the frontend lays it out.
+- `owner` is null when the owner's trainer profile is unlisted (ADR 0018); the rest of the map is unchanged.
 - A link whose stored url is not valid https is dropped and logged by path slug; owner photo only through `media_url`.
 - Nodes are ordered by step then position; `comes_after` follows the same order. A fixed number of queries for any number of topics.
 - `available_levels` is the real count of `topic_levels` (0 for fork and milestone).

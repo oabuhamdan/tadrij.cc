@@ -162,6 +162,33 @@ def test_the_owner_photo_goes_through_media_url(client: TestClient, db_session: 
     assert _map(client)["owner"]["photo_url"] == "https://picsum.photos/trainers/layla.webp"
 
 
+def test_an_unlisted_owner_is_not_named_and_costs_no_extra_statement(
+    client: TestClient, db_session: Session, engine: Engine
+) -> None:
+    from app.trainers.models import Trainer
+
+    web = db_session.scalars(select(Path).where(Path.slug == "web-development")).one()
+    trainer = db_session.get(Trainer, web.owner_id)
+    assert trainer is not None
+    with _count_statements(engine) as listed_statements:
+        listed = _map(client)
+    assert listed["owner"]["slug"] == trainer.slug
+    trainer.listed = False
+    db_session.flush()
+    db_session.expire_all()
+    with _count_statements(engine) as unlisted_statements:
+        unlisted = _map(client)
+    assert unlisted["owner"] is None
+    assert {k: v for k, v in unlisted.items() if k != "owner"} == {
+        k: v for k, v in listed.items() if k != "owner"
+    }
+    assert len(unlisted_statements) == len(listed_statements)
+    assert client.get(f"/api/trainers/{trainer.slug}").status_code == 404
+    catalogue = client.get("/api/paths").json()
+    assert "web-development" in [p["slug"] for p in catalogue["items"]]
+    assert "/web-development" in client.get("/api/seo/sitemap.xml").text
+
+
 def test_the_statement_count_does_not_grow_with_the_topics(
     client: TestClient, db_session: Session, engine: Engine
 ) -> None:
