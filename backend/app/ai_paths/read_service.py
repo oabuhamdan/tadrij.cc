@@ -22,6 +22,7 @@ from app.ai_paths.read_schemas import (
     AiGoLive,
     AiOwnerRow,
     AiPathDetail,
+    AiPathHeader,
     AiPathRow,
     AiTopicRead,
     ReadStatus,
@@ -95,19 +96,13 @@ def list_paths(
     return Page[AiPathRow](items=items, total=total, limit=page.limit, offset=page.offset)
 
 
-def get_path(session: Session, caller: AiCaller, slug: str, public_base_url: str) -> AiPathDetail:
-    """The whole path `slug` with its topics, levels, resources and links, in a fixed number of
-    statements. 404 `path_not_found` outside the token's reach."""
-    path_id = scopes.reach(session, caller, slug)
+def path_header(session: Session, path_id: int) -> AiPathHeader:
+    """The path-level fields of path `path_id` as a model sees them (no `has_account`)."""
     row = admin_paths.get_row(session, path_id)
-    summary_ar, summary_en, created = session.execute(
-        select(
-            Path.summary_ar,
-            Path.summary_en,
-            exists().where(AiCreatedPathRecord.path_id == Path.id),
-        ).where(Path.id == path_id)
+    summary_ar, summary_en = session.execute(
+        select(Path.summary_ar, Path.summary_en).where(Path.id == path_id)
     ).one()
-    detail = AiPathDetail(
+    return AiPathHeader(
         slug=row.slug,
         title=row.title,
         summary=Localized(ar=summary_ar, en=summary_en),
@@ -119,11 +114,22 @@ def get_path(session: Session, caller: AiCaller, slug: str, public_base_url: str
         owner=_owner_row(row.owner),
         backup_owner=_owner_row(row.backup_owner),
         last_reviewed_on=row.last_reviewed_on,
-        created_by_ai=created,
         go_live=row.go_live,
+    )
+
+
+def get_path(session: Session, caller: AiCaller, slug: str, public_base_url: str) -> AiPathDetail:
+    """The whole path `slug` with its topics, levels, resources and links, in a fixed number of
+    statements. 404 `path_not_found` outside the token's reach."""
+    path_id = scopes.reach(session, caller, slug)
+    header = path_header(session, path_id)
+    created = session.scalar(select(exists().where(AiCreatedPathRecord.path_id == path_id)))
+    detail = AiPathDetail(
+        **header.model_dump(),
+        created_by_ai=bool(created),
         links=links_service.read_links(session, path_id),
         topics=_topics(session, path_id),
-        editor_url=f"{public_base_url.rstrip('/')}{EDITOR_ROUTE}?path={quote(row.slug)}",
+        editor_url=f"{public_base_url.rstrip('/')}{EDITOR_ROUTE}?path={quote(header.slug)}",
     )
     audit.record_call(session, caller.token_id, "get_path", "listed", path_id)
     return detail

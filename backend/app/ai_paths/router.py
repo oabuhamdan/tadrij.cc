@@ -10,6 +10,7 @@ from app.ai_paths import (
     audit,
     calls_service,
     create_service,
+    edit_path_service,
     fields_service,
     mcp,
     read_service,
@@ -19,6 +20,7 @@ from app.ai_paths import (
 )
 from app.ai_paths.auth import AiCallerDep
 from app.ai_paths.create_schemas import AiPathCreateBody, AiPathCreated
+from app.ai_paths.edit_schemas import AiPathUpdateBody
 from app.ai_paths.mcp_tools import ToolContext
 from app.ai_paths.read_schemas import (
     DEFAULT_PATHS_LIMIT,
@@ -26,6 +28,7 @@ from app.ai_paths.read_schemas import (
     MAX_PATHS_LIMIT,
     AiOwnerRow,
     AiPathDetail,
+    AiPathHeader,
     AiPathRow,
     ReadStatus,
 )
@@ -44,6 +47,7 @@ from app.core.errors import ApiError, ApiErrorBody
 from app.core.pagination import MAX_OFFSET, Page, PageParams
 from app.core.rate_limit import rate_limit
 from app.core.settings import Settings
+from app.path_editor.links_schemas import PathLinksBody, PathLinksOut
 
 router = APIRouter(tags=["ai-paths"])
 
@@ -232,6 +236,42 @@ def create_path(
 ) -> AiPathCreated:
     """Create a whole draft path in one transaction (token route, switch on); never live."""
     return create_service.create_path(session, caller, body, settings.public_base_url)
+
+
+EDIT_ERRORS: dict[int | str, dict[str, Any]] = {
+    **READ_ERRORS,
+    409: {"model": ApiErrorBody, "description": "path_incomplete"},
+    422: {
+        "model": ApiErrorBody,
+        "description": "validation_error, backup_same_as_owner, backup_without_owner, "
+        "invalid_hours, invalid_review_date, invalid_url, link_host_mismatch",
+    },
+}
+PathSlug = Annotated[str, Path(max_length=256)]  # a malformed slug is 404, checked in `reach`
+
+
+@router.patch(
+    "/ai/paths/{slug}",
+    dependencies=[Depends(scopes.require_scope("update_path"))],
+    responses=EDIT_ERRORS,
+)
+def update_path(
+    slug: PathSlug, body: AiPathUpdateBody, caller: AiCallerDep, session: SessionDep
+) -> AiPathHeader:
+    """Change path-level fields (never status) within the token's reach; admin rules apply."""
+    return edit_path_service.update_path(session, caller, slug, body)
+
+
+@router.put(
+    "/ai/paths/{slug}/links",
+    dependencies=[Depends(scopes.require_scope("set_path_links"))],
+    responses=EDIT_ERRORS,
+)
+def set_path_links(
+    slug: PathSlug, body: PathLinksBody, caller: AiCallerDep, session: SessionDep
+) -> PathLinksOut:
+    """Replace all of a path's community links (0..10) within the token's reach."""
+    return edit_path_service.set_path_links(session, caller, slug, body)
 
 
 def _own_or_configured_origin(request: Request, settings: SettingsDep) -> None:

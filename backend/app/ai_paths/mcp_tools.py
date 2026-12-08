@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.admin_paths.schemas import MAX_SUMMARY, MAX_TITLE
 from app.admin_paths.update_service import MAX_HOURS as MAX_PATH_HOURS
-from app.ai_paths import audit, create_service, fields_service, read_service
+from app.ai_paths import audit, create_service, edit_path_service, fields_service, read_service
 from app.ai_paths.auth import AiCaller
 from app.ai_paths.create_schemas import (
     MAX_LEVELS,
@@ -25,6 +25,7 @@ from app.ai_paths.create_schemas import (
     MAX_TOPICS,
     AiPathCreateBody,
 )
+from app.ai_paths.edit_schemas import AiPathUpdateBody
 from app.ai_paths.read_schemas import (
     DEFAULT_PATHS_LIMIT,
     MAX_OWNERS_LIMIT,
@@ -53,7 +54,7 @@ from app.path_editor.levels_schemas import (
 from app.path_editor.levels_schemas import (
     MAX_HOURS as MAX_LEVEL_HOURS,
 )
-from app.path_editor.links_schemas import MAX_LINKS
+from app.path_editor.links_schemas import MAX_LABEL_LENGTH, MAX_LINKS, PathLinksBody
 from app.path_editor.topics_schemas import MAX_TITLE_LENGTH
 
 JsonObject = dict[str, Any]
@@ -156,6 +157,40 @@ GET_PATH_DESCRIPTION = (
     "tip. Topic `slug` values are what the editing tools take as `topic` and `comes_after`. "
     "A path outside this token's reach, or an unknown slug, is the same error `path_not_found`. "
     "Read-only; use it before changing a path."
+)
+
+
+UPDATE_PATH_DESCRIPTION = (
+    "Change the path-level fields of ONE learning path, by its `slug` (from list_paths or "
+    "create_path), without touching its topics. Send `slug` and only the fields to change; "
+    "the others stay. Fields: `title` {ar, en} 1.."
+    f"{MAX_TITLE} each; `summary` {{ar, en}} 1..{MAX_SUMMARY} each; `field` (the `slug` of an "
+    "item of list_fields); `audience` (beginner, intermediate or advanced); `hours` "
+    f"{{essentials, practitioner, mastery}}, whole hours 1..{MAX_PATH_HOURS}, never smaller at "
+    "a deeper depth; `cover_url` (https address on the site's media host, null removes it); "
+    "`owner` and `backup_owner` (a `slug` from list_owners, null removes it; a backup owner "
+    "needs an owner and cannot be the owner); `reviewed_on` (YYYY-MM-DD, from 2020 up to "
+    "today). title, summary, field, audience, hours and reviewed_on cannot be null. The "
+    "path's address (slug) never changes, and you cannot change its status here (use "
+    "set_path_status); unknown keys are refused. A live path must keep an owner, an audience "
+    "and hours: removing the owner of a live path is refused with `path_incomplete` and "
+    "nothing changes. Needs the paths:edit scope; a path outside your reach is "
+    "`path_not_found`. Returns the path's fields as get_path does, without topics. On "
+    "refusal nothing is changed: the result has isError true and {code, message, fields}."
+)
+
+SET_PATH_LINKS_DESCRIPTION = (
+    "REPLACE all the community links of ONE learning path, by its `slug`: the list you send "
+    f"becomes the whole list, in that order (0..{MAX_LINKS} links; an empty list removes them "
+    "all). Read the current ones with get_path first and send the ones to keep. Each link is "
+    "{kind: discord|telegram|whatsapp|github|youtube|link, label {ar, en} "
+    f"1..{MAX_LABEL_LENGTH} each, url}}. "
+    "The `url` must be https, a public host name (no IP address, no "
+    f"user:password, at most {MAX_URL_LENGTH} characters) and its host must fit the kind "
+    "(for example github needs github.com; `link` accepts any host). Needs the paths:edit "
+    "scope; a path outside your reach is `path_not_found`. Returns {links} in order. On "
+    "refusal nothing is changed: the result has isError true and `fields` maps the position "
+    "(for example links.2.url) to invalid_url or link_host_mismatch."
 )
 
 
@@ -295,6 +330,42 @@ def _create_path(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
     return create_service.create_path(ctx.session, ctx.caller, body, ctx.public_base_url)
 
 
+def _slug_and_rest(
+    ctx: ToolContext, tool: audit.Tool, arguments: JsonObject
+) -> tuple[str, JsonObject]:
+    """The path `slug` of an edit tool's arguments and the other arguments; a missing or
+    non-text slug is a 422 (audited `rejected`) like any invalid argument."""
+    rest = dict(arguments)
+    slug = rest.pop("slug", None)
+    if not isinstance(slug, str) or not slug:
+        audit.record_call(ctx.session, ctx.caller.token_id, tool, "rejected")
+        raise ApiError(422, "validation_error", "Some fields are invalid.", {"slug": "missing"})
+    return slug, rest
+
+
+def _update_path(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
+    slug, rest = _slug_and_rest(ctx, "update_path", arguments)
+    body = _validated(AiPathUpdateBody, ctx, "update_path", rest)
+    return edit_path_service.update_path(ctx.session, ctx.caller, slug, body)
+
+
+def _set_path_links(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
+    slug, rest = _slug_and_rest(ctx, "set_path_links", arguments)
+    body = _validated(PathLinksBody, ctx, "set_path_links", rest)
+    return edit_path_service.set_path_links(ctx.session, ctx.caller, slug, body)
+
+
+def _with_slug(body_schema: JsonObject) -> JsonObject:
+    """The REST body's JSON schema with the path `slug` as the one required property, so the
+    tool's input is the route's body plus the path it applies to."""
+    slug = {"type": "string", "minLength": 1, "description": "The path's slug."}
+    return {
+        **body_schema,
+        "properties": {"slug": slug, **body_schema["properties"]},
+        "required": ["slug"],
+    }
+
+
 _LIST_FIELDS = Tool(
     name="list_fields",
     title="List fields",
@@ -337,8 +408,34 @@ _GET_PATH = Tool(
     handler=_get_path,
 )
 
+_UPDATE_PATH = Tool(
+    name="update_path",
+    title="Change a path's fields",
+    description=UPDATE_PATH_DESCRIPTION,
+    input_schema=_with_slug(AiPathUpdateBody.model_json_schema()),
+    read_only=False,
+    handler=_update_path,
+)
+_SET_PATH_LINKS = Tool(
+    name="set_path_links",
+    title="Replace a path's links",
+    description=SET_PATH_LINKS_DESCRIPTION,
+    input_schema=_with_slug(PathLinksBody.model_json_schema()),
+    read_only=False,
+    handler=_set_path_links,
+)
+
 TOOLS: dict[str, Tool] = {
-    tool.name: tool for tool in (_LIST_FIELDS, _LIST_OWNERS, _LIST_PATHS, _GET_PATH, _CREATE_PATH)
+    tool.name: tool
+    for tool in (
+        _LIST_FIELDS,
+        _LIST_OWNERS,
+        _LIST_PATHS,
+        _GET_PATH,
+        _CREATE_PATH,
+        _UPDATE_PATH,
+        _SET_PATH_LINKS,
+    )
 }
 
 

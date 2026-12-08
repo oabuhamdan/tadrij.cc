@@ -38,6 +38,8 @@ HASH_MARKERS = ("$argon2", "token_hash", "password_hash")
 # Adding an entry needs a reason.
 CSRF_EXEMPT: dict[str, str] = {
     "POST /api/ai/paths": "bearer-token route; CSRF applies only when a session cookie is sent",
+    "PATCH /api/ai/paths/{slug}": "bearer-token route; CSRF applies only with a session cookie",
+    "PUT /api/ai/paths/{slug}/links": "bearer-token route; CSRF applies only with a session cookie",
     "POST /api/mcp": "bearer-token route; CSRF applies only when a session cookie is sent",
 }
 

@@ -70,8 +70,8 @@ class AiTopicRead(BaseModel):
     levels: list[LevelEdit]
 
 
-class AiPathDetail(BaseModel):
-    """A whole path as `get_path` returns it, with what it lacks to go live."""
+class AiPathHeader(BaseModel):
+    """The path-level fields of a path: what `get_path` starts with and `update_path` returns."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -86,8 +86,13 @@ class AiPathDetail(BaseModel):
     owner: AiOwnerRow | None
     backup_owner: AiOwnerRow | None
     last_reviewed_on: date | None
-    created_by_ai: bool
     go_live: GoLive
+
+
+class AiPathDetail(AiPathHeader):
+    """A whole path as `get_path` returns it, with what it lacks to go live."""
+
+    created_by_ai: bool
     links: list[PathLinkEdit]
     topics: list[AiTopicRead]
     editor_url: str

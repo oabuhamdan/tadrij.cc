@@ -44,6 +44,16 @@ and the admin list of recent calls.
   Errors: 422 `validation_error`, `unknown_ref`, `no_levels`, `too_many_resources` (150 per call) and the
   topic and resource service codes (`needs_parent`, `invalid_url`, ...) with `fields` keys such as
   `topics.2.levels.0.resources.1.url`; 409 `needs_trainer_profile`; 403 `ai_paths_disabled`.
+- `PATCH /api/ai/paths/{slug}` (`paths:edit`, bearer, within reach): any of `title`, `summary` ({ar, en}), `field` (a
+  `list_fields` slug), `audience`, `hours`, `cover_url` (null clears), `owner` and `backup_owner` (a `list_owners` slug, null
+  clears) and `reviewed_on`; at least one key, no `status`, unknown keys and null for the other keys are 422. Runs
+  `admin_paths.update_service.update_path` (the admin screen's rules: `backup_without_owner`, `backup_same_as_owner`,
+  `invalid_hours`, `invalid_review_date`, 404 `trainer_not_found`, `field` `invalid_choice`, 409 `path_incomplete` on a live
+  path) and returns the path-level part of `get_path` (`AiPathHeader`). Any trainer profile of `list_owners` may be named, as
+  on the admin screen. Audit `changed` with the path id and `target` = the sorted field names; a refusal audits `rejected`.
+- `PUT /api/ai/paths/{slug}/links` (`paths:edit`, within reach) `{links}` (0..10, the editor's `PathLinkEdit`): replaces all
+  through `links_service.replace_links` (422 `invalid_url`, `link_host_mismatch` at `links.N.url`); returns `{links}`. Audit
+  target `links`. An out-of-reach or unknown slug is 404 `path_not_found` (audited `rejected` without a path id).
 - `POST /api/mcp` (bearer token): the MCP server, see "Connect an MCP client". `GET` is 405 with
   `Allow: POST`. A request with an `Origin` that is neither a configured CORS origin nor the server's own
   is 403 `forbidden_origin`; no `Origin` is fine.
@@ -54,7 +64,8 @@ and the admin list of recent calls.
 - Versions `2025-06-18` and `2025-03-26`; any other asked version is answered with `2025-06-18`. Methods `initialize`,
   `ping`, `tools/list`, `tools/call`; notifications get 202 with no body.
 - Tools by scope: reads `list_fields`, `list_owners`, `list_paths`, `get_path` (any token), `create_path`
-  (`paths:create`). The descriptions say that `meta` is the duration or format beside a resource title, that the closest
+  (`paths:create`), `update_path` and `set_path_links` (`paths:edit`; input schema = the REST body plus a required `slug`, so
+  the tool and the route share one validation). The descriptions say that `meta` is the duration or format beside a resource title, that the closest
   `field` is fine when none fits exactly (never an invented slug), and that a resource `url` may repeat across
   resources, levels and topics (the server has no uniqueness rule).
 - Tools: `list_fields`, `list_owners`, `list_paths`, `get_path` (reads, any token; arguments as the REST queries and
@@ -117,6 +128,16 @@ and the admin list of recent calls.
   id, target and, for `create_path` and `set_path_status`, the status before and after; an `ApiError` rolls the
   savepoint back and audits `rejected`. `create_path` also writes its `ai_created_path` row in that savepoint.
 - Audit `target` is a slug, depth, id or field names (at most 120 characters), never user text.
+- What is audited `rejected`: refusals raised by the services and every MCP argument error. A REST body that fails
+  schema validation (for example `{"status":"live"}`) is a 422 answered by the framework before the service runs and is
+  not audited, same as `create_path`.
+- Owner assignment mirrors the admin form: a token with `paths:edit` plus `paths:all` can set or clear `owner` and
+  `backup_owner` of any path, including a live path owned by a person.
+- What is audited `rejected`: refusals raised by the services and every MCP argument error. A REST body that fails
+  schema validation (for example `{"status":"live"}`) is a 422 answered by the framework before the service runs and is
+  not audited, same as `create_path`.
+- Owner assignment mirrors the admin form: a token with `paths:edit` plus `paths:all` can set or clear `owner` and
+  `backup_owner` of any path, including a live path owned by a person.
 - Migration `ai-paths-full` downgrade loses data: `ai_path_call` rows the old checks cannot hold (new outcomes or
   tools) are deleted, and tokens without `paths:create` are revoked; `ai_created_path` is dropped.
 - Known gap: `audited_write` audits only `ApiError`; an unexpected exception (such as `IntegrityError`) is a 500
@@ -129,3 +150,8 @@ and the admin list of recent calls.
 - List reads filter with `scopes.restrict_to_reach`; `get_path` calls `scopes.reach` first, so out of reach is the
   same 404 as unknown. No admin or user email, account id or password data is selected; owners show slug and name.
 - Each read is audited `listed` (`get_path` with the path id); a 404 is not audited.
+
+## Edit tools (item 29, ADR 0018)
+- `edit_path_service.py` runs `update_path` and `set_path_links` for the router and the MCP tools: `scopes.reach`, then
+  `scopes.audited_write` around the admin update or the editor's `replace_links`; `edit_schemas.py` holds `AiPathUpdateBody`.
+- Refusals (404, 409, 422) roll back to the savepoint, so a refused call changes nothing; MCP returns them as `isError`.

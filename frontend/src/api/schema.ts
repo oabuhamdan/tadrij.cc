@@ -646,6 +646,30 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /**
+         * Update Path
+         * @description Change path-level fields (never status) within the token's reach; admin rules apply.
+         */
+        patch: operations["update_path_api_ai_paths__slug__patch"];
+        trace?: never;
+    };
+    "/api/ai/paths/{slug}/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Path Links
+         * @description Replace all of a path's community links (0..10) within the token's reach.
+         */
+        put: operations["set_path_links_api_ai_paths__slug__links_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };
@@ -3189,6 +3213,32 @@ export interface components {
             topics: components["schemas"]["AiTopicRead"][];
         };
         /**
+         * AiPathHeader
+         * @description The path-level fields of a path: what `get_path` starts with and `update_path` returns.
+         */
+        AiPathHeader: {
+            /** Audience */
+            audience: ("beginner" | "intermediate" | "advanced") | null;
+            backup_owner: components["schemas"]["AiOwnerRow"] | null;
+            /** Cover Url */
+            cover_url: string | null;
+            field: components["schemas"]["FieldRef"];
+            go_live: components["schemas"]["GoLive"];
+            hours: components["schemas"]["AdminPathHours"] | null;
+            /** Last Reviewed On */
+            last_reviewed_on: string | null;
+            owner: components["schemas"]["AiOwnerRow"] | null;
+            /** Slug */
+            slug: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "coming_soon" | "live";
+            summary: components["schemas"]["Localized"];
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * AiPathHours
          * @description Hours per depth of the whole path, 1..2000 each, never smaller at a deeper depth. The
          *     editor's service refuses a wrong order or range with 422 `invalid_hours`.
@@ -3220,6 +3270,46 @@ export interface components {
             title: components["schemas"]["Localized"];
             /** Topics */
             topics: number;
+        };
+        /**
+         * AiPathUpdateBody
+         * @description The path-level fields to change; send only those. null clears `cover_url`, `owner` and
+         *     `backup_owner`; the other keys cannot be null.
+         */
+        AiPathUpdateBody: {
+            /** Audience */
+            audience?: ("beginner" | "intermediate" | "advanced") | null;
+            /**
+             * Backup Owner
+             * @description The `slug` of an item of list_owners, never the owner's own; null removes the backup owner. A backup owner needs an owner.
+             */
+            backup_owner?: string | null;
+            /**
+             * Cover Url
+             * @description https address on the site's media host; null removes the cover.
+             */
+            cover_url?: string | null;
+            /**
+             * Field
+             * @description The `slug` of an item of list_fields.
+             */
+            field?: string | null;
+            /** @description Whole hours per depth, 1..2000, never smaller at a deeper depth. */
+            hours?: components["schemas"]["AiPathHours"] | null;
+            /**
+             * Owner
+             * @description The `slug` of an item of list_owners; null removes the owner.
+             */
+            owner?: string | null;
+            /**
+             * Reviewed On
+             * @description Last review date, YYYY-MM-DD, from 2020 up to today.
+             */
+            reviewed_on?: string | null;
+            /** @description Summary in ar and en, 1..400. */
+            summary?: components["schemas"]["AdminPathSummary"] | null;
+            /** @description Title in ar and en, 1..120. */
+            title?: components["schemas"]["AdminPathTitle"] | null;
         };
         /**
          * AiResourceBody
@@ -8122,6 +8212,184 @@ export interface operations {
             };
             /** @description path_not_found (unknown or out of reach) */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description rate_limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    update_path_api_ai_paths__slug__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiPathUpdateBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiPathHeader"];
+                };
+            };
+            /** @description invalid_token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description ai_paths_disabled, insufficient_scope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_not_found (unknown or out of reach) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_incomplete */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description validation_error, backup_same_as_owner, backup_without_owner, invalid_hours, invalid_review_date, invalid_url, link_host_mismatch */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description rate_limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    set_path_links_api_ai_paths__slug__links_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PathLinksBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PathLinksOut"];
+                };
+            };
+            /** @description invalid_token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description ai_paths_disabled, insufficient_scope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_not_found (unknown or out of reach) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_incomplete */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description validation_error, backup_same_as_owner, backup_without_owner, invalid_hours, invalid_review_date, invalid_url, link_host_mismatch */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
