@@ -27,8 +27,6 @@ and the admin list of recent calls.
   finer targets such as `topic:<slug>`; a revoked token keeps its label and scopes, a deleted token or path is
   `null`; no secret, hash, prefix, address or user text.
 - `GET /api/ai/fields?limit&offset` (bearer token; limit 1..100, default 100): `Page[{slug, name}]`.
-- `GET /api/ai/owners?limit&offset` (any token; limit 1..100 default 100, offset 0..10000): `Page[{slug, name}]`, the
-  trainer profiles in the admin owner-options order; no email, account id or `has_account`. Audit `listed`.
 - `GET /api/ai/paths?status&limit&offset` (any token; status draft|coming_soon|live, limit 1..50 default 20): `Page[{slug,
   title, status, field, created_by_ai, topics, go_live {ready, missing}}]` in `display_order, slug`, within the token's
   reach (AI-created paths, all with `paths:all`; `total` counts only those). Three statements whatever the rows.
@@ -49,12 +47,8 @@ and the admin list of recent calls.
   topic and resource service codes (`needs_parent`, `invalid_url`, ...) with `fields` keys such as
   `topics.2.levels.0.resources.1.url`; 409 `needs_trainer_profile`; 403 `ai_paths_disabled`.
 - `PATCH /api/ai/paths/{slug}` (`paths:edit`, bearer, within reach): any of `title`, `summary` ({ar, en}), `field` (a
-  `list_fields` slug), `audience`, `hours`, `cover_url` (null clears), `owner` and `backup_owner` (a `list_owners` slug, null
-  clears) and `reviewed_on`; at least one key, no `status`, unknown keys and null for the other keys are 422. Runs
-  `admin_paths.update_service.update_path` (the admin screen's rules: `backup_without_owner`, `backup_same_as_owner`,
-  `invalid_hours`, `invalid_review_date`, 404 `trainer_not_found`, `field` `invalid_choice`, 409 `path_incomplete` on a live
-  path) and returns the path-level part of `get_path` (`AiPathHeader`). Any trainer profile of `list_owners` may be named, as
-  on the admin screen. Audit `changed` with the path id and `target` = the sorted field names; a refusal audits `rejected`.
+  `list_fields` slug), `audience`, `hours`, `cover_url` (null clears) and `reviewed_on`; at least one key, no `status`, no `owner` or `backup_owner`, unknown keys and null for the other keys are 422. Runs
+  `admin_paths.update_service.update_path` (the admin screen's rules: `invalid_hours`, `invalid_review_date`, `field` `invalid_choice`) and returns the path-level part of `get_path` (`AiPathHeader`). Audit `changed` with the path id and `target` = the sorted field names; a refusal audits `rejected`.
 - `PUT /api/ai/paths/{slug}/links` (`paths:edit`, within reach) `{links}` (0..10, the editor's `PathLinkEdit`): replaces all
   through `links_service.replace_links` (422 `invalid_url`, `link_host_mismatch` at `links.N.url`); returns `{links}`. Audit
   target `links`. An out-of-reach or unknown slug is 404 `path_not_found` (audited `rejected` without a path id).
@@ -75,12 +69,12 @@ and the admin list of recent calls.
   with the switch on). Transport: Streamable HTTP, JSON only, stateless (no `Mcp-Session-Id`, no SSE, no batches).
 - Versions `2025-06-18` and `2025-03-26`; any other asked version is answered with `2025-06-18`. Methods `initialize`,
   `ping`, `tools/list`, `tools/call`; notifications get 202 with no body.
-- Tools by scope: reads `list_fields`, `list_owners`, `list_paths`, `get_path` (any token), `create_path`
+- Tools by scope: reads `list_fields`, `list_paths`, `get_path` (any token), `create_path`
   (`paths:create`), `update_path` and `set_path_links` (`paths:edit`; input schema = the REST body plus a required `slug`, so
   the tool and the route share one validation). The descriptions say that `meta` is the duration or format beside a resource title, that the closest
   `field` is fine when none fits exactly (never an invented slug), and that a resource `url` may repeat across
   resources, levels and topics (the server has no uniqueness rule).
-- Tools: `list_fields`, `list_owners`, `list_paths`, `get_path` (reads, any token; arguments as the REST queries and
+- Tools: `list_fields`, `list_paths`, `get_path` (reads, any token; arguments as the REST queries and
   slug) and `create_path` (input schema = the JSON schema of `AiPathCreateBody`, the REST body). Each calls the
   service of its REST route (`fields_service`, `read_service`, `create_service`), so results are identical
   (`structuredContent` equals the REST body). A `get_path` outside reach is `isError` with `path_not_found`.
@@ -143,13 +137,10 @@ and the admin list of recent calls.
 - What is audited `rejected`: refusals raised by the services and every MCP argument error. A REST body that fails
   schema validation (for example `{"status":"live"}`) is a 422 answered by the framework before the service runs and is
   not audited, same as `create_path`.
-- Owner assignment mirrors the admin form: a token with `paths:edit` plus `paths:all` can set or clear `owner` and
-  `backup_owner` of any path, including a live path owned by a person.
-- What is audited `rejected`: refusals raised by the services and every MCP argument error. A REST body that fails
-  schema validation (for example `{"status":"live"}`) is a 422 answered by the framework before the service runs and is
-  not audited, same as `create_path`.
-- Owner assignment mirrors the admin form: a token with `paths:edit` plus `paths:all` can set or clear `owner` and
-  `backup_owner` of any path, including a live path owned by a person.
+- The AI never changes owners (user decision 2026-12-09): `update_path` refuses `owner` and `backup_owner` as unknown
+  keys (422, `isError` on MCP) and there is no `list_owners` tool or route. A path made by the AI is owned by the
+  issuing admin's profile; owners change only in the admin Paths page. `list_owners` stays valid in the audit `Tool`
+  enum and the DB check so old audit rows still render.
 - Migration `ai-paths-full` downgrade loses data: `ai_path_call` rows the old checks cannot hold (new outcomes or
   tools) are deleted, and tokens without `paths:create` are revoked; `ai_created_path` is dropped.
 - Known gap: `audited_write` audits only `ApiError`; an unexpected exception (such as `IntegrityError`) is a 500

@@ -95,11 +95,6 @@ def _new_path(client: TestClient, title: str = "Intro to Rust") -> str:
     return str(response.json()["path"]["slug"])
 
 
-def _trainers(admin: TestClient) -> list[str]:
-    options = admin.get(f"{ADMIN_PATHS}/owner-options", params={"limit": 100}).json()["items"]
-    return [str(option["slug"]) for option in options]
-
-
 def _rpc(client: TestClient, name: str, arguments: dict[str, Any]) -> Any:
     message = {
         "jsonrpc": "2.0",
@@ -120,9 +115,7 @@ def test_every_field_is_stored_and_read_back_everywhere(
     editor: TestClient, admin: TestClient, db_session: Session
 ) -> None:
     slug = _new_path(editor)
-    owner, backup = _trainers(admin)[:2]
-    body = {**FULL, "owner": owner, "backup_owner": backup}
-    response = editor.patch(f"{PATHS}/{slug}", json=body)
+    response = editor.patch(f"{PATHS}/{slug}", json=FULL)
     assert response.status_code == 200, response.text
     read = editor.get(f"{PATHS}/{slug}").json()
     assert read["slug"] == slug  # the slug does not follow the title
@@ -133,7 +126,7 @@ def test_every_field_is_stored_and_read_back_everywhere(
         FULL["hours"],
     )
     assert read["cover_url"].endswith("covers/new.webp")
-    assert (read["owner"]["slug"], read["backup_owner"]["slug"]) == (owner, backup)
+    assert read["backup_owner"] is None  # the AI never assigns owners
     assert read["last_reviewed_on"] == "2026-10-01"
     assert {key: read[key] for key in response.json()} == response.json()
     row = next(
@@ -141,12 +134,12 @@ def test_every_field_is_stored_and_read_back_everywhere(
         for r in admin.get(ADMIN_PATHS, params={"limit": 100}).json()["items"]
         if r["slug"] == slug
     )
-    assert row["title"] == FULL["title"] and row["owner"]["slug"] == owner
+    assert row["title"] == FULL["title"]
     assert row["status"] == "draft"
-    cleared = editor.patch(f"{PATHS}/{slug}", json={"cover_url": None, "backup_owner": None})
-    assert cleared.json()["cover_url"] is None and cleared.json()["backup_owner"] is None
+    cleared = editor.patch(f"{PATHS}/{slug}", json={"cover_url": None})
+    assert cleared.json()["cover_url"] is None
     last = _calls(db_session)[-1]
-    assert last == ("update_path", "changed", "backup_owner,cover_url")
+    assert last == ("update_path", "changed", "cover_url")
 
 
 @pytest.mark.parametrize(
@@ -200,8 +193,6 @@ def test_a_wrong_shape_is_422_and_changes_nothing(editor: TestClient, body: dict
         ({"reviewed_on": "2019-12-31"}, 422, "invalid_review_date", "reviewed_on"),
         ({"reviewed_on": "2026-10-21"}, 422, "invalid_review_date", "reviewed_on"),
         ({"field": "no-such-field"}, 422, "validation_error", "field"),
-        ({"owner": "no-such-trainer"}, 404, "trainer_not_found", "owner"),
-        ({"backup_owner": "no-such-trainer"}, 404, "trainer_not_found", "owner"),
     ],
 )
 def test_the_admin_screens_rules_refuse_and_audit_rejected(
@@ -221,24 +212,35 @@ def test_the_admin_screens_rules_refuse_and_audit_rejected(
     assert _calls(db_session)[-1][:2] == ("update_path", "rejected")
 
 
-def test_owner_rules_and_boundary_hours(editor: TestClient, admin: TestClient) -> None:
+def test_boundary_hours(editor: TestClient) -> None:
     slug = _new_path(editor)
-    owner, backup = _trainers(admin)[:2]
-    alone = editor.patch(f"{PATHS}/{slug}", json={"backup_owner": backup, "owner": None})
-    assert (alone.status_code, alone.json()["code"]) == (422, "backup_without_owner")
-    same = editor.patch(f"{PATHS}/{slug}", json={"owner": owner, "backup_owner": owner})
-    assert (same.status_code, same.json()["code"]) == (422, "backup_same_as_owner")
     edge = {"essentials": 1, "practitioner": 1, "mastery": 2000}
     assert editor.patch(f"{PATHS}/{slug}", json={"hours": edge}).status_code == 200
 
 
-def test_a_live_path_cannot_lose_its_owner(wide: TestClient) -> None:
-    before = wide.get(f"{PATHS}/{HUMAN_PATH}").json()
-    response = wide.patch(f"{PATHS}/{HUMAN_PATH}", json={"owner": None, "backup_owner": None})
-    assert (response.status_code, response.json()["code"]) == (409, "path_incomplete")
-    assert wide.get(f"{PATHS}/{HUMAN_PATH}").json() == before
-    retitled = wide.patch(f"{PATHS}/{HUMAN_PATH}", json={"title": _t("Web")})
-    assert retitled.status_code == 200 and retitled.json()["status"] == "live"
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"owner": "layla-haddad"},
+        {"backup_owner": "omar-khatib"},
+        {"owner": None},
+        {"owner": None, "backup_owner": None},
+    ],
+)
+def test_the_ai_never_changes_owners(
+    wide: TestClient, editor: TestClient, db_session: Session, body: dict[str, Any]
+) -> None:
+    """owner and backup_owner are unknown keys: 422 on REST, isError on MCP, nothing changes."""
+    slug = _new_path(editor)
+    before = editor.get(f"{PATHS}/{slug}").json()
+    assert editor.patch(f"{PATHS}/{slug}", json=body).status_code == 422
+    refused = _rpc(editor, "update_path", {"slug": slug, **body})
+    assert refused["isError"] is True and "validation_error" in refused["content"][0]["text"]
+    assert editor.get(f"{PATHS}/{slug}").json() == before
+    human_before = wide.get(f"{PATHS}/{HUMAN_PATH}").json()
+    assert wide.patch(f"{PATHS}/{HUMAN_PATH}", json=body).status_code == 422
+    assert wide.get(f"{PATHS}/{HUMAN_PATH}").json() == human_before
+    assert not [c for c in _calls(db_session) if c[1] == "changed"]
 
 
 LINKS = [
@@ -366,7 +368,8 @@ def test_the_tool_schemas_carry_the_slug_and_the_real_limits(editor: TestClient)
     update = tools["update_path"]["inputSchema"]
     assert update["required"] == ["slug"] and "status" not in update["properties"]
     assert update["properties"]["title"]["anyOf"][0]["$ref"]
-    assert "list_owners" in tools["update_path"]["description"]
+    assert "owner" not in update["properties"] and "backup_owner" not in update["properties"]
+    assert "list_owners" not in tools["update_path"]["description"]
     assert "120" in tools["update_path"]["description"]
     links = tools["set_path_links"]["inputSchema"]
     assert links["required"] == ["slug"] and "links" in links["properties"]
@@ -376,8 +379,7 @@ def test_mcp_and_rest_give_the_same_results_and_errors(
     editor: TestClient, admin: TestClient
 ) -> None:
     slug = _new_path(editor)
-    owner = _trainers(admin)[0]
-    payload = {"owner": owner, "audience": "advanced", "title": _t("Same")}
+    payload = {"audience": "advanced", "title": _t("Same")}
     rest = editor.patch(f"{PATHS}/{slug}", json=payload).json()
     result = _rpc(editor, "update_path", {"slug": slug, **payload})
     assert result["isError"] is False
@@ -387,7 +389,6 @@ def test_mcp_and_rest_give_the_same_results_and_errors(
     bad_hours = {"essentials": 9, "practitioner": 3, "mastery": 4}
     for arguments, code in (
         ({"slug": "nope", "audience": "advanced"}, "path_not_found"),
-        ({"slug": slug, "backup_owner": "no-such-trainer"}, "trainer_not_found"),
         ({"slug": slug, "hours": bad_hours}, "invalid_hours"),
         ({"slug": slug, "status": "live"}, "validation_error"),
         ({"slug": slug}, "validation_error"),

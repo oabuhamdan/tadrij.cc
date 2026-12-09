@@ -257,3 +257,18 @@ def test_filter_by_outcome_tool_and_token(admin: TestClient, db_session: Session
     assert found(f"token={second}&outcome=listed") == []
     for query in ("outcome=bogus", "tool=drop_table", "token=0", "token=x"):
         assert admin.get(f"{CALLS}?{query}").status_code == 422, query
+
+
+def test_a_retired_list_owners_row_still_lists_and_filters(
+    admin: TestClient, db_session: Session
+) -> None:
+    token_id = _issue(admin)["token"]["id"]
+    db_session.add_all(
+        [_row(token_id, "list_owners", "listed"), _row(token_id, "get_path", "listed")]
+    )
+    db_session.flush()
+    tools = [r["tool"] for r in admin.get(CALLS).json()["items"]]
+    assert sorted(tools) == ["get_path", "list_owners"]
+    filtered = admin.get(f"{CALLS}?tool=list_owners")
+    assert filtered.status_code == 200
+    assert [r["tool"] for r in filtered.json()["items"]] == ["list_owners"]

@@ -41,7 +41,6 @@ _SLUG = re.compile(SLUG_PATTERN)
 # scope it needs. `paths:all` is not a tool scope: it only widens reach.
 TOOL_SCOPE: dict[audit.Tool, Scope | None] = {
     "list_fields": None,
-    "list_owners": None,
     "list_paths": None,
     "get_path": None,
     "create_path": "paths:create",
