@@ -19,9 +19,13 @@ and the admin list of recent calls.
   `ai_paths_disabled` while the switch is off, 409 `too_many_tokens` at 20 active tokens.
 - `DELETE /api/admin/ai-paths/tokens/{id}` (admin, CSRF): 204, idempotent, 404 `token_not_found`;
   works while the switch is off.
-- `GET /api/admin/ai-paths/calls?limit&offset` (admin; limit 1..50 default 20, offset 0..10000): `Page[{id, created_at,
-  tool, outcome, token {id, label}|null, path {slug, title {ar, en}}|null}]`, newest first, two statements
-  (`calls_service`); a revoked token keeps its label, a deleted token or path is `null`; no secret, hash, prefix or address.
+- `GET /api/admin/ai-paths/calls?limit&offset&outcome&tool&token` (admin; limit 1..50 default 20, offset 0..10000;
+  optional exact filters `outcome` (created, listed, changed, rejected, denied, disabled), `tool` (any of the 17 tool
+  names) and `token` (id >= 1), unknown values are 422): `Page[{id, created_at, tool, outcome, token {id, label,
+  scopes}|null, path {slug, title {ar, en}}|null, status_before|null, status_after|null, target|null}]`, newest
+  first, two statements (`calls_service`); status columns are set only when the status moved, `target` only for
+  finer targets such as `topic:<slug>`; a revoked token keeps its label and scopes, a deleted token or path is
+  `null`; no secret, hash, prefix, address or user text.
 - `GET /api/ai/fields?limit&offset` (bearer token; limit 1..100, default 100): `Page[{slug, name}]`.
 - `GET /api/ai/owners?limit&offset` (any token; limit 1..100 default 100, offset 0..10000): `Page[{slug, name}]`, the
   trainer profiles in the admin owner-options order; no email, account id or `has_account`. Audit `listed`.

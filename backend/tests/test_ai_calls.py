@@ -1,13 +1,14 @@
 """`GET /api/admin/ai-paths/calls` (spec feature 5 `ai-audit`): the admin list of model calls."""
 
 from collections.abc import Iterator
-from typing import Any
+from typing import Any, get_args
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, delete, event, text
 from sqlalchemy.orm import Session
 
+from app.ai_paths.audit import Tool
 from app.ai_paths.models import AiPathCall
 from app.core import clock
 from app.core.models import RateLimitCounter
@@ -91,10 +92,22 @@ def test_calls_show_outcome_token_and_path_newest_first(
         ("create_path", "created"),
         ("list_fields", "listed"),
     ]
-    assert all(r["token"] == {"id": issued["token"]["id"], "label": "Claude"} for r in rows)
+    assert all(
+        r["token"]
+        == {
+            "id": issued["token"]["id"],
+            "label": "Claude",
+            "scopes": ["paths:create"],
+        }
+        for r in rows
+    )
     assert rows[2]["path"] == {"slug": "calls-path", "title": _t("Calls Path")}
     assert [r["path"] for r in (rows[0], rows[1], rows[3])] == [None, None, None]
-    assert set(rows[0]) == {"id", "created_at", "tool", "outcome", "token", "path"}
+    assert set(rows[0]) == {
+        "id", "created_at", "tool", "outcome", "token", "path",
+        "status_before", "status_after", "target",
+    }  # fmt: skip
+    assert all(r["status_before"] is None and r["target"] is None for r in rows)
 
 
 def test_a_revoked_token_keeps_its_label_and_a_deleted_path_shows_null(
@@ -153,7 +166,7 @@ def test_two_statements_whatever_the_number_of_rows(
 ) -> None:
     token_id = _issue(admin)["token"]["id"]
 
-    def statements(rows: int) -> int:
+    def statements(rows: int, query: str = "limit=50") -> int:
         for _ in range(rows):
             db_session.add(
                 AiPathCall(
@@ -172,12 +185,14 @@ def test_two_statements_whatever_the_number_of_rows(
 
         event.listen(engine, "before_cursor_execute", count)
         try:
-            assert admin.get(f"{CALLS}?limit=50").status_code == 200
+            assert admin.get(f"{CALLS}?{query}").status_code == 200
         finally:
             event.remove(engine, "before_cursor_execute", count)
         return len([s for s in seen if "ai_path_call" in s])
 
     assert statements(2) == statements(20) == 2
+    filtered = f"limit=50&outcome=listed&tool=list_fields&token={token_id}"
+    assert statements(0, filtered) == 2
 
 
 def test_only_an_admin_may_read_the_calls(admin: TestClient, app_factory: AppFactory) -> None:
@@ -187,3 +202,58 @@ def test_only_an_admin_may_read_the_calls(admin: TestClient, app_factory: AppFac
     assert _bearer(app_factory, secret).get(CALLS).status_code == 401
     for email in ("nour@tadrij.example", "layla@tadrij.example"):
         assert _sign_in(app_factory, email).get(CALLS).status_code == 403
+
+
+def _row(token_id: int, tool: str, outcome: str, **extra: Any) -> AiPathCall:
+    return AiPathCall(
+        token_id=token_id, path_id=None, tool=tool, outcome=outcome, created_at=clock.now(), **extra
+    )
+
+
+def test_status_change_and_target_show_and_every_tool_and_outcome_lists(
+    admin: TestClient, db_session: Session
+) -> None:
+    token_id = _issue(admin)["token"]["id"]
+    db_session.add(
+        _row(token_id, "set_path_status", "changed", status_before="draft", status_after="live")
+    )
+    db_session.add(_row(token_id, "delete_topic", "denied", target="topic:intro"))
+    for tool in get_args(Tool):
+        db_session.add(_row(token_id, tool, "listed"))
+    db_session.flush()
+    rows = admin.get(f"{CALLS}?limit=50").json()["items"]
+    assert len(rows) == 2 + len(get_args(Tool))
+    by_target = {r["target"]: r for r in rows if r["target"]}
+    assert by_target["topic:intro"]["outcome"] == "denied"
+    status = next(r for r in rows if r["status_after"])
+    assert (status["tool"], status["outcome"], status["status_before"]) == (
+        "set_path_status",
+        "changed",
+        "draft",
+    )
+    assert {r["tool"] for r in rows} == set(get_args(Tool))
+
+
+def test_filter_by_outcome_tool_and_token(admin: TestClient, db_session: Session) -> None:
+    first = _issue(admin, "One")["token"]["id"]
+    second = _issue(admin, "Two")["token"]["id"]
+    db_session.add_all(
+        [
+            _row(first, "get_path", "listed"),
+            _row(first, "update_path", "changed"),
+            _row(second, "update_path", "denied"),
+        ]
+    )
+    db_session.flush()
+
+    def found(query: str) -> list[tuple[str, str]]:
+        page = admin.get(f"{CALLS}?{query}").json()
+        assert page["total"] == len(page["items"])
+        return [(r["tool"], r["outcome"]) for r in page["items"]]
+
+    assert found("outcome=denied") == [("update_path", "denied")]
+    assert found("tool=update_path") == [("update_path", "denied"), ("update_path", "changed")]
+    assert found(f"token={first}&tool=update_path") == [("update_path", "changed")]
+    assert found(f"token={second}&outcome=listed") == []
+    for query in ("outcome=bogus", "tool=drop_table", "token=0", "token=x"):
+        assert admin.get(f"{CALLS}?{query}").status_code == 422, query

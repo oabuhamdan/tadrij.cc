@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
-from app.ai_paths.audit import Outcome, Tool
+from app.ai_paths.audit import Outcome, PathStatus, Tool
 from app.ai_paths.models import Scope
 from app.ai_paths.scope_rules import ALL_NEEDS_EDIT_OR_PUBLISH, DEFAULT_SCOPES, issue_problem
 from app.core.i18n import Localized
@@ -94,10 +94,11 @@ class CallToken(BaseModel):
 
     id: int
     label: str
+    scopes: list[Scope]
 
 
 class CallPath(BaseModel):
-    """The path a call created, when it still exists."""
+    """The path a call touched, when it still exists."""
 
     slug: str
     title: Localized
@@ -112,3 +113,6 @@ class CallRow(BaseModel):
     outcome: Outcome
     token: CallToken | None
     path: CallPath | None
+    status_before: PathStatus | None
+    status_after: PathStatus | None
+    target: str | None

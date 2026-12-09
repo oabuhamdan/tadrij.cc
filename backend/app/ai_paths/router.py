@@ -19,6 +19,7 @@ from app.ai_paths import (
     status_service,
     tokens_service,
 )
+from app.ai_paths.audit import Outcome, Tool
 from app.ai_paths.auth import AiCallerDep
 from app.ai_paths.create_schemas import AiPathCreateBody, AiPathCreated
 from app.ai_paths.edit_content_router import add_content_routes
@@ -114,6 +115,21 @@ class TokenListParams(PageParams):
         super().__init__(limit=limit, offset=offset)
 
 
+class CallListParams(TokenListParams):
+    """The call list's page window plus optional `outcome`, `tool` and `token` (id) filters."""
+
+    def __init__(
+        self,
+        limit: Annotated[int, Query(ge=1, le=50)] = 20,
+        offset: Annotated[int, Query(ge=0, le=MAX_OFFSET)] = 0,
+        outcome: Outcome | None = None,
+        tool: Tool | None = None,
+        token: Annotated[int | None, Query(ge=1, le=2**62)] = None,
+    ) -> None:
+        super().__init__(limit=limit, offset=offset)
+        self.filters = calls_service.CallFilters(outcome=outcome, tool=tool, token_id=token)
+
+
 @router.get("/admin/ai-paths/tokens", dependencies=[Depends(require_admin)])
 def list_tokens(
     params: Annotated[TokenListParams, Depends()], session: SessionDep
@@ -123,9 +139,10 @@ def list_tokens(
 
 
 @router.get("/admin/ai-paths/calls", dependencies=[Depends(require_admin)])
-def list_calls(params: Annotated[TokenListParams, Depends()], session: SessionDep) -> Page[CallRow]:
-    """Recent model calls, newest first: tool, outcome, token label and path; no secrets."""
-    return calls_service.list_calls(session, params)
+def list_calls(params: Annotated[CallListParams, Depends()], session: SessionDep) -> Page[CallRow]:
+    """Recent model calls, newest first, filterable by outcome, tool and token: action, target,
+    status change, token label and scopes and path; no secrets."""
+    return calls_service.list_calls(session, params, params.filters)
 
 
 @router.post(

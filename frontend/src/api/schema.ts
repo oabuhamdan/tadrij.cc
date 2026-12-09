@@ -13,7 +13,8 @@ export interface paths {
         };
         /**
          * List Calls
-         * @description Recent model calls, newest first: tool, outcome, token label and path; no secrets.
+         * @description Recent model calls, newest first, filterable by outcome, tool and token: action, target,
+         *     status change, token label and scopes and path; no secrets.
          */
         get: operations["list_calls_api_admin_ai_paths_calls_get"];
         put?: never;
@@ -3683,7 +3684,7 @@ export interface components {
         };
         /**
          * CallPath
-         * @description The path a call created, when it still exists.
+         * @description The path a call touched, when it still exists.
          */
         CallPath: {
             /** Slug */
@@ -3708,6 +3709,12 @@ export interface components {
              */
             outcome: "created" | "listed" | "changed" | "rejected" | "denied" | "disabled";
             path: components["schemas"]["CallPath"] | null;
+            /** Status After */
+            status_after: ("draft" | "coming_soon" | "live") | null;
+            /** Status Before */
+            status_before: ("draft" | "coming_soon" | "live") | null;
+            /** Target */
+            target: string | null;
             token: components["schemas"]["CallToken"] | null;
             /**
              * Tool
@@ -3724,6 +3731,8 @@ export interface components {
             id: number;
             /** Label */
             label: string;
+            /** Scopes */
+            scopes: ("paths:create" | "paths:edit" | "paths:publish" | "paths:all")[];
         };
         /**
          * CardPath
@@ -6888,6 +6897,9 @@ export interface operations {
             query?: {
                 limit?: number;
                 offset?: number;
+                outcome?: ("created" | "listed" | "changed" | "rejected" | "denied" | "disabled") | null;
+                token?: number | null;
+                tool?: ("list_fields" | "list_owners" | "list_paths" | "get_path" | "create_path" | "update_path" | "set_path_links" | "create_topic" | "update_topic" | "delete_topic" | "put_level" | "delete_level" | "put_position" | "create_resource" | "replace_resource" | "delete_resource" | "set_path_status") | null;
             };
             header?: never;
             path?: never;
