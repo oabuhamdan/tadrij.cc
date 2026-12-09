@@ -56,6 +56,7 @@ CALL_TOOLS = (
     "delete_topic",
     "put_level",
     "delete_level",
+    "put_position",
     "create_resource",
     "replace_resource",
     "delete_resource",

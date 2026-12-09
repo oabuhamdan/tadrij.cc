@@ -33,6 +33,7 @@ EDIT_TOOLS = {
     "delete_topic",
     "put_level",
     "delete_level",
+    "put_position",
     "create_resource",
     "replace_resource",
     "delete_resource",
@@ -666,3 +667,110 @@ def test_a_create_only_token_is_403_and_audited_denied_on_the_rest_routes(
         response = create_only.request(method, url, json=body)
         assert (response.status_code, response.json()["code"]) == (403, "insufficient_scope")
         assert _calls(db_session)[-1] == (tool, "denied", None)
+
+
+# ---- per-depth map positions ---------------------------------------------------------------
+
+
+def _position_url(slug: str, topic: str, depth: int) -> str:
+    return f"{PATHS}/{slug}/topics/{topic}/positions/{depth}"
+
+
+def test_a_depth_position_is_set_replaced_and_cleared(
+    editor: TestClient, db_session: Session
+) -> None:
+    slug = _new_path(editor)
+    first = editor.put(_position_url(slug, "start", 2), json={"map_x": 120, "map_y": 340})
+    assert first.status_code == 200, first.text
+    at_two = [p for p in first.json()["positions"] if p["depth"] == 2]
+    assert [(p["map_x"], p["map_y"]) for p in at_two] == [(120, 340)]
+    replaced = editor.put(_position_url(slug, "start", 2), json={"map_x": 2000, "map_y": 0})
+    assert [(p["map_x"], p["map_y"]) for p in replaced.json()["positions"]] == [(2000, 0)]
+    cleared = editor.put(_position_url(slug, "start", 2), json={"map_x": None, "map_y": None})
+    assert cleared.status_code == 200 and cleared.json()["positions"] == []
+    again = editor.put(_position_url(slug, "start", 2), json={"map_x": None, "map_y": None})
+    assert again.status_code == 200 and again.json()["positions"] == []
+    targets = [(c[0], c[1], c[2]) for c in _calls(db_session)]
+    assert targets == [("put_position", "changed", "topic:start/position:2")] * 4
+
+
+def test_a_depth_position_is_validated_like_the_editors(
+    editor: TestClient, db_session: Session
+) -> None:
+    slug = _new_path(editor)
+    url = _position_url(slug, "start", 1)
+    for body in (
+        {"map_x": -1, "map_y": 0},
+        {"map_x": 0, "map_y": 2001},
+        {"map_x": 5, "map_y": None},
+        {"map_x": 5},
+        {"map_x": 5, "map_y": 5, "extra": 1},
+        {"map_x": "a", "map_y": 5},
+    ):
+        response = editor.put(url, json=body)
+        assert (response.status_code, response.json()["code"]) == (422, "validation_error"), body
+    for depth in (0, 4):
+        response = editor.put(_position_url(slug, "start", depth), json={"map_x": 1, "map_y": 1})
+        assert response.status_code == 422
+    assert _calls(db_session) == []  # a refused body or path never reaches the audit as a change
+
+
+def test_a_depth_position_of_a_topic_of_another_path_is_404(
+    editor: TestClient, db_session: Session
+) -> None:
+    mine, other = _new_path(editor), _new_path(editor)
+    leaf = _topic(editor, other, "Leaf", "start")
+    response = editor.put(_position_url(mine, leaf, 1), json={"map_x": 5, "map_y": 5})
+    assert (response.status_code, response.json()["code"]) == (404, "topic_not_found")
+    assert _calls(db_session)[-1][:2] == ("put_position", "rejected")
+    unknown = editor.put(_position_url(mine, "nope", 1), json={"map_x": 5, "map_y": 5})
+    assert unknown.json()["code"] == "topic_not_found"
+
+
+def test_depth_positions_follow_the_token_reach_scope_and_switch(
+    admin: TestClient,
+    app_factory: AppFactory,
+    editor: TestClient,
+    wide: TestClient,
+    db_session: Session,
+) -> None:
+    body = {"map_x": 10, "map_y": 10}
+    assert editor.put(_position_url(HUMAN_PATH, "html", 1), json=body).json()["code"] == (
+        "path_not_found"
+    )
+    assert wide.put(_position_url(HUMAN_PATH, "html", 1), json=body).status_code == 200
+    create_only = _bearer(admin, app_factory, ["paths:create"])
+    denied = create_only.put(_position_url("x", "y", 1), json=body)
+    assert (denied.status_code, denied.json()["code"]) == (403, "insufficient_scope")
+    assert _calls(db_session)[-1] == ("put_position", "denied", None)
+    assert admin.put(SETTING, json={"enabled": False}).status_code == 200
+    off = editor.put(_position_url("x", "y", 1), json=body)
+    assert (off.status_code, off.json()["code"]) == (403, "ai_paths_disabled")
+
+
+def test_mcp_put_position_lists_by_scope_and_matches_rest(
+    admin: TestClient, app_factory: AppFactory, editor: TestClient
+) -> None:
+    message = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
+    listed = editor.post(MCP, json=message).json()["result"]["tools"]
+    tool = next(t for t in listed if t["name"] == "put_position")
+    properties = tool["inputSchema"]["properties"]
+    assert tool["inputSchema"]["required"] == ["slug", "topic", "depth", "map_x", "map_y"]
+    for key in ("map_x", "map_y"):
+        number = next(b for b in properties[key]["anyOf"] if b["type"] == "integer")
+        assert (number["minimum"], number["maximum"]) == (0, 2000)
+    assert "2000" in tool["description"] and tool["annotations"]["destructiveHint"] is False
+    only_create = _bearer(admin, app_factory, ["paths:create"])
+    names = {t["name"] for t in only_create.post(MCP, json=message).json()["result"]["tools"]}
+    assert "put_position" not in names
+    slug = _new_path(editor)
+    arguments = {"slug": slug, "topic": "start", "depth": 3, "map_x": 7, "map_y": 8}
+    over_mcp = _rpc(editor, "put_position", arguments)
+    assert over_mcp["isError"] is False
+    rest = editor.put(_position_url(slug, "start", 3), json={"map_x": 7, "map_y": 8})
+    assert rest.json() == over_mcp["structuredContent"]
+    bad = _rpc(editor, "put_position", {**arguments, "map_x": 2001})
+    assert bad["isError"] is True
+    assert "map_x" in json.loads(bad["content"][0]["text"])["fields"]
+    foreign = _rpc(editor, "put_position", {**arguments, "slug": HUMAN_PATH, "topic": "html"})
+    assert json.loads(foreign["content"][0]["text"])["code"] == "path_not_found"

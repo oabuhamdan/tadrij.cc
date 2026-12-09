@@ -806,6 +806,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/paths/{slug}/topics/{topic}/positions/{depth}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Position
+         * @description Draw a topic at (x, y) at one depth, or clear that depth with both null.
+         */
+        put: operations["put_position_api_ai_paths__slug__topics__topic__positions__depth__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/forgot-password": {
         parameters: {
             query?: never;
@@ -3476,6 +3496,23 @@ export interface components {
             title?: components["schemas"]["AdminPathTitle"] | null;
         };
         /**
+         * AiPositionBody
+         * @description Where to draw a node at one depth, or `null` for both to clear it (the editor's `PUT` and
+         *     `DELETE` of a depth's position in one body). Coordinates are in the base map range.
+         */
+        AiPositionBody: {
+            /**
+             * Map X
+             * @description Horizontal position 0..2000; null with map_y to clear.
+             */
+            map_x: number | null;
+            /**
+             * Map Y
+             * @description Vertical position 0..2000; null with map_x to clear.
+             */
+            map_y: number | null;
+        };
+        /**
          * AiResourceBody
          * @description A resource as the editor takes it, with what a model must know about `meta` and `url`.
          */
@@ -3541,7 +3578,9 @@ export interface components {
         /**
          * AiTopicRead
          * @description A topic, fork or milestone of a path: `comes_after` holds topic slugs, and `levels` has
-         *     the three depths (empty for a fork or milestone).
+         *     the three depths (empty for a fork or milestone). `map_x`/`map_y` are the base position
+         *     (null if none); `positions` are the per-depth map overrides (empty: the base applies at
+         *     every depth), as the editor's node shows them.
          */
         AiTopicRead: {
             /** Comes After */
@@ -3555,6 +3594,12 @@ export interface components {
             kind: "topic" | "fork" | "milestone";
             /** Levels */
             levels: components["schemas"]["LevelEdit"][];
+            /** Map X */
+            map_x: number | null;
+            /** Map Y */
+            map_y: number | null;
+            /** Positions */
+            positions: components["schemas"]["DepthPosition"][];
             /** Slug */
             slug: string;
             title: components["schemas"]["Localized"];
@@ -3668,7 +3713,7 @@ export interface components {
              * Tool
              * @enum {string}
              */
-            tool: "list_fields" | "list_owners" | "list_paths" | "get_path" | "create_path" | "update_path" | "set_path_links" | "create_topic" | "update_topic" | "delete_topic" | "put_level" | "delete_level" | "create_resource" | "replace_resource" | "delete_resource" | "set_path_status";
+            tool: "list_fields" | "list_owners" | "list_paths" | "get_path" | "create_path" | "update_path" | "set_path_links" | "create_topic" | "update_topic" | "delete_topic" | "put_level" | "delete_level" | "put_position" | "create_resource" | "replace_resource" | "delete_resource" | "set_path_status";
         };
         /**
          * CallToken
@@ -9312,6 +9357,97 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description invalid_token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description ai_paths_disabled, insufficient_scope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_not_found (unknown or out of reach), topic_not_found, level_not_found, resource_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description level_order, level_not_offered, too_many_resources, topic_has_followers, topic_has_progress, topic_has_contributions, level_has_progress, level_has_contributions */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description validation_error, needs_parent, parent_must_be_topic, step_full, would_cycle, too_many_topics, no_levels, from_depth_topics_only, invalid_url, url_not_allowed, both_languages */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description rate_limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    put_position_api_ai_paths__slug__topics__topic__positions__depth__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                depth: number;
+                slug: string;
+                topic: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiPositionBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditorNode"];
+                };
             };
             /** @description invalid_token */
             401: {

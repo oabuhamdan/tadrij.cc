@@ -30,7 +30,7 @@ and the admin list of recent calls.
   reach (AI-created paths, all with `paths:all`; `total` counts only those). Three statements whatever the rows.
 - `GET /api/ai/paths/{slug}` (any token): the whole path `{slug, title, summary, status, field, audience, hours,
   cover_url, owner, backup_owner ({slug, name}), last_reviewed_on, created_by_ai, go_live {ready, missing, advice},
-  links, topics [{slug, kind, title, comes_after [slugs], from_depth, levels [LevelEdit]}], editor_url}`. Levels and
+  links, topics [{slug, kind, title, comes_after [slugs], from_depth, map_x, map_y (base position), levels [LevelEdit], positions [{depth, map_x, map_y}]}], editor_url}`. Levels and
   resources are the editor's `LevelEdit` and `ResourceEdit` (resource `id` included), read in a fixed number of
   statements however many topics. 404 `path_not_found` for an unknown, malformed or out-of-reach slug (one body).
 - `POST /api/ai/paths` (bearer token, switch on, no CSRF token needed without a session cookie): body
@@ -59,7 +59,8 @@ and the admin list of recent calls.
   `POST /api/ai/paths/{slug}/topics` (201 `EditorNode`), `PATCH .../topics/{topic}` (title, `comes_after`, `from_depth`;
   returns every node), `DELETE .../topics/{topic}`, `PUT .../topics/{topic}/levels/{depth}` (`LevelEdit`; the checklist is
   replaced whole), `DELETE` the same, `POST .../levels/{depth}/resources` (201 `ResourceEdit`), `PUT` and `DELETE`
-  `.../resources/{resource_id}`. Tools: `create_topic`, `update_topic`, `delete_topic`, `put_level`, `delete_level`,
+  `.../resources/{resource_id}`, `PUT .../topics/{topic}/positions/{depth}` (`AiPositionBody`: `map_x`, `map_y` 0..2000, or both
+  null to clear that depth; answers the editor's `EditorNode`, audit target `topic:<slug>/position:<depth>`). Tools: `create_topic`, `update_topic`, `delete_topic`, `put_level`, `delete_level`, `put_position`,
   `create_resource`, `replace_resource`, `delete_resource` (input = the body plus `slug`, `topic`, `depth`, `id`).
 - `POST /api/mcp` (bearer token): the MCP server, see "Connect an MCP client". `GET` is 405 with
   `Allow: POST`. A request with an `Origin` that is neither a configured CORS origin nor the server's own
@@ -182,4 +183,4 @@ and the admin list of recent calls.
 - `edit_content_schemas.py` holds the path parameters (`PathSlug`, `TopicSlug`, `Depth`, `ResourceId`) shared by the routes
   (`edit_content_router.add_content_routes`, declared on the feature router) and the tools; a tool's input schema is the
   editor's body schema plus those names. The delete tools have `destructiveHint` and say so in their description.
-- Not offered: reordering resources (delete and recreate) and per-depth map positions (`positions`), both out of scope.
+- Not offered: reordering resources (delete and recreate), out of scope; per-depth map positions are set with `put_position`.

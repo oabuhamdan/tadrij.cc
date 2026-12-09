@@ -14,8 +14,8 @@ from sqlalchemy.orm import Session
 
 from app.ai_paths import scopes
 from app.ai_paths.auth import AiCaller
-from app.ai_paths.edit_content_schemas import Deleted
-from app.path_editor import levels_service, resources_service, topics_service
+from app.ai_paths.edit_content_schemas import AiPositionBody, Deleted
+from app.path_editor import depth_service, levels_service, resources_service, topics_service
 from app.path_editor.levels_schemas import LevelBody, LevelEdit, ResourceBody, ResourceEdit
 from app.path_editor.schemas import EditorNode
 from app.path_editor.topics_schemas import CreateTopicBody, EditorNodesOut, UpdateTopicBody
@@ -158,3 +158,19 @@ def delete_resource(
         return Deleted(deleted=target)
 
     return scopes.audited_write(session, caller, "delete_resource", path_id, target, work)
+
+
+def put_position(
+    session: Session, caller: AiCaller, slug: str, topic: str, depth: int, body: AiPositionBody
+) -> EditorNode:
+    """Draw a topic at (x, y) at one depth, or clear that depth's position (both null): the
+    editor's `put_position` and `reset_position`. Target: `topic:<slug>/position:<depth>`."""
+    path_id = scopes.reach_for_write(session, caller, "put_position", slug)
+
+    def work() -> EditorNode:
+        if body.map_x is None or body.map_y is None:
+            return depth_service.reset_position(session, path_id, topic, depth)
+        return depth_service.put_position(session, path_id, topic, depth, body.map_x, body.map_y)
+
+    target = f"{_topic_target(topic)}/position:{depth}"
+    return scopes.audited_write(session, caller, "put_position", path_id, target, work)

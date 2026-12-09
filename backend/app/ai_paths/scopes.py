@@ -52,6 +52,7 @@ TOOL_SCOPE: dict[audit.Tool, Scope | None] = {
     "delete_topic": "paths:edit",
     "put_level": "paths:edit",
     "delete_level": "paths:edit",
+    "put_position": "paths:edit",
     "create_resource": "paths:edit",
     "replace_resource": "paths:edit",
     "delete_resource": "paths:edit",

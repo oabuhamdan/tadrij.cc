@@ -380,3 +380,27 @@ def test_no_email_or_secret_appears_in_any_read(wide: TestClient) -> None:
     )
     for forbidden in ("@", "email", "password", "hash", "has_account", "account_id", "token"):
         assert forbidden not in text, forbidden
+
+
+def test_positions_are_read_back_as_set_and_equal_the_editors(
+    wide: TestClient, app_factory: AppFactory
+) -> None:
+    owner = with_csrf(client_for(app_factory()))
+    body = {"email": "layla@tadrij.example", "password": get_settings().demo_account_password}
+    assert owner.post("/api/auth/sign-in", json=body).status_code == 200
+    before = wide.get(f"{PATHS}/{HUMAN_PATH}").json()["topics"]
+    assert all(topic["positions"] == [] for topic in before)
+    first = before[0]["slug"]
+    url = f"{PATHS}/{HUMAN_PATH}/topics/{first}/positions"
+    assert wide.put(f"{url}/3", json={"map_x": 30, "map_y": 40}).status_code == 200
+    assert wide.put(f"{url}/1", json={"map_x": 10, "map_y": 20}).status_code == 200
+    path = wide.get(f"{PATHS}/{HUMAN_PATH}").json()
+    wanted = [{"depth": 1, "map_x": 10, "map_y": 20}, {"depth": 3, "map_x": 30, "map_y": 40}]
+    assert path["topics"][0]["positions"] == wanted
+    assert all(topic["positions"] == [] for topic in path["topics"][1:])
+    overview = owner.get(f"/api/owner/paths/{HUMAN_PATH}/editor").json()
+    assert [t["positions"] for t in path["topics"]] == [t["positions"] for t in overview["topics"]]
+    base = [(t["map_x"], t["map_y"]) for t in path["topics"]]
+    assert base == [(t["map_x"], t["map_y"]) for t in overview["topics"]]
+    assert all(x is not None and y is not None for x, y in base)
+    assert _rpc(wide, "get_path", {"slug": HUMAN_PATH})["structuredContent"] == path

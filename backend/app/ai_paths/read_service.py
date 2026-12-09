@@ -32,7 +32,8 @@ from app.core.pagination import Page, PageParams
 from app.fields.models import Field
 from app.fields.service import field_ref
 from app.path_editor import levels_service, links_service
-from app.roadmap_map.models import PathProfile, TopicLink
+from app.roadmap_map.depth_positions import depth_positions
+from app.roadmap_map.models import PathProfile, TopicLink, TopicProfile
 from app.roadmaps.models import Path, Topic
 from app.trainers.models import Trainer
 
@@ -136,11 +137,16 @@ def get_path(session: Session, caller: AiCaller, slug: str, public_base_url: str
 
 
 def _topics(session: Session, path_id: int) -> list[AiTopicRead]:
-    """Every node of the path in route order (step, position); four statements plus the levels'
-    own batch. `comes_after` is the parents' slugs, as the write tools take them."""
-    topics = session.scalars(
-        select(Topic).where(Topic.path_id == path_id).order_by(Topic.step, Topic.step_position)
+    """Every node of the path in route order (step, position); five statements plus the levels'
+    own batch (the fifth reads every depth position at once). `comes_after` is the parents'
+    slugs, as the write tools take them."""
+    rows = session.execute(
+        select(Topic, TopicProfile.map_x, TopicProfile.map_y)
+        .outerjoin(TopicProfile, TopicProfile.topic_id == Topic.id)
+        .where(Topic.path_id == path_id)
+        .order_by(Topic.step, Topic.step_position)
     ).all()
+    topics = [topic for topic, _, _ in rows]
     parent = aliased(Topic)
     parents: dict[int, list[str]] = {}
     for topic_id, parent_slug in session.execute(
@@ -154,6 +160,7 @@ def _topics(session: Session, path_id: int) -> list[AiTopicRead]:
     levels = levels_service.read_levels_of(
         session, [topic.id for topic in topics if topic.kind == "topic"]
     )
+    overrides = depth_positions(session, [topic.id for topic in topics])
     return [
         AiTopicRead(
             slug=topic.slug,
@@ -161,7 +168,10 @@ def _topics(session: Session, path_id: int) -> list[AiTopicRead]:
             title=Localized(ar=topic.title_ar, en=topic.title_en),
             comes_after=parents.get(topic.id, []),
             from_depth=topic.from_depth,
+            map_x=map_x,
+            map_y=map_y,
             levels=levels.get(topic.id, []),
+            positions=overrides.get(topic.id, []),
         )
-        for topic in topics
+        for topic, map_x, map_y in rows
     ]

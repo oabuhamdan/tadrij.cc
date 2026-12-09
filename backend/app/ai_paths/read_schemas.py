@@ -12,7 +12,7 @@ from app.core.i18n import Localized
 from app.fields.schemas import FieldRef
 from app.path_editor.levels_schemas import LevelEdit
 from app.path_editor.links_schemas import PathLinkEdit
-from app.roadmap_map.schemas import NodeKind
+from app.roadmap_map.schemas import DepthPosition, NodeKind
 
 MAX_OWNERS_LIMIT = 100
 MAX_PATHS_LIMIT = 50
@@ -58,7 +58,9 @@ class AiPathRow(BaseModel):
 
 class AiTopicRead(BaseModel):
     """A topic, fork or milestone of a path: `comes_after` holds topic slugs, and `levels` has
-    the three depths (empty for a fork or milestone)."""
+    the three depths (empty for a fork or milestone). `map_x`/`map_y` are the base position
+    (null if none); `positions` are the per-depth map overrides (empty: the base applies at
+    every depth), as the editor's node shows them."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -67,7 +69,10 @@ class AiTopicRead(BaseModel):
     title: Localized
     comes_after: list[str]
     from_depth: int
+    map_x: int | None
+    map_y: int | None
     levels: list[LevelEdit]
+    positions: list[DepthPosition]
 
 
 class AiPathHeader(BaseModel):

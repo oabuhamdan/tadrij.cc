@@ -6,11 +6,12 @@ The bodies are the path editor's own (`CreateTopicBody`, `UpdateTopicBody`, `Lev
 tool's input is its body plus these, so a route and its tool validate the same way.
 """
 
-from typing import Annotated
+from typing import Annotated, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from app.path_editor.topics_schemas import MAX_SLUG_LENGTH
+from app.roadmap_map.models import MAX_COORDINATE
 
 MAX_PATH_SLUG = 256  # longer than any slug: a malformed one is a 404 in `scopes.reach`
 MAX_RESOURCE_ID = 2**31 - 1
@@ -53,3 +54,28 @@ class Deleted(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     deleted: str
+
+
+Coordinate = Annotated[int, Field(ge=0, le=MAX_COORDINATE)]
+
+
+class AiPositionBody(BaseModel):
+    """Where to draw a node at one depth, or `null` for both to clear it (the editor's `PUT` and
+    `DELETE` of a depth's position in one body). Coordinates are in the base map range."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    map_x: Annotated[
+        Coordinate | None,
+        Field(description=f"Horizontal position 0..{MAX_COORDINATE}; null with map_y to clear."),
+    ]
+    map_y: Annotated[
+        Coordinate | None,
+        Field(description=f"Vertical position 0..{MAX_COORDINATE}; null with map_x to clear."),
+    ]
+
+    @model_validator(mode="after")
+    def _both_or_neither(self) -> Self:
+        if (self.map_x is None) != (self.map_y is None):
+            raise ValueError("send both map_x and map_y, or both null to clear the depth")
+        return self

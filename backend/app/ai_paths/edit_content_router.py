@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, Path, Response
 from app.ai_paths import audit, scopes
 from app.ai_paths import edit_content_service as service
 from app.ai_paths.auth import AiCallerDep
-from app.ai_paths.edit_content_schemas import Depth, PathSlug, ResourceId, TopicSlug
+from app.ai_paths.edit_content_schemas import AiPositionBody, Depth, PathSlug, ResourceId, TopicSlug
 from app.core.db import SessionDep
 from app.core.errors import ApiErrorBody
 from app.path_editor.levels_schemas import LevelBody, LevelEdit, ResourceBody, ResourceEdit
@@ -54,7 +54,7 @@ def _guard(tool: audit.Tool) -> Any:
 
 
 def add_content_routes(router: APIRouter) -> None:
-    """Declare the eight content routes on the feature `router` (every route is declared
+    """Declare the nine content routes on the feature `router` (every route is declared
     directly on it, so the access-policy check in `core.access` sees each one)."""
 
     @router.post(
@@ -117,6 +117,22 @@ def add_content_routes(router: APIRouter) -> None:
         """Turn a level off with its checklist and resources (destructive)."""
         service.delete_level(session, caller, slug, topic, depth)
         return Response(status_code=204)
+
+    @router.put(
+        BASE + "/{topic}/positions/{depth}",
+        dependencies=[_guard("put_position")],
+        responses=CONTENT_ERRORS,
+    )
+    def put_position(
+        slug: SlugParam,
+        topic: TopicParam,
+        depth: DepthParam,
+        body: AiPositionBody,
+        caller: AiCallerDep,
+        session: SessionDep,
+    ) -> EditorNode:
+        """Draw a topic at (x, y) at one depth, or clear that depth with both null."""
+        return service.put_position(session, caller, slug, topic, depth, body)
 
     @router.post(
         LEVEL + "/resources",

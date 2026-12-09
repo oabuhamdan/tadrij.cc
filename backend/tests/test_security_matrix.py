@@ -55,6 +55,9 @@ CSRF_EXEMPT: dict[str, str] = {
     "DELETE /api/ai/paths/{slug}/topics/{topic}/levels/{depth}": (
         "bearer-token route; CSRF applies only with a session cookie"
     ),
+    "PUT /api/ai/paths/{slug}/topics/{topic}/positions/{depth}": (
+        "bearer-token route; CSRF applies only with a session cookie"
+    ),
     "POST /api/ai/paths/{slug}/topics/{topic}/levels/{depth}/resources": (
         "bearer-token route; CSRF applies only with a session cookie"
     ),

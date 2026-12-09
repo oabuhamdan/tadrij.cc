@@ -34,6 +34,7 @@ from app.ai_paths.create_schemas import (
     AiPathCreateBody,
 )
 from app.ai_paths.edit_content_schemas import (
+    AiPositionBody,
     LevelArgs,
     PathArgs,
     ResourceArgs,
@@ -74,6 +75,7 @@ from app.path_editor.levels_schemas import (
 from app.path_editor.links_schemas import MAX_LABEL_LENGTH, MAX_LINKS, PathLinksBody
 from app.path_editor.resources_service import MAX_RESOURCES
 from app.path_editor.topics_schemas import MAX_TITLE_LENGTH, CreateTopicBody, UpdateTopicBody
+from app.roadmap_map.models import MAX_COORDINATE
 
 JsonObject = dict[str, Any]
 
@@ -168,8 +170,11 @@ GET_PATH_DESCRIPTION = (
     "(owner, audience, hours) is what stops the path from being live; `advice` is only "
     "optional hints. `links` are the path's community links {kind, label, url}. `topics` are "
     "in route order; each has `slug`, `kind` (topic, fork or milestone), `title`, "
-    "`comes_after` (the SLUGS of the topics it follows), `from_depth` and `levels`: for a topic "
-    "always three entries, depth 1 to 3, each {depth, offered, state, summary, hours, "
+    "`comes_after` (the SLUGS of the topics it follows), `from_depth`, `map_x`/`map_y` (the "
+    "base map position) and `positions` (the "
+    "per-depth map overrides [{depth, map_x, map_y}], empty when the base position applies at "
+    "every depth; change them with put_position) and `levels`: for a topic always three "
+    "entries, depth 1 to 3, each {depth, offered, state, summary, hours, "
     "checklist, resources}; a depth that is not offered has offered false and nothing in it. "
     "A resource carries its `id`, kind, title, url, meta, about, steps, links, done_when and "
     "tip. Topic `slug` values are what the editing tools take as `topic` and `comes_after`. "
@@ -284,6 +289,14 @@ DELETE_LEVEL_DESCRIPTION = (
     + _GUARDS
     + "Returns {deleted}. "
     + _IDS
+)
+PUT_POSITION_DESCRIPTION = (
+    "Move ONE topic on the roadmap map at ONE depth, or clear that depth. Every topic has a "
+    "base position; a depth can override it so the map changes with the depth. Send `slug`, "
+    f"`topic`, `depth` (1..3) and `map_x`, `map_y` (whole numbers 0..{MAX_COORDINATE}), or "
+    "both null to clear the depth so the base position applies again (clearing a depth with no "
+    "override is not an error). Send both numbers or both null, never one. Other depths are "
+    "not touched. Returns every position of the node as the editor shows it. " + _IDS
 )
 _RESOURCE_SHAPE = (
     "A resource is {kind: video|article|book|project, title {ar, en} "
@@ -528,6 +541,14 @@ def _delete_level(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
     )
 
 
+def _put_position(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
+    named, rest = _split_arguments(ctx, "put_position", arguments, LevelArgs)
+    body = _validated(AiPositionBody, ctx, "put_position", rest)
+    return edit_content_service.put_position(
+        ctx.session, ctx.caller, named.slug, named.topic, named.depth, body
+    )
+
+
 def _create_resource(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
     named, rest = _split_arguments(ctx, "create_resource", arguments, LevelArgs)
     body = _validated(ResourceBody, ctx, "create_resource", rest)
@@ -711,6 +732,14 @@ _CONTENT_TOOLS = (
         None,
         _delete_level,
         destructive=True,
+    ),
+    _edit_tool(
+        "put_position",
+        "Move a topic at one depth",
+        PUT_POSITION_DESCRIPTION,
+        LevelArgs,
+        AiPositionBody,
+        _put_position,
     ),
     _edit_tool(
         "create_resource",
