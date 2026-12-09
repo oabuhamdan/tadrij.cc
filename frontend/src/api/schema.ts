@@ -673,6 +673,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/paths/{slug}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Path Status
+         * @description Make a path draft, coming soon or live (live makes it public; draft takes it off the
+         *     site), within the token's reach and by the admin go-live rules.
+         */
+        put: operations["set_path_status_api_ai_paths__slug__status_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/paths/{slug}/topics": {
         parameters: {
             query?: never;
@@ -3382,6 +3403,37 @@ export interface components {
             title: components["schemas"]["Localized"];
             /** Topics */
             topics: number;
+        };
+        /**
+         * AiPathStatusBody
+         * @description `PUT /api/ai/paths/{slug}/status` and the arguments of `set_path_status` after the slug.
+         */
+        AiPathStatusBody: {
+            /**
+             * Status
+             * @description draft (off the site), coming_soon (listed, not open) or live (public). live needs an owner, an audience and hours.
+             * @enum {string}
+             */
+            status: "draft" | "coming_soon" | "live";
+        };
+        /**
+         * AiPathStatusOut
+         * @description The path's new status, the one it had, and what it still lacks to be live.
+         */
+        AiPathStatusOut: {
+            go_live: components["schemas"]["GoLive"];
+            /**
+             * Previous Status
+             * @enum {string}
+             */
+            previous_status: "draft" | "coming_soon" | "live";
+            /** Slug */
+            slug: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "coming_soon" | "live";
         };
         /**
          * AiPathUpdateBody
@@ -8462,6 +8514,95 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PathLinksOut"];
+                };
+            };
+            /** @description invalid_token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description ai_paths_disabled, insufficient_scope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_not_found (unknown or out of reach) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description path_incomplete */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description validation_error, backup_same_as_owner, backup_without_owner, invalid_hours, invalid_review_date, invalid_url, link_host_mismatch */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description rate_limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    set_path_status_api_ai_paths__slug__status_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiPathStatusBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiPathStatusOut"];
                 };
             };
             /** @description invalid_token */

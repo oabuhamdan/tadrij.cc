@@ -174,9 +174,10 @@ def audited_write[R](
 
     Success audits `outcome` (`changed`, or `created` for a new path) with the path id, the
     target and, for a tool that can change it, the path status before and after. An `ApiError`
-    rolls the savepoint back, audits `rejected` and is raised again; the audit commits either
-    way. `path_id_of` names the path of a result when the path did not exist before; `target_of`
-    names the target of a result when it is only known afterwards (a created topic's slug).
+    rolls the savepoint back, audits `rejected` (with the status before) and is raised again;
+    the audit commits either way. `path_id_of` names the path of a result when the path did not
+    exist before; `target_of` names the target of a result when it is only known afterwards (a
+    created topic's slug).
     """
     tracks_status = tool in STATUS_TOOLS
     before = _status_of(session, path_id) if tracks_status else None
@@ -184,7 +185,9 @@ def audited_write[R](
         with session.begin_nested():
             result = work()
     except ApiError:
-        audit.record_call(session, caller.token_id, tool, "rejected", path_id, target=target)
+        audit.record_call(
+            session, caller.token_id, tool, "rejected", path_id, before, target=target
+        )
         raise
     written_id = path_id_of(result) if path_id_of is not None else path_id
     after = _status_of(session, written_id) if tracks_status else None

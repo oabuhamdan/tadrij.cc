@@ -159,9 +159,15 @@ and the admin list of recent calls.
 - Each read is audited `listed` (`get_path` with the path id); a 404 is not audited.
 
 ## Edit tools (item 29, ADR 0018)
+- `status_service.py` runs `PUT /api/ai/paths/{slug}/status` and the MCP tool `set_path_status` (`paths:publish`): body `{status: draft|coming_soon|live}`, answer `{slug, status, previous_status, go_live}`. It reuses `admin_paths.update_service.update_path`, so going live has one definition (409 `path_incomplete` naming `owner`, `audience`, `hours`; `published_at` and the review date as in the admin page). Reach is as for edits (`paths:all` reaches human-made paths). Setting the status a path already has writes nothing but is audited `changed` with the same status before and after; a refusal is audited `rejected` with the status before.
 - `edit_path_service.py` runs `update_path` and `set_path_links` for the router and the MCP tools: `scopes.reach`, then
   `scopes.audited_write` around the admin update or the editor's `replace_links`; `edit_schemas.py` holds `AiPathUpdateBody`.
 - Refusals (404, 409, 422) roll back to the savepoint, so a refused call changes nothing; MCP returns them as `isError`.
+
+## Publish limits (item 29, ADR 0018)
+- Switching the AI setting off does not unpublish anything: paths already live stay live.
+- An edit-capable token can edit a live path through the same services as the path editor, including deleting its last topic; `go_live` reports that only as advice.
+- `set_path_status` locks the path row before it reads the status, so the idempotence shortcut and the audit `before` never see a stale status.
 
 ## Content edit tools (item 29, ADR 0018)
 - `edit_content_service.py` runs the path editor's `topics_service`, `levels_service` and `resources_service` unchanged:

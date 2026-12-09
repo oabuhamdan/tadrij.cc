@@ -10,6 +10,7 @@ from typing import Annotated, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.admin_paths.go_live import GoLive
 from app.admin_paths.schemas import (
     MAX_FIELD_SLUG,
     AdminPathSummary,
@@ -17,6 +18,7 @@ from app.admin_paths.schemas import (
     PathAudience,
 )
 from app.ai_paths.create_schemas import AiPathHours
+from app.ai_paths.read_schemas import ReadStatus
 from app.core.media import CoverUrl
 
 MAX_OWNER_SLUG = 64
@@ -73,3 +75,28 @@ class AiPathUpdateBody(BaseModel):
             if name in self.model_fields_set and getattr(self, name) is None:
                 raise ValueError(f"{name} cannot be empty")
         return self
+
+
+class AiPathStatusBody(BaseModel):
+    """`PUT /api/ai/paths/{slug}/status` and the arguments of `set_path_status` after the slug."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    status: Annotated[
+        ReadStatus,
+        Field(
+            description="draft (off the site), coming_soon (listed, not open) or live (public). "
+            "live needs an owner, an audience and hours."
+        ),
+    ]
+
+
+class AiPathStatusOut(BaseModel):
+    """The path's new status, the one it had, and what it still lacks to be live."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    slug: str
+    status: ReadStatus
+    previous_status: ReadStatus
+    go_live: GoLive

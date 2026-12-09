@@ -16,12 +16,13 @@ from app.ai_paths import (
     read_service,
     scopes,
     settings_service,
+    status_service,
     tokens_service,
 )
 from app.ai_paths.auth import AiCallerDep
 from app.ai_paths.create_schemas import AiPathCreateBody, AiPathCreated
 from app.ai_paths.edit_content_router import add_content_routes
-from app.ai_paths.edit_schemas import AiPathUpdateBody
+from app.ai_paths.edit_schemas import AiPathStatusBody, AiPathStatusOut, AiPathUpdateBody
 from app.ai_paths.mcp_tools import ToolContext
 from app.ai_paths.read_schemas import (
     DEFAULT_PATHS_LIMIT,
@@ -273,6 +274,19 @@ def set_path_links(
 ) -> PathLinksOut:
     """Replace all of a path's community links (0..10) within the token's reach."""
     return edit_path_service.set_path_links(session, caller, slug, body)
+
+
+@router.put(
+    "/ai/paths/{slug}/status",
+    dependencies=[Depends(scopes.require_scope("set_path_status"))],
+    responses=EDIT_ERRORS,
+)
+def set_path_status(
+    slug: PathSlug, body: AiPathStatusBody, caller: AiCallerDep, session: SessionDep
+) -> AiPathStatusOut:
+    """Make a path draft, coming soon or live (live makes it public; draft takes it off the
+    site), within the token's reach and by the admin go-live rules."""
+    return status_service.set_path_status(session, caller, slug, body)
 
 
 add_content_routes(router)

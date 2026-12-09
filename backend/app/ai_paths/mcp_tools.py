@@ -22,6 +22,7 @@ from app.ai_paths import (
     edit_path_service,
     fields_service,
     read_service,
+    status_service,
 )
 from app.ai_paths.auth import AiCaller
 from app.ai_paths.create_schemas import (
@@ -38,7 +39,7 @@ from app.ai_paths.edit_content_schemas import (
     ResourceArgs,
     TopicArgs,
 )
-from app.ai_paths.edit_schemas import AiPathUpdateBody
+from app.ai_paths.edit_schemas import AiPathStatusBody, AiPathUpdateBody
 from app.ai_paths.read_schemas import (
     DEFAULT_PATHS_LIMIT,
     MAX_OWNERS_LIMIT,
@@ -210,6 +211,21 @@ SET_PATH_LINKS_DESCRIPTION = (
     "(for example links.2.url) to invalid_url or link_host_mismatch."
 )
 
+
+SET_PATH_STATUS_DESCRIPTION = (
+    "Set the status of ONE learning path, by its `slug`, to `draft`, `coming_soon` or `live`. "
+    "`live` MAKES THE PATH PUBLIC at once: it appears in the catalogue, the sitemap and search "
+    "engines, and students can follow it. A live path needs an owner, an audience and hours; "
+    "otherwise nothing changes and the result has isError true, code `path_incomplete` and "
+    "`fields` naming each missing item (`owner`, `audience`, `hours`): fix them with "
+    "update_path (list_owners gives owner slugs) and call again. `coming_soon` lists the path "
+    "as not open yet. `draft` TAKES THE PATH OFF THE SITE (there is no archived status); "
+    "students' progress is kept. Setting the status the path already has changes nothing. "
+    "Send `slug` and `status`. Needs the paths:publish scope; a path outside your reach is "
+    "`path_not_found` (a token without paths:all reaches only paths made by a model). Returns "
+    "{slug, status, previous_status, go_live: {ready, missing, advice}}. Only set `live` when "
+    "the admin asked you to publish."
+)
 
 _IDS = (
     "Name the path by its `slug` (from list_paths or create_path) and the topic by its `slug` "
@@ -463,6 +479,12 @@ def _set_path_links(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
     return edit_path_service.set_path_links(ctx.session, ctx.caller, slug, body)
 
 
+def _set_path_status(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
+    slug, rest = _slug_and_rest(ctx, "set_path_status", arguments)
+    body = _validated(AiPathStatusBody, ctx, "set_path_status", rest)
+    return status_service.set_path_status(ctx.session, ctx.caller, slug, body)
+
+
 def _split_arguments[A: BaseModel](
     ctx: ToolContext, tool: audit.Tool, arguments: JsonObject, names: type[A]
 ) -> tuple[A, JsonObject]:
@@ -612,6 +634,18 @@ _SET_PATH_LINKS = Tool(
     read_only=False,
     handler=_set_path_links,
 )
+_SET_PATH_STATUS = Tool(
+    name="set_path_status",
+    title="Set a path's status",
+    description=SET_PATH_STATUS_DESCRIPTION,
+    input_schema={
+        **_with_slug(AiPathStatusBody.model_json_schema()),
+        "required": ["slug", "status"],
+    },
+    read_only=False,
+    handler=_set_path_status,
+    destructive=True,
+)
 
 
 def _edit_tool(
@@ -716,6 +750,7 @@ TOOLS: dict[str, Tool] = {
         _UPDATE_PATH,
         _SET_PATH_LINKS,
         *_CONTENT_TOOLS,
+        _SET_PATH_STATUS,
     )
 }
 
