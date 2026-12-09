@@ -150,7 +150,30 @@
       "create_resource": "إضافة مصدر",
       "replace_resource": "استبدال مصدر",
       "delete_resource": "حذف مصدر",
+      "put_position": "نقل موضوع على الخريطة",
       "set_path_status": "ضبط حالة مسار"
+    },
+    "filters": {
+      "legend": "تصفية الطلبات",
+      "outcome": "النتيجة",
+      "tool": "الإجراء",
+      "token": "الرمز",
+      "allOutcomes": "كل النتائج",
+      "allTools": "كل الإجراءات",
+      "allTokens": "كل الرموز"
+    },
+    "status": {
+      "draft": "مسودة",
+      "coming_soon": "قريباً",
+      "live": "منشور",
+      "change": "الحالة: {{from}} إلى {{to}}",
+      "same": "الحالة تبقى {{status}}"
+    },
+    "target": {
+      "label": "الهدف",
+      "topic": "الموضوع",
+      "level": "المستوى",
+      "resource": "المصدر"
     },
     "outcome": {
       "created": "تم الإنشاء",
@@ -167,6 +190,10 @@
     "empty": {
       "title": "لا طلبات بعد",
       "body": "تظهر هنا طلبات عميل النموذج."
+    },
+    "emptyFiltered": {
+      "title": "لا طلبات تطابق هذه التصفية",
+      "body": "اختر تصفية أخرى لرؤية المزيد من الطلبات."
     },
     "error": {
       "title": "تعذّر تحميل الطلبات",

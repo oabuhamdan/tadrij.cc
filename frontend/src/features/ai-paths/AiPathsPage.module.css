@@ -47,13 +47,18 @@
   flex-direction: column;
   gap: 3px;
   min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .name {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
   font-size: var(--font-size-body);
 }
 
 .meta {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-caption);
@@ -159,6 +164,7 @@
 }
 
 .tokenRow {
+  min-inline-size: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -219,4 +225,16 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-end: 12px;
+}
+
+.filters > * {
+  flex: 1 1 180px;
+  min-inline-size: 0;
 }

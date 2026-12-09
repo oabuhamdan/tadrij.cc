@@ -146,7 +146,30 @@
       "create_resource": "Added a resource",
       "replace_resource": "Replaced a resource",
       "delete_resource": "Deleted a resource",
+      "put_position": "Moved a topic on the map",
       "set_path_status": "Set a path's status"
+    },
+    "filters": {
+      "legend": "Filter the calls",
+      "outcome": "Outcome",
+      "tool": "Action",
+      "token": "Token",
+      "allOutcomes": "All outcomes",
+      "allTools": "All actions",
+      "allTokens": "All tokens"
+    },
+    "status": {
+      "draft": "Draft",
+      "coming_soon": "Coming soon",
+      "live": "Live",
+      "change": "Status: {{from}} to {{to}}",
+      "same": "Status stays {{status}}"
+    },
+    "target": {
+      "label": "Target",
+      "topic": "Topic",
+      "level": "Level",
+      "resource": "Resource"
     },
     "outcome": {
       "created": "Created",
@@ -163,6 +186,10 @@
     "empty": {
       "title": "No calls yet",
       "body": "Calls from a model's client appear here."
+    },
+    "emptyFiltered": {
+      "title": "No calls match these filters",
+      "body": "Choose other filters to see more calls."
     },
     "error": {
       "title": "The calls could not load",
