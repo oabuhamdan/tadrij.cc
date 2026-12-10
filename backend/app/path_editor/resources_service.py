@@ -79,6 +79,7 @@ def _column_values(body: ResourceBody) -> tuple[dict[str, object], list[str]]:
         raise ApiError(422, code, "Some fields are invalid.", problems)
     values: dict[str, object] = {
         "kind": body.kind,
+        "language": "ar" if body.kind == "project" else body.language,
         "title_ar": body.title.ar,
         "title_en": body.title.en,
         "meta_ar": meta[0],

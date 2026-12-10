@@ -21,7 +21,7 @@ The web server maps the real addresses onto these (`frontend/nginx/nginx.conf.te
 ## Route table (`routes.py`)
 Arabic is unprefixed, English is under `/en`: home, `roadmaps`, `trainers`, `courses`, `live`,
 `calendar`, `contact`, `privacy`, `terms`, and one slug under `roadmaps`, `trainers`, `courses`,
-`live`. Static pages take title and description from `STATIC_PAGES` (home: the brand tagline).
+`live`. Static pages take title and description from `STATIC_PAGES` (home: the brand tagline); `missing-arabic` is one of them (feature `missing_arabic`).
 `roadmaps/<path>/<topic>` is a topic page (ADR 0014; `contributions` is reserved and stays the
 app's page, so it is 404 here). `?topic=<slug>` on a path address renders the same topic page
 with its canonical on the topic page address; a malformed value is ignored, an unknown topic

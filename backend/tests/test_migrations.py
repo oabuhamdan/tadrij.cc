@@ -337,6 +337,7 @@ def test_the_goal_migration_turns_goals_into_paths_and_restores_every_goal_on_do
 
 
 AI_PATHS_REVISION = "202612051000_ai_paths"
+AI_PATHS_FULL_REVISION = "202612081930_ai_paths_full"
 
 
 def _insert_item_28_data(engine: Engine) -> None:
@@ -379,7 +380,7 @@ def test_the_ai_paths_full_migration_keeps_old_tokens_and_backfills_reach_and_re
     command.upgrade(config, AI_PATHS_REVISION)
     _insert_item_28_data(engine)
 
-    command.upgrade(config, "head")
+    command.upgrade(config, AI_PATHS_FULL_REVISION)
     with engine.connect() as connection:
         assert connection.scalar(text("SELECT scopes FROM ai_token")) == ["paths:create"]
         columns = {c["name"] for c in inspect(engine).get_columns("ai_token")}
@@ -403,4 +404,48 @@ def test_the_ai_paths_full_migration_keeps_old_tokens_and_backfills_reach_and_re
         assert connection.scalar(text("SELECT scope FROM ai_token")) == "paths:create"
         assert connection.scalar(text("SELECT revoked_at IS NOT NULL FROM ai_token")) is True
         assert not inspect(engine).has_table("ai_created_path")
+    command.upgrade(config, "head")
+
+
+BEFORE_RESOURCE_LANGUAGE = "202612101900_ai_full_control"
+RESOURCE_LANGUAGE_REVISION = "202612111200_resource_language"
+
+
+def test_the_resource_language_migration_marks_linked_material_english_and_reverses(
+    scratch_engine: tuple[str, Engine],
+) -> None:
+    url, engine = scratch_engine
+    config = alembic_config(url)
+    command.upgrade(config, BEFORE_RESOURCE_LANGUAGE)
+    with engine.begin() as connection:
+        connection.execute(_PATH_INSERT_AFTER_AI_PATHS)
+        connection.execute(
+            text(
+                "INSERT INTO topics (path_id, slug, title_ar, title_en, short_title_ar,"
+                " short_title_en, step, step_position) SELECT id, 't', 'م', 'T', 'م', 'T', 1, 1"
+                " FROM paths"
+            )
+        )
+        connection.execute(
+            text(
+                "INSERT INTO topic_levels (topic_id, depth, summary_ar, summary_en, hours)"
+                " SELECT id, 1, 'م', 'S', 1 FROM topics"
+            )
+        )
+        connection.execute(
+            text(
+                "INSERT INTO resources (level_id, position, kind, title_ar, title_en, url)"
+                " SELECT id, p, k, 'م', 'R', CASE WHEN k = 'project' THEN NULL"
+                " ELSE 'https://example.com/' || p END"
+                " FROM topic_levels, (VALUES (1, 'article'), (2, 'project')) AS v(p, k)"
+            )
+        )
+
+    command.upgrade(config, RESOURCE_LANGUAGE_REVISION)
+    with engine.connect() as connection:
+        rows = connection.execute(text("SELECT kind, language FROM resources ORDER BY position"))
+        assert [tuple(row) for row in rows] == [("article", "en"), ("project", "ar")]
+
+    command.downgrade(config, BEFORE_RESOURCE_LANGUAGE)
+    assert "language" not in {c["name"] for c in inspect(engine).get_columns("resources")}
     command.upgrade(config, "head")

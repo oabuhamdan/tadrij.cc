@@ -303,6 +303,23 @@ def test_an_unknown_topic_is_404_and_a_bad_body_is_422(editor: TestClient) -> No
 # ---- levels and resources -----------------------------------------------
 
 
+def test_a_model_marks_a_resource_english_only_through_both_doors(editor: TestClient) -> None:
+    slug = _new_path(editor)
+    assert editor.put(_level_url(slug, "start", 1), json=_level_body()).status_code == 200
+    made = editor.post(
+        f"{_level_url(slug, 'start', 1)}/resources", json=_resource() | {"language": "en"}
+    )
+    assert made.status_code == 201 and made.json()["language"] == "en"
+    arguments = {"slug": slug, "topic": "start", "depth": 1, "id": made.json()["id"]}
+    kept = _rpc(editor, "replace_resource", arguments | _resource() | {"language": "en"})
+    assert kept["structuredContent"]["language"] == "en"
+    reset = _rpc(editor, "replace_resource", arguments | _resource())
+    assert reset["structuredContent"]["language"] == "ar"
+    tools = editor.post(MCP, json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).json()
+    schema = next(t for t in tools["result"]["tools"] if t["name"] == "create_resource")
+    assert "language" in schema["inputSchema"]["properties"]
+
+
 def test_level_and_resource_rules_come_through(editor: TestClient) -> None:
     slug = _new_path(editor)
     fork = _topic(editor, slug, "Choose", "start", "fork")

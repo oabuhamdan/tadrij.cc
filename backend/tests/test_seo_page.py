@@ -119,6 +119,7 @@ def test_the_english_page_is_ltr_with_its_own_canonical(seo_client: TestClient) 
         "calendar",
         "contact",
         "sponsors",
+        "missing-arabic",
         "privacy",
         "terms",
     ],

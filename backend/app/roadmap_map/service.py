@@ -287,6 +287,7 @@ def _resources(
         grouped.setdefault(r.level_id, []).append(
             ResourceOut(
                 kind=r.kind,
+                language=r.language,
                 title=Localized(ar=r.title_ar, en=r.title_en),
                 meta=_optional(r.meta_ar, r.meta_en),
                 url=_safe_url(r.url, topic) if r.url is not None else None,

@@ -13,6 +13,7 @@ from sqlalchemy import (
     SmallInteger,
     String,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -193,8 +194,12 @@ class Resource(Base):
             "kind IN (" + ", ".join(repr(k) for k in RESOURCE_KINDS) + ")", name="kind_known"
         ),
         CheckConstraint("kind = 'project' OR url IS NOT NULL", name="url_unless_project"),
+        CheckConstraint("language IN ('ar', 'en')", name="language_known"),
+        CheckConstraint("kind <> 'project' OR language = 'ar'", name="project_is_arabic"),
         *_not_blank("title_ar", "title_en"),
         UniqueConstraint("level_id", "position"),
+        # the "Missing in Arabic" page lists only the English rows
+        Index("ix_resources_english", "level_id", postgresql_where=text("language = 'en'")),
     )
 
     id: Mapped[int] = mapped_column(Integer, Identity(), primary_key=True)
@@ -208,6 +213,7 @@ class Resource(Base):
     meta_ar: Mapped[str | None] = mapped_column(String(160))
     meta_en: Mapped[str | None] = mapped_column(String(160))
     url: Mapped[str | None] = mapped_column(String(2048))
+    language: Mapped[str] = mapped_column(String(2), nullable=False, server_default="ar")
     about_ar: Mapped[str | None] = mapped_column(String(500))
     about_en: Mapped[str | None] = mapped_column(String(500))
     done_when_ar: Mapped[str | None] = mapped_column(String(300))

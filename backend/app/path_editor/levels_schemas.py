@@ -15,7 +15,7 @@ from app.core.i18n import Localized
 from app.core.media import MAX_URL_LENGTH
 from app.core.schema_limits import shown_limits
 from app.path_editor.schemas import ParentRef
-from app.roadmap_map.schemas import NodeKind, ResourceKind
+from app.roadmap_map.schemas import NodeKind, ResourceKind, ResourceLanguage
 
 MAX_HOURS = 500
 MAX_CHECKLIST = 10
@@ -168,11 +168,24 @@ class ResourceLinkBody(BaseModel):
 
 
 class ResourceBody(BaseModel):
-    """Create or replace a resource; `url` is required unless the kind is `project`."""
+    """Create or replace a resource; `url` is required unless the kind is `project`.
+
+    `language` is the language of the linked material; leaving it out means `ar` (a replace
+    sets every field, so an omitted `language` resets an `en` resource to `ar`). A `project`
+    is always stored as `ar`.
+    """
 
     model_config = ConfigDict(extra="forbid")
 
     kind: ResourceKind
+    language: Annotated[
+        ResourceLanguage,
+        Field(
+            description="Language the linked material is written or spoken in: `ar` (default) "
+            "or `en`. Mark material that exists only in English as `en`; the site flags it and "
+            "lists it on the public page that asks the community for an Arabic version."
+        ),
+    ] = "ar"
     title: EditorLine160
     meta: EditorMaybeLine160 | None = None
     url: UserUrl | None = None
@@ -199,6 +212,7 @@ class ResourceEdit(BaseModel):
 
     id: int
     kind: ResourceKind
+    language: ResourceLanguage
     title: Localized
     meta: Localized | None
     url: str | None

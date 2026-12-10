@@ -28,6 +28,7 @@ The visitor's map of one live path (P03, M02): header facts, the owner's links a
 - A link whose stored url is not valid https is dropped and logged by path slug; owner photo only through `media_url`.
 - Nodes are ordered by step then position; `comes_after` follows the same order. A fixed number of queries for any number of topics.
 - `available_levels` is the real count of `topic_levels` (0 for fork and milestone).
+- Each resource has a `language` (`ar` or `en`, check constraint, default `ar`; a `project` is always `ar`). `ResourceOut.language` lets the visitor's resource card show the "English only" badge; the public list of `en` rows is feature `missing_arabic`. Migration `resource-language` marked every existing non-project resource with a url `en` (the content team re-labels them); the seed marks three sample resources `en`. Partial index `ix_resources_english (level_id) WHERE language = 'en'`.
 - A stored resource url that fails `validate_user_url` is returned null and a link with one is dropped, logged by topic slug only. A topic's detail takes a fixed number of statements (one per table) for any number of levels and resources.
 - Seed levels (`level_seed.py`, data in `level_samples.py`): web 3,3,1,2,3,1,2,2,1 and data 3,3,2,2,2; `javascript` and `git` carry the design's detailed data, other topics its generated placeholders; no live-session resources (item 11).
 - Seed: web-development (11 nodes, 3 links) and data-analysis (7 nodes, 1 link); mobile-development has no map.

@@ -76,6 +76,7 @@ class PathMap(BaseModel):
 
 DepthName = Literal["essentials", "practitioner", "mastery"]
 ResourceKind = Literal["video", "article", "book", "project"]
+ResourceLanguage = Literal["ar", "en"]  # the language the linked material is written in
 
 
 class Neighbour(BaseModel):
@@ -102,6 +103,7 @@ class ResourceOut(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     kind: ResourceKind
+    language: ResourceLanguage
     title: Localized
     meta: Localized | None
     url: str | None

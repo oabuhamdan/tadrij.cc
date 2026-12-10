@@ -389,6 +389,31 @@ def test_a_level_with_open_contributions_is_not_turned_off(
 # --- resources --------------------------------------------------------------------------
 
 
+def test_a_resource_language_round_trips_and_an_omitted_one_means_arabic(
+    sign_in: Callable[[str | None], TestClient],
+) -> None:
+    layla = sign_in("layla")
+    topic = _new_topic(layla)
+    _offer(layla, topic)
+    english = _add(layla, topic, language="en").json()
+    assert english["language"] == "en"
+    assert _add(layla, topic).json()["language"] == "ar"
+    url = f"{_level_url(topic)}/resources/{english['id']}"
+    assert layla.put(url, json=_resource_body(language="ar")).json()["language"] == "ar"
+    assert layla.put(url, json=_resource_body(language="en")).json()["language"] == "en"
+    assert layla.put(url, json=_resource_body()).json()["language"] == "ar"  # replace resets it
+    bad = _add(layla, topic, language="fr")
+    assert (bad.status_code, bad.json()["code"]) == (422, "validation_error")
+
+
+def test_a_project_is_always_arabic(sign_in: Callable[[str | None], TestClient]) -> None:
+    layla = sign_in("layla")
+    topic = _new_topic(layla)
+    _offer(layla, topic)
+    project = _add(layla, topic, kind="project", url=None, language="en").json()
+    assert project["language"] == "ar"
+
+
 def test_a_resource_is_created_replaced_and_deleted_in_order(
     sign_in: Callable[[str | None], TestClient],
 ) -> None:

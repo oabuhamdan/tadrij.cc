@@ -77,6 +77,7 @@ def resource_edits(session: Session, level_ids: list[int]) -> dict[int, list[Res
             ResourceEdit(
                 id=resource.id,
                 kind=resource.kind,
+                language=resource.language,
                 title=Localized(ar=resource.title_ar, en=resource.title_en),
                 meta=_localized(resource.meta_ar, resource.meta_en),
                 url=resource.url,

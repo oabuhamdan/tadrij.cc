@@ -126,7 +126,8 @@ CREATE_PATH_DESCRIPTION = (
     f"hours 1..{MAX_LEVEL_HOURS} (whole hours), checklist (0..{MAX_CHECKLIST} items), resources "
     f"(0..{MAX_RESOURCES_PER_LEVEL})}}; at most {MAX_RESOURCES_PER_CALL} resources in the "
     "whole call.\n"
-    "A resource is {kind: video|article|book|project, title, url, and optional meta, about, "
+    "A resource is {kind: video|article|book|project, title, url, and optional language "
+    "(ar default, or en for English-only material), meta, about, "
     f"steps (0..{MAX_STEPS}), links (0..{MAX_RESOURCE_LINKS} of {{label, url}}), done_when, "
     "tip}. `meta` is the duration or format shown beside the resource title, for example "
     "`2 h` or `Self-paced`; it is not a description (use `about`). `url` and link urls must be "
@@ -176,8 +177,9 @@ GET_PATH_DESCRIPTION = (
     "every depth; change them with put_position) and `levels`: for a topic always three "
     "entries, depth 1 to 3, each {depth, offered, state, summary, hours, "
     "checklist, resources}; a depth that is not offered has offered false and nothing in it. "
-    "A resource carries its `id`, kind, title, url, meta, about, steps, links, done_when and "
-    "tip. Topic `slug` values are what the editing tools take as `topic` and `comes_after`. "
+    "A resource carries its `id`, kind, language, title, url, meta, about, steps, links, "
+    "done_when and tip. Topic `slug` values are what the editing tools take as `topic` and "
+    "`comes_after`. "
     "A path outside this token's reach, or an unknown slug, is the same error `path_not_found`. "
     "Read-only; use it before changing a path."
 )
@@ -300,7 +302,9 @@ PUT_POSITION_DESCRIPTION = (
 )
 _RESOURCE_SHAPE = (
     "A resource is {kind: video|article|book|project, title {ar, en} "
-    f"1..{MAX_RESOURCE_TITLE}, url, and optional meta, about, steps (0..{MAX_STEPS}), links "
+    f"1..{MAX_RESOURCE_TITLE}, url, and optional language (`ar` default, or `en` when the "
+    "material exists only in English; a project is always `ar`), meta, about, "
+    f"steps (0..{MAX_STEPS}), links "
     f"(0..{MAX_RESOURCE_LINKS} of {{label, url}}), done_when, tip}}. `meta` is the duration or "
     "format shown beside the title, for example `2 h` or `Self-paced`; it is not a "
     f"description (use `about`, 1..{MAX_ABOUT}). `url` and link urls must be https, public host "
@@ -318,7 +322,8 @@ CREATE_RESOURCE_DESCRIPTION = (
 )
 REPLACE_RESOURCE_DESCRIPTION = (
     "Replace ONE resource of a level completely: every field, step and link you omit is "
-    "cleared. Send `slug`, `topic`, `depth`, `id` and the whole resource. "
+    "cleared (an omitted `language` becomes `ar`, so send `en` again to keep it). Send `slug`, "
+    "`topic`, `depth`, `id` and the whole resource. "
     + _RESOURCE_SHAPE
     + "Its `id` and place in the level stay. Returns the resource. "
     + _IDS

@@ -191,3 +191,6 @@ and the admin list of recent calls.
 
 ## Full control (user decision 2026-12-10)
 - New tokens hold every scope by default (the chooser can still narrow one) and migration `ai-full-control` widened the existing ones; owners can be changed again by `update_path` and `list_owners`. Rate limits default to 300 calls and 300 writes per token per minute (up to 6000).
+
+## Resource language (user decision 2026-12-11)
+- A resource body (`create_resource`, `replace_resource`, and the resources inside `create_path`) takes an optional `language`: `ar` (default) or `en` for material that exists only in English; a project is always `ar`. `replace_resource` replaces everything, so an omitted `language` becomes `ar`; the tool description says so. `get_path` returns `language` on every resource. English-only resources get a badge and appear on the public "Missing in Arabic" page (`missing_arabic`).

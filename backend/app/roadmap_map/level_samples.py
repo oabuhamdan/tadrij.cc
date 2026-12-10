@@ -23,6 +23,7 @@ class ResourceSample:
     links: tuple[tuple[Pair, str], ...] = ()
     done_when: Pair | None = None
     tip: Pair | None = None
+    language: str = "ar"  # `en` marks material that exists only in English
 
 
 @dataclass(frozen=True)
@@ -92,6 +93,7 @@ JAVASCRIPT = (
                     "إن كانت السرعة عالية، شغّله بسرعة 0.75.",
                     "If it is too fast, play it at 0.75 speed.",
                 ),
+                language="en",
             ),
             ResourceSample(
                 "project",
@@ -153,6 +155,7 @@ JAVASCRIPT = (
                 ),
                 (),
                 ("أنهيت الفيديو وطبّقت أمثلته.", "You finished the video and applied its examples."),
+                language="en",
             ),
             ResourceSample(
                 "article",
@@ -169,6 +172,7 @@ JAVASCRIPT = (
                 ),
                 (),
                 ("تستطيع شرح الفكرة بكلماتك.", "You can explain the idea in your own words."),
+                language="en",
             ),
             ResourceSample(
                 "project",

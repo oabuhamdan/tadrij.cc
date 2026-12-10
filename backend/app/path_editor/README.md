@@ -108,3 +108,6 @@ Reads `paths`, `topics`, `topic_profile`, `topic_links`, `topic_levels`, `resour
 - `PATCH /api/owner/paths/{slug}/topics/{topic_slug}` also takes `from_depth` 1..3 (422 `from_depth_topics_only` for a fork or milestone above 1).
 - `PUT|DELETE /api/owner/paths/{slug}/topics/{topic_slug}/positions/{depth}` (depth 1..3): set `{map_x, map_y}` (0..2000) or reset to the base position (idempotent). Both return the `EditorNode`.
 - `EditorNode` gains `from_depth` and `positions [{depth, map_x, map_y}]`.
+
+## Resource language (feature `missing-arabic`)
+- `ResourceBody.language` (`ar` | `en`, optional, default `ar`) and `ResourceEdit.language` carry the language of the linked material. Because `PUT .../resources/{id}` replaces every field, an omitted `language` resets the resource to `ar` (send `en` again to keep it); a `project` is stored as `ar` whatever is sent. The AI tools take the same body, so `create_resource` and `replace_resource` accept it too (see `ai_paths`).

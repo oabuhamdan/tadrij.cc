@@ -81,7 +81,7 @@ def _upsert_resource(
     row = session.scalars(
         select(Resource).where(Resource.level_id == level_id, Resource.position == position)
     ).one_or_none() or Resource(level_id=level_id, position=position)
-    row.kind, row.url = sample.kind, sample.url
+    row.kind, row.url, row.language = sample.kind, sample.url, sample.language
     row.title_ar, row.title_en = sample.title
     row.meta_ar, row.meta_en = sample.meta or (None, None)
     row.about_ar, row.about_en = sample.about or (None, None)

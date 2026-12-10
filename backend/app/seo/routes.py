@@ -89,6 +89,13 @@ STATIC_PAGES: dict[str, StaticPage] = {
         "Back open learning in Arabic: what a sponsorship pays for, what is free and what may "
         "change, and how to become a sponsor.",
     ),
+    "missing-arabic": StaticPage(
+        "غير متوفر بالعربية",
+        "Missing in Arabic",
+        "مصادر تعلّم في مساراتنا لا تتوفر إلا بالإنجليزية. اكتب أو سجّل نسختها العربية وساعد غيرك.",
+        "Learning resources in our paths that exist only in English. Write or record the Arabic "
+        "version and help others learn.",
+    ),
     "privacy": StaticPage(
         "سياسة الخصوصية",
         "Privacy policy",

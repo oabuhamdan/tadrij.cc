@@ -50,6 +50,7 @@ def test_the_sitemap_lists_every_public_address_in_both_languages(
         "/roadmaps",
         "/calendar",
         "/sponsors",
+        "/missing-arabic",
         "/privacy",
         "/terms",
         "/roadmaps/web-development",
