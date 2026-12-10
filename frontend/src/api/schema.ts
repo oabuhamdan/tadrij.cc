@@ -1752,6 +1752,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/missing-arabic": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Missing Arabic
+         * @description The resources written only in English, in route order, paginated.
+         */
+        get: operations["list_missing_arabic_api_missing_arabic_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/onboarding": {
         parameters: {
             query?: never;
@@ -3526,6 +3546,13 @@ export interface components {
              */
             kind: "video" | "article" | "book" | "project";
             /**
+             * Language
+             * @description Language the linked material is written or spoken in: `ar` (default) or `en`. Mark material that exists only in English as `en`; the site flags it and lists it on the public page that asks the community for an Arabic version.
+             * @default ar
+             * @enum {string}
+             */
+            language: "ar" | "en";
+            /**
              * Links
              * @default []
              */
@@ -4859,6 +4886,52 @@ export interface components {
             title: components["schemas"]["Localized"];
         };
         /**
+         * MissingArabicItem
+         * @description One row of the page: the resource, its path, topic and depth.
+         */
+        MissingArabicItem: {
+            /**
+             * Depth
+             * @enum {string}
+             */
+            depth: "essentials" | "practitioner" | "mastery";
+            path: components["schemas"]["MissingPathRef"];
+            resource: components["schemas"]["MissingResource"];
+            topic: components["schemas"]["MissingTopicRef"];
+        };
+        /**
+         * MissingPathRef
+         * @description The live path the resource belongs to.
+         */
+        MissingPathRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
+         * MissingResource
+         * @description An English-only resource; `url` is null only if the stored address fails the https check.
+         */
+        MissingResource: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "video" | "article" | "book" | "project";
+            title: components["schemas"]["Localized"];
+            /** Url */
+            url: string | null;
+        };
+        /**
+         * MissingTopicRef
+         * @description The topic (step of the path) the resource belongs to.
+         */
+        MissingTopicRef: {
+            /** Slug */
+            slug: string;
+            title: components["schemas"]["Localized"];
+        };
+        /**
          * MyContribution
          * @description A contribution as its author sees it: with `reason` and the raw status.
          */
@@ -5657,6 +5730,17 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[MissingArabicItem] */
+        Page_MissingArabicItem_: {
+            /** Items */
+            items: components["schemas"]["MissingArabicItem"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
         /** Page[OwnerLiveSession] */
         Page_OwnerLiveSession_: {
             /** Items */
@@ -6067,6 +6151,10 @@ export interface components {
         /**
          * ResourceBody
          * @description Create or replace a resource; `url` is required unless the kind is `project`.
+         *
+         *     `language` is the language of the linked material; leaving it out means `ar` (a replace
+         *     sets every field, so an omitted `language` resets an `en` resource to `ar`). A `project`
+         *     is always stored as `ar`.
          */
         ResourceBody: {
             about?: components["schemas"]["EditorMaybeBlock500"] | null;
@@ -6076,6 +6164,13 @@ export interface components {
              * @enum {string}
              */
             kind: "video" | "article" | "book" | "project";
+            /**
+             * Language
+             * @description Language the linked material is written or spoken in: `ar` (default) or `en`. Mark material that exists only in English as `en`; the site flags it and lists it on the public page that asks the community for an Arabic version.
+             * @default ar
+             * @enum {string}
+             */
+            language: "ar" | "en";
             /**
              * Links
              * @default []
@@ -6110,6 +6205,11 @@ export interface components {
              * @enum {string}
              */
             kind: "video" | "article" | "book" | "project";
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "ar" | "en";
             /** Links */
             links: components["schemas"]["ResourceLinkEdit"][];
             meta: components["schemas"]["Localized"] | null;
@@ -6159,6 +6259,11 @@ export interface components {
              * @enum {string}
              */
             kind: "video" | "article" | "book" | "project";
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "ar" | "en";
             /** Links */
             links: components["schemas"]["ResourceLinkOut"][];
             meta: components["schemas"]["Localized"] | null;
@@ -11275,6 +11380,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Weekly"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_missing_arabic_api_missing_arabic_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_MissingArabicItem_"];
                 };
             };
             /** @description Error envelope */

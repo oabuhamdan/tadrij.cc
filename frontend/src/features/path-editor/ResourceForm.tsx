@@ -12,6 +12,7 @@ import { ResourceLinksEditor } from "./ResourceLinksEditor";
 import {
   MAX_LENGTH,
   RESOURCE_KINDS,
+  RESOURCE_LANGUAGES,
   resourceBody,
   serverErrorsOf,
   validateResource,
@@ -20,6 +21,7 @@ import {
   type ResourceEdit,
   type ResourceErrors,
   type ResourceKind,
+  type ResourceLanguage,
 } from "./resourceRules";
 import { SaveStatus } from "./SaveStatus";
 import { MAX_STEP_LENGTH, MAX_STEPS } from "./stepLines";
@@ -129,6 +131,22 @@ export function ResourceForm({ slug, topic, depth, stored, draft, idPrefix, onCh
           ))}
         </Field>
       </div>
+      {isProject ? null : (
+        <div className={styles.kind}>
+          <Field
+            as="select"
+            id={`${idPrefix}-language`}
+            label={t("resource.language.label")}
+            hint={t("resource.language.hint")}
+            value={draft.language}
+            onChange={(event) => { edit({ ...draft, language: event.target.value as ResourceLanguage }, "language"); }}
+          >
+            {RESOURCE_LANGUAGES.map((language) => (
+              <option key={language} value={language}>{t(`resource.language.${language}`)}</option>
+            ))}
+          </Field>
+        </div>
+      )}
       <PairFields
         label={t("resource.title.label")}
         id={`${idPrefix}-title`}

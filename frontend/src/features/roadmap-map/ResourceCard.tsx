@@ -2,6 +2,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useLanguage } from "../../i18n/useLanguage";
+import { EnglishOnlyBadge } from "../missing-arabic/EnglishOnlyBadge";
 import type { ResourceData } from "./mapTypes";
 import styles from "./ResourceCard.module.css";
 import { safeHttpsUrl } from "./safeUrl";
@@ -123,13 +124,15 @@ function Details({
   );
 }
 
-/** `defaultOpen` starts with the details showing (the owner's preview). */
+/** `defaultOpen` starts with the details showing (the owner's preview); `badgeLink` false draws the "English only" badge as plain text. */
 export function ResourceCard({
   resource,
   defaultOpen = false,
+  badgeLink = true,
 }: {
   resource: ResourceData;
   defaultOpen?: boolean;
+  badgeLink?: boolean;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(defaultOpen);
@@ -158,6 +161,7 @@ export function ResourceCard({
               {resource.meta[lang]}
             </span>
           ) : null}
+          {resource.language === "en" ? <EnglishOnlyBadge asLink={badgeLink} /> : null}
         </span>
         <button
           type="button"

@@ -7,9 +7,11 @@ import { MAX_STEPS, MAX_STEP_LENGTH, parseSteps, stepsText } from "./stepLines";
 export type ResourceEdit = components["schemas"]["ResourceEdit"];
 export type ResourceBody = components["schemas"]["ResourceBody"];
 export type ResourceKind = ResourceEdit["kind"];
+export type ResourceLanguage = ResourceEdit["language"];
 export type PreviewResource = components["schemas"]["ResourceOut"];
 
 export const RESOURCE_KINDS: readonly ResourceKind[] = ["video", "article", "book", "project"];
+export const RESOURCE_LANGUAGES: readonly ResourceLanguage[] = ["ar", "en"];
 export const MAX_RESOURCES = 20;
 export const MAX_LINKS = 5;
 export const MAX_URL_LENGTH = 2048;
@@ -26,6 +28,8 @@ export interface LinkDraft {
 }
 export interface ResourceDraft {
   kind: ResourceKind;
+  /** The language of the linked material; a project is always Arabic. */
+  language: ResourceLanguage;
   title: Pair;
   meta: Pair;
   url: string;
@@ -50,6 +54,7 @@ const pairOf = (value: { ar?: string | null; en?: string | null } | null): Pair 
 export function emptyDraft(): ResourceDraft {
   return {
     kind: "video",
+    language: "ar",
     title: { ...blank },
     meta: { ...blank },
     url: "",
@@ -66,6 +71,7 @@ export function emptyDraft(): ResourceDraft {
 export function draftOf(resource: ResourceEdit): ResourceDraft {
   return {
     kind: resource.kind,
+    language: resource.language,
     title: pairOf(resource.title),
     meta: pairOf(resource.meta),
     url: resource.url ?? "",
@@ -177,6 +183,7 @@ export function resourceBody(draft: ResourceDraft): ResourceBody {
   const en = parseSteps(draft.stepsEn);
   return {
     kind: draft.kind,
+    language: draft.kind === "project" ? "ar" : draft.language,
     title: trimmed(draft.title),
     meta: optional(draft.meta),
     url: draft.kind === "project" ? null : draft.url.trim(),
@@ -195,6 +202,7 @@ export function previewOf(draft: ResourceDraft): PreviewResource {
   const count = Math.max(ar.length, en.length);
   return {
     kind: draft.kind,
+    language: draft.kind === "project" ? "ar" : draft.language,
     title: trimmed(draft.title),
     meta: optional(draft.meta),
     url: draft.kind === "project" ? null : draft.url.trim() || null,

@@ -10,7 +10,7 @@ export function ResourcePreview({ draft }: { draft: ResourceDraft }) {
     <aside className={styles.preview} aria-label={t("resource.preview.title")}>
       <strong className={styles.title}>{t("resource.preview.title")}</strong>
       <ul className={styles.list}>
-        <ResourceCard resource={previewOf(draft)} defaultOpen />
+        <ResourceCard resource={previewOf(draft)} defaultOpen badgeLink={false} />
       </ul>
     </aside>
   );

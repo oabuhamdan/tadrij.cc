@@ -1,0 +1,75 @@
+/* Missing in Arabic page: one readable column like the Sponsors page; no design exists, tokens and logical properties only. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  box-sizing: border-box;
+  max-inline-size: 860px;
+  margin-inline: auto;
+  padding-block: 40px 72px;
+  padding-inline: var(--gutter);
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--font-size-stat);
+}
+
+.intro {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-body);
+  line-height: 1.8;
+}
+
+.help {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 20px;
+}
+
+.helpTitle {
+  color: var(--color-ink);
+}
+
+.helpBody {
+  margin: 0;
+  color: var(--color-text);
+  line-height: 1.8;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.count {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+}

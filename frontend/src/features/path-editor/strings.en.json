@@ -231,6 +231,12 @@
       "book": "Book",
       "project": "Project"
     },
+    "language": {
+      "label": "Language of the material",
+      "hint": "Choose English if the resource exists only in English: students see an \"English only\" badge and it is listed on the Missing in Arabic page.",
+      "ar": "Arabic",
+      "en": "English"
+    },
     "meta": {
       "label": "Duration",
       "hint": "For example 2 h, or Self-paced. Optional, fill both languages."

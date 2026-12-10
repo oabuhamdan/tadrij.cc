@@ -1,0 +1,19 @@
+/* The "English only" badge: the design system's amber tag tone, small, one line. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding-block: 2px;
+  padding-inline: 8px;
+  border-radius: var(--radius-xs);
+  background: var(--color-amber-soft);
+  color: var(--color-amber-text);
+  font-size: var(--font-size-micro);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+a.badge:hover {
+  text-decoration: underline;
+}

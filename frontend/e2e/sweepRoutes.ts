@@ -29,6 +29,7 @@ export const SWEEP_ROUTES: SweepRoute[] = [
   { pattern: "privacy", role: "visitor", url: "/privacy" },
   { pattern: "terms", role: "visitor", url: "/terms" },
   { pattern: "sponsors", role: "visitor", url: "/sponsors" },
+  { pattern: "missing-arabic", role: "visitor", url: "/missing-arabic" },
   { pattern: "verify-email", role: "visitor", url: "/verify-email?token=sweep" },
   { pattern: "forgot-password", role: "visitor", url: "/forgot-password" },
   { pattern: "reset-password", role: "visitor", url: "/reset-password?token=sweep" },

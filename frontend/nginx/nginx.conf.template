@@ -66,6 +66,7 @@ http {
     ~^(/en)?/calendar/?$ 1;
     ~^(/en)?/contact/?$ 1;
     ~^(/en)?/sponsors/?$ 1;
+    ~^(/en)?/missing-arabic/?$ 1;
     ~^(/en)?/privacy/?$ 1;
     ~^(/en)?/terms/?$ 1;
     ~^(/en)?/p/[^/]+/?$ 1;
@@ -141,13 +142,13 @@ http {
     }
 
     # Public pages are composed by the API (ADR 0011): the route table is this one regex,
-    # `/en` prefix optional: home, the sections and calendar/contact/sponsors/privacy/terms, and one slug
+    # `/en` prefix optional: home, the sections and calendar/contact/sponsors/missing-arabic/privacy/terms, and one slug
     # under roadmaps, trainers, courses and live, and a topic page `/roadmaps/<path>/<topic>`
     # (ADR 0014; `contributions` is the app's own page, so the lookahead leaves it out). Slugs
     # are `[a-z0-9-]`, so `$uri` is safe to pass on. The API's own CSP, frame and cache headers are replaced by the web ones (its
     # `default-src 'none'` would break the page). An unreachable API or shell serves the plain
     # shell, so the site still works; 404 and 410 pages pass through with their status.
-    location ~ ^(/en)?(/(roadmaps|trainers|courses|live|calendar|contact|sponsors|privacy|terms)|/(roadmaps|trainers|courses|live)/[a-z0-9-]+|/roadmaps/[a-z0-9-]+/(?!contributions/?\z)[a-z0-9-]+)?/?\z {
+    location ~ ^(/en)?(/(roadmaps|trainers|courses|live|calendar|contact|sponsors|missing-arabic|privacy|terms)|/(roadmaps|trainers|courses|live)/[a-z0-9-]+|/roadmaps/[a-z0-9-]+/(?!contributions/?\z)[a-z0-9-]+)?/?\z {
       limit_except GET { deny all; }
       set $api_upstream http://${NGINX_API_UPSTREAM};
       proxy_pass $api_upstream/api/seo/page$uri$is_args$args;

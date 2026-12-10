@@ -28,6 +28,7 @@ const COPY = {
     about: "مسار",
     copyright: "© 2026 مسار",
     sponsors: "الرعاة",
+    missingArabic: "غير متوفر بالعربية",
     legal: ["سياسة الخصوصية", "شروط الاستخدام"],
     menu: "القائمة",
     close: "إغلاق",
@@ -59,6 +60,7 @@ const COPY = {
     about: "Tadrij",
     copyright: "© 2026 Tadrij",
     sponsors: "Sponsors",
+    missingArabic: "Missing in Arabic",
     legal: ["Privacy Policy", "Terms of Use"],
     menu: "Menu",
     close: "Close",
@@ -183,7 +185,7 @@ test("the footer has the link groups, the configured email and the year from the
   const footer = page.getByRole("contentinfo");
   await expect(footer.getByRole("navigation", { name: copy.learn }).getByRole("link")).toHaveText([...copy.nav.slice(0, 4)]);
   const about = footer.getByRole("navigation", { name: copy.about, exact: true }).getByRole("link");
-  await expect(about).toHaveText([copy.nav[4], copy.nav[5], copy.sponsors, ...copy.legal, copy.signIn]);
+  await expect(about).toHaveText([copy.nav[4], copy.nav[5], copy.sponsors, copy.missingArabic, ...copy.legal, copy.signIn]);
   const email = footer.getByRole("link", { name: site.contact_email });
   await expect(email).toHaveAttribute("href", `mailto:${site.contact_email}`);
   await expect(footer.getByRole("button", { name: copy.langAria })).toHaveText(copy.otherLang);

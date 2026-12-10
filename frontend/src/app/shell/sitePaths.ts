@@ -29,6 +29,9 @@ export const GITHUB_URL = "https://github.com/oabuhamdan/tadrij.cc";
 /** The page that invites sponsors (feature `sponsors`). */
 export const SPONSORS_PATH = "/sponsors";
 
+/** The page that lists resources written only in English (feature `missing-arabic`). */
+export const MISSING_ARABIC_PATH = "/missing-arabic";
+
 /** The map of one path, served by item 5 (`roadmap-map`). */
 export function roadmapPath(slug: string): string {
   return `${PUBLIC_PATHS.roadmaps}/${slug}`;
