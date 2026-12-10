@@ -6,7 +6,7 @@ from typing import get_args
 from app.ai_paths.models import TOKEN_SCOPES, Scope
 
 ALL_NEEDS_EDIT_OR_PUBLISH = "all_needs_edit_or_publish"
-DEFAULT_SCOPES: tuple[Scope, ...] = ("paths:create",)
+DEFAULT_SCOPES: tuple[Scope, ...] = ("paths:create", "paths:edit", "paths:publish", "paths:all")
 
 
 def scopes_of(values: Sequence[str]) -> frozenset[Scope]:

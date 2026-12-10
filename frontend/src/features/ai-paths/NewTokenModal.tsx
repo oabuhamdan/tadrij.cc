@@ -5,7 +5,7 @@ import { ApiError } from "../../api/ApiError";
 import { Alert, Button, Field, Modal } from "../../design-system";
 import styles from "./AiPathsPage.module.css";
 import { ScopeChooser } from "./ScopeChooser";
-import type { Scope } from "./scopes";
+import { SCOPES, type Scope } from "./scopes";
 import { useIssueToken } from "./useAiTokens";
 
 const LIFETIMES = [7, 30, 60, 90] as const;
@@ -40,7 +40,7 @@ function NewTokenForm({ onClose, onIssued }: Omit<Props, "open">) {
   const issue = useIssueToken();
   const [label, setLabel] = useState("");
   const [days, setDays] = useState(DEFAULT_LIFETIME);
-  const [scopes, setScopes] = useState<Scope[]>(["paths:create"]);
+  const [scopes, setScopes] = useState<Scope[]>([...SCOPES]);
   const [scopesError, setScopesError] = useState<string | undefined>();
   const [labelError, setLabelError] = useState<string | undefined>();
   const [failure, setFailure] = useState<string | undefined>();

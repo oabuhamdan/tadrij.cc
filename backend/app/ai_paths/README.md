@@ -188,3 +188,6 @@ and the admin list of recent calls.
   (`edit_content_router.add_content_routes`, declared on the feature router) and the tools; a tool's input schema is the
   editor's body schema plus those names. The delete tools have `destructiveHint` and say so in their description.
 - Not offered: reordering resources (delete and recreate), out of scope; per-depth map positions are set with `put_position`.
+
+## Full control (user decision 2026-12-10)
+- New tokens hold every scope by default (the chooser can still narrow one) and migration `ai-full-control` widened the existing ones; owners can be changed again by `update_path` and `list_owners`. Rate limits default to 300 calls and 300 writes per token per minute (up to 6000).

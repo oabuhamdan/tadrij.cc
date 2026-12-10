@@ -177,7 +177,7 @@ def test_the_literals_the_table_and_the_database_checks_agree(db_session: Sessio
 def test_a_create_only_token_creates_and_lists_only_what_it_may(
     admin: TestClient, app_factory: AppFactory, db_session: Session
 ) -> None:
-    api = _client(admin, app_factory, None)
+    api = _client(admin, app_factory, ["paths:create"])
     assert api.get(FIELDS).status_code == 200
     created = api.post(CREATE, json=_payload())
     assert created.status_code == 201, created.text
@@ -312,14 +312,14 @@ def test_a_refused_write_counts_and_a_denied_one_does_not(
     assert api.post(CREATE, json=_payload()).status_code == 429
 
 
-def test_the_write_limit_setting_is_one_to_six_hundred() -> None:
+def test_the_write_limit_setting_is_one_to_six_thousand() -> None:
     from pydantic import ValidationError
 
     from tests.conftest import make_settings
 
-    assert make_settings().ai_paths_writes_per_minute == 30
-    assert make_settings(ai_paths_writes_per_minute=600).ai_paths_writes_per_minute == 600
-    for bad in (0, 601):
+    assert make_settings().ai_paths_writes_per_minute == 300
+    assert make_settings(ai_paths_writes_per_minute=6000).ai_paths_writes_per_minute == 6000
+    for bad in (0, 6001):
         with pytest.raises(ValidationError):
             make_settings(ai_paths_writes_per_minute=bad)
 

@@ -97,7 +97,7 @@ def test_calls_show_outcome_token_and_path_newest_first(
         == {
             "id": issued["token"]["id"],
             "label": "Claude",
-            "scopes": ["paths:create"],
+            "scopes": ["paths:create", "paths:edit", "paths:publish", "paths:all"],
         }
         for r in rows
     )

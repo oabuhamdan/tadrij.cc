@@ -158,8 +158,14 @@ def test_ping_notifications_and_client_responses(api: TestClient) -> None:
 def test_tools_list_gives_the_tools_with_the_rest_schema(api: TestClient) -> None:
     tools = _rpc(api, "tools/list").json()["result"]["tools"]
     names = [tool["name"] for tool in tools]
-    assert names == ["list_fields", "list_owners", "list_paths", "get_path", "create_path"]
-    create = tools[-1]
+    assert len(names) == 17 and names[:5] == [
+        "list_fields",
+        "list_owners",
+        "list_paths",
+        "get_path",
+        "create_path",
+    ]
+    create = tools[4]
     assert create["inputSchema"] == AiPathCreateBody.model_json_schema()
     assert tools[0]["inputSchema"]["type"] == "object"
     for text in ("DRAFT", "list_fields", "ar", "comes_after", "https", "isError"):

@@ -410,7 +410,7 @@ def test_the_database_refuses_bad_scopes_and_an_expiry_before_creation(
 @pytest.mark.parametrize(
     ("scopes", "expected"),
     [
-        (None, ["paths:create"]),
+        (None, None),
         (["paths:edit"], ["paths:edit"]),
         (["paths:publish", "paths:create"], ["paths:create", "paths:publish"]),
         (["paths:edit", "paths:all"], ["paths:edit", "paths:all"]),
@@ -460,11 +460,16 @@ def test_scopes_are_asked_for_at_issue_only(on: TestClient) -> None:
         404,
         405,
     )
-    assert on.get(TOKENS).json()["items"][0]["scopes"] == ["paths:create"]
+    assert on.get(TOKENS).json()["items"][0]["scopes"] == [
+        "paths:create",
+        "paths:edit",
+        "paths:publish",
+        "paths:all",
+    ]
 
 
-def test_the_default_rate_limit_is_twenty_a_minute() -> None:
-    assert make_settings().ai_paths_per_minute == 20
+def test_the_default_rate_limit_is_three_hundred_a_minute() -> None:
+    assert make_settings().ai_paths_per_minute == 300
 
 
 def test_the_minimal_profile_is_in_no_public_listing(
