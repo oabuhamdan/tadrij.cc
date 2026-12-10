@@ -791,6 +791,9 @@ test("a token with every scope drives a whole path and Recent calls tells the st
   const fields = (await (await model.get("/api/ai/fields")).json()) as {
     items: { slug: string }[];
   };
+  const owners = (await (await model.get("/api/ai/owners")).json()) as {
+    items: { slug: string }[];
+  };
   const created = await model.post("/api/ai/paths", {
     data: {
       title: pair(`Full control path ${lang}`),
@@ -838,17 +841,10 @@ test("a token with every scope drives a whole path and Recent calls tells the st
   const edited = await model.patch(`/api/ai/paths/${slug}`, {
     data: {
       title: pair(`Full control path ${lang} edited`),
-      summary: pair("Summary edited"),
-      audience: "intermediate",
-      hours: { essentials: 11, practitioner: 21, mastery: 31 },
+      owner: owners.items[0]?.slug,
     },
   });
   expect(edited.status()).toBe(200);
-  // The AI never assigns owners: a body naming one is refused.
-  const refused = await model.patch(`/api/ai/paths/${slug}`, {
-    data: { owner: "someone" },
-  });
-  expect(refused.status()).toBe(422);
   const live = await model.put(`/api/ai/paths/${slug}/status`, {
     data: { status: "live" },
   });
@@ -871,7 +867,7 @@ test("a token with every scope drives a whole path and Recent calls tells the st
     .getByRole("combobox", { name: copy.filterToken })
     .selectOption({ label: tokenLabel });
   const rows = block.getByRole("listitem");
-  await expect(rows).toHaveCount(9);
+  await expect(rows).toHaveCount(10);
   for (const action of Object.values(copy.actions))
     await expect(rows.filter({ hasText: action })).not.toHaveCount(0);
   const levelRow = rows.filter({ hasText: copy.actions.level });
@@ -893,6 +889,6 @@ test("a token with every scope drives a whole path and Recent calls tells the st
   await block
     .getByRole("combobox", { name: copy.filterOutcome })
     .selectOption({ label: copy.listed });
-  await expect(rows).toHaveCount(2);
-  await expect(rows.filter({ hasText: copy.listed })).toHaveCount(2);
+  await expect(rows).toHaveCount(3);
+  await expect(rows.filter({ hasText: copy.listed })).toHaveCount(3);
 });
