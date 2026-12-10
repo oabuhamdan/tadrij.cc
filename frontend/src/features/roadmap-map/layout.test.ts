@@ -91,3 +91,13 @@ describe("the phone's vertical layout", () => {
     );
   });
 });
+
+it("grows the canvas to hold nodes placed beyond the design size", () => {
+  const layout = positionsOf([
+    node("a", [], 100, 100),
+    node("b", ["a"], 1750, 1900),
+  ]);
+  expect(layout.width).toBeGreaterThan(1750);
+  expect(layout.height).toBeGreaterThan(1900);
+  expect(physicalX(1750, "rtl", layout.width)).toBeGreaterThan(0);
+});

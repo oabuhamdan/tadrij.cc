@@ -16,6 +16,8 @@ export interface LayoutNode {
 export const CANVAS_WIDTH = 900;
 export const CANVAS_HEIGHT = 580;
 export const NODE_SIZE = 88;
+/** Free space kept beyond the outermost node when the canvas grows. */
+const EDGE_MARGIN = 40;
 /** Width of the phone's vertical drawing (design M02: a 390 px screen). */
 export const PHONE_WIDTH = 400;
 
@@ -82,15 +84,18 @@ export function positionsOf(
     (node) => node.map_x !== null && node.map_y !== null,
   );
   if (stored && !vertical) {
+    const points = nodes.map((node) => ({
+      x: node.map_x ?? 0,
+      y: node.map_y ?? 0,
+    }));
+    // The canvas grows to hold nodes placed beyond the design size (the API allows 0..2000).
+    const reach = NODE_SIZE / 2 + EDGE_MARGIN;
     return {
       positions: new Map(
-        nodes.map((node) => [
-          node.slug,
-          { x: node.map_x ?? 0, y: node.map_y ?? 0 },
-        ]),
+        nodes.map((node, i) => [node.slug, points[i] as Point]),
       ),
-      width: CANVAS_WIDTH,
-      height: CANVAS_HEIGHT,
+      width: Math.max(CANVAS_WIDTH, ...points.map((p) => p.x + reach)),
+      height: Math.max(CANVAS_HEIGHT, ...points.map((p) => p.y + reach)),
     };
   }
   const ranks = ranksOf(nodes);
