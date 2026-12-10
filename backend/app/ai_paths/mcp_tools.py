@@ -43,7 +43,9 @@ from app.ai_paths.edit_content_schemas import (
 from app.ai_paths.edit_schemas import AiPathStatusBody, AiPathUpdateBody
 from app.ai_paths.read_schemas import (
     DEFAULT_PATHS_LIMIT,
+    MAX_OWNERS_LIMIT,
     Offset,
+    OwnersLimit,
     PathsLimit,
     ReadStatus,
 )
@@ -141,6 +143,13 @@ CREATE_PATH_DESCRIPTION = (
 )
 
 
+LIST_OWNERS_DESCRIPTION = (
+    "List the trainer profiles that can own a learning path (owners and backup owners), as "
+    "{items: [{slug, name: {ar, en}}], total, limit, offset} in the admin's order. The `slug` "
+    "is what an owner or backup owner is named by. Optional arguments: limit 1..100 (default "
+    "100) and offset 0..10000. Read-only; needs no scope beyond a valid token."
+)
+
 LIST_PATHS_DESCRIPTION = (
     "List the learning paths this token can reach, as {items: [{slug, title: {ar, en}, status, "
     "field: {slug, name}, created_by_ai, topics, go_live: {ready, missing}}], total, limit, "
@@ -156,8 +165,7 @@ LIST_PATHS_DESCRIPTION = (
 GET_PATH_DESCRIPTION = (
     "Read ONE whole learning path by its `slug` (from list_paths or create_path): {slug, title, "
     "summary, status, field, audience, hours {essentials, practitioner, mastery}, cover_url, "
-    "owner and backup_owner {slug, name} (read-only), last_reviewed_on, created_by_ai, "
-    "go_live {ready, "
+    "owner and backup_owner {slug, name}, last_reviewed_on, created_by_ai, go_live {ready, "
     "missing, advice}, links, topics, editor_url}. Every text is {ar, en}. `go_live.missing` "
     "(owner, audience, hours) is what stops the path from being live; `advice` is only "
     "optional hints. `links` are the path's community links {kind, label, url}. `topics` are "
@@ -183,12 +191,13 @@ UPDATE_PATH_DESCRIPTION = (
     "item of list_fields); `audience` (beginner, intermediate or advanced); `hours` "
     f"{{essentials, practitioner, mastery}}, whole hours 1..{MAX_PATH_HOURS}, never smaller at "
     "a deeper depth; `cover_url` (https address on the site's media host, null removes it); "
-    "`reviewed_on` (YYYY-MM-DD, from 2020 up to today). title, summary, field, audience, "
-    "hours and reviewed_on cannot be null. The "
+    "`owner` and `backup_owner` (a `slug` from list_owners, null removes it; a backup owner "
+    "needs an owner and cannot be the owner); `reviewed_on` (YYYY-MM-DD, from 2020 up to "
+    "today). title, summary, field, audience, hours and reviewed_on cannot be null. The "
     "path's address (slug) never changes, and you cannot change its status here (use "
-    "set_path_status); unknown keys are refused, including `owner` and `backup_owner`: you never "
-    "change a path's owners, only a person does in the admin Paths page. Needs the "
-    "paths:edit scope; a path outside your reach is "
+    "set_path_status); unknown keys are refused. A live path must keep an owner, an audience "
+    "and hours: removing the owner of a live path is refused with `path_incomplete` and "
+    "nothing changes. Needs the paths:edit scope; a path outside your reach is "
     "`path_not_found`. Returns the path's fields as get_path does, without topics. On "
     "refusal nothing is changed: the result has isError true and {code, message, fields}."
 )
@@ -213,9 +222,8 @@ SET_PATH_STATUS_DESCRIPTION = (
     "`live` MAKES THE PATH PUBLIC at once: it appears in the catalogue, the sitemap and search "
     "engines, and students can follow it. A live path needs an owner, an audience and hours; "
     "otherwise nothing changes and the result has isError true, code `path_incomplete` and "
-    "`fields` naming each missing item (`owner`, `audience`, `hours`): fix "
-    "audience and hours with update_path and call again (a missing owner can only be set by "
-    "a person in the admin Paths page). `coming_soon` lists the path "
+    "`fields` naming each missing item (`owner`, `audience`, `hours`): fix them with "
+    "update_path (list_owners gives owner slugs) and call again. `coming_soon` lists the path "
     "as not open yet. `draft` TAKES THE PATH OFF THE SITE (there is no archived status); "
     "students' progress is kept. Setting the status the path already has changes nothing. "
     "Send `slug` and `status`. Needs the paths:publish scope; a path outside your reach is "
@@ -411,6 +419,15 @@ def _list_fields(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
     return page
 
 
+class ListOwnersArguments(BaseModel):
+    """Arguments of `list_owners`: one page, like the REST query."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    limit: OwnersLimit = MAX_OWNERS_LIMIT
+    offset: Offset = 0
+
+
 class ListPathsArguments(BaseModel):
     """Arguments of `list_paths`: an optional status and one page, like the REST query."""
 
@@ -427,6 +444,11 @@ class GetPathArguments(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     slug: str = Field(min_length=1, description="The path's slug.")
+
+
+def _list_owners(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
+    args = _validated(ListOwnersArguments, ctx, "list_owners", arguments)
+    return read_service.list_owners(ctx.session, ctx.caller, PageParams(args.limit, args.offset))
 
 
 def _list_paths(ctx: ToolContext, arguments: JsonObject) -> BaseModel:
@@ -592,6 +614,14 @@ _CREATE_PATH = Tool(
     handler=_create_path,
 )
 
+_LIST_OWNERS = Tool(
+    name="list_owners",
+    title="List owners",
+    description=LIST_OWNERS_DESCRIPTION,
+    input_schema=ListOwnersArguments.model_json_schema(),
+    read_only=True,
+    handler=_list_owners,
+)
 _LIST_PATHS = Tool(
     name="list_paths",
     title="List learning paths",
@@ -742,6 +772,7 @@ TOOLS: dict[str, Tool] = {
     tool.name: tool
     for tool in (
         _LIST_FIELDS,
+        _LIST_OWNERS,
         _LIST_PATHS,
         _GET_PATH,
         _CREATE_PATH,

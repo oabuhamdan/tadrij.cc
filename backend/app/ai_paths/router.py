@@ -27,7 +27,9 @@ from app.ai_paths.edit_schemas import AiPathStatusBody, AiPathStatusOut, AiPathU
 from app.ai_paths.mcp_tools import ToolContext
 from app.ai_paths.read_schemas import (
     DEFAULT_PATHS_LIMIT,
+    MAX_OWNERS_LIMIT,
     MAX_PATHS_LIMIT,
+    AiOwnerRow,
     AiPathDetail,
     AiPathHeader,
     AiPathRow,
@@ -200,6 +202,21 @@ READ_ERRORS: dict[int | str, dict[str, Any]] = {
 
 
 @router.get(
+    "/ai/owners",
+    dependencies=[Depends(scopes.require_scope("list_owners"))],
+    responses=AI_ERRORS,
+)
+def list_owners(
+    caller: AiCallerDep,
+    session: SessionDep,
+    limit: Annotated[int, Query(ge=1, le=MAX_OWNERS_LIMIT)] = MAX_OWNERS_LIMIT,
+    offset: Annotated[int, Query(ge=0, le=MAX_OFFSET)] = 0,
+) -> Page[AiOwnerRow]:
+    """The trainer profiles a path can name as owner: `{slug, name}` in the admin's order."""
+    return read_service.list_owners(session, caller, PageParams(limit, offset))
+
+
+@router.get(
     "/ai/paths",
     dependencies=[Depends(scopes.require_scope("list_paths"))],
     responses=AI_ERRORS,
@@ -245,8 +262,8 @@ EDIT_ERRORS: dict[int | str, dict[str, Any]] = {
     409: {"model": ApiErrorBody, "description": "path_incomplete"},
     422: {
         "model": ApiErrorBody,
-        "description": "validation_error, invalid_hours, invalid_review_date, invalid_url, "
-        "link_host_mismatch",
+        "description": "validation_error, backup_same_as_owner, backup_without_owner, "
+        "invalid_hours, invalid_review_date, invalid_url, link_host_mismatch",
     },
 }
 PathSlug = Annotated[str, Path(max_length=256)]  # a malformed slug is 404, checked in `reach`

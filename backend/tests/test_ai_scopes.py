@@ -36,7 +36,7 @@ TOKENS = "/api/admin/ai-paths/tokens"
 CREATE = "/api/ai/paths"
 FIELDS = "/api/ai/fields"
 MCP = "/api/mcp"
-READ_TOOLS = ["list_fields", "list_paths", "get_path"]
+READ_TOOLS = ["list_fields", "list_owners", "list_paths", "get_path"]
 CONTENT_TOOLS = [
     "create_topic",
     "update_topic",
@@ -152,8 +152,7 @@ def test_every_tool_and_every_ai_route_has_a_scope_row() -> None:
 
 def test_the_literals_the_table_and_the_database_checks_agree(db_session: Session) -> None:
     """`audit.Tool` and `Outcome`, the model tuples, the scope table and the checks are one list."""
-    # `list_owners` was removed as a tool but stays valid so old audit rows still hold and render.
-    assert set(get_args(audit.Tool)) == set(CALL_TOOLS) == set(scopes.TOOL_SCOPE) | {"list_owners"}
+    assert set(get_args(audit.Tool)) == set(CALL_TOOLS) == set(scopes.TOOL_SCOPE)
     assert set(get_args(audit.Outcome)) == set(CALL_OUTCOMES)
     assert set(TOKEN_SCOPES) == set(get_args(Scope))
     definitions: dict[str, str] = dict(

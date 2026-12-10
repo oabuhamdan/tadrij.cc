@@ -1,4 +1,4 @@
-"""The read tools `list_paths` and `get_path` (spec feature 4 `ai-read`, ADR 0018),
+"""The read tools `list_owners`, `list_paths` and `get_path` (spec feature 4 `ai-read`, ADR 0018),
 on REST and MCP: reach, shape, limits, fixed statement counts and the editor's own numbers."""
 
 import json
@@ -24,7 +24,7 @@ OWNERS = "/api/ai/owners"
 PATHS = "/api/ai/paths"
 MCP = "/api/mcp"
 HUMAN_PATH = "web-development"  # live, owned by layla, made by people
-READ_TOOLS = ["list_fields", "list_paths", "get_path"]
+READ_TOOLS = ["list_fields", "list_owners", "list_paths", "get_path"]
 NOT_FOUND = {"code": "path_not_found", "message": "No such path.", "fields": {}}
 
 
@@ -127,24 +127,39 @@ def _calls(db_session: Session) -> list[tuple[str, str, int | None]]:
     return [(row.tool, row.outcome, row.path_id) for row in rows]
 
 
-# --- list_owners is gone -------------------------------------------------------------------
+# --- list_owners ---------------------------------------------------------------------------
 
 
-def test_list_owners_is_gone_from_the_route_and_the_tools(plain: TestClient) -> None:
-    """The AI never assigns owners, so it cannot list them (user decision 2026-12-09)."""
-    assert plain.get(OWNERS).status_code in (404, 405)
-    listed = plain.post(MCP, json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
-    assert "list_owners" not in {t["name"] for t in listed.json()["result"]["tools"]}
-    refused = plain.post(
-        MCP,
-        json={
-            "jsonrpc": "2.0",
-            "id": 1,
-            "method": "tools/call",
-            "params": {"name": "list_owners", "arguments": {}},
-        },
-    )
-    assert refused.json()["error"]["code"] == -32602
+def test_owners_are_slug_and_name_in_the_admin_order(
+    admin: TestClient, plain: TestClient, db_session: Session
+) -> None:
+    response = plain.get(OWNERS)
+    assert response.status_code == 200
+    page = response.json()
+    admin_page = admin.get("/api/admin/paths/owner-options?limit=100").json()
+    assert [i["slug"] for i in page["items"]] == [i["slug"] for i in admin_page["items"]]
+    assert page["total"] == admin_page["total"] and page["items"]
+    assert all(set(item) == {"slug", "name"} for item in page["items"])
+    assert "@" not in json.dumps(page) and "has_account" not in json.dumps(page)
+    assert _calls(db_session) == [("list_owners", "listed", None)]
+
+
+@pytest.mark.parametrize(
+    ("query", "ok"),
+    [
+        ("limit=1", True),
+        ("limit=100", True),
+        ("limit=0", False),
+        ("limit=101", False),
+        ("offset=0", True),
+        ("offset=10000", True),
+        ("offset=10001", False),
+        ("offset=-1", False),
+    ],
+)
+def test_owner_paging_limits(plain: TestClient, query: str, ok: bool) -> None:
+    status = plain.get(f"{OWNERS}?{query}").status_code
+    assert status == (200 if ok else 422)
 
 
 # --- list_paths ----------------------------------------------------------------------------
@@ -325,6 +340,7 @@ def test_tools_list_shows_the_read_tools_to_every_token(
 def test_a_tool_returns_what_the_route_returns(plain: TestClient) -> None:
     slug = _create(plain, "Same data")
     pairs = [
+        ("list_owners", {}, OWNERS),
         ("list_paths", {}, PATHS),
         ("get_path", {"slug": slug}, f"{PATHS}/{slug}"),
     ]
@@ -338,6 +354,7 @@ def test_tool_arguments_are_checked(plain: TestClient) -> None:
     bad: list[tuple[str, dict[str, Any]]] = [
         ("list_paths", {"limit": 51}),
         ("list_paths", {"status": "archived"}),
+        ("list_owners", {"offset": 10001}),
         ("get_path", {}),
         ("get_path", {"slug": "a", "extra": 1}),
     ]
@@ -347,7 +364,7 @@ def test_tool_arguments_are_checked(plain: TestClient) -> None:
         assert json.loads(result["content"][0]["text"])["code"] == "validation_error"
 
 
-@pytest.mark.parametrize("url", [PATHS, f"{PATHS}/anything"])
+@pytest.mark.parametrize("url", [OWNERS, PATHS, f"{PATHS}/anything"])
 def test_a_switched_off_server_refuses_reads_and_audits_disabled(
     admin: TestClient, plain: TestClient, db_session: Session, url: str
 ) -> None:
@@ -358,7 +375,9 @@ def test_a_switched_off_server_refuses_reads_and_audits_disabled(
 
 
 def test_no_email_or_secret_appears_in_any_read(wide: TestClient) -> None:
-    text = "".join(wide.get(url).text for url in (f"{PATHS}?limit=50", f"{PATHS}/{HUMAN_PATH}"))
+    text = "".join(
+        wide.get(url).text for url in (OWNERS, f"{PATHS}?limit=50", f"{PATHS}/{HUMAN_PATH}")
+    )
     for forbidden in ("@", "email", "password", "hash", "has_account", "account_id", "token"):
         assert forbidden not in text, forbidden
 

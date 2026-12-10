@@ -1,4 +1,4 @@
-"""Shapes of the read tools (`list_paths`, `get_path`): ids, slugs and names only,
+"""Shapes of the read tools (`list_owners`, `list_paths`, `get_path`): ids, slugs and names only,
 never an email, account id or password data (ADR 0018)."""
 
 from datetime import date
@@ -14,9 +14,11 @@ from app.path_editor.levels_schemas import LevelEdit
 from app.path_editor.links_schemas import PathLinkEdit
 from app.roadmap_map.schemas import DepthPosition, NodeKind
 
+MAX_OWNERS_LIMIT = 100
 MAX_PATHS_LIMIT = 50
 DEFAULT_PATHS_LIMIT = 20
 
+OwnersLimit = Annotated[int, Field(ge=1, le=MAX_OWNERS_LIMIT)]
 PathsLimit = Annotated[int, Field(ge=1, le=MAX_PATHS_LIMIT)]
 Offset = Annotated[int, Field(ge=0, le=10_000)]
 ReadStatus = Literal["draft", "coming_soon", "live"]

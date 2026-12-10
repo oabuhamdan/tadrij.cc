@@ -1,4 +1,4 @@
-"""The read tools of a model (spec feature 4 `ai-read`): paths and one whole path.
+"""The read tools of a model (spec feature 4 `ai-read`): owners, paths and one whole path.
 
 Everything is within the token's reach (`scopes.restrict_to_reach`, `scopes.reach`): an AI-created
 path unless the token holds `paths:all`. Rules are the editor's and the admin page's own
@@ -43,6 +43,18 @@ EDITOR_ROUTE = "/owner/editor"  # frontend/src/features/path-editor/routes.tsx
 def _owner_row(option: AdminPathTrainerOption | None) -> AiOwnerRow | None:
     """The owner as slug and name; `has_account` stays inside the admin screens."""
     return None if option is None else AiOwnerRow(slug=option.slug, name=option.name)
+
+
+def list_owners(session: Session, caller: AiCaller, page: PageParams) -> Page[AiOwnerRow]:
+    """Trainer profiles in the admin owner-options order, as `{slug, name}`."""
+    options = admin_paths.list_owner_options(session, page)
+    audit.record_call(session, caller.token_id, "list_owners", "listed")
+    return Page[AiOwnerRow](
+        items=[AiOwnerRow(slug=o.slug, name=o.name) for o in options.items],
+        total=options.total,
+        limit=page.limit,
+        offset=page.offset,
+    )
 
 
 def list_paths(

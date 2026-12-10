@@ -586,6 +586,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/owners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Owners
+         * @description The trainer profiles a path can name as owner: `{slug, name}` in the admin's order.
+         */
+        get: operations["list_owners_api_ai_owners_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/paths": {
         parameters: {
             query?: never;
@@ -3438,12 +3458,17 @@ export interface components {
         };
         /**
          * AiPathUpdateBody
-         * @description The path-level fields to change; send only those. null clears `cover_url`; the other keys
-         *     cannot be null. There is no owner key: the AI never changes owners (ADR 0018).
+         * @description The path-level fields to change; send only those. null clears `cover_url`, `owner` and
+         *     `backup_owner`; the other keys cannot be null.
          */
         AiPathUpdateBody: {
             /** Audience */
             audience?: ("beginner" | "intermediate" | "advanced") | null;
+            /**
+             * Backup Owner
+             * @description The `slug` of an item of list_owners, never the owner's own; null removes the backup owner. A backup owner needs an owner.
+             */
+            backup_owner?: string | null;
             /**
              * Cover Url
              * @description https address on the site's media host; null removes the cover.
@@ -3456,6 +3481,11 @@ export interface components {
             field?: string | null;
             /** @description Whole hours per depth, 1..2000, never smaller at a deeper depth. */
             hours?: components["schemas"]["AiPathHours"] | null;
+            /**
+             * Owner
+             * @description The `slug` of an item of list_owners; null removes the owner.
+             */
+            owner?: string | null;
             /**
              * Reviewed On
              * @description Last review date, YYYY-MM-DD, from 2020 up to today.
@@ -5543,6 +5573,17 @@ export interface components {
         Page_AiFieldRow_: {
             /** Items */
             items: components["schemas"]["AiFieldRow"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[AiOwnerRow] */
+        Page_AiOwnerRow_: {
+            /** Items */
+            items: components["schemas"]["AiOwnerRow"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -8155,6 +8196,65 @@ export interface operations {
             };
         };
     };
+    list_owners_api_ai_owners_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AiOwnerRow_"];
+                };
+            };
+            /** @description invalid_token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description ai_paths_disabled, insufficient_scope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description rate_limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     list_paths_api_ai_paths_get: {
         parameters: {
             query?: {
@@ -8420,7 +8520,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description validation_error, invalid_hours, invalid_review_date, invalid_url, link_host_mismatch */
+            /** @description validation_error, backup_same_as_owner, backup_without_owner, invalid_hours, invalid_review_date, invalid_url, link_host_mismatch */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -8509,7 +8609,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description validation_error, invalid_hours, invalid_review_date, invalid_url, link_host_mismatch */
+            /** @description validation_error, backup_same_as_owner, backup_without_owner, invalid_hours, invalid_review_date, invalid_url, link_host_mismatch */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -8598,7 +8698,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description validation_error, invalid_hours, invalid_review_date, invalid_url, link_host_mismatch */
+            /** @description validation_error, backup_same_as_owner, backup_without_owner, invalid_hours, invalid_review_date, invalid_url, link_host_mismatch */
             422: {
                 headers: {
                     [name: string]: unknown;
