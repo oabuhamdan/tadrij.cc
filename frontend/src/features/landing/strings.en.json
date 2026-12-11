@@ -34,8 +34,9 @@
     "advanced": "Advanced"
   },
   "paths": {
-    "heading_one": "Path open now",
-    "heading_other": "Paths open now",
+    "heading": "Paths open now",
+    "more_one": "and {{count}} more open path.",
+    "more_other": "and {{count}} more open paths.",
     "all": "All roadmaps",
     "curatedBy": "Curated by {{name}}",
     "hours": "{{min}} to {{max}} hours",

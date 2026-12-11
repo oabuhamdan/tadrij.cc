@@ -9,7 +9,7 @@ import styles from "./RoutePicker.module.css";
 import { RouteMap } from "./RouteMap";
 import { useMainAction } from "./useMainAction";
 import { useRoutePicker } from "./useRoutePicker";
-import type { PathCardData } from "./useOpenPaths";
+import { SHOWN, type PathCardData } from "./useOpenPaths";
 
 export function RoutePicker({ query }: { query: UseQueryResult<PathCardData[]> }) {
   const { t } = useTranslation("landing");
@@ -24,7 +24,7 @@ export function RoutePicker({ query }: { query: UseQueryResult<PathCardData[]> }
     );
   }
   if (query.data.length === 0) return null;
-  return <Picker destinations={query.data} />;
+  return <Picker destinations={query.data.slice(0, SHOWN)} />;
 }
 
 function Picker({ destinations }: { destinations: PathCardData[] }) {

@@ -1,4 +1,4 @@
-/** "Paths open now" (P01): up to two live paths as cards linking to their maps, with loading, error and (hidden) empty states. */
+/** "Paths open now" (P01): up to three live paths as cards linking to their maps, a "and N more" line when there are more, with loading, error and (hidden) empty states. */
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -22,12 +22,13 @@ export function OpenPaths({ query }: { query: UseQueryResult<PathCardData[]> }) 
   }
   const shown = query.data.slice(0, SHOWN);
   if (shown.length === 0) return null;
+  const more = query.data.length - shown.length;
 
   return (
     <section className={styles.section} aria-labelledby="open-paths-title">
       <div className={styles.head}>
         <h2 id="open-paths-title" className={styles.title}>
-          {t("paths.heading", { count: shown.length })}
+          {t("paths.heading")}
         </h2>
         <Link to={PUBLIC_PATHS.roadmaps} className={styles.all}>
           {t("paths.all")}
@@ -40,6 +41,14 @@ export function OpenPaths({ query }: { query: UseQueryResult<PathCardData[]> }) 
           </li>
         ))}
       </ul>
+      {more > 0 ? (
+        <p className={styles.more}>
+          {t("paths.more", { count: more })}{" "}
+          <Link to={PUBLIC_PATHS.roadmaps} className={styles.all}>
+            {t("paths.all")}
+          </Link>
+        </p>
+      ) : null}
     </section>
   );
 }

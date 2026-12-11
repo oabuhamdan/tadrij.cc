@@ -15,7 +15,7 @@ const COPY = {
       "محطة على الخرائط",
       "مدرّبون يرعون المسارات",
     ],
-    pathsHeading: "مساران مفتوحان الآن",
+    pathsHeading: "مسارات مفتوحة الآن",
     all: "كل المسارات",
     webTitle: "تطوير الويب",
     curated: "بإشراف ليلى حدّاد",
@@ -119,7 +119,8 @@ test("a visitor sees the headline, actions, real numbers and open paths", async 
   await expect(values).toHaveText(["3", "18", "3"]);
 
   const section = page.getByRole("region", { name: copy.pathsHeading });
-  await expect(section.getByRole("listitem")).toHaveCount(2);
+  await expect(section.getByRole("listitem")).toHaveCount(3);
+  await expect(section).not.toContainText(lang === "ar" ? "آخر" : "more open");
   const card = section.getByRole("link", { name: new RegExp(copy.webTitle) });
   await expect(card).toContainText(copy.curated);
   await expect(card).toContainText(copy.hours);
@@ -131,6 +132,23 @@ test("a visitor sees the headline, actions, real numbers and open paths", async 
   await expectNoSeriousA11yViolations(page);
   await card.click();
   await expect(page).toHaveURL(inLanguage("/roadmaps/web-development"));
+});
+
+test("more than three live paths show three and say how many more", async ({ page, lang }) => {
+  await page.route("**/api/paths?*", async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as { items: { slug: string; status: string }[] };
+    const live = body.items.filter((item) => item.status === "live");
+    const copies = [1, 2, 3].map((n) => ({ ...live[0], slug: `${live[0]?.slug ?? "x"}-copy-${n}` }));
+    await route.fulfill({ status: response.status(), json: { ...body, items: [...body.items, ...copies] } });
+  });
+  await page.goto("/");
+  const section = page.getByRole("region", { name: COPY[lang].pathsHeading });
+  await expect(section.getByRole("listitem")).toHaveCount(3);
+  await expect(section).toContainText(lang === "ar" ? "و3 مسارات مفتوحة أخرى" : "and 3 more open paths");
+  const picker = page.getByRole("region", { name: lang === "ar" ? "جرّب: إلى أين تريد أن تصل؟" : "Try it: where do you want to get to?" });
+  await expect(picker.getByRole("button", { pressed: true })).toHaveCount(1);
+  await expect(picker.getByRole("button", { name: /copy|Copy/ })).toHaveCount(0);
 });
 
 test("a signed-in student is sent to the panel instead of sign-up", async ({

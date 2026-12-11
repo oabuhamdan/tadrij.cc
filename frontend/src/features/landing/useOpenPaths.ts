@@ -7,8 +7,8 @@ export type PathCardData = components["schemas"]["PathCard"];
 
 /** The catalogue is small; one page holds every live path. */
 const ALL_PATHS = 100;
-/** design: P01 shows two open paths. */
-export const SHOWN = 2;
+/** The home page shows a few paths: three open-path cards and three picker destinations. */
+export const SHOWN = 3;
 
 export function useOpenPaths() {
   return useQuery({

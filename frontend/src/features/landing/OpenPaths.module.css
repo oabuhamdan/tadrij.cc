@@ -1,4 +1,4 @@
-/* P01 "paths open now": two cards in an auto-fit grid. */
+/* P01 "paths open now": up to three cards in an auto-fit grid. */
 .section {
   display: flex;
   flex-direction: column;
@@ -114,4 +114,9 @@
   .title {
     font-size: 28px;
   }
+}
+
+.more {
+  margin: 0;
+  color: var(--color-text-soft);
 }
