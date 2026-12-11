@@ -14,6 +14,7 @@ import {
   LoadingState,
 } from "../../design-system";
 import { useLocalized } from "../../i18n/localized";
+import { PathMissingArabic } from "../missing-arabic/PathMissingArabic";
 import { DepthChip } from "./DepthChip";
 import { DepthTryOut } from "./DepthTryOut";
 import { depthNumber, nodesAtDepth, pathWithNodes } from "./depthView";
@@ -166,6 +167,7 @@ function LoadedMap({ path: fullPath }: { path: PathMapData }) {
       )}
       {phone ? <PathAbout path={path} signedIn={viewer !== null} /> : null}
       {unknownTopic ? <TopicMissing /> : null}
+      <PathMissingArabic pathSlug={fullPath.slug} />
     </>
   );
 }

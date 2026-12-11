@@ -9,7 +9,7 @@ const COPY = {
   ar: {
     home: "مسار، الصفحة الرئيسية",
     mainNav: "التنقّل الرئيسي",
-    nav: ["المسارات", "الدورات", "التدريب المباشر", "تقويمنا", "المدرّبون", "تواصل معنا"],
+    nav: ["المسارات", "الدورات", "التدريب المباشر", "تقويمنا", "المدرّبون", "تواصل معنا", "غير متوفر بالعربية"],
     otherLang: "English",
     langAria: "Switch language to English",
     signIn: "تسجيل الدخول",
@@ -41,7 +41,7 @@ const COPY = {
   en: {
     home: "Tadrij home",
     mainNav: "Main navigation",
-    nav: ["Roadmaps", "Courses", "Live Training", "Our Calendar", "Trainers", "Contact Us"],
+    nav: ["Roadmaps", "Courses", "Live Training", "Our Calendar", "Trainers", "Contact Us", "Missing in Arabic"],
     otherLang: "العربية",
     langAria: "التبديل إلى العربية",
     signIn: "Sign in",
@@ -74,7 +74,7 @@ const COPY = {
 
 /** The crash route's thrown message (`design-preview:crash.message`), never shown on the page. */
 const CRASH: Record<Language, string> = { ar: "مسار تعطّل تجريبي في معاينة التصميم", en: "Design preview crash route" };
-const NAV_PATHS = ["/roadmaps", "/courses", "/live", "/calendar", "/trainers", "/contact"];
+const NAV_PATHS = ["/roadmaps", "/courses", "/live", "/calendar", "/trainers", "/contact", "/missing-arabic"];
 const PANEL_PATHS: Record<Panel, string> = { student: "/dashboard", owner: "/owner", admin: "/admin" };
 const PHONE = { width: 390, height: 844 };
 const MIRRORED = "matrix(-1, 0, 0, 1, 0, 0)";

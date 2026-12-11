@@ -662,6 +662,14 @@ test("zoom buttons, wheel, drag and keyboard move the map, and a small movement 
 
   // With the map focused the arrow keys pan and plus and minus zoom.
   await map.focus();
+  // Focusing scrolls the page to the map; measure only once that scroll has ended.
+  await expect
+    .poll(async () => {
+      const before = await page.evaluate(() => window.scrollY);
+      await page.waitForTimeout(200);
+      return before === (await page.evaluate(() => window.scrollY));
+    })
+    .toBe(true);
   const beforeKeys = await stableBox(html);
   await page.keyboard.press("ArrowDown");
   await expect

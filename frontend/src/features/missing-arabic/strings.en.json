@@ -15,7 +15,7 @@
   },
   "count_one": "{{count}} resource is only in English",
   "count_other": "{{count}} resources are only in English",
-  "list": "Resources by path",
+  "list": "Resources by path, topic or both",
   "depth": {
     "essentials": "Essentials",
     "practitioner": "Practitioner",
@@ -31,7 +31,8 @@
     "topic": "Step",
     "source": "Open the English source",
     "step": "Open the step",
-    "opensNewTab": "(opens in a new tab)"
+    "opensNewTab": "(opens in a new tab)",
+    "path": "Path"
   },
   "loading": "Loading the resources…",
   "loadMore": "Show more",
@@ -42,5 +43,17 @@
   "empty": {
     "title": "Nothing is missing right now",
     "body": "Every resource in our paths has an Arabic version. Thank you to everyone who made one."
+  },
+  "view": {
+    "label": "Group by",
+    "path": "By path",
+    "topic": "By topic",
+    "both": "Path and topic"
+  },
+  "path": {
+    "title": "Missing in Arabic in this path",
+    "intro_one": "{{count}} resource in this path exists only in English. Help by making its Arabic version.",
+    "intro_other": "{{count}} resources in this path exist only in English. Help by making their Arabic versions.",
+    "all": "See all English-only resources"
   }
 }

@@ -11,7 +11,8 @@
     "calendar": "Calendar",
     "trainers": "Trainers",
     "contact": "Contact",
-    "community": "Community contributions"
+    "community": "Community contributions",
+    "missing-arabic": "Missing in Arabic"
   },
   "help": {
     "roadmaps": "The paths, their maps and step pages.",
@@ -20,7 +21,8 @@
     "calendar": "The live calendar page.",
     "trainers": "The trainer directory and profiles.",
     "contact": "The Contact us page.",
-    "community": "The contributions page, the home community block and its FAQ question."
+    "community": "The contributions page, the home community block and its FAQ question.",
+    "missing-arabic": "The Missing in Arabic page, its menu link and the list on each path page."
   },
   "row": {
     "switch": "Show {{name}}",

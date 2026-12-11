@@ -12,7 +12,7 @@ usePageTitle(t("roadmaps:title"));           // "Roadmaps · <brand>"; no argume
 ```
 
 - `SiteLayout({active?, back?, crumb?, children})`: skip link, navbar, the back bar when `back` is given (every page except Home), `<main id="main">`, footer.
-- `active` is one of the six sections and is underlined with `aria-current="page"`.
+- `active` is one of the public sections (six, plus Missing in Arabic) and is underlined with `aria-current="page"`.
 
 ## Use it in a panel screen
 

@@ -8,7 +8,7 @@ type Panel = "student" | "owner" | "admin";
 const COPY = {
   ar: {
     mainNav: "التنقّل الرئيسي",
-    publicNav: ["المسارات", "الدورات", "التدريب المباشر", "تقويمنا", "المدرّبون", "تواصل معنا"],
+    publicNav: ["المسارات", "الدورات", "التدريب المباشر", "تقويمنا", "المدرّبون", "تواصل معنا", "غير متوفر بالعربية"],
     account: "قائمة الحساب",
     langAria: "Switch language to English",
     panels: { student: "لوحة الطالب", owner: "لوحة مالك المسار", admin: "الإدارة العامة" },
@@ -29,7 +29,7 @@ const COPY = {
   },
   en: {
     mainNav: "Main navigation",
-    publicNav: ["Roadmaps", "Courses", "Live Training", "Our Calendar", "Trainers", "Contact Us"],
+    publicNav: ["Roadmaps", "Courses", "Live Training", "Our Calendar", "Trainers", "Contact Us", "Missing in Arabic"],
     account: "Account menu",
     langAria: "التبديل إلى العربية",
     panels: { student: "Student panel", owner: "Path owner panel", admin: "General admin" },

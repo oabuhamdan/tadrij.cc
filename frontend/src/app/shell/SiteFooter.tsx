@@ -11,7 +11,7 @@ import { useSiteSections } from "../../features/site-sections/useSiteSections";
 import { useBrand } from "../../features/seo/useBrand";
 import { LanguageButton } from "./LanguageButton";
 import styles from "./SiteFooter.module.css";
-import { ACCOUNT_PATHS, LEGAL_PATHS, panelHomePath, GITHUB_URL, MISSING_ARABIC_PATH, PUBLIC_PATHS, SPONSORS_PATH } from "./sitePaths";
+import { ACCOUNT_PATHS, LEGAL_PATHS, panelHomePath, GITHUB_URL, PUBLIC_PATHS, SPONSORS_PATH } from "./sitePaths";
 import { useSiteInfo } from "./useSiteInfo";
 import type { ViewerState } from "./viewer";
 
@@ -63,7 +63,7 @@ export function SiteFooter({ viewerState }: SiteFooterProps) {
           {isVisible("trainers") ? <Link to={PUBLIC_PATHS.trainers} className={styles.link}>{t("app:nav.trainers")}</Link> : null}
           {isVisible("contact") ? <Link to={PUBLIC_PATHS.contact} className={styles.link}>{t("app:nav.contact")}</Link> : null}
           <Link to={SPONSORS_PATH} className={styles.link}>{t("app:footer.sponsors")}</Link>
-          <Link to={MISSING_ARABIC_PATH} className={styles.link}>{t("app:footer.missingArabic")}</Link>
+          {isVisible("missing-arabic") ? <Link to={PUBLIC_PATHS["missing-arabic"]} className={styles.link}>{t("app:footer.missingArabic")}</Link> : null}
           <Link to={LEGAL_PATHS.privacy} className={styles.link}>{t("app:footer.privacy")}</Link>
           <Link to={LEGAL_PATHS.terms} className={styles.link}>{t("app:footer.terms")}</Link>
           <AccountLink viewerState={viewerState} />

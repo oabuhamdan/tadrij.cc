@@ -1,9 +1,7 @@
-/** `/missing-arabic`: the public list of English-only resources (feature `missing-arabic`). */
+/** `/missing-arabic`: the public list of English-only resources, behind the section switch (feature `missing-arabic`). */
 import type { RouteObject } from "react-router";
+import { gatedRoute } from "../site-sections/gatedRoute";
 
 export const routes: RouteObject[] = [
-  {
-    path: "missing-arabic",
-    lazy: async () => ({ Component: (await import("./MissingArabicPage")).MissingArabicPage }),
-  },
+  gatedRoute("missing-arabic", "missing-arabic", async () => (await import("./MissingArabicPage")).MissingArabicPage),
 ];

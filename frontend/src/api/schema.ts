@@ -1761,7 +1761,7 @@ export interface paths {
         };
         /**
          * List Missing Arabic
-         * @description The resources written only in English, in route order, paginated.
+         * @description The resources written only in English, in route order, paginated; `path` keeps one path.
          */
         get: operations["list_missing_arabic_api_missing_arabic_get"];
         put?: never;
@@ -2662,7 +2662,7 @@ export interface paths {
         };
         /**
          * Public Sections
-         * @description Effective visibility of the seven sections and the visible menu order; never cached.
+         * @description Effective visibility of the eight sections and the visible menu order; never cached.
          */
         get: operations["public_sections_api_site_sections_get"];
         put?: never;
@@ -6057,7 +6057,7 @@ export interface components {
         };
         /**
          * PublicSections
-         * @description All seven sections plus the visible menu keys in order.
+         * @description All eight sections plus the visible menu keys in order.
          */
         PublicSections: {
             /** Items */
@@ -6418,7 +6418,7 @@ export interface components {
          * @description The public sections (CONTEXT.md "Public section").
          * @enum {string}
          */
-        SectionKey: "roadmaps" | "courses" | "live" | "calendar" | "trainers" | "contact" | "community";
+        SectionKey: "roadmaps" | "courses" | "live" | "calendar" | "trainers" | "contact" | "community" | "missing-arabic";
         /**
          * SessionCard
          * @description The owner's next live session on the path.
@@ -11398,6 +11398,7 @@ export interface operations {
             query?: {
                 limit?: number;
                 offset?: number;
+                path?: string | null;
             };
             header?: never;
             path?: never;

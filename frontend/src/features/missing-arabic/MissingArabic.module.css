@@ -60,16 +60,70 @@
   font-weight: var(--font-weight-semibold);
 }
 
-.groups {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .more {
   display: flex;
   justify-content: center;
+}
+
+.views {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.viewsLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+}
+
+.view {
+  min-block-size: 36px;
+  padding-inline: 14px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.viewOn {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-surface);
+}
+
+.pathSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  max-inline-size: 860px;
+  margin-inline: auto;
+  padding-block: 24px 48px;
+  padding-inline: var(--gutter);
+  inline-size: 100%;
+}
+
+.pathTitle {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--font-size-body);
+}
+
+.pathIntro {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-small);
+  line-height: 1.8;
+}
+
+.pathFoot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
 }

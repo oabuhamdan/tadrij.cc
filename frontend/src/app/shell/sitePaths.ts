@@ -8,7 +8,7 @@ import type { Panel } from "./viewer";
 export const HOME_PATH = "/";
 
 /** The six public sections, in navbar order (SiteHeader.dc.html). */
-export const PUBLIC_SECTIONS = ["roadmaps", "courses", "live", "calendar", "trainers", "contact"] as const;
+export const PUBLIC_SECTIONS = ["roadmaps", "courses", "live", "calendar", "trainers", "contact", "missing-arabic"] as const;
 export type PublicSection = (typeof PUBLIC_SECTIONS)[number];
 
 export const PUBLIC_PATHS: Record<PublicSection, string> = {
@@ -18,7 +18,11 @@ export const PUBLIC_PATHS: Record<PublicSection, string> = {
   calendar: "/calendar",
   trainers: "/trainers",
   contact: "/contact",
+  "missing-arabic": "/missing-arabic",
 };
+
+/** The page that lists resources written only in English (feature `missing-arabic`). */
+export const MISSING_ARABIC_PATH = PUBLIC_PATHS["missing-arabic"];
 
 /** The legal pages the footer links to (feature `legal`). */
 export const LEGAL_PATHS = { privacy: "/privacy", terms: "/terms" } as const;
@@ -28,9 +32,6 @@ export const GITHUB_URL = "https://github.com/oabuhamdan/tadrij.cc";
 
 /** The page that invites sponsors (feature `sponsors`). */
 export const SPONSORS_PATH = "/sponsors";
-
-/** The page that lists resources written only in English (feature `missing-arabic`). */
-export const MISSING_ARABIC_PATH = "/missing-arabic";
 
 /** The map of one path, served by item 5 (`roadmap-map`). */
 export function roadmapPath(slug: string): string {
