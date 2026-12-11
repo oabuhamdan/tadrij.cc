@@ -15,7 +15,7 @@ class PublicSection(BaseModel):
 
 
 class PublicSections(BaseModel):
-    """All seven sections plus the visible menu keys in order."""
+    """All eight sections plus the visible menu keys in order."""
 
     items: list[PublicSection]
     nav: list[SectionKey]

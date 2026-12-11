@@ -13,6 +13,7 @@ class SectionKey(StrEnum):
     trainers = "trainers"
     contact = "contact"
     community = "community"
+    missing_arabic = "missing-arabic"
 
 
 MENU_KEYS = (
@@ -22,6 +23,7 @@ MENU_KEYS = (
     SectionKey.calendar,
     SectionKey.trainers,
     SectionKey.contact,
+    SectionKey.missing_arabic,
 )
 LOCKED = frozenset({SectionKey.roadmaps})  # ADR 0015: never hidden
 REQUIRES = {SectionKey.calendar: SectionKey.live}  # hidden while the required section is

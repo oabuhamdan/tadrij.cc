@@ -1,6 +1,6 @@
 """Section rules: effective visibility, menu order and the admin switch (ADR 0015).
 
-Nothing is cached in the process: every call reads the seven-row table, so a change applies on
+Nothing is cached in the process: every call reads the eight-row table, so a change applies on
 the next request in every API worker.
 """
 
@@ -20,7 +20,7 @@ logger = logging.getLogger("tadrij.admin")
 
 
 def _rows(session: Session) -> dict[SectionKey, SiteSection]:
-    """Every stored row by key (the table has seven rows)."""
+    """Every stored row by key (the table has eight rows)."""
     rows = session.scalars(select(SiteSection)).all()
     return {SectionKey(row.key): row for row in rows}
 

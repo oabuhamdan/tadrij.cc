@@ -20,8 +20,9 @@ pytest_plugins = ["tests.seo_fixtures"]  # fixtures: seo_client, shell_file
 
 PUBLIC = "/api/site/sections"
 ADMIN = "/api/admin/site-sections"
-MENU = ["roadmaps", "courses", "live", "calendar", "trainers", "contact"]
+MENU = ["roadmaps", "courses", "live", "calendar", "trainers", "contact", "missing-arabic"]
 ALL = [*MENU, "community"]
+ENUM_ORDER = [*MENU[:-1], "community", "missing-arabic"]  # `items` follow the key list
 
 
 @pytest.fixture(autouse=True)
@@ -63,7 +64,7 @@ def test_the_seed_shows_every_section_under_the_frozen_clock(client: TestClient)
     assert response.status_code == 200
     assert response.headers["cache-control"] == "no-store"
     body = response.json()
-    assert [(i["key"], i["visible"]) for i in body["items"]] == [(k, True) for k in ALL]
+    assert [(i["key"], i["visible"]) for i in body["items"]] == [(k, True) for k in ENUM_ORDER]
     assert body["nav"] == MENU
     assert all(set(item) == {"key", "visible"} for item in body["items"])
 
@@ -86,7 +87,7 @@ def test_hiding_live_hides_the_calendar_and_drops_both_from_the_menu(
     body = _public(client)
     shown = {i["key"]: i["visible"] for i in body["items"]}
     assert (shown["live"], shown["calendar"], shown["trainers"]) == (False, False, True)
-    assert body["nav"] == ["roadmaps", "courses", "trainers", "contact"]
+    assert body["nav"] == ["roadmaps", "courses", "trainers", "contact", "missing-arabic"]
     row = {r["key"]: r for r in admin.get(ADMIN).json()["items"]}["calendar"]
     assert (row["visible"], row["effective"], row["requires"]) == (True, False, "live")
 
@@ -201,3 +202,16 @@ def test_hidden_sections_leave_the_sitemap_and_their_rendered_pages_are_404(
     for gone in ("/courses", "/live", "/calendar"):
         assert f"{gone}<" not in sitemap
     assert "/trainers<" in sitemap
+
+
+def test_hiding_missing_arabic_leaves_the_sitemap_and_its_page_is_404(
+    seo_client: TestClient, db_session: Session
+) -> None:
+    assert seo_client.get("/api/seo/page/missing-arabic").status_code == 200
+    assert "/missing-arabic<" in seo_client.get("/api/seo/sitemap.xml").text
+    db_session.execute(
+        update(SiteSection).where(SiteSection.key == "missing-arabic").values(visible=False)
+    )
+    db_session.flush()
+    assert seo_client.get("/api/seo/page/missing-arabic").status_code == 404
+    assert "/missing-arabic<" not in seo_client.get("/api/seo/sitemap.xml").text

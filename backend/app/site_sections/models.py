@@ -16,8 +16,11 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
 
-# ADR 0015: the seven keys; keep in step with `keys.SectionKey` and the migration.
-KEY_CHECK = "key IN ('roadmaps','courses','live','calendar','trainers','contact','community')"
+# ADR 0015: the eight keys; keep in step with `keys.SectionKey` and the migration.
+KEY_CHECK = (
+    "key IN ('roadmaps','courses','live','calendar','trainers','contact','community',"
+    "'missing-arabic')"
+)
 
 
 class SiteSection(Base):

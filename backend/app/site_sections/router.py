@@ -29,7 +29,7 @@ SET_ERRORS: dict[int | str, dict[str, Any]] = {
 
 @router.get("/site/sections", dependencies=[Depends(public)])
 def public_sections(session: SessionDep, response: Response) -> PublicSections:
-    """Effective visibility of the seven sections and the visible menu order; never cached."""
+    """Effective visibility of the eight sections and the visible menu order; never cached."""
     response.headers["Cache-Control"] = "no-store"
     return service.public_view(session)
 

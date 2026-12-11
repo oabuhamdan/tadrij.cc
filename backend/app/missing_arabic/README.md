@@ -5,11 +5,12 @@ English only, so the community is motivated to write or record the Arabic versio
 own; it reads `resources.language` (added by migration `resource-language`, feature `roadmap_map`).
 
 ## Endpoint
-- `GET /api/missing-arabic?limit&offset` (public): `Page[{path {slug, title}, topic {slug, title},
+- `GET /api/missing-arabic?limit&offset&path=<slug>` (public; `path` keeps one live path, used by the path page): `Page[{path {slug, title}, topic {slug, title},
   depth essentials|practitioner|mastery, resource {kind, title, url}}]`. `limit` 1..100 (default 20),
   `offset` 0..10000; a bad value is 422 in the `{code, message, fields}` envelope.
 
 ## Rules
+- The page is the public section `missing-arabic` (`site_sections`, migration `missing-arabic-nav`): an admin can switch it off, which removes its menu link, page and sitemap entry; this JSON list stays public.
 - Only resources with `language = 'en'` on `topic` nodes of `live` paths; draft and coming-soon
   paths never appear. Nothing private is selected (no ids, owners or emails).
 - Order: path `display_order, slug`, then topic route position (`step, step_position`), depth,

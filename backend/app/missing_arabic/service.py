@@ -27,28 +27,32 @@ _ENGLISH_ONLY_IN_LIVE_PATHS = (
 )
 
 
-def list_missing_arabic(session: Session, page: PageParams) -> Page[MissingArabicItem]:
+def list_missing_arabic(
+    session: Session, page: PageParams, path_slug: str | None = None
+) -> Page[MissingArabicItem]:
     """One page of English-only resources, ordered by path, route position, depth, position.
 
     Two statements whatever the page size: the count and the joined rows. Only `live` paths
-    are listed (design note: draft and coming-soon paths are not public).
+    are listed (design note: draft and coming-soon paths are not public); `path_slug` keeps
+    one path.
     """
     joined = (
         Resource.level_id == TopicLevel.id,
         TopicLevel.topic_id == Topic.id,
         Topic.path_id == Path.id,
     )
+    wanted = (*_ENGLISH_ONLY_IN_LIVE_PATHS, *([Path.slug == path_slug] if path_slug else []))
     total = (
         session.scalar(
             select(func.count())
             .select_from(Resource, TopicLevel, Topic, Path)
-            .where(*joined, *_ENGLISH_ONLY_IN_LIVE_PATHS)
+            .where(*joined, *wanted)
         )
         or 0
     )
     rows = session.execute(
         select(Resource, TopicLevel.depth, Topic, Path)
-        .where(*joined, *_ENGLISH_ONLY_IN_LIVE_PATHS)
+        .where(*joined, *wanted)
         .order_by(
             Path.display_order,
             Path.slug,

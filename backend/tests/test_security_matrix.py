@@ -415,8 +415,8 @@ UNPAGED_LISTS = {
     "/api/courses/paths": "one row per live path with courses, a filter facet",
     "/api/live/calendar": "bounded by `MAX_CALENDAR_ROWS` inside one month",
     "/api/live/paths": "a filter facet capped by `MAX_PATH_FACETS`",
-    "/api/site/sections": "the seven fixed public sections",
-    "/api/admin/site-sections": "the seven fixed public sections",
+    "/api/site/sections": "the eight fixed public sections",
+    "/api/admin/site-sections": "the eight fixed public sections",
 }
 MAX_PAGE_LIMIT = 100
 

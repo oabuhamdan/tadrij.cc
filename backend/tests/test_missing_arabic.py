@@ -81,7 +81,15 @@ def test_the_list_is_paginated(client: TestClient) -> None:
     assert _titles(client, "?offset=10000") == []
 
 
-@pytest.mark.parametrize("query", ["limit=0", "limit=101", "offset=-1", "limit=x"])
+def test_the_list_can_be_limited_to_one_path(client: TestClient) -> None:
+    body = client.get(f"{URL}?path=web-development&limit=100").json()
+    assert body["total"] >= 3
+    assert {item["path"]["slug"] for item in body["items"]} == {"web-development"}
+    nothing = client.get(f"{URL}?path=no-such-path").json()
+    assert (nothing["total"], nothing["items"]) == (0, [])
+
+
+@pytest.mark.parametrize("query", ["path=Bad_Slug", "limit=0", "limit=101", "offset=-1", "limit=x"])
 def test_a_bad_page_is_a_validation_error_in_the_envelope(client: TestClient, query: str) -> None:
     response = client.get(f"{URL}?{query}")
     assert response.status_code == 422
