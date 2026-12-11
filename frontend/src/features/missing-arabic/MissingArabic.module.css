@@ -100,9 +100,14 @@
 .pathPanel {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: 16px;
-  padding-block: 16px;
+  padding-block: 16px 20px;
+  padding-inline: 14px;
+}
+
+.pathPanel > a,
+.pathPanel > button {
+  align-self: flex-start;
 }
 
 .pathIntro {
