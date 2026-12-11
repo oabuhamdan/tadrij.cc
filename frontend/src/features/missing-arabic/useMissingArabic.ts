@@ -1,4 +1,4 @@
-/** The English-only resources of live paths (`GET /api/missing-arabic`), 50 at a time; `pathSlug` keeps one path. */
+/** The English-only resources of live paths (`GET /api/missing-arabic`), 50 at a time; `pathSlug` keeps one path; `enabled` false waits. */
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { api, ok } from "../../api/client";
 import type { components } from "../../api/schema";
@@ -6,8 +6,9 @@ import type { components } from "../../api/schema";
 export type MissingArabicItem = components["schemas"]["MissingArabicItem"];
 const PAGE_SIZE = 50;
 
-export function useMissingArabic(pathSlug?: string) {
+export function useMissingArabic(pathSlug?: string, enabled = true) {
   return useInfiniteQuery({
+    enabled,
     queryKey: ["missing-arabic", pathSlug ?? null],
     initialPageParam: 0,
     queryFn: ({ pageParam }) =>

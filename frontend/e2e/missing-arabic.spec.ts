@@ -16,7 +16,7 @@ const COPY = {
     byTopic: "الموضوع",
     byPath: "المسار",
     topicTitle: "JavaScript",
-    pathSection: "غير متوفر بالعربية في هذا المسار",
+    tab: /^غير متوفر بالعربية \(\d+\)$/,
   },
   en: {
     title: "Missing in Arabic",
@@ -31,7 +31,7 @@ const COPY = {
     byTopic: "By topic",
     byPath: "By path",
     topicTitle: "JavaScript",
-    pathSection: "Missing in Arabic in this path",
+    tab: /^Missing in Arabic \(\d+\)$/,
   },
 } as const;
 
@@ -95,31 +95,31 @@ test("the list can be shown by path, by topic or both", async ({ page, lang }: {
   await expectNoSeriousA11yViolations(page);
 });
 
-test("a path page lists its own English-only resources and links to the full page", async ({ page, lang }: { page: Page; lang: Language }) => {
+test("a path page has a Missing in Arabic tab with its own English-only resources and a link to the full page", async ({ page, lang }: { page: Page; lang: Language }) => {
   const copy = COPY[lang];
   await page.goto(inLanguage("/roadmaps/web-development"));
-  const section = page.getByRole("region", { name: copy.pathSection });
+  await page.getByRole("tab", { name: copy.tab }).click();
+  await expect(page).toHaveURL(/view=missing/);
+  const section = page.getByRole("tabpanel");
   await expect(section.getByText(copy.resource, { exact: true })).toBeVisible();
   await section.getByRole("link", { name: lang === "ar" ? "عرض كل المصادر بالإنجليزية فقط" : "See all English-only resources" }).click();
   await expect(page).toHaveURL(/\/missing-arabic$/);
 });
 
-test("switching the section off removes the menu link, the footer link and the path list", async ({ page, lang }: { page: Page; lang: Language }) => {
+test("switching the section off removes the menu link, the footer link and the path tab", async ({ page, lang }: { page: Page; lang: Language }) => {
   const copy = COPY[lang];
-  await page.route("**/api/site/sections", async (route) => {
-    const response = await route.fetch();
-    const body = (await response.json()) as { items: { key: string; visible: boolean }[]; nav: string[] };
-    await route.fulfill({
-      status: response.status(),
+  const keys = ["roadmaps", "courses", "live", "calendar", "trainers", "contact", "community", "missing-arabic"];
+  await page.route("**/api/site/sections", (route) =>
+    route.fulfill({
       json: {
-        items: body.items.map((item) => (item.key === "missing-arabic" ? { ...item, visible: false } : item)),
-        nav: body.nav.filter((key) => key !== "missing-arabic"),
+        items: keys.map((key) => ({ key, visible: key !== "missing-arabic" })),
+        nav: ["roadmaps", "trainers", "contact"],
       },
-    });
-  });
+    }),
+  );
   await page.goto(inLanguage("/roadmaps/web-development"));
   await expect(page.getByRole("link", { name: copy.title })).toHaveCount(0);
-  await expect(page.getByRole("region", { name: copy.pathSection })).toHaveCount(0);
+  await expect(page.getByRole("tab", { name: copy.tab })).toHaveCount(0);
   await page.goto(inLanguage("/missing-arabic"));
   await expect(page.getByRole("heading", { level: 1, name: copy.title })).toHaveCount(0);
 });
@@ -128,4 +128,15 @@ test("the menu links to the page while the section is on", async ({ page, lang }
   await page.goto(inLanguage("/"));
   await page.getByRole("banner").getByRole("link", { name: COPY[lang].title }).click();
   await expect(page).toHaveURL(/\/missing-arabic$/);
+});
+
+test("on a phone the path page keeps the toolbar short and opens the tab from a link under the map", async ({ page, lang }: { page: Page; lang: Language }) => {
+  const copy = COPY[lang];
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(inLanguage("/roadmaps/web-development"));
+  await expect(page.getByRole("tab", { name: copy.tab })).toHaveCount(0);
+  await page.getByRole("button", { name: copy.tab }).click();
+  await expect(page).toHaveURL(/view=missing/);
+  await expect(page.getByRole("tab", { name: copy.tab, selected: true })).toBeVisible();
+  await expect(page.getByRole("tabpanel").getByText(copy.resource, { exact: true })).toBeVisible();
 });

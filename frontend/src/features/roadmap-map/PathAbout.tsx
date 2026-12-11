@@ -13,9 +13,14 @@ import { SignUpBanner } from "./SignUpBanner";
 export function PathAbout({
   path,
   signedIn,
+  missingCount,
+  onOpenMissing,
 }: {
   path: PathMapData;
   signedIn: boolean;
+  /** English-only resources of the path; the link shows only above zero. */
+  missingCount: number;
+  onOpenMissing: () => void;
 }) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
@@ -34,6 +39,11 @@ export function PathAbout({
         </p>
       ) : null}
       <PathLinks links={path.links} />
+      {missingCount > 0 ? (
+        <button type="button" className={styles.missing} onClick={onOpenMissing}>
+          {t("roadmap-map:views.missing", { count: missingCount })}
+        </button>
+      ) : null}
       {path.owner ? (
         <div className={headerStyles.owner}>
           <Avatar

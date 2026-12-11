@@ -7,7 +7,7 @@ import { useSearchParams } from "react-router";
 import type { Depth } from "../../design-system";
 import { parseDepth } from "../roadmaps/depthParam";
 
-export type MapView = "map" | "list";
+export type MapView = "map" | "list" | "missing";
 
 export interface MapParams {
   depth: Depth;
@@ -21,6 +21,11 @@ export interface MapParams {
   closeTopic: () => void;
 }
 
+/** `?view=list` and `?view=missing` are known; anything else is the map. */
+function parseView(value: string | null): MapView {
+  return value === "list" || value === "missing" ? value : "map";
+}
+
 export function useMapParams(): MapParams {
   const [params, setParams] = useSearchParams();
   const change = (edit: (next: URLSearchParams) => void, replace: boolean) => {
@@ -30,7 +35,7 @@ export function useMapParams(): MapParams {
   };
   return {
     depth: parseDepth(params.get("depth")),
-    view: params.get("view") === "list" ? "list" : "map",
+    view: parseView(params.get("view")),
     topic: params.get("topic"),
     setDepth: (depth) => {
       change((next) => next.set("depth", depth), true);
@@ -38,7 +43,7 @@ export function useMapParams(): MapParams {
     setView: (view) => {
       change(
         (next) =>
-          view === "list" ? next.set("view", "list") : next.delete("view"),
+          view === "map" ? next.delete("view") : next.set("view", view),
         true,
       );
     },

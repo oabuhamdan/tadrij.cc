@@ -51,7 +51,6 @@
     "both": "Path and topic"
   },
   "path": {
-    "title": "Missing in Arabic in this path",
     "intro_one": "{{count}} resource in this path exists only in English. Help by making its Arabic version.",
     "intro_other": "{{count}} resources in this path exist only in English. Help by making their Arabic versions.",
     "all": "See all English-only resources"

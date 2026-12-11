@@ -1,22 +1,29 @@
-/** Map / List tabs. Arrow keys move between the two tabs (roving tabindex); the page shows the matching panel. */
+/** Map / List tabs, plus "Missing in Arabic (N)" when the path has English-only resources. Arrow keys move between tabs (roving tabindex); the page shows the matching panel. */
 import { useTranslation } from "react-i18next";
 import type { KeyboardEvent } from "react";
 import type { MapView } from "./useMapParams";
 import styles from "./ViewTabs.module.css";
 
-const VIEWS: readonly MapView[] = ["map", "list"];
+const BASE_VIEWS: readonly MapView[] = ["map", "list"];
 
 interface ViewTabsProps {
   value: MapView;
   onChange: (view: MapView) => void;
+  /** English-only resources of the path; the third tab shows only when above zero. */
+  missingCount?: number;
 }
 
-export function ViewTabs({ value, onChange }: ViewTabsProps) {
+export function ViewTabs({ value, onChange, missingCount = 0 }: ViewTabsProps) {
   const { t } = useTranslation();
+  const views: readonly MapView[] = missingCount > 0 ? [...BASE_VIEWS, "missing"] : BASE_VIEWS;
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
     event.preventDefault();
-    const next = VIEWS.find((view) => view !== value) ?? value;
+    const step = event.key === "Home" ? -views.length : event.key === "End" ? views.length : event.key === "ArrowLeft" ? -1 : 1;
+    const index = views.indexOf(value);
+    const next =
+      event.key === "Home" ? views[0] : event.key === "End" ? views[views.length - 1] : views[(index + step + views.length) % views.length];
+    if (!next) return;
     onChange(next);
     document.getElementById(`view-tab-${next}`)?.focus();
   };
@@ -26,7 +33,7 @@ export function ViewTabs({ value, onChange }: ViewTabsProps) {
       aria-label={t("roadmap-map:views.label")}
       className={styles.tabs}
     >
-      {VIEWS.map((view) => (
+      {views.map((view) => (
         <button
           key={view}
           id={`view-tab-${view}`}
@@ -41,7 +48,7 @@ export function ViewTabs({ value, onChange }: ViewTabsProps) {
             onChange(view);
           }}
         >
-          {t(`roadmap-map:views.${view}`)}
+          {view === "missing" ? t("roadmap-map:views.missing", { count: missingCount }) : t(`roadmap-map:views.${view}`)}
         </button>
       ))}
     </div>

@@ -20,7 +20,8 @@
   "views": {
     "label": "View",
     "map": "Map",
-    "list": "List"
+    "list": "List",
+    "missing": "Missing in Arabic ({{count}})"
   },
   "legend": {
     "label": "Key",

@@ -15,6 +15,8 @@ import {
 } from "../../design-system";
 import { useLocalized } from "../../i18n/localized";
 import { PathMissingArabic } from "../missing-arabic/PathMissingArabic";
+import { useMissingArabic } from "../missing-arabic/useMissingArabic";
+import { useSiteSections } from "../site-sections/useSiteSections";
 import { DepthChip } from "./DepthChip";
 import { DepthTryOut } from "./DepthTryOut";
 import { depthNumber, nodesAtDepth, pathWithNodes } from "./depthView";
@@ -86,6 +88,10 @@ function LoadedMap({ path: fullPath }: { path: PathMapData }) {
   const { viewer } = useViewer();
   const params = useMapParams();
   const phone = usePhone();
+  const { isVisible } = useSiteSections();
+  const missing = useMissingArabic(fullPath.slug, isVisible("missing-arabic"));
+  const missingCount = isVisible("missing-arabic") ? (missing.data?.pages[0]?.total ?? 0) : 0;
+  const view = params.view === "missing" && missingCount === 0 ? "map" : params.view;
   // depth-maps: the map at the try-out depth (hidden topics dropped, trail and places of that depth).
   const path = pathWithNodes(
     fullPath,
@@ -121,7 +127,7 @@ function LoadedMap({ path: fullPath }: { path: PathMapData }) {
         <div className={styles.stage}>
           <section className={styles.map}>
             <div className={styles.toolbar}>
-              <ViewTabs value={params.view} onChange={params.setView} />
+              <ViewTabs value={view} onChange={params.setView} missingCount={phone && view !== "missing" ? 0 : missingCount} />
               {phone ? (
                 <DepthChip
                   hours={path.hours}
@@ -135,9 +141,11 @@ function LoadedMap({ path: fullPath }: { path: PathMapData }) {
             <div
               id="map-panel"
               role="tabpanel"
-              aria-labelledby={`view-tab-${params.view}`}
+              aria-labelledby={`view-tab-${view}`}
             >
-              {params.view === "map" ? (
+              {view === "missing" ? (
+                <PathMissingArabic query={missing} />
+              ) : view === "map" ? (
                 <MapView
                   pathSlug={path.slug}
                   phone={phone}
@@ -165,9 +173,18 @@ function LoadedMap({ path: fullPath }: { path: PathMapData }) {
           ) : null}
         </div>
       )}
-      {phone ? <PathAbout path={path} signedIn={viewer !== null} /> : null}
+      {phone ? (
+        <PathAbout
+          path={path}
+          signedIn={viewer !== null}
+          missingCount={missingCount}
+          onOpenMissing={() => {
+            params.setView("missing");
+            document.getElementById("map-panel")?.scrollIntoView({ block: "start" });
+          }}
+        />
+      ) : null}
       {unknownTopic ? <TopicMissing /> : null}
-      <PathMissingArabic pathSlug={fullPath.slug} />
     </>
   );
 }
