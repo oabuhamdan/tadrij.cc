@@ -40,6 +40,10 @@ The links that order topics on the map: a topic comes after the topics it lists,
 **Map position**:
 Where a node is drawn: distance from the reading start edge and from the top, so one layout mirrors in Arabic and English.
 
+**Appears from** (`from_depth`):
+The shallowest depth at which a topic is part of a path's map, 1 (Essentials) by default. At a shallower depth the topic is not drawn, is not counted in the percent and does not block unlocking the next one; the trail connects its predecessors to its successors. Completed work on it is kept if it later hides. An owner sets it per topic, and may also give a topic its own map position at one depth.
+_Avoid_: hidden topic, locked topic
+
 **Time per depth**:
 The path owner's estimate of the total hours to walk the whole path at a depth (Essentials, Practitioner, Mastery), never smaller at a deeper depth. Shown on the path card.
 _Avoid_: duration, length
@@ -66,6 +70,9 @@ _Avoid_: pass, grade
 
 **Branch**:
 The alternative a learner chose at a fork. Only the chosen branch counts toward progress; changing it deletes nothing.
+
+**Starter path**:
+One of the ready-made launch paths (Data Engineering, SEO Mastery) imported from `backend/app/starter_paths/` with `python -m app.starter_paths`. Owned by the editorial team profile, built only from free videos and articles that exist online. Re-running the import resets them to the shipped content.
 
 **Resource**:
 A link, video or article attached to a topic level by the owner or by an accepted contribution.
@@ -117,6 +124,16 @@ _Avoid_: user (in code), profile, member
 **Role**:
 A stored grant on an account that opens more than the student panel: trainer (may own or back up a path, may be invited) or admin (platform staff). Path owner is not a stored role: an account is a path owner while it owns or backs up a path.
 _Avoid_: permission, group
+
+**Email confirmation**:
+Proof that an account's address is read by its owner: a signed link, valid three days, sent after sign-up (and on request from the notice). An unconfirmed account keeps full access; the notice stays until it is confirmed. Resetting a password or signing in with Google also confirms the address.
+_Avoid_: activation, verification code
+
+**Password reset**:
+A signed link, valid one hour and dead once the password changes, sent to the account's address on request. Using it ends every session of the account. The request answers the same whether or not the address has an account.
+
+**Sign-in identity**:
+A Google account linked to a Tadrij account (provider and subject). A person who signs in with Google for the first time gets an account with an unusable password. If the same address already has an unconfirmed account, that account loses its password and sessions before the link is made.
 
 **Session**:
 One signed-in browser of an account, created by signing up or signing in and ended by signing out or expiry. The viewer is resolved from it.
@@ -234,6 +251,13 @@ The Arabic and English notice on the public pages where a visitor accepts or dec
 
 **Campaign tag**:
 The `utm_source`, `utm_medium` and `utm_campaign` parameters of an incoming link, read by Google Analytics from the address the visitor lands on.
+
+**Missing in Arabic**:
+The public list of resources marked English only (each resource has a language), shown so the community can write or record an Arabic version. Only topics of live paths appear.
+_Avoid_: translation queue
+
+**Sponsor page**:
+`/sponsors`: why backing the platform matters, what a sponsorship pays for, and how to write to the team. It says that everything is free today and that some features may become paid later; it never promises free forever.
 
 **Public section**:
 One of the parts of the public site an admin can switch on or off: Roadmaps, Courses, Live sessions, Calendar, Trainers, Contact and Community (the contribute entry points). Roadmaps and the home page can never be hidden. A hidden section is gone for visitors everywhere (menus, home blocks, links, pages, API, sitemap) but its panels keep working and admins can still open its pages (ADR 0015).
